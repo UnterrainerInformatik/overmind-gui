@@ -21,5 +21,5 @@
 ## 4. Deployment (manual, user)
 
 - [ ] 4.1 Create a long-lived token for the non-admin Music Assistant user (e.g. `dahoam-Netz`)
-- [ ] 4.2 Check what the deploy workflow copies to `/app/deploy/overmind-gui/`, then place `overmind-config.js` with URL and token on the server where it survives deploys
+- [x] 4.2 Check what the deploy workflow copies to `/app/deploy/overmind-gui/`, then place `overmind-config.js` with URL and token on the server where it survives deploys (done differently, commit a9cef99: the deploy copies `deploy/` incl. `overmind-config.js.template`, nginx renders it on container start from the `MUSIC_ASSISTANT_TOKEN` secret passed via `EXTRA_ENV`; live config checked 2026-12-11, token present)
 - [ ] 4.3 After deploy: on a tablet, the Audio page shows Music Assistant signed in without a login form
