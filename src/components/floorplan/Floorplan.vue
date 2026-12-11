@@ -766,6 +766,16 @@ export default {
               iconPos: iconPos,
               coords: this.parseNumberArray(app.imgMapCoords)
             })
+            // A second area of the same light, e.g. a staircase drawn on both
+            // floors. No icon of its own: a tap reaches the first area's dialog.
+            const coords1 = this.parseNumberArray(app.imgMapCoords1)
+            if (coords1 && coords1.length >= 6) {
+              newAreas.push({
+                title: app.name,
+                appId: app.id,
+                coords: coords1
+              })
+            }
           }
         })
       }
