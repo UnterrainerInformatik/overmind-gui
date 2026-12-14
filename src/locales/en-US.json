@@ -44,6 +44,7 @@
 		},
 		"appliances": {
 			"BULB_RGB": "RGB-Bulb",
+			"CLIMATE": "Air conditioner",
 			"CONTACT_SENSOR": "Contact-Sensor",
 			"DEBUGGER": "Debugger",
 			"DIMMER": "Dimmer",
@@ -60,6 +61,34 @@
 			"undefined": "Undefined"
 		},
 		"kiosk": {
+			"climate": {
+				"offline": "The air conditioner is offline.",
+				"pending": "sending …",
+				"setTemperature": "Set temperature",
+				"mode": "Mode",
+				"fan": "Fan",
+				"modes": {
+					"heat": "Heat",
+					"cool": "Cool",
+					"auto": "Auto",
+					"fan": "Fan",
+					"dry": "Dry"
+				},
+				"fans": {
+					"auto": "Auto",
+					"quiet": "Quiet",
+					"1": "1",
+					"2": "2",
+					"3": "3",
+					"4": "4",
+					"5": "5"
+				},
+				"roomTemperature": "Room temperature:",
+				"humidity": "Humidity:",
+				"compressorRunning": "Compressor running",
+				"commandFailed": "The command failed.",
+				"notConfirmed": "The unit did not confirm the change."
+			},
 			"audioNotConfigured": "Audio is not configured.",
 			"audioPlaylists": "Playlists",
 			"audio": {

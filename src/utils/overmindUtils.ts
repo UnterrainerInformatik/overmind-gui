@@ -11,6 +11,7 @@ export type ApplianceType =
   | 'MOTION_SENSOR'
   | 'CONTACT_SENSOR'
   | 'OCCUPANCY_SENSOR'
+  | 'CLIMATE'
   | string;
 
 const COMPACT_PATHS: Record<string, string[]> = {
@@ -22,7 +23,8 @@ const COMPACT_PATHS: Record<string, string[]> = {
   HT: ['temperatures[0].temperature', 'humidities[0].humidity', 'batteries[0].batteryLevel', 'hasExternalPower', 'lastTimeOnline'],
   MOTION_SENSOR: ['motions[0].motion', 'batteries[0].batteryLevel', 'lastTimeOnline'],
   CONTACT_SENSOR: ['closures[0].open', 'closures[0].tilt', 'batteries[0].batteryLevel', 'lastTimeOnline'],
-  OCCUPANCY_SENSOR: ['presences[0].presence', 'presences[0].objects[*].id', 'presences[0].objects[*].x', 'presences[0].objects[*].y', 'lastTimeOnline']
+  OCCUPANCY_SENSOR: ['presences[0].presence', 'presences[0].objects[*].id', 'presences[0].objects[*].x', 'presences[0].objects[*].y', 'lastTimeOnline'],
+  CLIMATE: ['power', 'mode', 'fan', 'setTemperature', 'roomTemperature', 'humidity', 'compressorFrequency', 'online', 'lastTimeOnline']
 }
 
 const DETAIL_PATHS: Record<string, string[]> = {
@@ -34,7 +36,8 @@ const DETAIL_PATHS: Record<string, string[]> = {
   HT: ['**'],
   MOTION_SENSOR: ['**'],
   CONTACT_SENSOR: ['**'],
-  OCCUPANCY_SENSOR: ['**']
+  OCCUPANCY_SENSOR: ['**'],
+  CLIMATE: ['**']
 }
 
 export function pathsForApplianceType (type: ApplianceType, usage: 'compact' | 'detail'): string[] {
@@ -239,6 +242,8 @@ class OvermindUtils {
         return 'outlet'
       case 'HT':
         return 'thermostat'
+      case 'CLIMATE':
+        return 'ac_unit'
       case 'STATE_CHECKER':
         return 'check_circle_outline'
       default:
@@ -258,6 +263,15 @@ class OvermindUtils {
     }
 
     switch (item.type) {
+      case 'CLIMATE':
+        // `online` false: the Faikout module is down or lost its S21 link to
+        // the indoor unit, even though the server still hears from it.
+        if (item.state && item.state.online === false) {
+          Vue.set(item, 'onOffState', 'error')
+          return
+        }
+        Vue.set(item, 'onOffState', item.state && item.state.power === true ? 'on' : 'off')
+        return
       case 'PLUG':
       case 'RELAY':
       case 'DIMMER':
@@ -359,6 +373,46 @@ class OvermindUtils {
         return
     }
     Vue.set(item, 'onOffState', 'none')
+  }
+
+  public getClimateModeIcon (mode) {
+    switch (mode) {
+      case 'heat':
+        return 'local_fire_department'
+      case 'cool':
+        return 'ac_unit'
+      case 'auto':
+        return 'autorenew'
+      case 'fan':
+        return 'air'
+      case 'dry':
+        return 'water_drop'
+    }
+    return 'hvac'
+  }
+
+  // Vuetify colour of a climate unit: warm for heat, cold for cool, neutral
+  // for the other modes, muted while off.
+  public getClimateColor (item) {
+    if (!item || !item.state || item.state.power !== true) {
+      return 'grey darken-2'
+    }
+    switch (item.state.mode) {
+      case 'heat':
+        return 'orange darken-2'
+      case 'cool':
+        return 'blue darken-1'
+    }
+    return 'teal darken-1'
+  }
+
+  // One decimal in the given locale ("22,0" in de-AT), or "–" while unknown.
+  public formatClimateTemperature (value, locale) {
+    const n = Number.parseFloat(value)
+    if (value === undefined || value === null || !Number.isFinite(n)) {
+      return '–'
+    }
+    return n.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
   }
 
   public getTemperature (item) {

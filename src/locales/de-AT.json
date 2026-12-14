@@ -44,6 +44,7 @@
 		},
 		"appliances": {
 			"BULB_RGB": "RGB-Birne",
+			"CLIMATE": "Klimaanlage",
 			"CONTACT_SENSOR": "Kontakt-Sensor",
 			"DEBUGGER": "Debugger",
 			"DIMMER": "Dimmer",
@@ -60,6 +61,34 @@
 			"undefined": "Nicht verfügbar"
 		},
 		"kiosk": {
+			"climate": {
+				"offline": "Die Klimaanlage ist offline.",
+				"pending": "wird gesendet …",
+				"setTemperature": "Solltemperatur",
+				"mode": "Betriebsart",
+				"fan": "Lüfter",
+				"modes": {
+					"heat": "Heizen",
+					"cool": "Kühlen",
+					"auto": "Auto",
+					"fan": "Lüften",
+					"dry": "Entfeuchten"
+				},
+				"fans": {
+					"auto": "Auto",
+					"quiet": "Leise",
+					"1": "1",
+					"2": "2",
+					"3": "3",
+					"4": "4",
+					"5": "5"
+				},
+				"roomTemperature": "Raumtemperatur:",
+				"humidity": "Luftfeuchte:",
+				"compressorRunning": "Kompressor läuft",
+				"commandFailed": "Der Befehl ist fehlgeschlagen.",
+				"notConfirmed": "Das Gerät hat die Änderung nicht bestätigt."
+			},
 			"audioNotConfigured": "Audio ist nicht konfiguriert.",
 			"audioPlaylists": "Playlists",
 			"audio": {

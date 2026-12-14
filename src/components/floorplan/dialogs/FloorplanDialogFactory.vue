@@ -97,6 +97,7 @@ import FloorplanDimmerDialog from '@/components/floorplan/dialogs/FloorplanDimme
 import FloorplanHTDialog from '@/components/floorplan/dialogs/FloorplanHTDialog.vue'
 import FloorplanContactDialog from '@/components/floorplan/dialogs/FloorplanContactDialog.vue'
 import FloorplanMotionDialog from '@/components/floorplan/dialogs/FloorplanMotionDialog.vue'
+import FloorplanClimateDialog from '@/components/floorplan/dialogs/FloorplanClimateDialog.vue'
 
 export default {
   name: 'FloorplanDialogFactory',
@@ -203,6 +204,8 @@ export default {
           return 'light'
         case 'RELAY_DUAL':
           return 'relay' + (index + 1)
+        case 'CLIMATE':
+          return 'climate'
       }
     },
     mapFqn () {
@@ -231,6 +234,9 @@ export default {
           return true
         case 'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyMotionAppliance':
           this.component = FloorplanMotionDialog
+          return true
+        case 'info.unterrainer.server.overmindserver.vendors.faikout.appliances.FaikoutClimateAppliance':
+          this.component = FloorplanClimateDialog
           return true
       }
       this.component = null

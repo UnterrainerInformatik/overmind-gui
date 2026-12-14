@@ -4,10 +4,8 @@
       @click="toggle()"
       block
       height="42"
-      :color="
-        (app.state.relays[0].state === 'ON' ? 'on ' : 'off ') + ' darken-1'
-      "
-      :disabled="commandPending"
+      :color="(isOn ? 'on ' : 'off ') + ' darken-1'"
+      :disabled="commandPending || disabled"
     >
       <v-icon>power_settings_new</v-icon>
     </v-btn>
@@ -22,35 +20,74 @@ export default {
 
   props: {
     item: {},
-    app: {}
+    app: {},
+    disabled: { default: false }
   },
 
   data: () => ({
-    commandPending: false
+    commandPending: false,
+    pendingTimer: null
   }),
+
+  computed: {
+    isClimate () {
+      return this.app && this.app.type === 'CLIMATE'
+    },
+    isOn () {
+      if (!this.app || !this.app.state) {
+        return false
+      }
+      if (this.isClimate) {
+        return this.app.state.power === true
+      }
+      return !!this.app.state.relays && !!this.app.state.relays[0] && this.app.state.relays[0].state === 'ON'
+    }
+  },
 
   watch: {
     'app.state.relays': {
       handler () {
-        this.commandPending = false
+        this.clearPending()
       },
       deep: true
+    },
+    'app.state.power' () {
+      this.clearPending()
     }
   },
 
   methods: {
+    clearPending () {
+      this.commandPending = false
+      if (this.pendingTimer) {
+        clearTimeout(this.pendingTimer)
+        this.pendingTimer = null
+      }
+    },
     async toggle () {
       const actorPath = this.getActorPathOf(this.app, this.item.index)
       let st = this.app.onOffState
       if (Array.isArray(st)) {
         st = st[this.item.index]
       }
-      this.commandPending = true
-      if (st === 'on') {
-        await appliancesService.turnOff(this.app.id, actorPath)
+      if (this.isClimate) {
+        // The plan recomputes onOffState only on its own updates; the
+        // reported power is always current.
+        st = this.isOn ? 'on' : 'off'
+        // A climate unit may never echo (e.g. command lost): unlock again.
+        this.pendingTimer = setTimeout(() => this.clearPending(), 10000)
       }
-      if (st === 'off') {
-        await appliancesService.turnOn(this.app.id, actorPath)
+      this.commandPending = true
+      try {
+        if (st === 'on') {
+          await appliancesService.turnOff(this.app.id, actorPath)
+        }
+        if (st === 'off') {
+          await appliancesService.turnOn(this.app.id, actorPath)
+        }
+      } catch (e) {
+        this.clearPending()
+        this.$emit('error', e)
       }
     },
     getActorPathOf (app, index) {
@@ -63,8 +100,14 @@ export default {
           return 'light'
         case 'RELAY_DUAL':
           return 'relay' + (index + 1)
+        case 'CLIMATE':
+          return 'climate'
       }
     }
+  },
+
+  beforeDestroy () {
+    this.clearPending()
   }
 }
 </script>

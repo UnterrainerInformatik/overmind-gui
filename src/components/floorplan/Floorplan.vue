@@ -125,10 +125,44 @@
               </v-col>
             </v-row>
           </v-card>
+          <!-- climate unit card (no polygon of its own) -->
+          <v-card
+            v-if="!isError(area) && isClimate(area)"
+            :color="overmindUtils.getClimateColor(appFor(area.appId))"
+            v-on:click="areaClicked($event, area, true)"
+            class="noFocus climate-card"
+            :style="
+              (clickableIcons
+                ? 'cursor: pointer !important; '
+                : 'cursor: default !important; ') +
+              `position: absolute; top: ${area.iconPos[1] * scale}px; left: ${
+                area.iconPos[0] * scale
+              }px`
+            "
+          >
+            <v-row class="ma-0 pa-0 flex-nowrap">
+              <v-col class="ma-0 pa-0">
+                <v-icon class="ma-0 pa-0" size="15" color="white">hvac</v-icon>
+              </v-col>
+              <v-col class="ma-0 mr-1 pa-0">
+                <v-icon class="ma-0 pa-0" size="15" color="white">{{
+                  isOn(area)
+                    ? overmindUtils.getClimateModeIcon(appFor(area.appId).state.mode)
+                    : 'power_settings_new'
+                }}</v-icon>
+              </v-col>
+            </v-row>
+            <v-row class="ma-0 pa-0">
+              <v-col class="ma-0 mx-1 pa-0">
+                <span class="small">{{ getClimateSetTemperatureOf(area) }}&nbsp;°C</span>
+              </v-col>
+            </v-row>
+          </v-card>
           <v-avatar
             v-if="
               (!isError(area) || !appFor(area.appId)) &&
-              !displayBattery(area)
+              !displayBattery(area) &&
+              !isClimate(area)
             "
             :size="avatarBaseSize * scale"
             :color="
@@ -294,6 +328,7 @@ export default {
 
   data: () => ({
     sseHandle: null,
+    climateSseHandle: null,
     overmindUtils,
     areas: [],
     loaded: false,
@@ -416,6 +451,14 @@ export default {
       }
       return app.classFqn === 'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyHTAppliance' ||
         app.classFqn === 'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyPlusHTAppliance'
+    },
+    isClimate (area) {
+      const app = this.appFor(area.appId)
+      return !!app && app.type === 'CLIMATE'
+    },
+    getClimateSetTemperatureOf (area) {
+      const app = this.appFor(area.appId)
+      return overmindUtils.formatClimateTemperature(app && app.state ? app.state.setTemperature : undefined, this.$i18n.locale)
     },
     getBatteryLevelColor (id) {
       const app = this.appFor(id)
@@ -911,6 +954,9 @@ export default {
 
     const seen = new Set()
     const perAppliance = []
+    // Climate units get their own transport without minValueDelta: the 1.0
+    // threshold of the plan transport would swallow 0.5 °C set-point steps.
+    const climatePerAppliance = []
     const primaryChildToGroupIds = new Map()
     const anyChildToGroupIds = new Map()
     const groupChildPower = new Map()
@@ -941,9 +987,13 @@ export default {
       if (paths.length === 0) {
         continue
       }
+      if (app.type === 'CLIMATE') {
+        climatePerAppliance.push({ applianceId: area.appId, paths })
+        continue
+      }
       perAppliance.push({ applianceId: area.appId, paths })
     }
-    if (perAppliance.length === 0) {
+    if (perAppliance.length === 0 && climatePerAppliance.length === 0) {
       return
     }
     const writePath = (targetApp, path, value, applianceId) => {
@@ -970,11 +1020,7 @@ export default {
       }
       setPathValue(targetApp.state, path, value)
     }
-    this.sseHandle = await SseClient.getInstance().registerTransport({
-      minInterval: 1000,
-      minValueDelta: 1.0,
-      selection: { perAppliance }
-    }, (payload) => {
+    const onTransportUpdate = (payload) => {
       if (!payload || !payload.values) {
         return
       }
@@ -1051,7 +1097,20 @@ export default {
       }
       this.updateSeq += 1
       this.redraw(false)
-    })
+    }
+    if (perAppliance.length > 0) {
+      this.sseHandle = await SseClient.getInstance().registerTransport({
+        minInterval: 1000,
+        minValueDelta: 1.0,
+        selection: { perAppliance }
+      }, onTransportUpdate)
+    }
+    if (climatePerAppliance.length > 0) {
+      this.climateSseHandle = await SseClient.getInstance().registerTransport({
+        minInterval: 1000,
+        selection: { perAppliance: climatePerAppliance }
+      }, onTransportUpdate)
+    }
     if (DEBUG_TRANSPORTS) {
       // eslint-disable-next-line no-console
       console.debug('[Floorplan mounted]', { sseHandleId: this.sseHandle ? this.sseHandle.id : null })
@@ -1071,6 +1130,10 @@ export default {
       SseClient.getInstance().unregisterTransport(this.sseHandle)
       this.sseHandle = null
     }
+    if (this.climateSseHandle) {
+      SseClient.getInstance().unregisterTransport(this.climateSseHandle)
+      this.climateSseHandle = null
+    }
   }
 }
 </script>
@@ -1084,6 +1147,10 @@ export default {
 
 .small {
   font-size: 11px;
+}
+
+.climate-card {
+  min-width: 40px;
 }
 
 .presence-point {

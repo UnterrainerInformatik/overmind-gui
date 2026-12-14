@@ -94,6 +94,33 @@ export class AppliancesService extends BaseService {
       }
     })
   }
+
+  public async climateMode (id: number | string, mode: string) {
+    return this.climateCommand(id, 'mode', mode)
+  }
+
+  public async climateTemperature (id: number | string, value: number) {
+    return this.climateCommand(id, 'temperature', value)
+  }
+
+  public async climateFan (id: number | string, fan: string) {
+    return this.climateCommand(id, 'fan', fan)
+  }
+
+  private async climateCommand (id: number | string, name: string, value: number | string) {
+    return this.axiosUtils.post(this.server, 'execute', () => {
+      return {
+        applianceId: id,
+        actorPath: 'climate',
+        commands: [
+          {
+            name: name,
+            params: [value]
+          }
+        ]
+      }
+    })
+  }
 }
 
 export const singleton = AppliancesService.getInstance()
