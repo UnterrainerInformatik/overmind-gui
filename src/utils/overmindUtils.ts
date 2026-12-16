@@ -1,5 +1,6 @@
 import Vue from 'vue'
 import { singleton as jsUtils } from '@/utils/jsUtils'
+import { isFlooded } from '@/utils/floodState'
 
 export type ApplianceType =
   | 'PLUG'
@@ -12,6 +13,7 @@ export type ApplianceType =
   | 'CONTACT_SENSOR'
   | 'OCCUPANCY_SENSOR'
   | 'CLIMATE'
+  | 'FLOOD_SENSOR'
   | string;
 
 const COMPACT_PATHS: Record<string, string[]> = {
@@ -24,7 +26,8 @@ const COMPACT_PATHS: Record<string, string[]> = {
   MOTION_SENSOR: ['motions[0].motion', 'batteries[0].batteryLevel', 'lastTimeOnline'],
   CONTACT_SENSOR: ['closures[0].open', 'closures[0].tilt', 'batteries[0].batteryLevel', 'lastTimeOnline'],
   OCCUPANCY_SENSOR: ['presences[0].presence', 'presences[0].objects[*].id', 'presences[0].objects[*].x', 'presences[0].objects[*].y', 'lastTimeOnline'],
-  CLIMATE: ['power', 'mode', 'fan', 'setTemperature', 'roomTemperature', 'humidity', 'compressorFrequency', 'online', 'lastTimeOnline']
+  CLIMATE: ['power', 'mode', 'fan', 'setTemperature', 'roomTemperature', 'humidity', 'compressorFrequency', 'online', 'lastTimeOnline'],
+  FLOOD_SENSOR: ['floods[0].flood', 'batteries[0].batteryLevel', 'lastTimeOnline']
 }
 
 const DETAIL_PATHS: Record<string, string[]> = {
@@ -37,7 +40,8 @@ const DETAIL_PATHS: Record<string, string[]> = {
   MOTION_SENSOR: ['**'],
   CONTACT_SENSOR: ['**'],
   OCCUPANCY_SENSOR: ['**'],
-  CLIMATE: ['**']
+  CLIMATE: ['**'],
+  FLOOD_SENSOR: ['**']
 }
 
 export function pathsForApplianceType (type: ApplianceType, usage: 'compact' | 'detail'): string[] {
@@ -244,6 +248,8 @@ class OvermindUtils {
         return 'thermostat'
       case 'CLIMATE':
         return 'ac_unit'
+      case 'FLOOD_SENSOR':
+        return 'water_drop'
       case 'STATE_CHECKER':
         return 'check_circle_outline'
       default:
@@ -253,6 +259,13 @@ class OvermindUtils {
 
   public addOnOffStateTo (item, index) {
     if (item === undefined) {
+      return
+    }
+
+    // Before the staleness check: the sensor sleeps for hours, and water stays
+    // an alarm until it reports dry.
+    if (item.type === 'FLOOD_SENSOR' && isFlooded(item)) {
+      Vue.set(item, 'onOffState', 'on')
       return
     }
 
@@ -314,6 +327,10 @@ class OvermindUtils {
           return
         }
         Vue.set(item, 'onOffState', 'off')
+        return
+      case 'FLOOD_SENSOR':
+        // wet was handled above
+        Vue.set(item, 'onOffState', item.state && item.state.floods && item.state.floods[0] && item.state.floods[0].flood === false ? 'off' : 'error')
         return
       case 'OCCUPANCY_SENSOR':
         if (!item || !item.state || !item.state.presences || !item.state.presences[0] || item.state.presences[0].presence === undefined) {
@@ -413,6 +430,13 @@ class OvermindUtils {
       return '–'
     }
     return n.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  }
+
+  // Battery level in whole percent ("97"), or "–" while unknown.
+  public formatBatteryLevel (item) {
+    const batteries = item && item.state && item.state.batteries
+    const level = Number.parseFloat(batteries && batteries[0] ? batteries[0].batteryLevel : undefined)
+    return Number.isFinite(level) ? `${Math.round(level * 100)}` : '–'
   }
 
   public getTemperature (item) {

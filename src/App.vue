@@ -1,6 +1,11 @@
 <template>
   <div id="main">
-    <v-app :class="{ 'sse-disconnected': !sseConnected, 'kiosk-audio-bar-shown': showAudioBar }">
+    <v-app
+      :class="{ 'sse-disconnected': !sseConnected, 'kiosk-audio-bar-shown': showAudioBar }"
+      :style="{ '--kiosk-top-inset': $vuetify.application.bar + 'px' }"
+    >
+      <KioskFloodAlarm v-if="kioskMode"></KioskFloodAlarm>
+
       <v-navigation-drawer
         v-if="!kioskMode"
         v-cloak
@@ -95,6 +100,7 @@ import AppBarMenu from '@/components/AppBarMenu.vue'
 import Snackbar from '@/components/Snackbar.vue'
 import ModalLoading from '@/components/ModalLoading.vue'
 import KioskAudioBar from '@/components/audio/KioskAudioBar.vue'
+import KioskFloodAlarm from '@/components/KioskFloodAlarm.vue'
 import { SseClient } from '@/utils/sseClient'
 
 export default {
@@ -105,7 +111,8 @@ export default {
     AppBarMenu,
     ModalLoading,
     Snackbar,
-    KioskAudioBar
+    KioskAudioBar,
+    KioskFloodAlarm
   },
 
   data: () => ({

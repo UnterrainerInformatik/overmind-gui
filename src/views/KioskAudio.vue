@@ -103,7 +103,7 @@ export default {
    would otherwise sit on top of Music Assistant's player bar. */
 .kiosk-audio {
   position: fixed;
-  top: 0;
+  top: var(--kiosk-top-inset, 0px);
   left: 0;
   right: 0;
   bottom: 0;

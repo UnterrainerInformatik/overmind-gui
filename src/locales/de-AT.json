@@ -48,6 +48,7 @@
 			"CONTACT_SENSOR": "Kontakt-Sensor",
 			"DEBUGGER": "Debugger",
 			"DIMMER": "Dimmer",
+			"FLOOD_SENSOR": "Wassersensor",
 			"GROUP_PARALLEL": "Parallele Gruppe",
 			"LIGHTS": "Licht",
 			"MOTION_SENSOR": "Bewegungsmelder",
@@ -61,6 +62,15 @@
 			"undefined": "Nicht verfügbar"
 		},
 		"kiosk": {
+			"flood": {
+				"alarm": "Wasseralarm",
+				"wet": "nass",
+				"dry": "trocken",
+				"state": "Zustand:",
+				"lastReport": "Letzte Meldung:",
+				"battery": "Batterie:",
+				"temperature": "Temperatur:"
+			},
 			"climate": {
 				"offline": "Die Klimaanlage ist offline.",
 				"pending": "wird gesendet …",
@@ -239,7 +249,7 @@
 			"linkCameras": "Kameras",
 			"linkContact": "Fenster / Klima",
 			"linkLights": "Licht",
-			"linkMovement": "Bewegungsmelder",
+			"linkMovement": "Melder",
 			"linkPersonen": "Personen",
 			"linkPersonenArchiv": "Archiv",
 			"linkPersonenEvents": "Events",

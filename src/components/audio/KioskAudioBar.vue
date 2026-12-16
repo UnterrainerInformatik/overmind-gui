@@ -389,6 +389,14 @@ export default {
   },
 
   watch: {
+    // The bar outlives a page change (a tap on the water alarm works above an
+    // open dialog), and its dialogs must not cover the page that was opened.
+    '$route.path' () {
+      this.targetDialog = false
+      this.queueDialog = false
+      this.radioDialog = false
+      this.booksDialog = false
+    },
     selectionFellBack: {
       immediate: true,
       handler (fellBack) {

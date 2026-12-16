@@ -19,3 +19,32 @@
 .kiosk-audio-bar-shown {
   --kiosk-bottom-inset: var(--kiosk-audio-bar-height);
 }
+
+// The same at the top edge: `--kiosk-top-inset` is the height of the water
+// alarm bar while it is shown and 0 otherwise (set in App.vue). Page content
+// moves down by itself; everything fixed to the top edge adds this. Dialogs are
+// laid out over the whole viewport, so they get the space below the bar.
+.v-application .v-dialog__content,
+.v-application .v-dialog--fullscreen {
+  top: var(--kiosk-top-inset, 0px);
+  height: calc(100% - var(--kiosk-top-inset, 0px));
+}
+
+// Water alarm: the bar on every page and the wet sensor's card on the plan.
+@keyframes kiosk-water-pulse {
+  from { background-color: #d50000; }
+  to { background-color: #7f0000; }
+}
+
+.v-application .kiosk-water-pulse.v-system-bar,
+.v-application .kiosk-water-pulse.v-sheet {
+  background-color: #d50000;
+  animation: kiosk-water-pulse 0.8s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-application .kiosk-water-pulse.v-system-bar,
+  .v-application .kiosk-water-pulse.v-sheet {
+    animation: none;
+  }
+}

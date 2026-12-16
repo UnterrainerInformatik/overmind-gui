@@ -271,7 +271,7 @@ export default {
     // keeps the list readable if enough migrations run at once to eat the
     // whole budget - the page scrolls then, which beats an unreadable list.
     nodeListStyle () {
-      return { maxHeight: `max(120px, calc(100vh - var(--kiosk-bottom-inset, 0px) - ${204 + this.entries.length * 48}px))` }
+      return { maxHeight: `max(120px, calc(100vh - var(--kiosk-bottom-inset, 0px) - var(--kiosk-top-inset, 0px) - ${204 + this.entries.length * 48}px))` }
     },
     // The time a done node was migrated. It does not exist in today's
     // backend - it arrives with the companion change

@@ -47,7 +47,8 @@
               !isError(area) &&
               displayBattery(area) &&
               appFor(area.appId) &&
-              !isHT(area)
+              !isHT(area) &&
+              !isFlood(area)
             "
             :size="avatarBaseSize * scale"
             :level="
@@ -155,11 +156,34 @@
               </v-col>
             </v-row>
           </v-card>
+          <!-- water sensor card (no polygon of its own) -->
+          <v-card
+            v-if="!isError(area) && isFlood(area)"
+            :color="isOn(area) ? undefined : 'teal darken-2'"
+            v-on:click="areaClicked($event, area, true)"
+            :class="[
+              'noFocus plan-card flood-card',
+              { 'kiosk-water-pulse': isOn(area) }
+            ]"
+            :style="
+              (clickableIcons
+                ? 'cursor: pointer !important; '
+                : 'cursor: default !important; ') +
+              placementStyle(area)
+            "
+          >
+            <div class="mr-1">
+              <v-icon class="ma-0 pa-0" size="15" color="white">water_drop</v-icon>
+              <span class="small">{{ overmindUtils.formatBatteryLevel(appFor(area.appId)) }}&nbsp;%</span>
+            </div>
+            <div v-if="isOn(area)" class="small flood-card-wet">{{ $t('page.kiosk.flood.wet') }}</div>
+          </v-card>
           <v-avatar
             v-if="
               (!isError(area) || !appFor(area.appId)) &&
               !displayBattery(area) &&
-              !isClimate(area)
+              !isClimate(area) &&
+              !isFlood(area)
             "
             :size="avatarBaseSize * scale"
             :color="
@@ -449,6 +473,10 @@ export default {
     isClimate (area) {
       const app = this.appFor(area.appId)
       return !!app && app.type === 'CLIMATE'
+    },
+    isFlood (area) {
+      const app = this.appFor(area.appId)
+      return !!app && app.type === 'FLOOD_SENSOR'
     },
     getClimateRoomTemperatureOf (area) {
       const app = this.appFor(area.appId)
@@ -987,8 +1015,9 @@ export default {
 
     const seen = new Set()
     const perAppliance = []
-    // Climate units get their own transport without minValueDelta: the 1.0
-    // threshold of the plan transport would swallow 0.5 °C set-point steps.
+    // Climate units and water sensors get their own transport without
+    // minValueDelta: the 1.0 threshold of the plan transport would swallow
+    // 0.5 °C set-point steps and every change of the battery level (0 to 1).
     const climatePerAppliance = []
     const primaryChildToGroupIds = new Map()
     const anyChildToGroupIds = new Map()
@@ -1020,7 +1049,7 @@ export default {
       if (paths.length === 0) {
         continue
       }
-      if (app.type === 'CLIMATE') {
+      if (app.type === 'CLIMATE' || app.type === 'FLOOD_SENSOR') {
         climatePerAppliance.push({ applianceId: area.appId, paths })
         continue
       }
@@ -1196,6 +1225,16 @@ export default {
 
 .climate-card {
   min-width: 40px;
+}
+
+.flood-card {
+  white-space: nowrap;
+}
+
+.flood-card-wet {
+  text-align: center;
+  font-weight: bold;
+  text-transform: uppercase;
 }
 
 .climate-values {

@@ -327,7 +327,7 @@ $events-timeline-foot: 40px;
 
 .events-timeline {
   position: fixed;
-  top: 0;
+  top: var(--kiosk-top-inset, 0px);
   right: 0;
   width: $events-timeline-width;
   /* Not the full 100vh: App.vue parks .kiosk-migrations-btn in the bottom
@@ -338,7 +338,7 @@ $events-timeline-foot: 40px;
      either. The axis stops above the button instead of running under it; the
      timeline measures its own height, so the graduation follows. The audio
      bar, where shown, comes off the bottom as well (styles/_kiosk.scss). */
-  height: calc(100vh - #{$events-timeline-foot} - var(--kiosk-bottom-inset, 0px));
+  height: calc(100vh - #{$events-timeline-foot} - var(--kiosk-bottom-inset, 0px) - var(--kiosk-top-inset, 0px));
   z-index: 20;
   /* `fixed` is also what makes this the containing block every absolutely
      positioned part below - the rail, the scale, the marks - is measured

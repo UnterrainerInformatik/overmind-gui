@@ -247,6 +247,11 @@ export default {
           return item.state.motions[0].motion
             ? 'on'
             : 'off'
+        case 'FLOOD_SENSOR':
+          if (!item.state || !item.state.floods || !item.state.floods[0] || typeof item.state.floods[0].flood !== 'boolean') {
+            return 'error'
+          }
+          return item.state.floods[0].flood ? 'warning' : 'off'
         case 'CONTACT_SENSOR':
           return overmindUtils.getOpenColorFor(item)
         case 'PLUG':

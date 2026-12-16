@@ -11,7 +11,8 @@
         colorGrey="rgba(60, 60, 60, 0.6)"
         colorTransparent="rgba(0, 0, 0, 0)"
         :classFqnFilter="[
-          'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyMotionAppliance'
+          'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyMotionAppliance',
+          'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyFloodAppliance'
         ]"
       >
       </Floorplan>

@@ -98,6 +98,7 @@ import FloorplanHTDialog from '@/components/floorplan/dialogs/FloorplanHTDialog.
 import FloorplanContactDialog from '@/components/floorplan/dialogs/FloorplanContactDialog.vue'
 import FloorplanMotionDialog from '@/components/floorplan/dialogs/FloorplanMotionDialog.vue'
 import FloorplanClimateDialog from '@/components/floorplan/dialogs/FloorplanClimateDialog.vue'
+import FloorplanFloodDialog from '@/components/floorplan/dialogs/FloorplanFloodDialog.vue'
 
 export default {
   name: 'FloorplanDialogFactory',
@@ -237,6 +238,9 @@ export default {
           return true
         case 'info.unterrainer.server.overmindserver.vendors.faikout.appliances.FaikoutClimateAppliance':
           this.component = FloorplanClimateDialog
+          return true
+        case 'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyFloodAppliance':
+          this.component = FloorplanFloodDialog
           return true
       }
       this.component = null

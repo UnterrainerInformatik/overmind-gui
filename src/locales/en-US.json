@@ -48,6 +48,7 @@
 			"CONTACT_SENSOR": "Contact-Sensor",
 			"DEBUGGER": "Debugger",
 			"DIMMER": "Dimmer",
+			"FLOOD_SENSOR": "Water sensor",
 			"GROUP_PARALLEL": "Parallel Group",
 			"LIGHTS": "Lights",
 			"MOTION_SENSOR": "Motion-Sensor",
@@ -61,6 +62,15 @@
 			"undefined": "Undefined"
 		},
 		"kiosk": {
+			"flood": {
+				"alarm": "Water alarm",
+				"wet": "wet",
+				"dry": "dry",
+				"state": "State:",
+				"lastReport": "Last report:",
+				"battery": "Battery:",
+				"temperature": "Temperature:"
+			},
 			"climate": {
 				"offline": "The air conditioner is offline.",
 				"pending": "sending …",
@@ -239,7 +249,7 @@
 			"linkCameras": "Cameras",
 			"linkContact": "Windows / Air",
 			"linkLights": "Lights",
-			"linkMovement": "Motion Sensors",
+			"linkMovement": "Detectors",
 			"linkPersonen": "Persons",
 			"linkPersonenArchiv": "Archive",
 			"linkPersonenEvents": "Events",
