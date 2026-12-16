@@ -68,7 +68,7 @@
             v-if="(!isError(area) || !appFor(area.appId)) && isHT(area)"
             :color="getBatteryLevelColor(area.appId)"
             v-on:click="areaClicked($event, area, true)"
-            class="noFocus"
+            class="noFocus plan-card"
             :style="
               (clickableIcons
                 ? 'cursor: pointer !important; '
@@ -126,7 +126,7 @@
             v-if="!isError(area) && isClimate(area)"
             :color="overmindUtils.getClimateColor(appFor(area.appId))"
             v-on:click="areaClicked($event, area, true)"
-            class="noFocus climate-card"
+            class="noFocus plan-card climate-card"
             :style="
               (clickableIcons
                 ? 'cursor: pointer !important; '
@@ -1152,6 +1152,18 @@ export default {
 
 .small {
   font-size: 11px;
+}
+
+// Cards drawn on the plan (HT sensor, climate unit): tight rows, so the card
+// covers as little of the plan as possible.
+.plan-card {
+  line-height: 14px;
+  padding: 1px 0;
+}
+
+.plan-card .v-icon {
+  vertical-align: top;
+  height: 14px;
 }
 
 .climate-card {
