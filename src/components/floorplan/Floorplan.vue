@@ -147,8 +147,11 @@
               </v-col>
             </v-row>
             <v-row class="ma-0 pa-0">
-              <v-col class="ma-0 mx-1 pa-0">
-                <span class="small">{{ getClimateSetTemperatureOf(area) }}&nbsp;°C</span>
+              <v-col class="ma-0 mx-1 pa-0 climate-values">
+                <span class="small">{{ getClimateRoomTemperatureOf(area) }}</span
+                ><span v-if="showClimateSetTemperature(area)" class="climate-setpoint"
+                  >&nbsp;→&nbsp;{{ getClimateSetTemperatureOf(area) }}</span
+                ><span class="small">&nbsp;°C</span>
               </v-col>
             </v-row>
           </v-card>
@@ -446,6 +449,15 @@ export default {
     isClimate (area) {
       const app = this.appFor(area.appId)
       return !!app && app.type === 'CLIMATE'
+    },
+    getClimateRoomTemperatureOf (area) {
+      const app = this.appFor(area.appId)
+      return overmindUtils.formatClimateTemperature(app && app.state ? app.state.roomTemperature : undefined, this.$i18n.locale)
+    },
+    // The set point is a target, not a measurement: only shown while the unit
+    // is on, and never in place of a missing room temperature.
+    showClimateSetTemperature (area) {
+      return this.isOn(area) && this.getClimateSetTemperatureOf(area) !== '–'
     },
     getClimateSetTemperatureOf (area) {
       const app = this.appFor(area.appId)
@@ -1168,6 +1180,17 @@ export default {
 
 .climate-card {
   min-width: 40px;
+}
+
+.climate-values {
+  white-space: nowrap;
+}
+
+// Arrow and set point: smaller than the measured value they follow.
+.climate-setpoint {
+  font-size: 9px;
+  // keeps the smaller text from stretching the row (and the card) by 2px
+  line-height: 1;
 }
 
 .presence-point {
