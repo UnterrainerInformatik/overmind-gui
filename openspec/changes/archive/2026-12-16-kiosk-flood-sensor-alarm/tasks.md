@@ -28,5 +28,5 @@
 ## 5. Rollout
 
 - [x] 5.1 Ask Gerald before the push that triggers the deployment, then commit and push
-- [ ] 5.2 Once the backend is deployed too, check on the live system that the card of appliance 202 is at the right place
-- [ ] 5.3 With Gerald: put the real sensor in water, see the alarm on the panel, dry it and see the alarm end. Tell the backend session the result, because it switches off the emails only after this test
+- [x] 5.2 Once the backend is deployed too, check on the live system that the card of appliance 202 is at the right place
+- [x] 5.3 With Gerald: put the real sensor in water, see the alarm on the panel, dry it and see the alarm end. Tell the backend session the result, because it switches off the emails only after this test
