@@ -60,9 +60,7 @@
               (clickableIcons
                 ? 'cursor: pointer !important; '
                 : 'cursor: default !important; ') +
-              `position: absolute; top: ${area.iconPos[1] * scale}px; left: ${
-                area.iconPos[0] * scale
-              }px`
+              placementStyle(area)
             "
           ></BatteryIndicator>
           <!-- Shelly HT additional info-field -->
@@ -75,9 +73,7 @@
               (clickableIcons
                 ? 'cursor: pointer !important; '
                 : 'cursor: default !important; ') +
-              `position: absolute; top: ${area.iconPos[1] * scale}px; left: ${
-                area.iconPos[0] * scale
-              }px`
+              placementStyle(area)
             "
           >
             <v-row
@@ -135,9 +131,7 @@
               (clickableIcons
                 ? 'cursor: pointer !important; '
                 : 'cursor: default !important; ') +
-              `position: absolute; top: ${area.iconPos[1] * scale}px; left: ${
-                area.iconPos[0] * scale
-              }px`
+              placementStyle(area)
             "
           >
             <v-row class="ma-0 pa-0 flex-nowrap">
@@ -187,9 +181,7 @@
                   displayEnhancedDialog))
                 ? 'cursor: pointer !important; '
                 : 'cursor: default !important; ') +
-              `position: absolute; top: ${area.iconPos[1] * scale}px; left: ${
-                area.iconPos[0] * scale
-              }px`
+              placementStyle(area)
             "
           >
             <v-icon
@@ -212,9 +204,7 @@
               (clickableIcons
                 ? 'cursor: pointer !important; '
                 : 'cursor: default !important; ') +
-              `position: absolute; top: ${area.iconPos[1] * scale}px; left: ${
-                area.iconPos[0] * scale
-              }px`
+              placementStyle(area)
             "
           >
             <v-icon size="20" color="white">bolt</v-icon>
@@ -287,6 +277,7 @@ import { DoubleBufferedObservableMap } from '@/utils/doubleBufferedObservableMap
 import { singleton as appliancesService } from '@/utils/webservices/appliancesService'
 import { singleton as overmindUtils, pathsForApplianceType, setPathValue } from '@/utils/overmindUtils'
 import { SseClient } from '@/utils/sseClient'
+import { parsePlanPosition, anchorTransform } from '@/utils/planPosition'
 import { orientationFor } from '@/lib/presence/sensorOrientation'
 import { specForApp } from '@/lib/presence/sensorSpecs'
 import { pxPerMeter, setPxPerMeter } from '@/lib/presence/floorCalibration'
@@ -785,14 +776,16 @@ export default {
       const filtered = this.appliances.filter((a) => a.enabled && ((this.applianceTypeFilter !== undefined && this.applianceTypeFilter.find((e) => e === a.usageType || e === a.type)) || (this.classFqnFilter !== undefined && this.classFqnFilter.find((e) => e === a.classFqn))))
       if (filtered) {
         filtered.forEach(app => {
-          const iconPos = this.parseNumberArray(app.iconPos)
-          const icon1Pos = this.parseNumberArray(app.iconPos1)
+          // A position may carry an anchor as its third part ("x,y,TR")
+          const { pos: iconPos, anchor: iconAnchor } = parsePlanPosition(app.iconPos)
+          const { pos: icon1Pos, anchor: icon1Anchor } = parsePlanPosition(app.iconPos1)
           if (app.type === 'RELAY_DUAL') {
             newAreas.push({
               title: app.config.relay1Name,
               appId: app.id,
               index: 0,
               iconPos: iconPos,
+              iconAnchor: iconAnchor,
               coords: this.parseNumberArray(app.imgMapCoords)
             })
             newAreas.push({
@@ -800,6 +793,7 @@ export default {
               appId: app.id,
               index: 1,
               iconPos: icon1Pos,
+              iconAnchor: icon1Anchor,
               coords: this.parseNumberArray(app.imgMapCoords1)
             })
           } else {
@@ -807,6 +801,7 @@ export default {
               title: app.name,
               appId: app.id,
               iconPos: iconPos,
+              iconAnchor: iconAnchor,
               coords: this.parseNumberArray(app.imgMapCoords)
             })
             // A second area of the same light, e.g. a staircase drawn on both
@@ -830,6 +825,16 @@ export default {
       this.redraw(true)
       this.loading = false
       this.loaded = true
+    },
+    /**
+     * Where an area's element is drawn: the scaled plan point, moved back by
+     * the element's own size so that the area's anchor point lies on it.
+     * Without an anchor (TL) the top-left corner sits on the point.
+     */
+    placementStyle (area) {
+      const transform = anchorTransform(area.iconAnchor)
+      return `position: absolute; top: ${area.iconPos[1] * this.scale}px; left: ${area.iconPos[0] * this.scale}px` +
+        (transform ? `; transform: ${transform}` : '')
     },
     parseNumberArray (a) {
       if (!a) {
