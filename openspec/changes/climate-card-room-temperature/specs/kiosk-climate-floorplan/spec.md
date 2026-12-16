@@ -2,7 +2,7 @@
 
 ### Requirement: Climate card content
 
-The card SHALL show an air-conditioner icon, whether the unit is on or off, and the room temperature measured by the unit with one decimal (e.g. "23,0 °C") as its main value. While the unit is on, the card SHALL also show the set temperature with one decimal, in smaller type and after an arrow that points from the room temperature to the set temperature (e.g. "23,0 → 25,0 °C"). While the unit is off, the card SHALL NOT show the set temperature. While on, the card SHALL show the mode by icon and colour: heat warm, cool cold, auto/dry/fan neutral. While off, the card SHALL be shown in a muted colour. The card SHALL NOT show the outside temperature.
+The card SHALL show an air-conditioner icon, whether the unit is on or off, and the room temperature measured by the unit with one decimal (e.g. "23,0 °C") as its main value. While the unit is on, the card SHALL also show the set temperature with one decimal, in smaller type and after an arrow that points from the room temperature to the set temperature (e.g. "23,0 → 25,0 °C"). While the unit is off, the card SHALL NOT show the set temperature. While the unit is on in mode "heat" and the room temperature is at or above the set temperature, or on in mode "cool" and the room temperature is at or below the set temperature, the card SHALL NOT show the set temperature or the arrow either; mode icon and colour stay. While on, the card SHALL show the mode by icon and colour: heat warm, cool cold, auto/dry/fan neutral. While off, the card SHALL be shown in a muted colour. The card SHALL NOT show the outside temperature.
 
 #### Scenario: Unit on in cooling mode
 - **WHEN** the state shows `power` true, `mode` "cool", `roomTemperature` 24.5 and `setTemperature` 22.0
@@ -12,6 +12,20 @@ The card SHALL show an air-conditioner icon, whether the unit is on or off, and 
 - **WHEN** the state shows `power` false, `roomTemperature` 23.0 and `setTemperature` 25.0
 - **THEN** the card SHALL show the off style and "23,0 °C"
 - **AND** SHALL show neither "25,0" nor an arrow
+
+#### Scenario: Heating with the room already warmer than the set point
+- **WHEN** the state shows `power` true, `mode` "heat", `roomTemperature` 23.0 and `setTemperature` 22.0
+- **THEN** the card SHALL show the heat style and "23,0 °C"
+- **AND** SHALL show neither "22,0" nor an arrow
+
+#### Scenario: Cooling with the room already colder than the set point
+- **WHEN** the state shows `power` true, `mode` "cool", `roomTemperature` 23.0 and `setTemperature` 24.5
+- **THEN** the card SHALL show the cool style and "23,0 °C"
+- **AND** SHALL show neither "24,5" nor an arrow
+
+#### Scenario: Room temperature equal to the set point
+- **WHEN** the unit is on in mode "heat" or "cool" and `roomTemperature` equals `setTemperature`
+- **THEN** the card SHALL show the room temperature only, with neither the set temperature nor an arrow
 
 #### Scenario: Value not yet known
 - **WHEN** `roomTemperature` is missing from the state

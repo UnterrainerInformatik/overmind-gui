@@ -14,4 +14,10 @@
 ## 3. Rollout
 
 - [x] 3.1 Ask the user before the deploy-triggering push, then commit and push
-- [ ] 3.2 Compare the live card of Klima Stefan with its `roomTemperature` in the backend
+- [x] 3.2 Compare the live card of Klima Stefan with its `roomTemperature` in the backend
+
+## 4. No set point once it is passed
+
+- [x] 4.1 `Floorplan.vue`: hide arrow and set point in `heat` with room at or above set point and in `cool` with room at or below it (design D6)
+- [x] 4.2 Lint, unit tests, build; headless browser check of both cases, the equal case and the live change across the set point
+- [x] 4.3 Ask the user before the deploy-triggering push, then commit and push

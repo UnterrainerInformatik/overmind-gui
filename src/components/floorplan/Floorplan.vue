@@ -455,9 +455,25 @@ export default {
       return overmindUtils.formatClimateTemperature(app && app.state ? app.state.roomTemperature : undefined, this.$i18n.locale)
     },
     // The set point is a target, not a measurement: only shown while the unit
-    // is on, and never in place of a missing room temperature.
+    // is on and still working towards it. Heating with the room already at or
+    // above the set point (or cooling with it at or below) reads like a unit that is off.
     showClimateSetTemperature (area) {
-      return this.isOn(area) && this.getClimateSetTemperatureOf(area) !== '–'
+      if (!this.isOn(area) || this.getClimateSetTemperatureOf(area) === '–') {
+        return false
+      }
+      const state = this.appFor(area.appId).state
+      const room = Number.parseFloat(state.roomTemperature)
+      const set = Number.parseFloat(state.setTemperature)
+      if (!Number.isFinite(room)) {
+        return true
+      }
+      if (state.mode === 'heat' && room >= set) {
+        return false
+      }
+      if (state.mode === 'cool' && room <= set) {
+        return false
+      }
+      return true
     },
     getClimateSetTemperatureOf (area) {
       const app = this.appFor(area.appId)
