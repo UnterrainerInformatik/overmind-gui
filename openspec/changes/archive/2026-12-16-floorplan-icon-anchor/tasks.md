@@ -19,5 +19,5 @@
 ## 4. Data and rollout
 
 - [x] 4.1 Deploy after the user's go (git push to master)
-- [ ] 4.2 With the user's go: write `iconPos` of Klima Stefan (216) and of HT Stefan (124, 169) on the production server, and read the rows back after a few minutes
-- [ ] 4.3 Check the "Fenster / Klima" plan at 1024 × 600 against the live data
+- [x] 4.2 With the user's go: write `iconPos` of Klima Stefan (216) and of HT Stefan (124, 169) on the production server, and read the rows back after a few minutes
+- [x] 4.3 Check the "Fenster / Klima" plan at 1024 × 600 against the live data

@@ -35,7 +35,7 @@
   - the dialog opens and shows the live values
   - the −/+ debounce produces one intercepted `/execute` body with the right payload
   - the limits are respected
-- [ ] 4.3 With the user: pick and write the `iconPos` for KlimaStefan in the production DB, then do one live round-trip (on/off and set point)
+- [x] 4.3 With the user: pick and write the `iconPos` for KlimaStefan in the production DB, then do one live round-trip (on/off and set point)
 
 ## 5. Rollout
 
