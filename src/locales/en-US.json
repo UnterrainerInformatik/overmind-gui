@@ -93,6 +93,8 @@
 					"4": "4",
 					"5": "5"
 				},
+				"swingV": "Swing vertically",
+				"swingH": "Swing horizontally",
 				"roomTemperature": "Room temperature:",
 				"humidity": "Humidity:",
 				"compressorRunning": "Compressor running",

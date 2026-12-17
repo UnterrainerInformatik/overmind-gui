@@ -93,6 +93,8 @@
 					"4": "4",
 					"5": "5"
 				},
+				"swingV": "Schwenken vertikal",
+				"swingH": "Schwenken horizontal",
 				"roomTemperature": "Raumtemperatur:",
 				"humidity": "Luftfeuchte:",
 				"compressorRunning": "Kompressor läuft",

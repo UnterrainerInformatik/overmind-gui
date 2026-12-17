@@ -107,7 +107,15 @@ export class AppliancesService extends BaseService {
     return this.climateCommand(id, 'fan', fan)
   }
 
-  private async climateCommand (id: number | string, name: string, value: number | string) {
+  public async climateSwingV (id: number | string, on: boolean) {
+    return this.climateCommand(id, 'swingV', on)
+  }
+
+  public async climateSwingH (id: number | string, on: boolean) {
+    return this.climateCommand(id, 'swingH', on)
+  }
+
+  private async climateCommand (id: number | string, name: string, value: number | string | boolean) {
     return this.axiosUtils.post(this.server, 'execute', () => {
       return {
         applianceId: id,

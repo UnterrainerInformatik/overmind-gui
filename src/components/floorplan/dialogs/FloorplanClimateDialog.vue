@@ -84,6 +84,24 @@
       </v-btn>
     </div>
 
+    <div :key="'swing-' + swingRenderKey" class="d-flex climate-swings mb-3">
+      <v-switch
+        v-for="d in swingDirections"
+        :key="'swing-' + d"
+        dense
+        hide-details
+        inset
+        color="teal darken-1"
+        class="ma-0 pa-0 climate-swing"
+        :class="'climate-swing-' + d"
+        :label="$t('page.kiosk.climate.' + d)"
+        :input-value="shownSwing(d)"
+        :loading="pendingSwing(d) !== null ? 'teal' : false"
+        :disabled="offline"
+        @change="pickSwing(d, $event)"
+      ></v-switch>
+    </div>
+
     <v-row class="ma-0 pa-0">
       <v-col class="ma-0 mr-1 pa-0">
         <v-text-field
@@ -161,6 +179,13 @@ export default {
     modeConfirmTimer: null,
     pendingFan: null,
     fanConfirmTimer: null,
+    swingDirections: ['swingV', 'swingH'],
+    pendingSwingV: null,
+    swingVConfirmTimer: null,
+    pendingSwingH: null,
+    swingHConfirmTimer: null,
+    // Bumped to redraw the switches when a click fell back before a render showed the requested value.
+    swingRenderKey: 0,
     hint: null,
     hintTimer: null
   }),
@@ -204,6 +229,18 @@ export default {
       if (this.pendingFan !== null && String(v) === this.pendingFan) {
         this.pendingFan = null
         this.clearTimer('fanConfirmTimer')
+      }
+    },
+    'app.state.swingV' (v) {
+      if (this.pendingSwingV !== null && String(v) === this.pendingSwingV) {
+        this.pendingSwingV = null
+        this.clearTimer('swingVConfirmTimer')
+      }
+    },
+    'app.state.swingH' (v) {
+      if (this.pendingSwingH !== null && String(v) === this.pendingSwingH) {
+        this.pendingSwingH = null
+        this.clearTimer('swingHConfirmTimer')
       }
     }
   },
@@ -288,6 +325,35 @@ export default {
     async pickFan (fan) {
       await this.pickChoice(fan, 'pendingFan', 'fanConfirmTimer', this.app.state.fan, (v) => appliancesService.climateFan(this.app.id, v))
     },
+    pendingSwing (direction) {
+      return direction === 'swingV' ? this.pendingSwingV : this.pendingSwingH
+    },
+    shownSwing (direction) {
+      const pending = this.pendingSwing(direction)
+      if (pending !== null) {
+        return pending === 'true'
+      }
+      // Not reported yet counts as off.
+      return !!this.app.state && this.app.state[direction] === true
+    },
+    async pickSwingV (on) {
+      await this.pickChoice(String(on), 'pendingSwingV', 'swingVConfirmTimer', this.app.state.swingV, (v) => appliancesService.climateSwingV(this.app.id, v === 'true'))
+    },
+    async pickSwingH (on) {
+      await this.pickChoice(String(on), 'pendingSwingH', 'swingHConfirmTimer', this.app.state.swingH, (v) => appliancesService.climateSwingH(this.app.id, v === 'true'))
+    },
+    async pickSwing (direction, on) {
+      const wanted = !!on
+      if (direction === 'swingV') {
+        await this.pickSwingV(wanted)
+      } else {
+        await this.pickSwingH(wanted)
+      }
+      if (this.shownSwing(direction) !== wanted) {
+        // The switch flipped itself on click; make it show the reported value again.
+        this.swingRenderKey++
+      }
+    },
     async pickChoice (value, pendingField, timerField, reported, send) {
       if (reported !== undefined && reported !== null && String(reported) === value && this[pendingField] === null) {
         return
@@ -346,7 +412,7 @@ export default {
   },
 
   beforeDestroy () {
-    for (const t of ['sendTimer', 'temperatureConfirmTimer', 'modeConfirmTimer', 'fanConfirmTimer', 'hintTimer']) {
+    for (const t of ['sendTimer', 'temperatureConfirmTimer', 'modeConfirmTimer', 'fanConfirmTimer', 'swingVConfirmTimer', 'swingHConfirmTimer', 'hintTimer']) {
       this.clearTimer(t)
     }
     if (this.unwatchSub) {
@@ -376,9 +442,21 @@ export default {
   font-style: italic;
 }
 
+.climate-swings {
+  gap: 4px 16px;
+}
+
+.climate-swing {
+  flex: 1 1 0;
+}
+
 @media (max-width: 420px) {
   .climate-choice-label {
     display: none;
+  }
+
+  .climate-swings {
+    flex-direction: column;
   }
 }
 </style>
