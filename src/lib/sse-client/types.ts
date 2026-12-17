@@ -86,4 +86,14 @@ export interface SseClientConfig {
   reactivity?: ReactivityAdapter;
   debug?: boolean;
   reconnectDelayMs?: number;
+  /**
+   * Decides whether a failed `POST` to the register URL is temporary (no
+   * answer, cancelled, server restarting) and worth trying again on the same
+   * connection. Absent: no failure is temporary and nothing is retried.
+   */
+  isRetryableRegisterError?: (err: unknown) => boolean;
+  /** Pause before the first retry of a registration; doubles per attempt. Default 1000. */
+  registerRetryBaseDelayMs?: number;
+  /** Upper bound of the pause between two registration attempts. Default 30000. */
+  registerRetryMaxDelayMs?: number;
 }

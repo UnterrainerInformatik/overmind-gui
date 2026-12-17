@@ -28,6 +28,20 @@ const httpPost: HttpPost = async (url, body, headers) => {
   return { data: response.data }
 }
 
+// Temporary, so worth another register attempt on the same connection: a call
+// the client restart cancelled, a call without any answer (network error,
+// time limit; axiosUtils then leaves the axios error in `status`), and the
+// answers nginx/the backend give while restarting. Everything else (4xx, 500)
+// is final.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function isRetryableRegisterError (err: any): boolean {
+  return !!err && (
+    err.cancelled === true ||
+    typeof err.status !== 'number' ||
+    [502, 503, 504].includes(err.status)
+  )
+}
+
 const singletonInstance = new CoreSseClient({
   buildSseUrl: () => buildUrl('sseAppliances'),
   buildRegisterUrl: () => buildUrl('sseTransportsRegister'),
@@ -37,7 +51,8 @@ const singletonInstance = new CoreSseClient({
     return token ? { Authorization: 'Bearer ' + token } : {}
   },
   httpPost,
-  reactivity: createVue2Adapter(Vue)
+  reactivity: createVue2Adapter(Vue),
+  isRetryableRegisterError
 })
 
 export const SseClient = {

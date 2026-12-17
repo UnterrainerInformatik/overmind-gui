@@ -101,11 +101,25 @@ const config: SseClientConfig = {
 
   // Optional
   debug: false,
-  reconnectDelayMs: 3000
+  reconnectDelayMs: 3000,
+
+  // Optional — retry a registration that failed for a temporary reason
+  // (see "Registration retries" below). Absent: nothing is retried.
+  isRetryableRegisterError: (err) => !err.response || [502, 503, 504].includes(err.response.status),
+  registerRetryBaseDelayMs: 1000,   // pause before the first retry, doubles per attempt
+  registerRetryMaxDelayMs: 30000    // upper bound of that pause
 }
 
 const sse = new SseClient(config)
 ```
+
+### Registration retries
+
+When `POST /register` fails and `isRetryableRegisterError(err)` answers `true`, the library tries the registration again on the same connection after `registerRetryBaseDelayMs`, doubling the pause after every failed attempt up to `registerRetryMaxDelayMs`. Meanwhile the `registerTransport()` Promise stays pending and a subscription's `sub.error` stays `null`; callers see no error for a failure that heals itself. A failure the hook calls final rejects the Promise (or sets `sub.error`) right away, as without the hook.
+
+The retries stop when the handle is unregistered or its subscription closed, and when the connection drops or a new `connected` event arrives (which re-registers every handle anyway). An answer to an attempt superseded this way is ignored, so a retry never leaves a handle with two transports; if that answer still names a transport on the live connection (the handle was unregistered while the call was in flight), the library deregisters it.
+
+The library does not know your HTTP client, so it never decides on its own what is temporary: without the hook it behaves as before and nothing is retried.
 
 ## Reactivity adapters
 
@@ -282,6 +296,9 @@ class SseClientConfig <<interface>> {
   +reactivity?
   +debug?
   +reconnectDelayMs?
+  +isRetryableRegisterError?(err)
+  +registerRetryBaseDelayMs?
+  +registerRetryMaxDelayMs?
 }
 
 class ReactivityAdapter <<interface>> {
@@ -460,8 +477,9 @@ const agg = sse.subscribe({
 
 ```ts
 const sub = sse.subscribe(spec)
-sub.close()  // safe even before the server registration completes;
-             // library will deregister the transportId once it lands.
+sub.close()  // safe even before the server registration completes (or while
+             // it is being retried): the retries stop, and the library
+             // deregisters the transportId if one still lands.
 ```
 
 ### Named server events

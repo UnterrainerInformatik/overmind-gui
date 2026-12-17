@@ -20,6 +20,11 @@ interface HandleRecord {
   transportId: string | null;
   initialResolve: ((h: Handle) => void) | null;
   initialReject: ((err: Error) => void) | null;
+  // Bumped by every register attempt and by cancelRetry(); an answer whose
+  // attempt is no longer the latest one is dropped.
+  registerGeneration: number;
+  retryTimer: ReturnType<typeof setTimeout> | null;
+  retryAttempt: number;
 }
 
 interface SubscriptionRecord {
@@ -79,7 +84,7 @@ function nextHandleId (): string {
 }
 
 export class SseClient {
-  private readonly config: Required<Pick<SseClientConfig, 'reactivity' | 'reconnectDelayMs' | 'debug'>> & SseClientConfig
+  private readonly config: Required<Pick<SseClientConfig, 'reactivity' | 'reconnectDelayMs' | 'debug' | 'registerRetryBaseDelayMs' | 'registerRetryMaxDelayMs'>> & SseClientConfig
 
   private connectionId: string | null = null
   private eventSource: EventSource | null = null
@@ -99,7 +104,9 @@ export class SseClient {
       ...config,
       reactivity: config.reactivity ?? plainAdapter,
       reconnectDelayMs: config.reconnectDelayMs ?? 3000,
-      debug: config.debug ?? false
+      debug: config.debug ?? false,
+      registerRetryBaseDelayMs: config.registerRetryBaseDelayMs ?? 1000,
+      registerRetryMaxDelayMs: config.registerRetryMaxDelayMs ?? 30000
     }
   }
 
@@ -192,6 +199,7 @@ export class SseClient {
       }
       this._connected = false
       this.connectionId = null
+      this.cancelAllRetries()
       this.markSubscriptionsDisconnected()
       if (this.eventSource && this.eventSource.readyState === EventSource.CLOSED) {
         this.scheduleReconnect()
@@ -214,6 +222,9 @@ export class SseClient {
   }
 
   private destroyConnection (): void {
+    // Without the connection there is nothing to retry on; the next
+    // `connected` event registers every handle anyway.
+    this.cancelAllRetries()
     if (this.eventSource) {
       this.eventSource.close()
       this.eventSource = null
@@ -327,6 +338,7 @@ export class SseClient {
 
     this.byTransportId.clear()
     this.handles.forEach(record => {
+      this.cancelRetry(record)
       record.transportId = null
       this.registerOnServer(record)
     })
@@ -388,12 +400,57 @@ export class SseClient {
     this.dispatchToRecord(record, payload)
   }
 
+  /**
+   * Stops a waiting retry and makes an attempt still in flight stale, so its
+   * answer is dropped.
+   */
+  private cancelRetry (record: HandleRecord): void {
+    if (record.retryTimer !== null) {
+      clearTimeout(record.retryTimer)
+      record.retryTimer = null
+    }
+    record.retryAttempt = 0
+    record.registerGeneration++
+  }
+
+  private cancelAllRetries (): void {
+    this.handles.forEach(record => this.cancelRetry(record))
+  }
+
+  private isCurrentAttempt (record: HandleRecord, gen: number, connectionId: string): boolean {
+    return gen === record.registerGeneration &&
+      this.handles.get(record.handle.id) === record &&
+      this.connectionId === connectionId
+  }
+
+  private scheduleRegisterRetry (record: HandleRecord, connectionId: string): void {
+    const delay = Math.min(
+      this.config.registerRetryBaseDelayMs * Math.pow(2, record.retryAttempt),
+      this.config.registerRetryMaxDelayMs
+    )
+    record.retryAttempt++
+    record.retryTimer = setTimeout(() => {
+      record.retryTimer = null
+      if (this.handles.get(record.handle.id) !== record || this.connectionId !== connectionId) {
+        return
+      }
+      this.registerOnServer(record)
+    }, delay)
+    if (this.config.debug) {
+      // eslint-disable-next-line no-console
+      console.debug('[SSE] register retry scheduled', { handleId: record.handle.id, attempt: record.retryAttempt, delay })
+    }
+  }
+
   private async registerOnServer (record: HandleRecord): Promise<void> {
     if (!this.connectionId) {
       return
     }
+    const connectionId = this.connectionId
+    record.registerGeneration++
+    const gen = record.registerGeneration
     const body: Record<string, unknown> = {
-      connectionId: this.connectionId,
+      connectionId,
       minInterval: record.spec.minInterval,
       selection: record.spec.selection
     }
@@ -403,40 +460,67 @@ export class SseClient {
     if (record.spec.minValueDelta !== undefined) {
       body.minValueDelta = record.spec.minValueDelta
     }
+    let response: { data: unknown }
     try {
-      const response = await this.config.httpPost(
+      response = await this.config.httpPost(
         this.config.buildRegisterUrl(),
         body,
         this.authHeader()
       )
-      const responseData = response.data as { transportId: string }
-      const transportId: string = responseData.transportId
-      record.transportId = transportId
-      this.byTransportId.set(transportId, record)
-      if (this.config.debug) {
-        // eslint-disable-next-line no-console
-        console.debug('[SSE] registered on server', { handleId: record.handle.id, transportId, selection: record.spec.selection })
-      }
-      const pending = this.pendingInitialUpdates.get(transportId)
-      if (pending !== undefined) {
-        this.pendingInitialUpdates.delete(transportId)
-        if (this.config.debug) {
-          // eslint-disable-next-line no-console
-          console.debug('[SSE] replaying buffered initial update', { handleId: record.handle.id, transportId })
-        }
-        const payload = this.buildPayloadFromData(pending as Record<string, unknown>)
-        if (payload) {
-          this.dispatchToRecord(record, payload)
-        }
-      }
     } catch (err) {
+      if (!this.isCurrentAttempt(record, gen, connectionId)) {
+        return
+      }
+      const retryable = !!this.config.isRetryableRegisterError && this.config.isRetryableRegisterError(err)
       // eslint-disable-next-line no-console
-      console.warn('SseClient: registerTransport failed', err)
+      console.warn('SseClient: registerTransport failed' + (retryable ? ', retrying' : ''), err)
+      if (retryable) {
+        this.scheduleRegisterRetry(record, connectionId)
+        return
+      }
+      record.retryAttempt = 0
       if (record.initialReject) {
         const reject = record.initialReject
         record.initialResolve = null
         record.initialReject = null
         reject(err instanceof Error ? err : new Error(String(err)))
+      }
+      return
+    }
+    if (!this.isCurrentAttempt(record, gen, connectionId)) {
+      const staleId = (response.data as { transportId?: string } | null)?.transportId
+      if (this.config.debug) {
+        // eslint-disable-next-line no-console
+        console.debug('[SSE] dropping answer of a superseded register attempt', { handleId: record.handle.id, transportId: staleId })
+      }
+      // Still the live connection (e.g. the handle was unregistered while the
+      // call was in flight): nobody uses that transport, so release it. A
+      // transport of an older connection ends with that connection.
+      if (staleId && this.connectionId === connectionId) {
+        this.pendingInitialUpdates.delete(staleId)
+        this.postDeregister(connectionId, staleId)
+      }
+      return
+    }
+    record.retryAttempt = 0
+    const responseData = response.data as { transportId: string }
+    const transportId: string = responseData.transportId
+    record.transportId = transportId
+    this.byTransportId.set(transportId, record)
+    if (this.config.debug) {
+      // eslint-disable-next-line no-console
+      console.debug('[SSE] registered on server', { handleId: record.handle.id, transportId, selection: record.spec.selection })
+    }
+    const pending = this.pendingInitialUpdates.get(transportId)
+    if (pending !== undefined) {
+      this.pendingInitialUpdates.delete(transportId)
+      if (this.config.debug) {
+        // eslint-disable-next-line no-console
+        console.debug('[SSE] replaying buffered initial update', { handleId: record.handle.id, transportId })
+      }
+      const payload = this.buildPayloadFromData(pending as Record<string, unknown>)
+      if (payload) {
+        this.dispatchToRecord(record, payload)
       }
     }
   }
@@ -445,11 +529,14 @@ export class SseClient {
     if (!this.connectionId || !record.transportId) {
       return
     }
-    const transportId = record.transportId
+    await this.postDeregister(this.connectionId, record.transportId)
+  }
+
+  private async postDeregister (connectionId: string, transportId: string): Promise<void> {
     try {
       await this.config.httpPost(
         this.config.buildDeregisterUrl(),
-        { connectionId: this.connectionId, transportId },
+        { connectionId, transportId },
         this.authHeader()
       )
     } catch (err) {
@@ -459,6 +546,12 @@ export class SseClient {
   }
 
   public async registerTransport (spec: TransportSpec, callback: TransportCallback): Promise<Handle> {
+    return this.registerTransportInternal(spec, callback).promise
+  }
+
+  // Hands out the handle right away, before the Promise settles, so that
+  // subscribe() can unregister it while the registration is still retrying.
+  private registerTransportInternal (spec: TransportSpec, callback: TransportCallback): { handle: Handle; promise: Promise<Handle> } {
     const handle: Handle = { id: nextHandleId() }
     const record: HandleRecord = {
       handle,
@@ -466,18 +559,22 @@ export class SseClient {
       callback,
       transportId: null,
       initialResolve: null,
-      initialReject: null
+      initialReject: null,
+      registerGeneration: 0,
+      retryTimer: null,
+      retryAttempt: 0
     }
     this.handles.set(handle.id, record)
     this.ensureConnection()
 
-    return new Promise<Handle>((resolve, reject) => {
+    const promise = new Promise<Handle>((resolve, reject) => {
       record.initialResolve = resolve
       record.initialReject = reject
       if (this.connectionId) {
         this.registerOnServer(record)
       }
     })
+    return { handle, promise }
   }
 
   public unregisterTransport (handle: Handle | null | undefined): void {
@@ -488,6 +585,7 @@ export class SseClient {
     if (!record) {
       return
     }
+    this.cancelRetry(record)
     this.handles.delete(handle.id)
     if (record.transportId) {
       this.byTransportId.delete(record.transportId)
@@ -615,13 +713,16 @@ export class SseClient {
       }
       this.dispatchToSubscription(record, payload)
     }
-    this.registerTransport(spec, cb)
-      .then(handle => {
+    const { handle, promise } = this.registerTransportInternal(spec, cb)
+    // Known before the registration settles: close() unregisters it even while
+    // the registration is still being retried.
+    record.handle = handle
+    promise
+      .then(() => {
         if (record.closed || gen !== record.generation) {
           this.unregisterTransport(handle)
           return
         }
-        record.handle = handle
         const handleRecord = this.handles.get(handle.id)
         record.transportId = handleRecord ? handleRecord.transportId : null
       })
