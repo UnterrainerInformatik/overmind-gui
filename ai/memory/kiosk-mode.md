@@ -65,6 +65,38 @@ the primary kiosk dashboards, `KioskMigrations.vue` does **not** call
 `kioskMode(true)` on mount — it's only reachable *from* kiosk mode,
 so the state is already sticky.
 
+### Info bar at the top (`KioskInfoBar.vue`)
+
+In kiosk mode `App.vue` always renders `KioskInfoBar.vue`, a 32 px
+`v-system-bar app` (z-index 2000, above dialogs). It shows **one
+message** from the registry in `src/utils/kioskInfoBar.ts`, or, when
+there is none, the weekday, date and `HH:mm` (`Intl.DateTimeFormat`,
+`de` → `de-AT`, `en` → `en-US`), refreshed on the full minute. Because
+the bar is always there, `--kiosk-top-inset` (set in `App.vue` from
+`$vuetify.application.bar`) is a constant 32 px in kiosk mode, and 0
+outside it. Everything fixed to the top edge or sized from the viewport
+height takes it off: dialogs (`_kiosk.scss`), `KioskAudio.vue`,
+`EventsTimeline.vue`, `KioskMigrations.vue`, `EventMediaDialog.vue`,
+and `KioskPersonen.vue` (live video, via `$vuetify.application.bar`).
+
+Message model: `{ severity: info|success|warning|error, pulse, icon,
+text, route?, priority }`. Severity sets the colour (classes
+`kiosk-info-bar--<severity>`, plus `--idle`; colours and pulse keyframes
+in `_kiosk.scss`). Pulsing is off under `prefers-reduced-motion`. A tap
+opens `route` unless that page is already open. The bar picks the
+highest `priority`, then the more severe message, then the one set last
+(`selectMessage`, unit-tested in `tests/unit/kioskInfoBar.test.js`).
+
+Producer pattern (a new message source is one file): own one id, call
+`setMessage(id, message)` whenever the content changes,
+`clearMessage(id)` when there is nothing to show **and** in
+`beforeDestroy`. Use `PRIORITY_NORMAL` for hints, `PRIORITY_HIGH` for
+things that must be noticed, never `PRIORITY_ALARM`.
+`KioskFloodAlarm.vue` is the only producer today: a renderless component
+mounted next to the bar, with its own REST + SSE data source. It
+publishes the `flood` message (error, pulsing, `water_drop`, names of
+all wet sensors, route "Melder", `PRIORITY_ALARM`).
+
 ## Kiosk data sources
 
 - `KioskOverview.vue` has **hardcoded appliance IDs inline** (ids 12, 22,

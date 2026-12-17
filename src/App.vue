@@ -4,6 +4,9 @@
       :class="{ 'sse-disconnected': !sseConnected, 'kiosk-audio-bar-shown': showAudioBar }"
       :style="{ '--kiosk-top-inset': $vuetify.application.bar + 'px' }"
     >
+      <!-- The info bar is always there in kiosk mode, so --kiosk-top-inset is
+           its constant height there; the water alarm is one of its messages. -->
+      <KioskInfoBar v-if="kioskMode"></KioskInfoBar>
       <KioskFloodAlarm v-if="kioskMode"></KioskFloodAlarm>
       <ConnectionRecovery></ConnectionRecovery>
 
@@ -102,6 +105,7 @@ import Snackbar from '@/components/Snackbar.vue'
 import ModalLoading from '@/components/ModalLoading.vue'
 import KioskAudioBar from '@/components/audio/KioskAudioBar.vue'
 import KioskFloodAlarm from '@/components/KioskFloodAlarm.vue'
+import KioskInfoBar from '@/components/KioskInfoBar.vue'
 import ConnectionRecovery from '@/components/ConnectionRecovery.vue'
 import { SseClient } from '@/utils/sseClient'
 
@@ -115,6 +119,7 @@ export default {
     Snackbar,
     KioskAudioBar,
     KioskFloodAlarm,
+    KioskInfoBar,
     ConnectionRecovery
   },
 

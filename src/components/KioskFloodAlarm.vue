@@ -1,23 +1,11 @@
-<template>
-  <v-system-bar
-    v-if="wetSensors.length > 0"
-    app
-    :height="48"
-    class="kiosk-flood-alarm kiosk-water-pulse"
-    role="alert"
-    @click="openDetectors"
-  >
-    <v-icon color="white">water_drop</v-icon>
-    <span class="kiosk-flood-alarm-text">{{ $t('page.kiosk.flood.alarm') }}: {{ names }}</span>
-  </v-system-bar>
-</template>
-
 <script lang="js">
 import { singleton as appliancesService } from '@/utils/webservices/appliancesService'
 import { singleton as overmindUtils, setPathValue } from '@/utils/overmindUtils'
 import { floodedAppliances } from '@/utils/floodState'
 import { SseClient } from '@/utils/sseClient'
+import { setMessage, clearMessage, PRIORITY_ALARM } from '@/utils/kioskInfoBar'
 
+const MESSAGE_ID = 'flood'
 const FLOOD_PATH = 'floods[0].flood'
 const DETECTORS_ROUTE = '/app/kioskmovement'
 const RELOAD_MS = 60000
@@ -38,6 +26,9 @@ function floodOf (app) {
  * `kiosk-flood-sensor-alarm`). Mounted once in App.vue, so it has its own data
  * source: REST for the list of sensors, SSE for changes. The repeated load
  * catches up on missed updates and finds sensors added later.
+ *
+ * Renderless: it shows the alarm as the `flood` message of the kiosk info bar
+ * (openspec change `kiosk-info-bar`), with a priority no other message reaches.
  */
 export default {
   name: 'KioskFloodAlarm',
@@ -52,17 +43,33 @@ export default {
     },
     names () {
       return this.wetSensors.map(a => a.name).join(', ')
+    },
+    alarmText () {
+      return this.wetSensors.length > 0 ? `${this.$t('page.kiosk.flood.alarm')}: ${this.names}` : ''
+    }
+  },
+
+  watch: {
+    alarmText: {
+      immediate: true,
+      handler (text) {
+        if (text) {
+          setMessage(MESSAGE_ID, {
+            severity: 'error',
+            pulse: true,
+            icon: 'water_drop',
+            text,
+            route: DETECTORS_ROUTE,
+            priority: PRIORITY_ALARM
+          })
+        } else {
+          clearMessage(MESSAGE_ID)
+        }
+      }
     }
   },
 
   methods: {
-    openDetectors () {
-      if (this.$route.path !== DETECTORS_ROUTE) {
-        this.$router.push(DETECTORS_ROUTE).catch(() => {
-          // a second tap while the first one is still navigating
-        })
-      }
-    },
     async loadAndSchedule () {
       let delay = RELOAD_MS
       try {
@@ -178,32 +185,12 @@ export default {
     this.destroyed = true
     clearTimeout(this.timer)
     this.releaseTransport()
+    clearMessage(MESSAGE_ID)
+  },
+
+  // Renderless: an empty placeholder, the alarm is drawn by KioskInfoBar.
+  render (h) {
+    return h()
   }
 }
 </script>
-
-<style lang="scss">
-// Above dialogs and menus, which Vuetify stacks from about 200 upwards.
-.v-application .kiosk-flood-alarm.v-system-bar {
-  z-index: 2000;
-  cursor: pointer;
-  user-select: none;
-  color: white;
-  font-size: 18px;
-  font-weight: 500;
-
-  .v-icon {
-    color: white;
-    font-size: 26px;
-    flex: 0 0 auto;
-  }
-}
-
-.kiosk-flood-alarm-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-</style>

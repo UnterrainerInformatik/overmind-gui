@@ -50,6 +50,7 @@ All prefixed `Kiosk*.vue`:
 - **KioskSwitchPanel**, **KioskTogglePanel** — trigger buttons
 - **KioskVideoStreamPanel**, **VideoStream** — RTSP/HLS feeds
 - **KioskPanel**, **KioskLinkPanel** — layout primitives
+- **KioskInfoBar** — the permanent top bar of every kiosk page (date/time or one message); **KioskFloodAlarm** — renderless producer of its water alarm. See `kiosk-mode.md`.
 
 ### Floorplan
 

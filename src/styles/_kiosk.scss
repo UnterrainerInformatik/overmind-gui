@@ -20,31 +20,63 @@
   --kiosk-bottom-inset: var(--kiosk-audio-bar-height);
 }
 
-// The same at the top edge: `--kiosk-top-inset` is the height of the water
-// alarm bar while it is shown and 0 otherwise (set in App.vue). Page content
-// moves down by itself; everything fixed to the top edge adds this. Dialogs are
-// laid out over the whole viewport, so they get the space below the bar.
+// The same at the top edge: `--kiosk-top-inset` is the height of the info bar
+// (KioskInfoBar.vue), which is always shown in kiosk mode, and 0 outside it
+// (set in App.vue from Vuetify's `application.bar`). Page content moves down by
+// itself; everything fixed to the top edge or sized from the viewport height
+// takes this off. Dialogs are laid out over the whole viewport, so they get the
+// space below the bar.
 .v-application .v-dialog__content,
 .v-application .v-dialog--fullscreen {
   top: var(--kiosk-top-inset, 0px);
   height: calc(100% - var(--kiosk-top-inset, 0px));
 }
 
-// Water alarm: the bar on every page and the wet sensor's card on the plan.
+// Water alarm: the wet sensor's card on the floor plan. The alarm in the info
+// bar uses the bar's own `--error` pulse below.
 @keyframes kiosk-water-pulse {
   from { background-color: #d50000; }
   to { background-color: #7f0000; }
 }
 
-.v-application .kiosk-water-pulse.v-system-bar,
 .v-application .kiosk-water-pulse.v-sheet {
   background-color: #d50000;
   animation: kiosk-water-pulse 0.8s ease-in-out infinite alternate;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v-application .kiosk-water-pulse.v-system-bar,
   .v-application .kiosk-water-pulse.v-sheet {
     animation: none;
+  }
+}
+
+// Info bar colours by severity (openspec change `kiosk-info-bar`). Idle and
+// info are a neutral dark grey that does not read as a warning; amber carries
+// dark text for contrast. A pulsing message alternates between the colour and
+// a dark shade of it.
+$kiosk-info-colors: (
+  idle: (#2b2b2b, #2b2b2b, rgba(255, 255, 255, 0.87)),
+  info: (#37474f, #1c2a30, white),
+  success: (#2e7d32, #124116, white),
+  warning: (#ffb300, #b36b00, rgba(0, 0, 0, 0.87)),
+  error: (#d50000, #7f0000, white)
+);
+
+@each $name, $c in $kiosk-info-colors {
+  @keyframes kiosk-info-pulse-#{$name} {
+    from { background-color: nth($c, 1); }
+    to { background-color: nth($c, 2); }
+  }
+
+  .v-application .kiosk-info-bar--#{$name}.v-system-bar {
+    background-color: nth($c, 1);
+    color: nth($c, 3);
+  }
+
+  // With `prefers-reduced-motion: reduce` the bar keeps the solid colour.
+  @media (prefers-reduced-motion: no-preference) {
+    .v-application .kiosk-info-bar--#{$name}.kiosk-info-bar--pulse.v-system-bar {
+      animation: kiosk-info-pulse-#{$name} 0.8s ease-in-out infinite alternate;
+    }
   }
 }

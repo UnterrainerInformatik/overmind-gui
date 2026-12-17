@@ -143,8 +143,10 @@ export default {
       const backButtonWidth = this.getBackButtonWidth()
       let width = window.innerWidth - margin - backButtonWidth
       let height = width / aspect
-      if (height > window.innerHeight - margin) {
-        height = window.innerHeight - margin
+      // The kiosk info bar takes its height off the top of the viewport.
+      const maxHeight = window.innerHeight - this.$vuetify.application.bar - margin
+      if (height > maxHeight) {
+        height = maxHeight
         width = height * aspect
       }
       this.videoWidth = Math.round(width)

@@ -19,6 +19,10 @@
           route="/app/kioskoverview"
         ></KioskLinkPanel>
 
+        <v-alert v-if="streamError" type="error" dense class="ma-1">
+          {{ streamError }}
+        </v-alert>
+
         <v-progress-circular
           v-if="isLoading"
           indeterminate
@@ -87,6 +91,7 @@ export default {
     selectedVideoDeviceId: null,
     isVideoRunning: false,
     isLoading: false,
+    streamError: '',
     transformHoverIn: 'transform: scale(1.015); transform-origin: center, center; transition: transform 0.3s ease-in-out;',
     transformHoverOut: 'transition: transform 0.3s ease-in-out;'
   }),
@@ -109,7 +114,8 @@ export default {
       if (this.selectedVideoDeviceId === null && videoDevices.length > 0) {
         this.selectedVideoDeviceId = videoDevices[0].deviceId
       }
-      if (!this.isVideoRunning && videoDevices.length > 0) {
+      // Retried every second while there is no stream; not while one try is still running.
+      if (!this.isVideoRunning && !this.isLoading && videoDevices.length > 0) {
         this.startCameraStream()
       }
     },
@@ -142,9 +148,12 @@ export default {
         this.$refs.video.srcObject = stream
         this.isLoading = false
         this.isVideoRunning = true
+        this.streamError = ''
       } catch (e) {
         this.isLoading = false
-        alert('There was an error opening your camera: ' + e)
+        // Shown on the page, not as an alert: a blocking dialog every second
+        // would lock the kiosk while the camera cannot be opened.
+        this.streamError = 'There was an error opening your camera: ' + e
       }
     },
     async stopCameraStream () {
