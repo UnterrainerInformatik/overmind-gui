@@ -3,7 +3,7 @@
 ## Purpose
 
 A permanent info line at the top of every kiosk page that shows the most important current message
-of the house (the water alarm today, energy hints later) and the date and time when there is none.
+of the house (the water alarm today, energy hints later) and stays empty when there is none.
 
 ## Requirements
 
@@ -32,17 +32,12 @@ or making the page wider. Outside kiosk mode the bar SHALL NOT be shown.
 
 ### Requirement: Idle content
 
-While there is no message, the bar SHALL show the weekday, the date and the current time (hours and
-minutes) in the selected language, in a neutral colour that does not read as a warning. The time
-SHALL follow the clock within a minute. Tapping the idle bar SHALL do nothing.
+While there is no message, the bar SHALL stay at its height and SHALL be empty: no icon, no text,
+in a neutral colour that does not read as a warning. Tapping the idle bar SHALL do nothing.
 
-#### Scenario: Idle bar in German
-- **WHEN** the language is German, there is no message and it is Thursday, 17 December 2026, 14:05
-- **THEN** the bar SHALL show that weekday, date and time in German, e.g. "Donnerstag, 17. Dezember · 14:05"
-
-#### Scenario: Minute passes
-- **WHEN** the idle bar shows 14:05 and the clock reaches 14:06
-- **THEN** the bar SHALL show 14:06 within a minute, without a reload
+#### Scenario: No message
+- **WHEN** there is no message
+- **THEN** the bar SHALL show neither an icon nor a text, and the page content SHALL start below it
 
 #### Scenario: Tap on the idle bar
 - **WHEN** the user taps the idle bar

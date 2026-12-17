@@ -1,8 +1,8 @@
 /**
  * The messages of the kiosk info bar (openspec change `kiosk-info-bar`).
  *
- * The bar (`KioskInfoBar.vue`) shows one message at a time, or its idle
- * content (date and time) when there is none. Whatever has something to say
+ * The bar (`KioskInfoBar.vue`) shows one message at a time, or stays empty
+ * when there is none. Whatever has something to say
  * is a *producer*: it owns one id and puts at most one message under it.
  *
  * Producer pattern:

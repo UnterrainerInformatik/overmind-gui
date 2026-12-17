@@ -70,8 +70,8 @@ so the state is already sticky.
 In kiosk mode `App.vue` always renders `KioskInfoBar.vue`, a 32 px
 `v-system-bar app` (z-index 2000, above dialogs). It shows **one
 message** from the registry in `src/utils/kioskInfoBar.ts`, or, when
-there is none, the weekday, date and `HH:mm` (`Intl.DateTimeFormat`,
-`de` → `de-AT`, `en` → `en-US`), refreshed on the full minute. Because
+there is none, nothing: an empty bar in the neutral idle colour (no
+clock: the kiosk pages already show date and time). Because
 the bar is always there, `--kiosk-top-inset` (set in `App.vue` from
 `$vuetify.application.bar`) is a constant 32 px in kiosk mode, and 0
 outside it. Everything fixed to the top edge or sized from the viewport
