@@ -16,7 +16,7 @@
       :item="item"
       :app="app"
       :disabled="offline"
-      @error="showHint('commandFailed')"
+      @error="showCommandFailed"
     ></DebouncedOnOffButton>
 
     <div class="d-flex align-center justify-center my-4">
@@ -271,6 +271,14 @@ export default {
         this[name] = null
       }
     },
+    showCommandFailed (e) {
+      // A call cancelled by the connection recovery is not a refused command:
+      // the recovery's own note asks to tap again.
+      if (e && e.cancelled) {
+        return
+      }
+      this.showHint('commandFailed')
+    },
     showHint (key) {
       this.hint = this.$t('page.kiosk.climate.' + key)
       this.clearTimer('hintTimer')
@@ -316,7 +324,7 @@ export default {
           this.pendingTemperature = null
           this.clearTimer('temperatureConfirmTimer')
         }
-        this.showHint('commandFailed')
+        this.showCommandFailed(e)
       }
     },
     async pickMode (mode) {
@@ -374,7 +382,7 @@ export default {
           this[pendingField] = null
           this.clearTimer(timerField)
         }
-        this.showHint('commandFailed')
+        this.showCommandFailed(e)
       }
     },
     applySubValues () {

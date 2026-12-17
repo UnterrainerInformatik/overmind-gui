@@ -1,4 +1,5 @@
 import { BaseService } from '@/utils/webservices/interfaces/BaseService'
+import { LONG_TIMEOUT_MS } from '@/utils/axiosUtils'
 
 export class AppliancesService extends BaseService {
   private static instanceField: AppliancesService
@@ -15,11 +16,11 @@ export class AppliancesService extends BaseService {
   }
 
   public async initialize (id: number | string) {
-    return this.axiosUtils.getList(this.server, 'initialize', 1, 0, `id=${id}`)
+    return this.axiosUtils.getList(this.server, 'initialize', 1, 0, `id=${id}`, { timeoutMs: LONG_TIMEOUT_MS })
   }
 
   public async reboot (id: number | string) {
-    return this.axiosUtils.getList(this.server, 'reboot', 1, 0, `id=${id}`)
+    return this.axiosUtils.getList(this.server, 'reboot', 1, 0, `id=${id}`, { timeoutMs: LONG_TIMEOUT_MS })
   }
 
   public async turnOn (id: number | string, actorPath: string) {

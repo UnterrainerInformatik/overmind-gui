@@ -1,11 +1,29 @@
-import Vue from 'vue'
 import store from '@/store'
-import { AxiosRequestHeaders } from 'axios'
+import axios, { AxiosInstance, AxiosRequestConfig, AxiosRequestHeaders } from 'axios'
 import { singleton as log } from '@/utils/loggingUtils'
 import { singleton as objectUtils } from '@/utils/objectUtils'
+import { singleton as recovery } from '@/utils/connectionRecovery'
+
+/** Time limit of a call that gets no answer, unless the call names its own. */
+export const DEFAULT_TIMEOUT_MS = 10000
+/** Time limit for calls that take long on purpose (camera/node tests, appliance reload). */
+export const LONG_TIMEOUT_MS = 60000
+/** Time limit of the health check that follows a client restart. */
+export const HEALTH_TIMEOUT_MS = 5000
+
+export interface CallOptions {
+  /** Time limit of this call in ms; DEFAULT_TIMEOUT_MS when left out. */
+  timeoutMs?: number;
+}
 
 export class AxiosUtils {
   private static instanceField: AxiosUtils
+
+  // The page's own REST client (openspec change `recover-unresponsive-page`).
+  // Every call reads `client`/`controller` at the moment it goes out, so
+  // `restart()` can swap both without the callers noticing.
+  private client: AxiosInstance = axios.create({ timeout: DEFAULT_TIMEOUT_MS })
+  private controller: AbortController = new AbortController()
 
   public static getInstance () {
     if (!this.instanceField) {
@@ -38,12 +56,61 @@ export class AxiosUtils {
     return { Authorization: 'Bearer ' + token }
   }
 
-  private async internalGet (server: string, endpointPath: string, isList: boolean): Promise<object | null> {
+  private requestConfig (options?: CallOptions, extra?: AxiosRequestConfig): AxiosRequestConfig {
+    const config: AxiosRequestConfig = Object.assign({
+      headers: Object.assign({}, this.getAuthorizationHeader()),
+      signal: this.controller.signal
+    }, extra || {})
+    if (options != null && options.timeoutMs != null) {
+      config.timeout = options.timeoutMs
+    }
+    return config
+  }
+
+  /**
+   * Cancels every call still in flight and continues with a fresh client.
+   * The cancelled calls fail with `error.cancelled = true` and do not count as
+   * stalls. JavaScript cannot close the browser's sockets; cancelling frees
+   * the request slots, which is what blocks every later call.
+   */
+  public restart (): void {
+    const old = this.controller
+    this.controller = new AbortController()
+    this.client = axios.create({ timeout: DEFAULT_TIMEOUT_MS })
+    old.abort()
+  }
+
+  /**
+   * True when the server answers `/health` within HEALTH_TIMEOUT_MS. Goes past
+   * the error catcher on purpose: a failing health check is the ladder's
+   * question, not a new stall.
+   */
+  public async checkHealth (server = 'uinf'): Promise<boolean> {
+    try {
+      const path = objectUtils.getDeepProperty('application.health', store.getters['rest/config'].endpoint)
+      await this.client.get(this.buildBaseUrl(server) + path, this.requestConfig({ timeoutMs: HEALTH_TIMEOUT_MS }))
+      return true
+    } catch (e) {
+      return false
+    }
+  }
+
+  /**
+   * A POST to an absolute URL through the managed client, for callers that
+   * build their own URL and headers (the SSE transport register/deregister).
+   * Gets the time limit, the cancellation and the stall reporting like every
+   * other call; answers axios' raw response.
+   */
+  public async rawPost (url: string, body: any, headers?: Record<string, string>, options?: CallOptions): Promise<any> {
+    const config = this.requestConfig(options)
+    config.headers = Object.assign({}, headers || {})
+    return this.appendErrorCatcher(this.client.post(url, body, config))
+  }
+
+  private async internalGet (server: string, endpointPath: string, isList: boolean, options?: CallOptions): Promise<object | null> {
     // console.log(buildBaseUrl(server) + endpointPath)
-    return Vue.axios
-      .get(this.buildBaseUrl(server) + endpointPath, {
-        headers: Object.assign({}, this.getAuthorizationHeader())
-      })
+    return this.client
+      .get(this.buildBaseUrl(server) + endpointPath, this.requestConfig(options))
       .then(response => {
         if (response === undefined || response == null) {
           throw new Error('Response was null or undefined.')
@@ -56,24 +123,21 @@ export class AxiosUtils {
       })
   }
 
-  private async internalDelete (server: string, endpointPath: string, dataProvider: () => object = () => ({})): Promise<any> {
+  private async internalDelete (server: string, endpointPath: string, dataProvider: () => object = () => ({}), options?: CallOptions): Promise<any> {
     // console.log(buildBaseUrl(server) + endpointPath)
-    return Vue.axios
-      .delete(this.buildBaseUrl(server) + endpointPath, {
-        data: this.provideData(dataProvider),
-        headers: Object.assign({}, this.getAuthorizationHeader())
-      })
+    return this.client
+      .delete(this.buildBaseUrl(server) + endpointPath, this.requestConfig(options, {
+        data: this.provideData(dataProvider)
+      }))
       .then(response => {
         return response.data
       })
   }
 
-  private async internalPut (server: string, endpointPath: string, dataProvider): Promise<any> {
+  private async internalPut (server: string, endpointPath: string, dataProvider, options?: CallOptions): Promise<any> {
     // console.log(buildBaseUrl(server) + endpointPath)
-    return Vue.axios
-      .put(this.buildBaseUrl(server) + endpointPath, this.provideData(dataProvider), {
-        headers: Object.assign({}, this.getAuthorizationHeader())
-      })
+    return this.client
+      .put(this.buildBaseUrl(server) + endpointPath, this.provideData(dataProvider), this.requestConfig(options))
       .then(response => {
         if (response === undefined || response == null) {
           throw new Error('Response was null or undefined.')
@@ -82,12 +146,10 @@ export class AxiosUtils {
       })
   }
 
-  private async internalPatch (server: string, endpointPath: string, dataProvider): Promise<any> {
+  private async internalPatch (server: string, endpointPath: string, dataProvider, options?: CallOptions): Promise<any> {
     // console.log(buildBaseUrl(server) + endpointPath)
-    return Vue.axios
-      .patch(this.buildBaseUrl(server) + endpointPath, this.provideData(dataProvider), {
-        headers: Object.assign({}, this.getAuthorizationHeader())
-      })
+    return this.client
+      .patch(this.buildBaseUrl(server) + endpointPath, this.provideData(dataProvider), this.requestConfig(options))
       .then(response => {
         if (response === undefined || response == null) {
           throw new Error('Response was null or undefined.')
@@ -96,12 +158,10 @@ export class AxiosUtils {
       })
   }
 
-  private async internalPost (server: string, endpointPath: string, dataProvider): Promise<any> {
+  private async internalPost (server: string, endpointPath: string, dataProvider, options?: CallOptions): Promise<any> {
     // console.log(buildBaseUrl(server) + endpointPath)
-    return Vue.axios
-      .post(this.buildBaseUrl(server) + endpointPath, this.provideData(dataProvider), {
-        headers: Object.assign({}, this.getAuthorizationHeader())
-      })
+    return this.client
+      .post(this.buildBaseUrl(server) + endpointPath, this.provideData(dataProvider), this.requestConfig(options))
       .then(response => {
         if (response === undefined || response == null) {
           throw new Error('Response was null or undefined.')
@@ -111,7 +171,26 @@ export class AxiosUtils {
   }
 
   public appendErrorCatcher (wrapped: Promise<any>): Promise<any> {
-    return wrapped.catch(err => {
+    return wrapped.then(response => {
+      recovery.reportSuccess()
+      return response
+    }, err => {
+      // A call the client restart cancelled: passed on as an error, but it is
+      // neither a stall (the restart would trigger itself) nor worth a toast.
+      const cancelled = axios.isCancel(err) || (err != null && err.code === 'ERR_CANCELED')
+      if (cancelled) {
+        const error: any = new Error('Internal Error.')
+        error.cancelled = true
+        error.serverMessage = 'canceled'
+        error.serverReason = null
+        error.status = err
+        throw error
+      }
+      // No answer at all (time limit, network error): the page may be stuck.
+      // An HTTP error status means the server is reachable - no stall.
+      if (err != null && err.isAxiosError && !err.response) {
+        recovery.reportStall()
+      }
       let status = err
       if (err && err.response) {
         status = err.response.status
@@ -158,9 +237,10 @@ export class AxiosUtils {
    * @param server name of the rest/config/servers property to use
    * @param endpointPath path to the correct endpoint-definition starting from rest/config/endpoint/
    * @param additionalQueryParams a string containing additional query parameters (like 'scanId=5&searchName=hallo' for example)
+   * @param options per-call settings, such as a longer time limit
    */
-  public async getResponse (server: string, endpointPath: string, additionalQueryParams?: string): Promise<any> {
-    return this.internalRestCall(this.internalGet(server, `${objectUtils.getDeepProperty(endpointPath, store.getters['rest/config'].endpoint)}${additionalQueryParams != null ? '?' + additionalQueryParams : ''}`, false))
+  public async getResponse (server: string, endpointPath: string, additionalQueryParams?: string, options?: CallOptions): Promise<any> {
+    return this.internalRestCall(this.internalGet(server, `${objectUtils.getDeepProperty(endpointPath, store.getters['rest/config'].endpoint)}${additionalQueryParams != null ? '?' + additionalQueryParams : ''}`, false, options))
   }
 
   /**
@@ -181,8 +261,8 @@ export class AxiosUtils {
    * @param offset the number of pages to omit before returning the list
    * @param additionalQueryParams a string containing additional query parameters (like 'scanId=5&searchName=hallo' for example)
    */
-  public async getList (server: string, endpointPath: string, size?: number, offset?: number, additionalQueryParams?: string): Promise<any> {
-    return this.internalRestCall(this.internalGet(server, `${objectUtils.getDeepProperty(endpointPath, store.getters['rest/config'].endpoint)}?size=${size || Number.MAX_SAFE_INTEGER}&offset=${offset || 0}${additionalQueryParams != null ? '&' + additionalQueryParams : ''}`, true))
+  public async getList (server: string, endpointPath: string, size?: number, offset?: number, additionalQueryParams?: string, options?: CallOptions): Promise<any> {
+    return this.internalRestCall(this.internalGet(server, `${objectUtils.getDeepProperty(endpointPath, store.getters['rest/config'].endpoint)}?size=${size || Number.MAX_SAFE_INTEGER}&offset=${offset || 0}${additionalQueryParams != null ? '&' + additionalQueryParams : ''}`, true, options))
   }
 
   /**
@@ -212,8 +292,8 @@ export class AxiosUtils {
    * @param endpointPath path to the correct endpoint-definition starting from rest/config/endpoint/
    * @param dataProvider path to a vuex-getter or function that will be called in order to get the body for the call
    */
-  public async post (server: string, endpointPath: string, dataProvider: () => object): Promise<any> {
-    return this.internalRestCall(this.internalPost(server, `${objectUtils.getDeepProperty(endpointPath, store.getters['rest/config'].endpoint)}`, dataProvider))
+  public async post (server: string, endpointPath: string, dataProvider: () => object, options?: CallOptions): Promise<any> {
+    return this.internalRestCall(this.internalPost(server, `${objectUtils.getDeepProperty(endpointPath, store.getters['rest/config'].endpoint)}`, dataProvider, options))
   }
 
   /**
@@ -244,9 +324,9 @@ export class AxiosUtils {
    * @param idOrParams the ID of the object the action applies to, or values for the path's `{...}` placeholders
    * @param dataProvider path to a vuex-getter or function that will be called in order to get the body for the call
    */
-  public async postToPath (server: string, endpointPath: string, idOrParams: string | number | object, dataProvider: () => object): Promise<any> {
+  public async postToPath (server: string, endpointPath: string, idOrParams: string | number | object, dataProvider: () => object, options?: CallOptions): Promise<any> {
     const params = idOrParams !== null && typeof idOrParams === 'object' ? idOrParams : { id: idOrParams }
-    return this.internalRestCall(this.internalPost(server, this.resolveEndpoint(endpointPath, params), dataProvider))
+    return this.internalRestCall(this.internalPost(server, this.resolveEndpoint(endpointPath, params), dataProvider, options))
   }
 
   /**

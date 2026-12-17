@@ -1,4 +1,4 @@
-import { singleton as axiosUtils } from '@/utils/axiosUtils'
+import { singleton as axiosUtils, LONG_TIMEOUT_MS } from '@/utils/axiosUtils'
 
 export class SystemService {
   private static instanceField: SystemService
@@ -14,7 +14,7 @@ export class SystemService {
   }
 
   public async reloadAppliances () {
-    return this.axiosUtils.getResponse(this.server, 'reloadAppliances')
+    return this.axiosUtils.getResponse(this.server, 'reloadAppliances', undefined, { timeoutMs: LONG_TIMEOUT_MS })
   }
 }
 

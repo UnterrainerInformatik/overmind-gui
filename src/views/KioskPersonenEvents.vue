@@ -992,7 +992,10 @@ export default {
         })
         this.notify('success', 'archiveSavedMessage')
       } catch (err) {
-        this.notify('error', 'archiveSaveFailedMessage', err && err.serverMessage)
+        // a call cancelled by the connection recovery: its own note asks to tap again
+        if (!(err && err.cancelled)) {
+          this.notify('error', 'archiveSaveFailedMessage', err && err.serverMessage)
+        }
       }
       this.archiveSaving = false
     },
@@ -1037,7 +1040,10 @@ export default {
         }
         this.notify('success', 'archiveReleasedMessage')
       } catch (err) {
-        this.notify('error', 'archiveReleaseFailedMessage', err && err.serverMessage)
+        // a call cancelled by the connection recovery: its own note asks to tap again
+        if (!(err && err.cancelled)) {
+          this.notify('error', 'archiveReleaseFailedMessage', err && err.serverMessage)
+        }
       }
       this.archiveReleasing = false
     },

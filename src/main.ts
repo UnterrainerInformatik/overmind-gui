@@ -15,6 +15,10 @@ import VueAxios from 'vue-axios'
 
 import VueGoogleCharts from 'vue-google-charts'
 
+import { singleton as recovery, RecoveryNotice } from '@/utils/connectionRecovery'
+import { singleton as axiosUtils } from '@/utils/axiosUtils'
+import { SseClient } from '@/utils/sseClient'
+
 Vue.config.productionTip = false
 Vue.config.ignoredElements = [/^go2rtc-/]
 
@@ -25,6 +29,39 @@ const i18n = new VueI18n({
   messages
 })
 Vue.use(VueAxios, axios)
+
+function sessionStorageOrNull (): Storage | null {
+  try {
+    return window.sessionStorage
+  } catch (e) {
+    return null
+  }
+}
+
+// The recovery ladder of a stuck page (openspec change `recover-unresponsive-page`).
+recovery.configure({
+  restartClient: () => {
+    axiosUtils.restart()
+    SseClient.getInstance().reconnectNow()
+  },
+  checkHealth: () => axiosUtils.checkHealth(),
+  reload: (url?: string) => {
+    if (url) {
+      window.location.assign(url)
+    } else {
+      window.location.reload()
+    }
+  },
+  now: () => Date.now(),
+  storage: sessionStorageOrNull(),
+  notify: (notice: RecoveryNotice) => {
+    if (notice === 'renewed') {
+      store.commit('gui/recovery/renewed', true)
+    } else {
+      store.commit('gui/recovery/hint', notice === 'hint')
+    }
+  }
+})
 
 new Vue({
   vuetify,

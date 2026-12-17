@@ -1,4 +1,4 @@
-import { singleton as axiosUtils } from '@/utils/axiosUtils'
+import { singleton as axiosUtils, LONG_TIMEOUT_MS } from '@/utils/axiosUtils'
 import { singleton as dateUtils } from '@/utils/dateUtils'
 
 /** Where a job's footage is kept - lowered here, see lowered(). */
@@ -80,14 +80,14 @@ export class RecordingJobsService {
       endTime: dateUtils.epochSecondsToUtcLocalDateTime(endEpochSeconds),
       storageChoice: storageChoice.toUpperCase()
     }
-    const response = await axiosUtils.postToPath(this.server, 'cameraRecordingJobs', cameraId, () => body)
+    const response = await axiosUtils.postToPath(this.server, 'cameraRecordingJobs', cameraId, () => body, { timeoutMs: LONG_TIMEOUT_MS })
     return this.toWindow(response)
   }
 
   /** Ends a running job now; the server restores the camera's prior recording settings. */
   public async end (cameraId: number, windowId: number): Promise<RecordingWindow> {
     const response = await axiosUtils.postToPath(
-      this.server, 'cameraRecordingJobEnd', { id: cameraId, windowId }, () => ({}))
+      this.server, 'cameraRecordingJobEnd', { id: cameraId, windowId }, () => ({}), { timeoutMs: LONG_TIMEOUT_MS })
     return this.toWindow(response)
   }
 

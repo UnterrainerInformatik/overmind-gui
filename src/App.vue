@@ -5,6 +5,7 @@
       :style="{ '--kiosk-top-inset': $vuetify.application.bar + 'px' }"
     >
       <KioskFloodAlarm v-if="kioskMode"></KioskFloodAlarm>
+      <ConnectionRecovery></ConnectionRecovery>
 
       <v-navigation-drawer
         v-if="!kioskMode"
@@ -101,6 +102,7 @@ import Snackbar from '@/components/Snackbar.vue'
 import ModalLoading from '@/components/ModalLoading.vue'
 import KioskAudioBar from '@/components/audio/KioskAudioBar.vue'
 import KioskFloodAlarm from '@/components/KioskFloodAlarm.vue'
+import ConnectionRecovery from '@/components/ConnectionRecovery.vue'
 import { SseClient } from '@/utils/sseClient'
 
 export default {
@@ -112,7 +114,8 @@ export default {
     ModalLoading,
     Snackbar,
     KioskAudioBar,
-    KioskFloodAlarm
+    KioskFloodAlarm,
+    ConnectionRecovery
   },
 
   data: () => ({

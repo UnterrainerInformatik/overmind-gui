@@ -16,6 +16,11 @@
 			"copyPaste": "Der Text konnte nicht in die Zwischenablage kopiert werden.",
 			"heading": "Fehler"
 		},
+		"recovery": {
+			"reload": "Neu laden",
+			"renewed": "Verbindung erneuert – bitte nochmal tippen",
+			"unreachable": "Server nicht erreichbar"
+		},
 		"success": {
 			"copyPaste": "Der Text wurde in die Zwischenablage kopiert.",
 			"heading": "Erfolg"

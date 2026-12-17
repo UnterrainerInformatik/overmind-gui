@@ -1,5 +1,5 @@
 import { BaseService } from '@/utils/webservices/interfaces/BaseService'
-import { singleton as axiosUtils } from '@/utils/axiosUtils'
+import { singleton as axiosUtils, LONG_TIMEOUT_MS } from '@/utils/axiosUtils'
 import {
   Camera, CameraDetectSettings, CameraRecordingSettings, CameraStream, CameraWrite, StreamProbeResult, StreamRole
 } from '@/utils/webservices/interfaces/Camera'
@@ -88,7 +88,7 @@ export class CamerasService {
    * camera's new last-known status.
    */
   public async testCamera (id: number): Promise<ConnectionTestResult> {
-    return this.toTestResult(await axiosUtils.postToPath(this.server, 'cameraTest', id, () => ({})))
+    return this.toTestResult(await axiosUtils.postToPath(this.server, 'cameraTest', id, () => ({}), { timeoutMs: LONG_TIMEOUT_MS }))
   }
 
   public async getNodes (): Promise<CameraNode[]> {
@@ -118,7 +118,7 @@ export class CamerasService {
   }
 
   public async testNode (id: number): Promise<ConnectionTestResult> {
-    return this.toTestResult(await axiosUtils.postToPath(this.server, 'nodeTest', id, () => ({})))
+    return this.toTestResult(await axiosUtils.postToPath(this.server, 'nodeTest', id, () => ({}), { timeoutMs: LONG_TIMEOUT_MS }))
   }
 
   /**
@@ -143,7 +143,7 @@ export class CamerasService {
         payload.password = password
       }
       return payload
-    })
+    }, { timeoutMs: LONG_TIMEOUT_MS })
     return this.toProbeResult(response)
   }
 

@@ -16,6 +16,11 @@
 			"copyPaste": "The text could not be copied to the clipboard.",
 			"heading": "Error"
 		},
+		"recovery": {
+			"reload": "Reload",
+			"renewed": "Connection renewed – please tap again",
+			"unreachable": "Server not reachable"
+		},
 		"success": {
 			"copyPaste": "The text was copied to the clipboard.",
 			"heading": "Success"

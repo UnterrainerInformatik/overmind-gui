@@ -1,5 +1,6 @@
 import tooltips from './toolTips'
 import snackbar from './snackbar'
+import recovery from './recovery'
 
 const store = {
 
@@ -7,7 +8,8 @@ const store = {
 
   modules: {
     tooltips,
-    snackbar
+    snackbar,
+    recovery
   },
 
   state: () => ({

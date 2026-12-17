@@ -1,5 +1,6 @@
 import Vue from 'vue'
-import VueRouter, { RouteConfig } from 'vue-router'
+import VueRouter, { Route, RouteConfig } from 'vue-router'
+import { singleton as recovery } from '@/utils/connectionRecovery'
 
 Vue.use(VueRouter)
 
@@ -129,6 +130,32 @@ const router = new VueRouter({
   mode: 'history',
   base: process.env.BASE_URL,
   routes
+})
+
+// After a GUI update the old page files are gone and the web server answers
+// them with index.html, so opening a page the tab had not loaded yet fails
+// without a word. Reload straight at the page the user wanted (openspec change
+// `recover-unresponsive-page`).
+let pendingTarget: Route | null = null
+
+router.beforeEach((to, from, next) => {
+  pendingTarget = to
+  next()
+})
+
+export function isChunkLoadError (err: any): boolean {
+  if (err == null) {
+    return false
+  }
+  return err.name === 'ChunkLoadError' || /Loading (CSS )?chunk \S+ failed/.test(String(err.message))
+}
+
+router.onError(err => {
+  if (!isChunkLoadError(err)) {
+    return
+  }
+  const href = pendingTarget != null ? router.resolve(pendingTarget.fullPath).href : undefined
+  recovery.reportChunkError(href)
 })
 
 export default router

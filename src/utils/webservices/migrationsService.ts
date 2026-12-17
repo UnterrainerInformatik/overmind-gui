@@ -1,4 +1,4 @@
-import { singleton as axiosUtils } from '@/utils/axiosUtils'
+import { singleton as axiosUtils, LONG_TIMEOUT_MS } from '@/utils/axiosUtils'
 
 export class MigrationsService {
   private static instanceField: MigrationsService
@@ -17,11 +17,11 @@ export class MigrationsService {
   }
 
   public async retryAppliance (fieldAccessorKey: string, applianceId: number): Promise<any> {
-    return axiosUtils.post(this.server, 'migrationsRetry', () => ({ fieldAccessorKey, applianceId }))
+    return axiosUtils.post(this.server, 'migrationsRetry', () => ({ fieldAccessorKey, applianceId }), { timeoutMs: LONG_TIMEOUT_MS })
   }
 
   public async retryAllErrors (fieldAccessorKey: string): Promise<any> {
-    return axiosUtils.post(this.server, 'migrationsRetryErrors', () => ({ fieldAccessorKey }))
+    return axiosUtils.post(this.server, 'migrationsRetryErrors', () => ({ fieldAccessorKey }), { timeoutMs: LONG_TIMEOUT_MS })
   }
 }
 

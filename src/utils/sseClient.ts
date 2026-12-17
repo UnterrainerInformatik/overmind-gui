@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import store from '@/store'
 import { singleton as objectUtils } from '@/utils/objectUtils'
+import { singleton as axiosUtils } from '@/utils/axiosUtils'
 import {
   SseClient as CoreSseClient,
   createVue2Adapter
@@ -20,8 +21,10 @@ function buildUrl (endpointKey: string): string {
   return `${c.protocol}://${c.address}:${c.port}${endpoint(endpointKey)}`
 }
 
+// Through the page's managed REST client, so the register/deregister calls get
+// the time limit, the cancellation on restart and the stall reporting too.
 const httpPost: HttpPost = async (url, body, headers) => {
-  const response = await Vue.axios.post(url, body, { headers })
+  const response = await axiosUtils.rawPost(url, body, headers)
   return { data: response.data }
 }
 
