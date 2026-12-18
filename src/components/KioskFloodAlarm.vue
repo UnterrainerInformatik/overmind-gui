@@ -56,7 +56,7 @@ export default {
   created () {
     // Nothing renders it, so it is not reactive.
     this.live = new LiveApplianceList({
-      type: 'FLOOD_SENSOR',
+      types: ['FLOOD_SENSOR'],
       paths: ['floods[0].flood'],
       minInterval: 1000,
       onList: sensors => {

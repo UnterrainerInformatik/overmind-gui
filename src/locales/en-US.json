@@ -73,8 +73,14 @@
 			},
 			"windows": {
 				"open": "{name} is open",
-				"tilted": "{name} is tilted",
-				"vibration": "Vibration: {name} ({time})"
+				"tilted": "{name} is tilted"
+			},
+			"intrusion": {
+				"title": "Intrusion?",
+				"motion": "Motion {name} ({time})",
+				"light": "Light {name} on ({time})",
+				"open": "{name} opened ({time})",
+				"tilted": "{name} tilted ({time})"
 			},
 			"flood": {
 				"alarm": "Water alarm",

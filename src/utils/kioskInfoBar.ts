@@ -49,6 +49,8 @@ export interface KioskInfoEntry extends KioskInfoMessage {
 export const PRIORITY_NORMAL = 0
 /** Something that should be noticed before any hint. */
 export const PRIORITY_HIGH = 50
+/** The intrusion alarm: before every other red message except the water alarm. */
+export const PRIORITY_INTRUSION = 75
 /** The water alarm: as an error with this priority, no other message may hide it. */
 export const PRIORITY_ALARM = 100
 

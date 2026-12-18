@@ -43,17 +43,3 @@ test('a confirmation covers the contact in its state until that ends', () => {
   assert.deepStrictEqual(w.stillConfirmed(confirmed, tilted), confirmed)
   assert.deepStrictEqual(w.stillConfirmed(confirmed, []), [])
 })
-
-test('only a change from false to true is a vibration', () => {
-  assert.strictEqual(w.vibrationStarted(false, true), true)
-  assert.strictEqual(w.vibrationStarted(undefined, true), false)
-  assert.strictEqual(w.vibrationStarted(true, true), false)
-  assert.strictEqual(w.vibrationStarted(true, false), false)
-})
-
-test('one vibration entry per contact, which keeps its place', () => {
-  let list = w.addVibration([], { id: 1, name: 'a', time: 1 })
-  list = w.addVibration(list, { id: 2, name: 'b', time: 2 })
-  list = w.addVibration(list, { id: 1, name: 'a', time: 3 })
-  assert.deepStrictEqual(list.map(v => [v.id, v.time]), [[1, 3], [2, 2]])
-})

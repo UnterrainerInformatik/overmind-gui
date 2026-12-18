@@ -9,6 +9,7 @@
       <KioskInfoBar v-if="kioskMode"></KioskInfoBar>
       <KioskFloodAlarm v-if="kioskMode"></KioskFloodAlarm>
       <KioskWindowAlerts v-if="kioskMode"></KioskWindowAlerts>
+      <KioskIntrusionAlarm v-if="kioskMode"></KioskIntrusionAlarm>
       <ConnectionRecovery></ConnectionRecovery>
 
       <v-navigation-drawer
@@ -107,6 +108,7 @@ import ModalLoading from '@/components/ModalLoading.vue'
 import KioskAudioBar from '@/components/audio/KioskAudioBar.vue'
 import KioskFloodAlarm from '@/components/KioskFloodAlarm.vue'
 import KioskInfoBar from '@/components/KioskInfoBar.vue'
+import KioskIntrusionAlarm from '@/components/KioskIntrusionAlarm.vue'
 import KioskWindowAlerts from '@/components/KioskWindowAlerts.vue'
 import ConnectionRecovery from '@/components/ConnectionRecovery.vue'
 import { SseClient } from '@/utils/sseClient'
@@ -122,6 +124,7 @@ export default {
     KioskAudioBar,
     KioskFloodAlarm,
     KioskInfoBar,
+    KioskIntrusionAlarm,
     KioskWindowAlerts,
     ConnectionRecovery
   },

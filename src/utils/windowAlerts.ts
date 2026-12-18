@@ -1,14 +1,11 @@
 /**
- * The rules behind the window messages of the kiosk info bar (openspec change
- * `kiosk-away-window-check`): which contacts count, what has been confirmed,
- * and which vibrations are waiting for a confirmation. Pure functions, so
- * tests/unit/run.js can load this file in plain node; `KioskWindowAlerts.vue`
- * adds the data and the texts.
+ * The rules behind the open-window message of the kiosk info bar (openspec
+ * change `kiosk-away-window-check`): which contacts count and what has been
+ * confirmed. Pure functions, so tests/unit/run.js can load this file in plain
+ * node; `KioskWindowAlerts.vue` adds the data and the texts.
  */
 import { contactState } from './contactState'
 
-/** Enabled while the house is set to "Alle WEG" (see `allStateMulti` in KioskOverview.vue). */
-export const AWAY_PLAN_ID = 65
 /** Whoever leaves goes through it, so it is neither checked nor watched. */
 export const ENTRANCE_DOOR_ID = 34
 
@@ -16,13 +13,6 @@ export interface OpenContact {
   id: number;
   name: string;
   state: 'open' | 'tilted';
-}
-
-export interface Vibration {
-  id: number;
-  name: string;
-  /** Milliseconds since the epoch. */
-  time: number;
 }
 
 /** "Kontakt Fenster Bad" -> "Fenster Bad". */
@@ -61,16 +51,4 @@ export function stillConfirmed (confirmed: string[], current: OpenContact[]): st
 
 export function hasUnconfirmed (confirmed: string[], current: OpenContact[]): boolean {
   return current.some(contact => !confirmed.includes(contactKey(contact)))
-}
-
-/** Only a change to true counts: a first value has an unknown age. */
-export function vibrationStarted (previous: unknown, value: unknown): boolean {
-  return previous === false && value === true
-}
-
-/** One entry per contact; another vibration updates its time and keeps its place. */
-export function addVibration (list: Vibration[], vibration: Vibration): Vibration[] {
-  return list.some(v => v.id === vibration.id)
-    ? list.map(v => v.id === vibration.id ? vibration : v)
-    : [...list, vibration]
 }

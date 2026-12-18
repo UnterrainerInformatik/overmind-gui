@@ -71,3 +71,13 @@ test('withdrawing shows the next one', () => {
   bar.clearMessage('unknown')
   assert.strictEqual(bar.currentMessage(), null)
 })
+
+test('the intrusion alarm comes after the water alarm and before the open-window message', () => {
+  reset()
+  bar.setMessage('openWindows', msg('error', bar.PRIORITY_HIGH))
+  bar.setMessage('intrusion', msg('error', bar.PRIORITY_INTRUSION))
+  assert.strictEqual(bar.currentMessage().id, 'intrusion')
+  assert.strictEqual(bar.waitingCount(), 1)
+  bar.setMessage('flood', msg('error', bar.PRIORITY_ALARM))
+  assert.strictEqual(bar.currentMessage().id, 'flood')
+})

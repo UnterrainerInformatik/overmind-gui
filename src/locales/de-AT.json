@@ -73,8 +73,14 @@
 			},
 			"windows": {
 				"open": "{name} ist offen",
-				"tilted": "{name} ist gekippt",
-				"vibration": "Erschütterung: {name} ({time})"
+				"tilted": "{name} ist gekippt"
+			},
+			"intrusion": {
+				"title": "Einbruch?",
+				"motion": "Bewegung {name} ({time})",
+				"light": "Licht {name} an ({time})",
+				"open": "{name} geöffnet ({time})",
+				"tilted": "{name} gekippt ({time})"
 			},
 			"flood": {
 				"alarm": "Wasseralarm",

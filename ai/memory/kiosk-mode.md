@@ -100,22 +100,38 @@ Producer pattern (a new message source is one file): own your ids, call
 `setMessage(id, message)` whenever the content changes,
 `clearMessage(id)` when there is nothing to show **and** in
 `beforeDestroy`. Use `PRIORITY_NORMAL` for hints, `PRIORITY_HIGH` for
-things that must be noticed, never `PRIORITY_ALARM`.
+things that must be noticed, `PRIORITY_INTRUSION` only for the intrusion
+alarm, never `PRIORITY_ALARM`.
 
-Producers today, both renderless, mounted next to the bar, with a
-`LiveApplianceList` (`src/utils/liveApplianceList.ts`: REST every minute
-+ SSE) as data source:
+Producers today, all renderless, mounted next to the bar, with a
+`LiveApplianceList` (`src/utils/liveApplianceList.ts`: REST every minute,
+one request per type, + one SSE transport; values may be boolean, number
+or text) as data source. "Alle WEG" (plan 65 enabled) comes from
+`src/utils/awayState.ts`: one 2 s poll for all users (reference-counted),
+`since` = the plan's `editedOn` (UTC), so the switch at the entrance
+counts and every device sees the same switch time.
 
 - `KioskFloodAlarm.vue`: the `flood` message (error, pulsing, names of
   all wet sensors, route "Melder", `PRIORITY_ALARM`, not confirmable).
-- `KioskWindowAlerts.vue` (rules in `src/utils/windowAlerts.ts`):
-  - red and pulsing while the house is away ("Alle WEG" = plan 65
-    enabled, polled every 2 s, so the switch at the entrance counts) and
-    a contact other than the entrance door (id 34) is open or tilted;
-  - yellow per contact that reported a vibration, until confirmed. BLE
-    contacts report none.
-  Confirmations and waiting vibrations are in `localStorage`, so they
-  survive a page reload.
+- `KioskWindowAlerts.vue` (rules in `src/utils/windowAlerts.ts`): red and
+  pulsing while away and a contact other than the entrance door (id 34)
+  is open or tilted, `PRIORITY_HIGH`. Confirmations in `localStorage`.
+- `KioskIntrusionAlarm.vue` (rules in `src/utils/intrusionAlarm.ts`):
+  armed from 5 min after `since` while away. Raised by a *change* only:
+  motion (`false → true`) on a `MOTION_SENSOR` tagged `Keller` or
+  `Stiege …`, a `usageType` LIGHT tagged `Keller` switching to `"ON"`,
+  a watched contact going closed → open/tilted or tilted → open. Ground
+  and upper floor rooms stay out (robot vacuum). Selection by **tags**,
+  so a swapped device that takes over the tags keeps counting. Entries
+  (one per appliance, first time) in `localStorage` `kioskIntrusion`,
+  shown as error, pulsing, `PRIORITY_INTRUSION` (75: after the water
+  alarm, before the open-window message), route "Melder"; they stay
+  after away ends and after a reload until confirmed on that device.
+  While entries exist a Web Audio beep repeats every 2 s; a suspended
+  `AudioContext` is resumed on the first `pointerdown`/`keydown`.
+
+The vibration warning is gone (BLE contacts report no vibration); the
+dialogs still show the raw value.
 
 Open/tilted is defined once, in `src/utils/contactState.ts`.
 

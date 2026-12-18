@@ -1,7 +1,7 @@
 /**
- * Keeps a few state values of all appliances of one type up to date, for
+ * Keeps a few state values of all appliances of some types up to date, for
  * components that live as long as kiosk mode does (the water alarm, the window
- * messages): REST for the list, SSE for changes. The repeated load catches up
+ * messages, the intrusion alarm): REST for the list, SSE for changes. The repeated load catches up
  * on missed updates and finds appliances added later. Nothing here ends a
  * value: a failed load or a lost connection keeps the last known one.
  */
@@ -21,15 +21,32 @@ const SSE_WINS_MS = 5000
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 export interface LiveApplianceListOptions {
-  type: string;
+  /** Appliance types to load, one REST request each. */
+  types: string[];
+  /**
+   * Keeps only the enabled appliances of these types it returns true for; none
+   * keeps all of them. It sees the appliance as REST sends it, before its state is parsed.
+   */
+  filter?: (appliance: any) => boolean;
   /** State paths to follow, e.g. `floods[0].flood`. */
   paths: string[];
   /** Milliseconds between two live updates; 0 sends every change, also a short pulse. */
   minInterval: number;
   /** The fresh list after every load. Later live changes are written into these same objects. */
-  onList: (appliances: any[]) => void;
-  /** Called when a value changed, before it is written. `previous` is undefined if none was known. */
+  onList?: (appliances: any[]) => void;
+  /**
+   * Called when a value changed, once all values of the same load or live
+   * update are in `appliance`, so related values (a window's open and tilt) fit
+   * together. `previous` is undefined if none was known.
+   */
   onChange?: (appliance: any, path: string, value: unknown, previous: unknown) => void;
+}
+
+interface Change {
+  appliance: any;
+  path: string;
+  value: unknown;
+  previous: unknown;
 }
 
 function getPathValue (root: any, path: string): any {
@@ -38,8 +55,9 @@ function getPathValue (root: any, path: string): any {
 }
 
 // Only a real value replaces a known one, not a missing or unreadable one.
+// Text counts too, for a light's "ON"/"OFF".
 function isValue (value: unknown): boolean {
-  return typeof value === 'boolean' || typeof value === 'number'
+  return typeof value === 'boolean' || typeof value === 'number' || typeof value === 'string'
 }
 
 export class LiveApplianceList {
@@ -90,11 +108,12 @@ export class LiveApplianceList {
   }
 
   private async load (): Promise<void> {
-    const { type, paths, onList } = this.options
+    const { types, filter, paths, onList } = this.options
     const startedAt = Date.now()
     let timeout: ReturnType<typeof setTimeout> | undefined
-    const response: any = await Promise.race([
-      appliancesService.getList({ additionalQueryParams: `type=${type}` }),
+    // All or nothing: a list without one type would look as if its appliances were gone.
+    const responses: any = await Promise.race([
+      Promise.all(types.map(type => appliancesService.getList({ additionalQueryParams: `type=${type}` }))),
       new Promise((resolve, reject) => {
         timeout = setTimeout(() => reject(new Error('timeout')), LOAD_TIMEOUT_MS)
       })
@@ -102,8 +121,17 @@ export class LiveApplianceList {
     if (this.stopped) {
       return
     }
-    // The server may ignore the type filter and send all appliances.
-    const loaded = response.entries.filter(a => a.enabled && a.type === type)
+    // The server may ignore the type filter and send all appliances, so the
+    // same appliance may come in more than one answer.
+    const loaded: any[] = []
+    const changes: Change[] = []
+    for (const response of responses) {
+      for (const a of response.entries) {
+        if (a.enabled && types.includes(a.type) && !loaded.some(l => l.id === a.id) && (!filter || filter(a))) {
+          loaded.push(a)
+        }
+      }
+    }
     for (const appliance of loaded) {
       overmindUtils.parseState(appliance)
       if (!appliance.state) {
@@ -117,12 +145,17 @@ export class LiveApplianceList {
         if (isValue(known) && (fromSse || !isValue(value))) {
           setPathValue(appliance.state, path, known)
         } else if (value !== known) {
-          this.changed(appliance, path, value, known)
+          changes.push({ appliance, path, value, previous: known })
         }
       }
     }
     this.appliances = loaded
-    onList(loaded)
+    for (const { appliance, path, value, previous } of changes) {
+      this.changed(appliance, path, value, previous)
+    }
+    if (onList) {
+      onList(loaded)
+    }
     this.updateTransport()
   }
 
@@ -172,6 +205,7 @@ export class LiveApplianceList {
 
   private onTransportUpdate (payload: TransportUpdate): void {
     const values = payload && (payload as any).values
+    const changes: Change[] = []
     for (const { applianceId, path, value } of values || []) {
       const appliance = this.appliances.find(a => a.id === applianceId)
       if (!appliance || !this.options.paths.includes(path) || !isValue(value)) {
@@ -180,9 +214,12 @@ export class LiveApplianceList {
       this.sseTimes[`${applianceId}:${path}`] = Date.now()
       const previous = getPathValue(appliance.state, path)
       if (value !== previous) {
-        this.changed(appliance, path, value, previous)
         setPathValue(appliance.state, path, value)
+        changes.push({ appliance, path, value, previous })
       }
+    }
+    for (const { appliance, path, value, previous } of changes) {
+      this.changed(appliance, path, value, previous)
     }
   }
 
