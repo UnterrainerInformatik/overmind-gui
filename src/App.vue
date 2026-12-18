@@ -5,9 +5,10 @@
       :style="{ '--kiosk-top-inset': $vuetify.application.bar + 'px' }"
     >
       <!-- The info bar is always there in kiosk mode, so --kiosk-top-inset is
-           its constant height there; the water alarm is one of its messages. -->
+           its constant height there. The components below it put messages in it. -->
       <KioskInfoBar v-if="kioskMode"></KioskInfoBar>
       <KioskFloodAlarm v-if="kioskMode"></KioskFloodAlarm>
+      <KioskWindowAlerts v-if="kioskMode"></KioskWindowAlerts>
       <ConnectionRecovery></ConnectionRecovery>
 
       <v-navigation-drawer
@@ -106,6 +107,7 @@ import ModalLoading from '@/components/ModalLoading.vue'
 import KioskAudioBar from '@/components/audio/KioskAudioBar.vue'
 import KioskFloodAlarm from '@/components/KioskFloodAlarm.vue'
 import KioskInfoBar from '@/components/KioskInfoBar.vue'
+import KioskWindowAlerts from '@/components/KioskWindowAlerts.vue'
 import ConnectionRecovery from '@/components/ConnectionRecovery.vue'
 import { SseClient } from '@/utils/sseClient'
 
@@ -120,6 +122,7 @@ export default {
     KioskAudioBar,
     KioskFloodAlarm,
     KioskInfoBar,
+    KioskWindowAlerts,
     ConnectionRecovery
   },
 

@@ -231,6 +231,7 @@ export default {
           this.component = FloorplanHTDialog
           return true
         case 'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyDoorWindow2Appliance':
+        case 'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyDoorWindowBleAppliance':
           this.component = FloorplanContactDialog
           return true
         case 'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyMotionAppliance':

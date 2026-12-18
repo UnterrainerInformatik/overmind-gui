@@ -67,6 +67,15 @@
 			"undefined": "Undefined"
 		},
 		"kiosk": {
+			"infoBar": {
+				"confirm": "Confirm",
+				"waiting": "more messages"
+			},
+			"windows": {
+				"open": "{name} is open",
+				"tilted": "{name} is tilted",
+				"vibration": "Vibration: {name} ({time})"
+			},
 			"flood": {
 				"alarm": "Water alarm",
 				"wet": "wet",

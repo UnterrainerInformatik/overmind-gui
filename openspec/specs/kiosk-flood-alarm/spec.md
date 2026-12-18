@@ -71,7 +71,7 @@ If the appliances cannot be loaded, the app SHALL try again at least once a minu
 
 ### Requirement: Panel stays usable during an alarm
 
-The water alarm SHALL use the same bar as every other info bar content, so it SHALL NOT change the bar's height or move the page content when it appears or ends, and it SHALL NOT cover page content or the audio bar. It SHALL stay visible above open dialogs. Tapping it SHALL open the "Melder" page. It SHALL be usable on tablet, mobile and PC widths, and a long text SHALL be cut off rather than make the page wider.
+The water alarm SHALL use the same bar as every other info bar content, so it SHALL NOT change the bar's height or move the page content when it appears or ends, and it SHALL NOT cover page content or the audio bar. It SHALL stay visible above open dialogs. Tapping it SHALL open the "Melder" page. It SHALL be usable on tablet, mobile and PC widths, and a long text SHALL scroll inside the bar rather than make the page wider.
 
 #### Scenario: Tap on the bar
 - **WHEN** the user taps the water alarm on the overview

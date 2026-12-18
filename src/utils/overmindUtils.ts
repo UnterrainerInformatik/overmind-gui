@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import { singleton as jsUtils } from '@/utils/jsUtils'
 import { isFlooded } from '@/utils/floodState'
+import { contactState } from '@/utils/contactState'
 
 export type ApplianceType =
   | 'PLUG'
@@ -510,11 +511,11 @@ class OvermindUtils {
   }
 
   public opened (contact) {
-    return contact && contact.state && contact.state.closures && contact.state.closures[0] && contact.state.closures[0].open && contact.state.closures[0].tilt < 2
+    return contactState(contact) === 'open'
   }
 
   public tilted (contact) {
-    return contact && contact.state && contact.state.closures && contact.state.closures[0] && contact.state.closures[0].open && contact.state.closures[0].tilt >= 2
+    return contactState(contact) === 'tilted'
   }
 
   public closed (contact) {

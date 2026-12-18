@@ -1,0 +1,119 @@
+## ADDED Requirements
+
+### Requirement: Long text scrolls
+
+A text that does not fit the bar SHALL run through it from right to left in an endless loop, at a
+constant speed that does not depend on the text's length and that can be read comfortably (about 15
+characters per second). It SHALL stand still briefly before it starts. Icon, counter and confirm
+button SHALL stay in place. A text that fits SHALL NOT move. With `prefers-reduced-motion` a long
+text SHALL end in an ellipsis instead.
+
+#### Scenario: Many open windows
+- **WHEN** a message names more windows than fit the bar at 1020 px width
+- **THEN** the text SHALL scroll until every name has been visible, and then start over
+
+#### Scenario: Short text
+- **WHEN** the text fits the bar
+- **THEN** it SHALL stand still
+
+#### Scenario: Width changes
+- **WHEN** the device is turned so that a scrolling text now fits
+- **THEN** it SHALL stop scrolling without a reload
+
+#### Scenario: Reduced motion for a long text
+- **WHEN** the device asks for reduced motion and the text does not fit
+- **THEN** the text SHALL NOT move and SHALL end in an ellipsis
+
+### Requirement: Confirm button
+
+While the shown message can be confirmed, the bar SHALL show a confirm button at its far right, over
+the bar's full height. Tapping it SHALL remove only this message on this device, show the next one,
+and SHALL NOT open the message's target page. A message that cannot be confirmed SHALL have no
+button. The button SHALL also work while a dialog is open.
+
+#### Scenario: Confirm
+- **WHEN** two confirmable messages are active and the user taps the button
+- **THEN** the shown one SHALL disappear, the other one SHALL be shown, and the page SHALL stay open
+
+#### Scenario: Water alarm
+- **WHEN** the water alarm is shown
+- **THEN** there SHALL be no confirm button
+
+#### Scenario: Dialog open
+- **WHEN** a dialog is open and the user taps the button
+- **THEN** the message SHALL be confirmed and the dialog SHALL stay open
+
+## MODIFIED Requirements
+
+### Requirement: Permanent bar on every kiosk page
+
+While kiosk mode is active, the app SHALL show the info bar at the top of the viewport on every
+route, whether or not there is a message. The bar SHALL be at most 32 px high, show its icon and
+text on one line, vertically centred. A long text SHALL neither wrap nor make the page wider. Outside kiosk mode the bar SHALL NOT be shown.
+
+#### Scenario: Kiosk page without a message
+- **WHEN** a kiosk page is open and there is no message
+- **THEN** the info bar SHALL be shown at the top, at most 32 px high
+
+#### Scenario: Change of page
+- **WHEN** the user opens another kiosk page, including the audio page
+- **THEN** the info bar SHALL stay visible at the same place and height
+
+#### Scenario: Not in kiosk mode
+- **WHEN** a page is open outside kiosk mode
+- **THEN** no info bar SHALL be shown
+
+#### Scenario: Long text on a phone
+- **WHEN** a message text is longer than the bar at 360 px width
+- **THEN** the text SHALL stay on one line and scroll, and the page SHALL NOT scroll sideways
+
+### Requirement: Messages with severity, pulsing, icon and text
+
+A message SHALL consist of a severity (info, success, warning or error), whether it pulses, an
+icon, a text, optionally a kiosk page to open on tap, and whether it can be confirmed. The severity SHALL set the bar's colour:
+info neutral or blue, success green, warning amber, error red; text and icon SHALL stay readable on
+each colour. A pulsing message SHALL alternate the background between a bright and a dark shade of
+its colour; with `prefers-reduced-motion` it SHALL be shown in the solid colour instead. Tapping a
+message with a target page SHALL open that page; tapping one without a target, or while the target
+page is already open, SHALL do nothing and SHALL NOT cause an error.
+
+#### Scenario: Success message
+- **WHEN** a producer shows a success message "Alles optimal" with no pulsing
+- **THEN** the bar SHALL be green, not pulsing, and show the icon and "Alles optimal"
+
+#### Scenario: Message ends
+- **WHEN** the only message is withdrawn by its producer
+- **THEN** the bar SHALL return to the idle content without a reload and without a change of height
+
+#### Scenario: Reduced motion
+- **WHEN** a pulsing message is shown and the device asks for reduced motion
+- **THEN** the bar SHALL be shown in the solid colour without animation
+
+#### Scenario: Tap with a target
+- **WHEN** a message with the target "Melder" is shown and the user taps the bar on the overview
+- **THEN** the "Melder" page SHALL open and the bar SHALL still be shown
+
+### Requirement: One message at a time, by priority
+
+All active messages SHALL be kept in a list; a new message SHALL NOT remove or replace the message
+of another source. The bar SHALL show one of them: red (error) before yellow (warning) before green
+(success) before grey (info); at equal severity, the one with the higher priority; at equal
+priority, the older one. An update of a message SHALL keep its place. When the shown message is
+withdrawn or confirmed, the next one by the same order SHALL be shown. While more messages are
+waiting, the bar SHALL show how many.
+
+#### Scenario: Warning and success at the same time
+- **WHEN** a warning and a success message are active
+- **THEN** the bar SHALL show the warning, whatever their priorities
+
+#### Scenario: Higher message withdrawn
+- **WHEN** the shown message is withdrawn while another message is active
+- **THEN** the bar SHALL show the other message
+
+#### Scenario: Second message of the same colour
+- **WHEN** a yellow message is shown and another yellow message of equal priority arrives
+- **THEN** the first one SHALL stay and the bar SHALL show that one more is waiting
+
+#### Scenario: Red arrives during yellow
+- **WHEN** a yellow message is shown and a red one arrives
+- **THEN** the bar SHALL show the red one, and the yellow one again once the red one is gone

@@ -23,20 +23,42 @@ test('warning beats success at equal priority', () => {
   assert.strictEqual(bar.currentMessage().id, 'a')
 })
 
-test('alarm priority beats a later error', () => {
+test('severity decides before priority', () => {
   reset()
-  bar.setMessage('flood', msg('error', bar.PRIORITY_ALARM))
+  bar.setMessage('a', msg('success', bar.PRIORITY_HIGH))
+  bar.setMessage('b', msg('warning', bar.PRIORITY_NORMAL))
+  assert.strictEqual(bar.currentMessage().id, 'b')
+})
+
+test('the water alarm beats an older error', () => {
+  reset()
   bar.setMessage('x', msg('error', bar.PRIORITY_HIGH))
+  bar.setMessage('flood', msg('error', bar.PRIORITY_ALARM))
   assert.strictEqual(bar.currentMessage().id, 'flood')
 })
 
-test('most recent wins at equal priority and severity', () => {
+test('the oldest stays at equal severity and priority, also when updated', () => {
   reset()
-  bar.setMessage('a', msg('info'))
-  bar.setMessage('b', msg('info'))
-  assert.strictEqual(bar.currentMessage().id, 'b')
-  bar.setMessage('a', msg('info'))
+  bar.setMessage('a', msg('warning'))
+  bar.setMessage('b', msg('warning'))
   assert.strictEqual(bar.currentMessage().id, 'a')
+  assert.strictEqual(bar.waitingCount(), 1)
+  bar.setMessage('a', { ...msg('warning'), text: 'new' })
+  assert.strictEqual(bar.currentMessage().text, 'new')
+})
+
+test('confirming calls the producer and shows the next one', () => {
+  reset()
+  let called = 0
+  bar.setMessage('a', { ...msg('error'), onAcknowledge: () => { called++ } })
+  bar.setMessage('b', msg('error'))
+  bar.acknowledge('a')
+  assert.strictEqual(called, 1)
+  assert.strictEqual(bar.currentMessage().id, 'b')
+  bar.acknowledge('b')
+  bar.acknowledge('unknown')
+  assert.strictEqual(bar.currentMessage().id, 'b')
+  assert.strictEqual(bar.waitingCount(), 0)
 })
 
 test('withdrawing shows the next one', () => {

@@ -8,13 +8,35 @@
   >
     <template v-if="message">
       <v-icon>{{ message.icon }}</v-icon>
-      <span class="kiosk-info-bar-text">{{ message.text }}</span>
+      <div ref="box" class="kiosk-info-bar-text">
+        <!-- The key restarts the scrolling from the beginning for a new text. -->
+        <div :key="message.text" :class="{ 'kiosk-info-bar-track': scrolling }" :style="trackStyle">
+          <span ref="text">{{ message.text }}</span>
+          <span v-if="scrolling" aria-hidden="true">{{ message.text }}</span>
+        </div>
+      </div>
+      <span v-if="waiting > 0" class="kiosk-info-bar-waiting" :aria-label="waiting + ' ' + $t('page.kiosk.infoBar.waiting')">+{{ waiting }}</span>
+      <button
+        v-if="message.onAcknowledge"
+        type="button"
+        class="kiosk-info-bar-confirm"
+        :aria-label="$t('page.kiosk.infoBar.confirm')"
+        @click.stop="confirm"
+      >
+        <v-icon>check</v-icon>
+        <span class="kiosk-info-bar-confirm-label">{{ $t('page.kiosk.infoBar.confirm') }}</span>
+      </button>
     </template>
   </v-system-bar>
 </template>
 
 <script lang="js">
-import { currentMessage } from '@/utils/kioskInfoBar'
+import { acknowledge, currentMessage, waitingCount } from '@/utils/kioskInfoBar'
+
+// About 15 characters per second at the bar's font size.
+const SCROLL_PX_PER_S = 120
+// Between the end of the text and its next start; also in the styles below.
+const SCROLL_GAP_PX = 64
 
 /**
  * The permanent top bar of the kiosk pages (openspec change `kiosk-info-bar`).
@@ -23,6 +45,9 @@ import { currentMessage } from '@/utils/kioskInfoBar'
  * nothing about where messages come from: producers such as
  * `KioskFloodAlarm.vue` put them into the registry.
  *
+ * A text that does not fit runs through the bar: it is drawn twice and moved by
+ * exactly one copy, so the loop has no jump.
+ *
  * Always rendered in kiosk mode, so Vuetify's `application.bar` (and with it
  * `--kiosk-top-inset` in App.vue) is a constant 32 px and the page does not
  * move when a message comes or goes.
@@ -30,9 +55,17 @@ import { currentMessage } from '@/utils/kioskInfoBar'
 export default {
   name: 'KioskInfoBar',
 
+  data: () => ({
+    /** Width of one copy of the text while it has to scroll, otherwise 0. */
+    scrollWidth: 0
+  }),
+
   computed: {
     message () {
       return currentMessage()
+    },
+    waiting () {
+      return waitingCount()
     },
     severity () {
       return this.message ? this.message.severity : 'idle'
@@ -42,6 +75,30 @@ export default {
     },
     tappable () {
       return !!this.message && !!this.message.route
+    },
+    scrolling () {
+      return this.scrollWidth > 0
+    },
+    trackStyle () {
+      if (!this.scrolling) {
+        return {}
+      }
+      const distance = this.scrollWidth + SCROLL_GAP_PX
+      return {
+        '--scroll-distance': `-${distance}px`,
+        animationDuration: `${distance / SCROLL_PX_PER_S}s`
+      }
+    }
+  },
+
+  watch: {
+    // Everything that changes the text's width or the room it has. Turning the
+    // device is seen by the ResizeObserver.
+    message () {
+      this.$nextTick(() => this.observe())
+    },
+    waiting () {
+      this.$nextTick(() => this.measure())
     }
   },
 
@@ -53,6 +110,51 @@ export default {
           // a second tap while the first one is still navigating
         })
       }
+    },
+    confirm () {
+      if (this.message) {
+        acknowledge(this.message.id)
+      }
+    },
+    observe () {
+      if (this.resizeObserver) {
+        this.resizeObserver.disconnect()
+        if (this.$refs.box) {
+          this.resizeObserver.observe(this.$refs.box)
+        }
+      }
+      this.measure()
+    },
+    measure () {
+      const { box, text } = this.$refs
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!box || !text || still) {
+        this.scrollWidth = 0
+        return
+      }
+      const width = Math.ceil(text.getBoundingClientRect().width)
+      this.scrollWidth = width > Math.ceil(box.getBoundingClientRect().width) ? width : 0
+    }
+  },
+
+  created () {
+    this.resizeObserver = null
+  },
+
+  mounted () {
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.measure())
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => this.measure())
+    }
+    this.observe()
+  },
+
+  beforeDestroy () {
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect()
+      this.resizeObserver = null
     }
   }
 }
@@ -88,6 +190,63 @@ export default {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
+  // room for descenders, which the line height of 1 would cut off
+  line-height: 1.4;
+
+  > div {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  > .kiosk-info-bar-track {
+    display: inline-flex;
+    overflow: visible;
+    // duration from the text's length (inline), standing still for the first second
+    animation: kiosk-info-bar-scroll 10s linear 1s infinite;
+    will-change: transform;
+
+    > span {
+      flex: 0 0 auto;
+      margin-right: 64px;
+    }
+  }
+}
+
+@keyframes kiosk-info-bar-scroll {
+  to { transform: translateX(var(--scroll-distance)); }
+}
+
+.kiosk-info-bar-waiting {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background-color: rgba(0, 0, 0, 0.25);
+  font-size: 13px;
+}
+
+.kiosk-info-bar-confirm {
+  flex: 0 0 auto;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 56px;
+  margin-right: -12px;
+  padding: 0 16px;
+  background-color: rgba(0, 0, 0, 0.3);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:active {
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+}
+
+@media (max-width: 599px) {
+  .kiosk-info-bar-confirm-label {
+    display: none;
+  }
 }
 </style>

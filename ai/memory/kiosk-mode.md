@@ -80,22 +80,44 @@ height takes it off: dialogs (`_kiosk.scss`), `KioskAudio.vue`,
 and `KioskPersonen.vue` (live video, via `$vuetify.application.bar`).
 
 Message model: `{ severity: info|success|warning|error, pulse, icon,
-text, route?, priority }`. Severity sets the colour (classes
-`kiosk-info-bar--<severity>`, plus `--idle`; colours and pulse keyframes
-in `_kiosk.scss`). Pulsing is off under `prefers-reduced-motion`. A tap
-opens `route` unless that page is already open. The bar picks the
-highest `priority`, then the more severe message, then the one set last
-(`selectMessage`, unit-tested in `tests/unit/kioskInfoBar.test.js`).
+text, route?, priority, onAcknowledge? }`. Severity sets the colour
+(classes `kiosk-info-bar--<severity>`, plus `--idle`; colours and pulse
+keyframes in `_kiosk.scss`). Pulsing is off under
+`prefers-reduced-motion`. A tap opens `route` unless that page is
+already open.
 
-Producer pattern (a new message source is one file): own one id, call
+All active messages stay in the list; the bar shows the first and a
+"+n" for those waiting. Order (`selectMessage`, unit-tested in
+`tests/unit/kioskInfoBar.test.js`): severity, then `priority`, then the
+**oldest**. An update under the same id keeps its place.
+
+A message with `onAcknowledge` gets a confirm button at the far right.
+Confirming only counts on that device. A text that does not fit scrolls
+at a constant 120 px/s (`SCROLL_PX_PER_S` in `KioskInfoBar.vue`); with
+reduced motion it ends in an ellipsis.
+
+Producer pattern (a new message source is one file): own your ids, call
 `setMessage(id, message)` whenever the content changes,
 `clearMessage(id)` when there is nothing to show **and** in
 `beforeDestroy`. Use `PRIORITY_NORMAL` for hints, `PRIORITY_HIGH` for
 things that must be noticed, never `PRIORITY_ALARM`.
-`KioskFloodAlarm.vue` is the only producer today: a renderless component
-mounted next to the bar, with its own REST + SSE data source. It
-publishes the `flood` message (error, pulsing, `water_drop`, names of
-all wet sensors, route "Melder", `PRIORITY_ALARM`).
+
+Producers today, both renderless, mounted next to the bar, with a
+`LiveApplianceList` (`src/utils/liveApplianceList.ts`: REST every minute
++ SSE) as data source:
+
+- `KioskFloodAlarm.vue`: the `flood` message (error, pulsing, names of
+  all wet sensors, route "Melder", `PRIORITY_ALARM`, not confirmable).
+- `KioskWindowAlerts.vue` (rules in `src/utils/windowAlerts.ts`):
+  - red and pulsing while the house is away ("Alle WEG" = plan 65
+    enabled, polled every 2 s, so the switch at the entrance counts) and
+    a contact other than the entrance door (id 34) is open or tilted;
+  - yellow per contact that reported a vibration, until confirmed. BLE
+    contacts report none.
+  Confirmations and waiting vibrations are in `localStorage`, so they
+  survive a page reload.
+
+Open/tilted is defined once, in `src/utils/contactState.ts`.
 
 ## Kiosk data sources
 

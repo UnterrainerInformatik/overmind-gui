@@ -67,6 +67,15 @@
 			"undefined": "Nicht verfügbar"
 		},
 		"kiosk": {
+			"infoBar": {
+				"confirm": "Bestätigen",
+				"waiting": "weitere Meldungen"
+			},
+			"windows": {
+				"open": "{name} ist offen",
+				"tilted": "{name} ist gekippt",
+				"vibration": "Erschütterung: {name} ({time})"
+			},
 			"flood": {
 				"alarm": "Wasseralarm",
 				"wet": "nass",
