@@ -152,6 +152,11 @@ const store = {
         audioPodcasts: '/audio/podcasts',
         audioPodcastEpisodes: '/audio/podcasts/{podcastId}/episodes',
         audioPlayed: '/audio/played',
+        // The intrusion alarm, owned by the server (java-overmind-server change
+        // `server-intrusion-alarm`; GUI change `kiosk-intrusion-alarm-from-server`).
+        // See intrusionAlarmService.ts for the shapes.
+        intrusionAlarm: '/intrusionalarm',
+        intrusionAlarmConfirm: '/intrusionalarm/confirm',
         sseAppliances: '/sse/appliances',
         sseTransportsRegister: '/sse/transports/register',
         sseTransportsDeregister: '/sse/transports/deregister'

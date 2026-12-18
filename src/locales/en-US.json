@@ -80,7 +80,8 @@
 				"motion": "Motion {name} ({time})",
 				"light": "Light {name} on ({time})",
 				"open": "{name} opened ({time})",
-				"tilted": "{name} tilted ({time})"
+				"tilted": "{name} tilted ({time})",
+				"other": "{name} ({time})"
 			},
 			"flood": {
 				"alarm": "Water alarm",

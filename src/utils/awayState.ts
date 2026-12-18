@@ -1,8 +1,7 @@
 /**
  * Whether the house is set to "Alle WEG", for the kiosk producers that need it
- * (the open-window message, the intrusion alarm). One poll of the away plan
- * every 2 s for all of them: the first `acquireAwayState()` starts it, the last
- * release stops it. Away is read from the plan, so the switch at the entrance
+ * (the open-window message). One poll of the away plan every 2 s for all of
+ * them: the first `acquireAwayState()` starts it, the last release stops it. Away is read from the plan, so the switch at the entrance
  * counts as well as the kiosk tile.
  */
 import Vue from 'vue'

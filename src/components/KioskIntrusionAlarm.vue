@@ -1,66 +1,51 @@
 <script lang="js">
-import { LiveApplianceList } from '@/utils/liveApplianceList'
-import { acquireAwayState, awayState } from '@/utils/awayState'
 import { setMessage, clearMessage, PRIORITY_INTRUSION } from '@/utils/kioskInfoBar'
-import {
-  ALARM_PATHS, ALARM_TYPES, addEntry, entryName, isAlarmAppliance, isArmed, triggerOf, validEntries
-} from '@/utils/intrusionAlarm'
+import { KNOWN_KINDS } from '@/utils/intrusionAlarm'
+import { acquire, release, confirm, intrusionAlarmStore } from '@/utils/intrusionAlarmState'
 
 const MESSAGE_ID = 'intrusion'
 const DETECTORS_ROUTE = '/app/kioskmovement'
-const STORAGE_KEY = 'kioskIntrusion'
+// Where the device kept its own entries before the server owned the alarm;
+// removed once on mount so old entries do not linger.
+const OLD_STORAGE_KEY = 'kioskIntrusion'
 
 // The tone: two short beeps, high then low, every 2 s.
 const BEEP_EVERY_MS = 2000
 const BEEPS = [{ hz: 880, at: 0, length: 0.18 }, { hz: 660, at: 0.22, length: 0.18 }]
 const VOLUME = 0.4
 
-function loadEntries () {
-  try {
-    return validEntries(JSON.parse(localStorage.getItem(STORAGE_KEY)))
-  } catch (e) {
-    return []
-  }
-}
-
-function saveEntries (entries) {
-  try {
-    if (entries.length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries))
-    } else {
-      localStorage.removeItem(STORAGE_KEY)
-    }
-  } catch (e) {
-    // No storage: it then only lasts until the next reload.
-  }
-}
-
 /**
- * The intrusion alarm of all kiosk pages (openspec change
- * `kiosk-intrusion-alarm`), mounted once in App.vue and renderless like
- * `KioskWindowAlerts.vue`. Armed from 5 minutes after the house was set to
- * "Alle WEG" (`awayState`); from then on motion on a staircase or in the
- * basement, a basement light switching on, or a window being opened raises it
- * (rules in `src/utils/intrusionAlarm.ts`). The red message names every trigger
- * with its time and stays, with a repeating tone, until it is confirmed on this
- * device, also after away ends and after a reload (localStorage).
+ * The intrusion alarm of all kiosk pages, mounted once in App.vue and
+ * renderless like `KioskWindowAlerts.vue`. The alarm is the server's (openspec
+ * change `kiosk-intrusion-alarm-from-server`; arming and triggers in
+ * java-overmind-server change `server-intrusion-alarm`): this component shows
+ * the entries of `intrusionAlarmState.ts` as a red message naming every
+ * trigger with its time, and plays a repeating tone while there are any.
+ * Confirming posts to the server and so ends the alarm on every kiosk device;
+ * when the server refuses (an entry not seen yet) or the post fails, the
+ * message and the tone come back with the current entries.
  */
 export default {
   name: 'KioskIntrusionAlarm',
 
   data: () => ({
-    entries: []
+    alarm: intrusionAlarmStore
   }),
 
   computed: {
+    entries () {
+      const state = this.alarm.state
+      return state ? state.entries : []
+    },
     alarmText () {
       if (this.entries.length === 0) {
         return ''
       }
-      const items = this.entries.map(e => this.$t(`page.kiosk.intrusion.${e.kind}`, {
-        name: e.name,
-        time: new Date(e.time).toLocaleTimeString(this.$i18n.locale, { hour: '2-digit', minute: '2-digit' })
-      }))
+      const items = this.entries.map(e => this.$t(
+        KNOWN_KINDS.includes(e.kind) ? `page.kiosk.intrusion.${e.kind}` : 'page.kiosk.intrusion.other', {
+          name: e.name,
+          time: new Date(e.time).toLocaleTimeString(this.$i18n.locale, { hour: '2-digit', minute: '2-digit' })
+        }))
       return `${this.$t('page.kiosk.intrusion.title')} ${items.join(' · ')}`
     }
   },
@@ -69,19 +54,7 @@ export default {
     alarmText: {
       immediate: true,
       handler (text) {
-        if (!text) {
-          clearMessage(MESSAGE_ID)
-          return
-        }
-        setMessage(MESSAGE_ID, {
-          severity: 'error',
-          pulse: true,
-          icon: 'security',
-          text,
-          route: DETECTORS_ROUTE,
-          priority: PRIORITY_INTRUSION,
-          onAcknowledge: () => this.setEntries([])
-        })
+        this.showMessage(text)
       }
     },
     'entries.length' (length) {
@@ -94,17 +67,32 @@ export default {
   },
 
   methods: {
-    setEntries (entries) {
-      this.entries = entries
-      saveEntries(entries)
-    },
-    onChange (app, path, value, previous) {
-      if (!isArmed(awayState.away, awayState.since, Date.now())) {
+    showMessage (text) {
+      if (!text) {
+        clearMessage(MESSAGE_ID)
         return
       }
-      const kind = triggerOf(app, path, value, previous)
-      if (kind) {
-        this.setEntries(addEntry(this.entries, { id: app.id, kind, name: entryName(app, kind), time: Date.now() }))
+      setMessage(MESSAGE_ID, {
+        severity: 'error',
+        pulse: true,
+        icon: 'security',
+        text,
+        route: DETECTORS_ROUTE,
+        priority: PRIORITY_INTRUSION,
+        onAcknowledge: () => this.onAcknowledge()
+      })
+    },
+    async onAcknowledge () {
+      // The person is standing in front of the device: quiet at once.
+      this.stopTone()
+      const stays = await confirm()
+      if (this.destroyed) {
+        return
+      }
+      if (stays) {
+        // The watcher does not fire when the text did not change.
+        this.showMessage(this.alarmText)
+        this.startTone()
       }
     },
 
@@ -169,28 +157,24 @@ export default {
     // Nothing renders these, so they are not reactive.
     this.audio = null
     this.toneTimer = null
-    this.live = new LiveApplianceList({
-      types: ALARM_TYPES,
-      filter: isAlarmAppliance,
-      paths: ALARM_PATHS,
-      // A motion may be over in a moment; 0 keeps the server from merging it away.
-      minInterval: 0,
-      onChange: (...args) => this.onChange(...args)
-    })
-    this.entries = loadEntries()
+    this.destroyed = false
   },
 
   mounted () {
-    this.live.start()
-    this.releaseAway = acquireAwayState()
+    try {
+      localStorage.removeItem(OLD_STORAGE_KEY)
+    } catch (e) {
+      // No storage, nothing to clean up.
+    }
+    acquire()
     if (this.entries.length > 0) {
       this.startTone()
     }
   },
 
   beforeDestroy () {
-    this.live.stop()
-    this.releaseAway()
+    this.destroyed = true
+    release()
     this.stopTone()
     if (this.audio) {
       this.audio.close().catch(() => {

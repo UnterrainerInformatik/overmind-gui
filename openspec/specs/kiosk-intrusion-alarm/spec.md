@@ -2,70 +2,42 @@
 
 ## Purpose
 
-Raises an alarm on every kiosk page when motion, a basement light or an opened window suggests that
-someone is in the house while it is set to "Alle WEG".
+Shows the server's intrusion alarm on every kiosk page: the server raises it when motion, a basement
+light or an opened window suggests that someone is in the house while it is set to "Alle WEG", and
+every device shows and confirms the same alarm.
 
 ## Requirements
 
-### Requirement: Armed while away
+### Requirement: Alarm from the server
 
-While kiosk mode is active, the intrusion alarm SHALL be armed from 5 minutes after the house was
-set to away ("Alle WEG") until away ends. The 5 minutes SHALL count from the moment away was set,
-no matter on which device or with which switch, so that a page reload SHALL NOT restart them. While
-it is not armed, no trigger SHALL raise the alarm.
+While kiosk mode is active, the alarm SHALL be the one the server reports: it SHALL be shown while
+the server reports at least one entry, with exactly the server's entries, and SHALL NOT be raised
+by the device itself. The device SHALL read the server's alarm state when the page starts, after
+every reconnect of the live connection and when the display wakes up, and SHALL follow every change
+the server announces over the live connection. While the live connection is down, the device SHALL
+still read the state at least every 10 seconds. A failed read SHALL keep the last known state and
+SHALL NOT show an error. Entry times are UTC and SHALL be shown in local time.
 
-#### Scenario: Leaving the house
-- **WHEN** the house is set to away and motion is reported on the staircase UG-EG 2 minutes later
-- **THEN** no intrusion alarm SHALL be raised
+#### Scenario: Trigger seen by the server
+- **WHEN** the server adds an entry for motion on the staircase UG-EG at 14:32 local time
+- **THEN** every kiosk device SHALL show the intrusion alarm naming the staircase motion with 14:32
+  within a few seconds
 
-#### Scenario: Armed
-- **WHEN** the house was set to away 6 minutes ago and motion is reported on the staircase UG-EG
-- **THEN** the intrusion alarm SHALL be raised
+#### Scenario: Device starts while the alarm is active
+- **WHEN** a kiosk page is opened while the server reports two entries
+- **THEN** the page SHALL show the alarm with both entries and their original times
 
-#### Scenario: Reload during the 5 minutes
-- **WHEN** the house was set to away 4 minutes ago, the page reloads, and motion is reported 2 minutes later
-- **THEN** the intrusion alarm SHALL be raised
+#### Scenario: Live connection lost
+- **WHEN** the live connection is down and the server adds an entry
+- **THEN** the device SHALL show the alarm within 10 seconds
 
-#### Scenario: Not away
-- **WHEN** the house is not set to away and motion is reported in the basement
-- **THEN** no intrusion alarm SHALL be raised
+#### Scenario: Server not reachable
+- **WHEN** reading the alarm state fails
+- **THEN** the device SHALL keep showing what it showed before, without an error message
 
-### Requirement: Triggers
-
-While armed, each of these changes SHALL raise the alarm:
-- an enabled motion sensor on one of the staircases (UG-EG or EG-OG) or in a basement room changes
-  to reporting motion,
-- an enabled basement light changes from off to on,
-- an enabled door or window contact other than the entrance door changes from closed to open or
-  tilted, or from tilted to open.
-
-Motion sensors in ground-floor and upper-floor rooms SHALL NOT raise it. A state that is already
-there when the alarm is armed or when the page loads SHALL NOT raise it; only a change seen while
-armed SHALL. A device without a readable value SHALL NOT raise it and SHALL NOT cause an error.
-
-#### Scenario: Basement light switched on
-- **WHEN** the alarm is armed and the light of the workshop switches on
-- **THEN** the intrusion alarm SHALL be raised and name the workshop light
-
-#### Scenario: Window tilted
-- **WHEN** the alarm is armed and the bathroom window is tilted
-- **THEN** the intrusion alarm SHALL be raised and name the bathroom window
-
-#### Scenario: Entrance door
-- **WHEN** the alarm is armed and the entrance door is opened
-- **THEN** no intrusion alarm SHALL be raised
-
-#### Scenario: Robot vacuum on the ground floor
-- **WHEN** the alarm is armed and the motion sensor of the wardrobe on the ground floor reports motion
-- **THEN** no intrusion alarm SHALL be raised
-
-#### Scenario: Light left on
-- **WHEN** a basement light is on when the alarm is armed and stays on
-- **THEN** no intrusion alarm SHALL be raised
-
-#### Scenario: Window already open
-- **WHEN** a window is open when the alarm is armed and stays open
-- **THEN** no intrusion alarm SHALL be raised by it
+#### Scenario: Unknown entry kind
+- **WHEN** the server reports an entry with a kind the device does not know
+- **THEN** the device SHALL still show the alarm and name that entry without a kind text
 
 ### Requirement: Alarm message
 
@@ -89,9 +61,13 @@ detectors page.
 
 ### Requirement: Alarm stays until confirmed
 
-The alarm SHALL stay until it is confirmed on the device, also when away ends, when the trigger is
-over and after a page reload. Confirming SHALL clear all its entries on that device. A trigger after
-the confirmation SHALL raise the alarm again while the house is still armed.
+The alarm SHALL stay until it is confirmed on any kiosk device, also when away ends, when the
+trigger is over and after a page reload. Confirming SHALL send the confirmation to the server
+together with the state the device showed; once the server accepts it, the alarm SHALL disappear on
+every kiosk device. If the server reports that the alarm changed since the device last showed it,
+or the confirmation fails, the alarm SHALL stay on screen with the server's current entries and
+SHALL be confirmable again. A trigger after the confirmation SHALL raise the alarm again when the
+server reports it.
 
 #### Scenario: Back home
 - **WHEN** the alarm was raised and away is ended without confirming
@@ -101,19 +77,32 @@ the confirmation SHALL raise the alarm again while the house is still armed.
 - **WHEN** the page reloads while the alarm is not confirmed
 - **THEN** the message SHALL be shown again with its original entries and times
 
+#### Scenario: Confirmed on another tablet
+- **WHEN** two kiosk devices show the alarm and it is confirmed on one of them
+- **THEN** the alarm and its tone SHALL end on both
+
+#### Scenario: New entry while confirming
+- **WHEN** a device confirms the alarm while the server has already added an entry that device has
+  not shown yet
+- **THEN** the alarm SHALL stay on that device and name the new entry too
+
+#### Scenario: Confirmation fails
+- **WHEN** the confirmation cannot reach the server
+- **THEN** the alarm SHALL be shown again and SHALL be confirmable again
+
 #### Scenario: New trigger after confirming
-- **WHEN** the alarm was confirmed and a basement light switches on while the alarm is still armed
+- **WHEN** the alarm was confirmed and the server reports a new entry for a basement light
 - **THEN** the alarm SHALL be raised again and name only that light
 
 ### Requirement: Alarm tone
 
-While an alarm is not confirmed, the device SHALL play a repeating alarm tone. It SHALL stop when
-the alarm is confirmed on that device. If the browser does not allow sound before the first touch,
+While the alarm is shown, the device SHALL play a repeating alarm tone. It SHALL stop when the
+alarm is confirmed on any kiosk device. If the browser does not allow sound before the first touch,
 the tone SHALL start with the first touch on the page.
 
 #### Scenario: Tone until confirmed
 - **WHEN** the alarm is raised
-- **THEN** the tone SHALL repeat until the user confirms the message
+- **THEN** the tone SHALL repeat until someone confirms the message on a kiosk device
 
 #### Scenario: After a reload
 - **WHEN** the page reloads while the alarm is not confirmed and the browser blocks sound
