@@ -37,6 +37,15 @@ Same definition of "wet" as the GUI (`src/utils/floodState.ts` in
   next to `OVERMIND_NTFY_TOPIC` (intrusion), default e.g. `overmind-wasser`; it
   must start with `overmind`, because the ntfy user `overmind` may only write
   to `overmind*`. `NtfyClient` needs the topic as a parameter of the send call.
+  The user created `OVERMIND_NTFY_FLOOD_TOPIC` as a GitHub Actions variable
+  (2026-12-18). Today the intrusion topic is a fixed value in
+  `deploy/docker-compose.yml` and only `OVERMIND_NTFY_TOKEN` goes through the
+  pipeline, so the change must: add `OVERMIND_NTFY_FLOOD_TOPIC:
+  ${{ vars.OVERMIND_NTFY_FLOOD_TOPIC }}` to the env of the "Make envfile" step
+  and to its name list in `.github/workflows/pipeline.yml`, and add
+  `- OVERMIND_NTFY_FLOOD_TOPIC=${OVERMIND_NTFY_FLOOD_TOPIC}` to the server's
+  environment in `deploy/docker-compose.yml`. Unset or empty: water pushes are
+  skipped (log once at start), the intrusion push is unaffected.
 - **Server start**: a sensor that is already wet when the server starts
   SHALL push (once), because a restart must not swallow a running alarm. A
   sensor whose first known value is dry pushes nothing.
