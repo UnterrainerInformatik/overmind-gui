@@ -26,11 +26,17 @@ Same definition of "wet" as the GUI (`src/utils/floodState.ts` in
   without the device-class prefix, like the intrusion push), priority 5
   (urgent), tag `droplet`. Independent of any arming: it also pushes while
   people are at home.
-- **Reminder** while still wet: one more push of priority 5 every 30 minutes,
-  for at most 4 reminders, so a sensor sitting in water is not forgotten but
-  does not ping all night. (Open: ask the user for the interval.)
+- **Reminder** while still wet: one more push of priority 5 every 10 minutes
+  (user's choice), for at most 4 reminders, so a sensor sitting in water is not
+  forgotten but does not ping all night.
 - **Push on dry**: when the last report goes back to not wet, one push of
-  priority 2, `Wasseralarm vorbei`, tag `white_check_mark`.
+  priority 2, `Wasseralarm vorbei`, tag `white_check_mark`. The Shelly Flood
+  reports dry as soon as it notices it (user, 2026-12-18), so this comes at once.
+- **Own topic** (user's choice): water pushes go to a separate topic, so the
+  phone can give them their own sound. New setting `OVERMIND_NTFY_FLOOD_TOPIC`
+  next to `OVERMIND_NTFY_TOPIC` (intrusion), default e.g. `overmind-wasser`; it
+  must start with `overmind`, because the ntfy user `overmind` may only write
+  to `overmind*`. `NtfyClient` needs the topic as a parameter of the send call.
 - **Server start**: a sensor that is already wet when the server starts
   SHALL push (once), because a restart must not swallow a running alarm. A
   sensor whose first known value is dry pushes nothing.
@@ -41,11 +47,6 @@ Same definition of "wet" as the GUI (`src/utils/floodState.ts` in
 
 ## Points to check before proposing
 
-- Is the topic the same as for the intrusion alarm (`OVERMIND_NTFY_TOPIC`), or
-  should the water alarm get its own topic so it can have its own sound on the
-  phone? Ask the user.
-- Does the Shelly Flood report a wet → dry change at all, or only wet events
-  (it wakes on water, then sleeps)? If dry comes only with the next periodic
-  report, the "vorbei" push will come late; say so in the proposal.
 - The state-change callback of `StateChangeFanOut` (used by the intrusion
   service) is the hook to use: react to the edge in `floods[0].flood`.
+- The user subscribes to the new topic in the ntfy app after deploy.
