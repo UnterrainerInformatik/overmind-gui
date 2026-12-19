@@ -71,6 +71,9 @@
 				"confirm": "Bestätigen",
 				"waiting": "weitere Meldungen"
 			},
+			"arming": {
+				"countdown": "Alle WEG – scharf in {time}"
+			},
 			"windows": {
 				"open": "{name} ist offen",
 				"tilted": "{name} ist gekippt"

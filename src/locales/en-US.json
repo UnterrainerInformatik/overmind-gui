@@ -71,6 +71,9 @@
 				"confirm": "Confirm",
 				"waiting": "more messages"
 			},
+			"arming": {
+				"countdown": "All away – armed in {time}"
+			},
 			"windows": {
 				"open": "{name} is open",
 				"tilted": "{name} is tilted"

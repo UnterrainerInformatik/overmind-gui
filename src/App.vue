@@ -10,6 +10,7 @@
       <KioskFloodAlarm v-if="kioskMode"></KioskFloodAlarm>
       <KioskWindowAlerts v-if="kioskMode"></KioskWindowAlerts>
       <KioskIntrusionAlarm v-if="kioskMode"></KioskIntrusionAlarm>
+      <KioskArmingCountdown v-if="kioskMode"></KioskArmingCountdown>
       <ConnectionRecovery></ConnectionRecovery>
 
       <v-navigation-drawer
@@ -106,6 +107,7 @@ import AppBarMenu from '@/components/AppBarMenu.vue'
 import Snackbar from '@/components/Snackbar.vue'
 import ModalLoading from '@/components/ModalLoading.vue'
 import KioskAudioBar from '@/components/audio/KioskAudioBar.vue'
+import KioskArmingCountdown from '@/components/KioskArmingCountdown.vue'
 import KioskFloodAlarm from '@/components/KioskFloodAlarm.vue'
 import KioskInfoBar from '@/components/KioskInfoBar.vue'
 import KioskIntrusionAlarm from '@/components/KioskIntrusionAlarm.vue'
@@ -122,6 +124,7 @@ export default {
     ModalLoading,
     Snackbar,
     KioskAudioBar,
+    KioskArmingCountdown,
     KioskFloodAlarm,
     KioskInfoBar,
     KioskIntrusionAlarm,
