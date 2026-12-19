@@ -1320,15 +1320,15 @@ export default {
 .v-card.plan-card.heat-pump-card {
   white-space: nowrap;
   padding: 3px 4px;
-  border: 2px solid #ff7961 !important;
+  border: 3px solid #ff3d00 !important;
   border-radius: 10px !important;
   background-image: linear-gradient(
     160deg,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(255, 255, 255, 0) 55%,
-    rgba(120, 0, 0, 0.3) 100%
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0) 45%,
+    rgba(110, 0, 0, 0.55) 100%
   );
-  box-shadow: 0 0 6px rgba(255, 82, 82, 0.55) !important;
+  box-shadow: 0 0 10px rgba(255, 45, 0, 0.8) !important;
 }
 
 .v-card.plan-card.heat-pump-card.heat-pump-alarm {
