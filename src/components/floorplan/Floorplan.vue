@@ -1315,8 +1315,24 @@ export default {
   white-space: nowrap;
 }
 
-.heat-pump-card {
+// Sets the heat pump apart from the climate cards: reddish frame, round
+// corners, more room inside and a light gradient over its state colour.
+.v-card.plan-card.heat-pump-card {
   white-space: nowrap;
+  padding: 3px 4px;
+  border: 2px solid #ff7961 !important;
+  border-radius: 10px !important;
+  background-image: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0) 55%,
+    rgba(120, 0, 0, 0.3) 100%
+  );
+  box-shadow: 0 0 6px rgba(255, 82, 82, 0.55) !important;
+}
+
+.v-card.plan-card.heat-pump-card.heat-pump-alarm {
+  border-color: #ffffff !important;
 }
 
 .flood-card-wet {
