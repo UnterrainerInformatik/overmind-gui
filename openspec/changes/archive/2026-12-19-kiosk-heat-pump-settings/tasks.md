@@ -24,4 +24,4 @@ Depends on java-overmind-server: commands and state of `viessmann-vcontrold-repa
 ## 4. Rollout
 
 - [x] 4.1 Gerald places appliance 178 on the plan (`iconPos`, Technikraum)
-- [ ] 4.2 Deploy; check the card and one command each with Gerald (Boost and back, room set temperature unchanged at 24)
+- [x] 4.2 Deploy; check the card and one command each with Gerald (Boost and back, room set temperature unchanged at 24)
