@@ -156,9 +156,13 @@
         <span class="text-caption">{{ $t('page.kiosk.heatPump.bridge') }}</span>
         {{ bridgeText }}
       </div>
-      <div class="heat-pump-last-result">
-        <span class="text-caption">{{ $t('page.kiosk.heatPump.lastCommand') }}</span>
-        {{ lastResultText }}
+      <!-- Diagnostics only: folded away and dimmed. -->
+      <div class="heat-pump-diagnostics">
+        <a class="text-caption heat-pump-last-toggle" @click="showLastResult = !showLastResult">
+          {{ $t('page.kiosk.heatPump.lastCommand') }}
+          <v-icon x-small>{{ showLastResult ? 'expand_less' : 'expand_more' }}</v-icon>
+        </a>
+        <div v-if="showLastResult" class="text-caption heat-pump-last-result">{{ lastResultText }}</div>
       </div>
     </div>
 
@@ -241,7 +245,8 @@ export default {
     now: Date.now(),
     clockTimer: null,
     // Only results that arrive while the dialog is open raise a hint.
-    lastResultKey: ''
+    lastResultKey: '',
+    showLastResult: false
   }),
 
   computed: {
@@ -594,5 +599,18 @@ export default {
 .heat-pump-info .text-caption {
   display: inline-block;
   min-width: 9em;
+}
+
+.heat-pump-diagnostics {
+  opacity: 0.5;
+}
+
+.heat-pump-diagnostics .heat-pump-last-toggle {
+  color: inherit !important;
+  cursor: pointer;
+}
+
+.heat-pump-info .heat-pump-diagnostics .text-caption {
+  min-width: 0;
 }
 </style>

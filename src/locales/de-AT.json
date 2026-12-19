@@ -141,7 +141,7 @@
 					"hotWater": "Nur Warmwasser"
 				},
 				"roomTemperature": "Raumsolltemperatur",
-				"roomCurrent": "Raum: {value} °C",
+				"roomCurrent": "Ist-Temperatur: {value} °C",
 				"ventilationProgram": "Lüftung",
 				"ventilationPrograms": {
 					"basic": "Grundbetrieb",
@@ -149,7 +149,7 @@
 					"boost": "Boost",
 					"quiet": "Quiet"
 				},
-				"ventilationTemperature": "Lüftungs-Solltemperatur",
+				"ventilationTemperature": "Lüftungstemperatur vor Absenkung",
 				"hotWaterOnceStart": "1x Warmwasser",
 				"hotWaterOnceStop": "1x Warmwasser beenden",
 				"hotWaterOnceActive": "1x Warmwasser läuft",
@@ -179,7 +179,7 @@
 					"operatingProgram": "Betriebsprogramm",
 					"ventilationProgram": "Lüftungsprogramm",
 					"hotWaterOnce": "1x Warmwasser",
-					"ventilationSetTemperature": "Lüftungs-Solltemperatur",
+					"ventilationSetTemperature": "Lüftungstemperatur vor Absenkung",
 					"roomTemperature": "Raumsolltemperatur"
 				},
 				"stages": {

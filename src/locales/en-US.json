@@ -141,7 +141,7 @@
 					"hotWater": "Hot water only"
 				},
 				"roomTemperature": "Room set temperature",
-				"roomCurrent": "Room: {value} °C",
+				"roomCurrent": "Current: {value} °C",
 				"ventilationProgram": "Ventilation",
 				"ventilationPrograms": {
 					"basic": "Basic",
@@ -149,7 +149,7 @@
 					"boost": "Boost",
 					"quiet": "Quiet"
 				},
-				"ventilationTemperature": "Ventilation set temperature",
+				"ventilationTemperature": "Ventilation temperature before setback",
 				"hotWaterOnceStart": "Hot water once",
 				"hotWaterOnceStop": "End hot water once",
 				"hotWaterOnceActive": "hot water once running",
@@ -179,7 +179,7 @@
 					"operatingProgram": "Operating program",
 					"ventilationProgram": "Ventilation program",
 					"hotWaterOnce": "Hot water once",
-					"ventilationSetTemperature": "Ventilation set temperature",
+					"ventilationSetTemperature": "Ventilation temperature before setback",
 					"roomTemperature": "Room set temperature"
 				},
 				"stages": {
