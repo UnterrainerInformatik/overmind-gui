@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import { singleton as jsUtils } from '@/utils/jsUtils'
 import { isFlooded } from '@/utils/floodState'
+import { isApplianceOffline } from '@/utils/applianceOffline'
 import { contactState } from '@/utils/contactState'
 
 export type ApplianceType =
@@ -270,8 +271,8 @@ class OvermindUtils {
       return
     }
 
-    const staleMinutes = item.batteryDriven ? 24 * 60 : 2
-    if (!item.lastTimeOnline || Math.abs(new Date().getTime() - new Date(item.lastTimeOnline + 'Z').getTime()) / 60000 > staleMinutes) {
+    // The appliance's offlineAfterSeconds, else 24 h on battery, 2 min on mains.
+    if (isApplianceOffline(item)) {
       Vue.set(item, 'onOffState', 'error')
       return
     }

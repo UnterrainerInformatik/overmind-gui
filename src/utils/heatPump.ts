@@ -1,10 +1,12 @@
 // The Viessmann heat pump on the "Fenster / Klima" plan: what its card shows
-// and what its dialog may send. No imports on purpose, so tests/unit/run.js
-// can load this file in plain node.
+// and what its dialog may send. Only relative imports of other plain modules,
+// so tests/unit/run.js can load this file in plain node.
 //
 // State fields and commands: java-overmind-server
 // ai/draft-viessmann-heat-pump-for-frontend.md. The appliance has no `type`,
 // so it is recognised by its class.
+
+import { DEFAULT_OFFLINE_SECONDS_MAINS, isApplianceOffline } from './applianceOffline'
 
 export const HEAT_PUMP_CLASS_FQN = 'info.unterrainer.server.overmindserver.vendors.viessmann.ViessmannAppliance'
 
@@ -19,9 +21,6 @@ export const VENTILATION_TEMPERATURE_MAX = 30
 // The only values the dialog offers: no "off", no manual operation.
 export const OPERATING_PROGRAMS = ['heating', 'hotWater']
 export const VENTILATION_PROGRAMS = ['basic', 'automatic', 'boost', 'quiet']
-
-// Mains powered: older than this, the values are stale.
-const STALE_MS = 2 * 60 * 1000
 
 export type HeatPumpAlarm = 'brake' | 'bridge' | 'stale' | null
 
@@ -51,8 +50,9 @@ export function heatPumpAlarm (app: any, now: number = Date.now()): HeatPumpAlar
   if (state && state.bridgeOk === false) {
     return 'bridge'
   }
-  const online = app.lastTimeOnline ? new Date(app.lastTimeOnline + 'Z').getTime() : NaN
-  if (!Number.isFinite(online) || Math.abs(now - online) > STALE_MS) {
+  // Mains powered: its own offlineAfterSeconds, else 2 min even if the row
+  // ever says batteryDriven.
+  if (isApplianceOffline(app, now, DEFAULT_OFFLINE_SECONDS_MAINS)) {
     return 'stale'
   }
   return null

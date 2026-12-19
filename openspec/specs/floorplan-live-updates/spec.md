@@ -25,7 +25,7 @@ When the Floorplan view (`src/components/floorplan/Floorplan.vue`) mounts, it SH
 
 ### Requirement: Transport selection includes the staleness keep-alive path
 
-When the Floorplan builds the `selection.perAppliance` for `SseClient.getInstance().registerTransport(...)`, the `paths` array for **every** appliance the Floorplan renders MUST include `'lastTimeOnline'` — regardless of whether the appliance's `type` has a per-type entry in `overmindUtils.COMPACT_PATHS`. This includes appliances whose `addOnOffStateTo` branch can paint `'error'` from a stale or missing `lastTimeOnline` (every appliance type currently handled by `overmindUtils.addOnOffStateTo`: `PLUG`, `RELAY`, `RELAY_DUAL`, `DIMMER`, `BULB_RGB`, `HT`, `MOTION_SENSOR`, `CONTACT_SENSOR`, `OCCUPANCY_SENSOR`), AND appliances whose `type` is `NULL`, `undefined`, or any value not enumerated by `COMPACT_PATHS`. The staleness check (`overmindUtils.ts:245-249`, threshold = `2 min` for `batteryDriven !== 1`, `24h` otherwise) MUST NOT trip while the appliance is in fact online and the backend is emitting `lastTimeOnline` heartbeats.
+When the Floorplan builds the `selection.perAppliance` for `SseClient.getInstance().registerTransport(...)`, the `paths` array for **every** appliance the Floorplan renders MUST include `'lastTimeOnline'` — regardless of whether the appliance's `type` has a per-type entry in `overmindUtils.COMPACT_PATHS`. This includes appliances whose `addOnOffStateTo` branch can paint `'error'` from a stale or missing `lastTimeOnline` (every appliance type currently handled by `overmindUtils.addOnOffStateTo`: `PLUG`, `RELAY`, `RELAY_DUAL`, `DIMMER`, `BULB_RGB`, `HT`, `MOTION_SENSOR`, `CONTACT_SENSOR`, `OCCUPANCY_SENSOR`), AND appliances whose `type` is `NULL`, `undefined`, or any value not enumerated by `COMPACT_PATHS`. The staleness check (the appliance-offline-threshold rule: the appliance's `offlineAfterSeconds` when it is a whole number ≥ 0, `0` meaning never offline; otherwise `2 min` for a non-battery-driven appliance and `24h` for a battery-driven one) MUST NOT trip while the appliance is in fact online and the backend is emitting `lastTimeOnline` heartbeats.
 
 `overmindUtils.pathsForApplianceType(type, 'compact')` SHALL return `['lastTimeOnline']` (rather than `[]`) for any `type` not present in `COMPACT_PATHS`, so that the universal floor is enforced from the helper itself rather than relying on every call site to remember it. The `'detail'` usage SHALL similarly return `['**']` for unknown types — matching the broad-subscription pattern used for every known type in `DETAIL_PATHS`.
 
@@ -44,10 +44,15 @@ The Floorplan's `transport-update` writer (`Floorplan.vue:884`) already handles 
 - **AND** the HT's avatar continues to render its temperature-derived color and does not flip to `'error'` from staleness alone
 
 #### Scenario: Battery-driven sensor (MOTION / CONTACT / OCCUPANCY) keeps its existing 24h tolerance
-- **WHEN** a battery-driven sensor is on the Floorplan
+- **WHEN** a battery-driven sensor without `offlineAfterSeconds` is on the Floorplan
 - **THEN** the per-appliance `paths` in the SSE selection includes `'lastTimeOnline'`
 - **AND** the staleness threshold for this appliance remains `24 * 60` minutes (driven by `item.batteryDriven === 1`), not `2`
 - **AND** the appliance is painted `'error'` only if `lastTimeOnline` is older than 24h or absent
+
+#### Scenario: Event-only contact with offlineAfterSeconds 0 is never painted stale
+- **WHEN** a Shelly BLU Door/Window contact with `offlineAfterSeconds` 0 is on the Floorplan and its `lastTimeOnline` is days old or absent
+- **THEN** `overmindUtils.addOnOffStateTo` does not assign `'error'` to it from staleness
+- **AND** its open/closed state is painted as usual
 
 #### Scenario: Group inherits keep-alive from its freshest child
 - **WHEN** a `GROUP_PARALLEL` / `GROUP_SERIAL` is on the Floorplan with multiple children, and the backend emits a transport-update with `(childId, 'lastTimeOnline', '<iso>')` from any one of them
@@ -315,4 +320,3 @@ ISO-8601 timestamps without a `Z` suffix (the project's backend convention) MAY 
 - **WHEN** the Floorplan resolves a group via the freshest-child rule
 - **THEN** `appliance.state`, `appliance.type`, `appliance.classFqn`, and `appliance.lastTimeSetup` are still set from the FIRST child only
 - **AND** the group's avatar / dialog renders using those first-child fields exactly as before this change
-

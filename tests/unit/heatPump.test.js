@@ -39,6 +39,20 @@ test('failed bridge and stale appliance are alarms', () => {
   assert.strictEqual(hp.heatPumpAlarm(pump({}, { lastTimeOnline: '2026-12-19T19:58:01' }), NOW), null)
 })
 
+test('heartbeat missed: 3 minutes without offlineAfterSeconds is stale', () => {
+  assert.strictEqual(hp.heatPumpAlarm(pump({}, { lastTimeOnline: '2026-12-19T19:57:00' }), NOW), 'stale')
+  // the mains threshold holds even if the row ever says batteryDriven
+  assert.strictEqual(hp.heatPumpAlarm(pump({}, { lastTimeOnline: '2026-12-19T19:57:00', batteryDriven: 1 }), NOW), 'stale')
+})
+
+test('own offline threshold: 900 seconds keeps a 3-minute-old heartbeat fresh', () => {
+  assert.strictEqual(hp.heatPumpAlarm(pump({}, { lastTimeOnline: '2026-12-19T19:57:00', offlineAfterSeconds: 900 }), NOW), null)
+  assert.strictEqual(hp.heatPumpAlarm(pump({}, { lastTimeOnline: '2026-12-19T19:40:00', offlineAfterSeconds: 900 }), NOW), 'stale')
+  assert.strictEqual(hp.heatPumpAlarm(pump({}, { lastTimeOnline: null, offlineAfterSeconds: 0 }), NOW), null)
+  // brake and bridge still come first
+  assert.strictEqual(hp.heatPumpAlarm(pump({ bridgeOk: false }, { offlineAfterSeconds: 0 }), NOW), 'bridge')
+})
+
 test('ventilation program: Boost and Quiet replace the base program on the buttons', () => {
   assert.strictEqual(hp.shownVentilationProgram({ ventilationProgram: 'automatic' }), 'automatic')
   assert.strictEqual(hp.shownVentilationProgram({ ventilationProgram: 'automatic', ventilationBoost: true }), 'boost')
