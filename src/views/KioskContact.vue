@@ -16,7 +16,8 @@
           'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyDoorWindowBleAppliance',
           'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyHTAppliance',
           'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyPlusHTAppliance',
-          'info.unterrainer.server.overmindserver.vendors.faikout.appliances.FaikoutClimateAppliance'
+          'info.unterrainer.server.overmindserver.vendors.faikout.appliances.FaikoutClimateAppliance',
+          'info.unterrainer.server.overmindserver.vendors.viessmann.ViessmannAppliance'
         ]"
       >
       </Floorplan>

@@ -125,6 +125,77 @@
 				"commandFailed": "The command failed.",
 				"notConfirmed": "The unit did not confirm the change."
 			},
+			"heatPump": {
+				"brakeTitle": "Write lock engaged",
+				"brakeText": "Remote changes are locked since {since}: {setting} was written too often.",
+				"release": "Release lock",
+				"cancel": "Cancel",
+				"releaseConfirm": "Release the write lock? Stop the faulty automation first, or the lock engages again right away.",
+				"offline": "The heat pump does not report. The values are stale.",
+				"bridgeFailed": "The last read of the heat pump failed. The values may be stale.",
+				"manualOperation": "The heat pump runs in manual operation: unregulated, time programs off. It can only be ended at the control panel.",
+				"pending": "sending …",
+				"operatingProgram": "Operating program",
+				"operatingPrograms": {
+					"heating": "Heating and hot water",
+					"hotWater": "Hot water only"
+				},
+				"roomTemperature": "Room set temperature",
+				"roomCurrent": "Room: {value} °C",
+				"ventilationProgram": "Ventilation",
+				"ventilationPrograms": {
+					"basic": "Basic",
+					"automatic": "Automatic",
+					"boost": "Boost",
+					"quiet": "Quiet"
+				},
+				"ventilationTemperature": "Ventilation set temperature",
+				"hotWaterOnceStart": "Hot water once",
+				"hotWaterOnceStop": "End hot water once",
+				"hotWaterOnceActive": "hot water once running",
+				"ventilationEffective": "Ventilation now:",
+				"level": "level {value}",
+				"ventilationEffectivePrograms": {
+					"automatic": "Automatic",
+					"intensive": "Intensive (Boost)",
+					"economy": "Economy (Quiet)",
+					"basic": "Basic",
+					"holiday": "Holiday",
+					"off": "Off",
+					"frostProtection": "Frost protection",
+					"screedDrying": "Screed drying",
+					"emergency": "Emergency",
+					"undefined": "undefined"
+				},
+				"compressor": "Compressor:",
+				"compressorOn": "running",
+				"compressorOff": "off",
+				"hotWaterTemperature": "Hot water:",
+				"bridge": "Connection:",
+				"bridgeOk": "ok",
+				"bridgeNotOk": "failed",
+				"lastCommand": "Last command:",
+				"settings": {
+					"operatingProgram": "Operating program",
+					"ventilationProgram": "Ventilation program",
+					"hotWaterOnce": "Hot water once",
+					"ventilationSetTemperature": "Ventilation set temperature",
+					"roomTemperature": "Room set temperature"
+				},
+				"stages": {
+					"rejected": "rejected",
+					"written": "written",
+					"confirmed": "confirmed",
+					"superseded": "superseded",
+					"released": "lock released"
+				},
+				"ok": "ok",
+				"notOk": "failed",
+				"commandFailed": "The command failed.",
+				"notConfirmed": "The heat pump did not confirm the change.",
+				"notKept": "The heat pump reset the change.",
+				"refused": "The heat pump refused the command: {reason}"
+			},
 			"audioNotConfigured": "Audio is not configured.",
 			"audioPlaylists": "Playlists",
 			"audio": {

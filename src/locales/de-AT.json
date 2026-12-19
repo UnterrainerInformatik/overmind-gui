@@ -125,6 +125,77 @@
 				"commandFailed": "Der Befehl ist fehlgeschlagen.",
 				"notConfirmed": "Das Gerät hat die Änderung nicht bestätigt."
 			},
+			"heatPump": {
+				"brakeTitle": "Schreibsperre aktiv",
+				"brakeText": "Seit {since} sind Änderungen aus der Ferne gesperrt: {setting} wurde zu oft geschrieben.",
+				"release": "Sperre lösen",
+				"cancel": "Abbrechen",
+				"releaseConfirm": "Schreibsperre lösen? Erst die fehlerhafte Automatik abstellen, sonst greift die Sperre gleich wieder.",
+				"offline": "Die Wärmepumpe meldet sich nicht. Die Werte sind veraltet.",
+				"bridgeFailed": "Das letzte Auslesen der Wärmepumpe ist fehlgeschlagen. Die Werte sind eventuell veraltet.",
+				"manualOperation": "Die Wärmepumpe läuft im manuellen Betrieb: ungeregelt, Zeitprogramme aus. Er lässt sich nur am Bedienteil beenden.",
+				"pending": "wird gesendet …",
+				"operatingProgram": "Betriebsprogramm",
+				"operatingPrograms": {
+					"heating": "Heizen und Warmwasser",
+					"hotWater": "Nur Warmwasser"
+				},
+				"roomTemperature": "Raumsolltemperatur",
+				"roomCurrent": "Raum: {value} °C",
+				"ventilationProgram": "Lüftung",
+				"ventilationPrograms": {
+					"basic": "Grundbetrieb",
+					"automatic": "Automatik",
+					"boost": "Boost",
+					"quiet": "Quiet"
+				},
+				"ventilationTemperature": "Lüftungs-Solltemperatur",
+				"hotWaterOnceStart": "1x Warmwasser",
+				"hotWaterOnceStop": "1x Warmwasser beenden",
+				"hotWaterOnceActive": "1x Warmwasser läuft",
+				"ventilationEffective": "Lüftung jetzt:",
+				"level": "Stufe {value}",
+				"ventilationEffectivePrograms": {
+					"automatic": "Automatik",
+					"intensive": "Intensiv (Boost)",
+					"economy": "Sparbetrieb (Quiet)",
+					"basic": "Grundbetrieb",
+					"holiday": "Urlaub",
+					"off": "Aus",
+					"frostProtection": "Frostschutz",
+					"screedDrying": "Estrichtrocknung",
+					"emergency": "Notbetrieb",
+					"undefined": "unbestimmt"
+				},
+				"compressor": "Kompressor:",
+				"compressorOn": "läuft",
+				"compressorOff": "aus",
+				"hotWaterTemperature": "Warmwasser:",
+				"bridge": "Verbindung:",
+				"bridgeOk": "in Ordnung",
+				"bridgeNotOk": "gestört",
+				"lastCommand": "Letzter Befehl:",
+				"settings": {
+					"operatingProgram": "Betriebsprogramm",
+					"ventilationProgram": "Lüftungsprogramm",
+					"hotWaterOnce": "1x Warmwasser",
+					"ventilationSetTemperature": "Lüftungs-Solltemperatur",
+					"roomTemperature": "Raumsolltemperatur"
+				},
+				"stages": {
+					"rejected": "abgelehnt",
+					"written": "geschrieben",
+					"confirmed": "bestätigt",
+					"superseded": "ersetzt",
+					"released": "Sperre gelöst"
+				},
+				"ok": "ok",
+				"notOk": "fehlgeschlagen",
+				"commandFailed": "Der Befehl ist fehlgeschlagen.",
+				"notConfirmed": "Die Wärmepumpe hat die Änderung nicht bestätigt.",
+				"notKept": "Die Wärmepumpe hat die Änderung zurückgesetzt.",
+				"refused": "Die Wärmepumpe hat den Befehl abgelehnt: {reason}"
+			},
 			"audioNotConfigured": "Audio ist nicht konfiguriert.",
 			"audioPlaylists": "Playlists",
 			"audio": {

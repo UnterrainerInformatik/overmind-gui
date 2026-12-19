@@ -116,6 +116,22 @@ export class AppliancesService extends BaseService {
     return this.climateCommand(id, 'swingH', on)
   }
 
+  // One command to the Viessmann heat pump's actor; `params` empty for releaseBrake.
+  public async heatPumpCommand (id: number | string, name: string, params: Array<number | string | boolean>) {
+    return this.axiosUtils.post(this.server, 'execute', () => {
+      return {
+        applianceId: id,
+        actorPath: 'heatPump',
+        commands: [
+          {
+            name: name,
+            params: params
+          }
+        ]
+      }
+    })
+  }
+
   private async climateCommand (id: number | string, name: string, value: number | string | boolean) {
     return this.axiosUtils.post(this.server, 'execute', () => {
       return {

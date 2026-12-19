@@ -99,6 +99,7 @@ import FloorplanContactDialog from '@/components/floorplan/dialogs/FloorplanCont
 import FloorplanMotionDialog from '@/components/floorplan/dialogs/FloorplanMotionDialog.vue'
 import FloorplanClimateDialog from '@/components/floorplan/dialogs/FloorplanClimateDialog.vue'
 import FloorplanFloodDialog from '@/components/floorplan/dialogs/FloorplanFloodDialog.vue'
+import FloorplanHeatPumpDialog from '@/components/floorplan/dialogs/FloorplanHeatPumpDialog.vue'
 
 export default {
   name: 'FloorplanDialogFactory',
@@ -242,6 +243,9 @@ export default {
           return true
         case 'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyFloodAppliance':
           this.component = FloorplanFloodDialog
+          return true
+        case 'info.unterrainer.server.overmindserver.vendors.viessmann.ViessmannAppliance':
+          this.component = FloorplanHeatPumpDialog
           return true
       }
       this.component = null

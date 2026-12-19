@@ -156,6 +156,47 @@
               </v-col>
             </v-row>
           </v-card>
+          <!-- heat pump card (no polygon of its own); also drawn in its error
+               style, so a brake or a dead bridge stays readable on the plan -->
+          <v-card
+            v-if="isHeatPump(area)"
+            :color="heatPumpColorOf(area)"
+            v-on:click="areaClicked($event, area, true)"
+            :class="['noFocus plan-card heat-pump-card', { 'heat-pump-alarm': !!heatPumpAlarmOf(area) }]"
+            :data-alarm="heatPumpAlarmOf(area) || ''"
+            :style="
+              (clickableIcons
+                ? 'cursor: pointer !important; '
+                : 'cursor: default !important; ') +
+              placementStyle(area)
+            "
+          >
+            <div class="mx-1 heat-pump-head">
+              <v-icon class="ma-0 pa-0" size="15" color="white">heat_pump</v-icon>
+              <v-icon
+                v-if="heatPumpProgramIconOf(area)"
+                class="ma-0 pa-0 heat-pump-program"
+                size="15"
+                color="white"
+              >{{ heatPumpProgramIconOf(area) }}</v-icon>
+              <span v-else class="small heat-pump-program">{{ heatPumpProgramTextOf(area) }}</span>
+              <v-icon
+                v-if="heatPumpAlarmOf(area) === 'brake'"
+                class="ma-0 pa-0 heat-pump-lock"
+                size="15"
+                color="white"
+              >lock</v-icon>
+            </div>
+            <div class="mx-1 climate-values heat-pump-temperatures">
+              <span class="small">{{ getHeatPumpTemperatureOf(area, 'tempInsideCurrent') }}</span
+              ><span class="climate-setpoint">&nbsp;→&nbsp;{{ getHeatPumpTemperatureOf(area, 'tempInsideTargetNormal') }}</span
+              ><span class="small">&nbsp;°C</span>
+            </div>
+            <div class="mx-1 heat-pump-level">
+              <v-icon class="ma-0 pa-0" size="15" color="white">air</v-icon>
+              <span class="small">&nbsp;{{ getHeatPumpLevelOf(area) }}</span>
+            </div>
+          </v-card>
           <!-- water sensor card (no polygon of its own) -->
           <v-card
             v-if="!isError(area) && isFlood(area)"
@@ -183,7 +224,8 @@
               (!isError(area) || !appFor(area.appId)) &&
               !displayBattery(area) &&
               !isClimate(area) &&
-              !isFlood(area)
+              !isFlood(area) &&
+              !isHeatPump(area)
             "
             :size="avatarBaseSize * scale"
             :color="
@@ -222,7 +264,7 @@
             }}</span>
           </v-avatar>
           <v-avatar
-            v-if="isError(area) && appFor(area.appId)"
+            v-if="isError(area) && appFor(area.appId) && !isHeatPump(area)"
             :size="avatarBaseSize * scale"
             color="red"
             class="noFocus"
@@ -305,6 +347,7 @@ import { singleton as appliancesService } from '@/utils/webservices/appliancesSe
 import { singleton as overmindUtils, pathsForApplianceType, setPathValue } from '@/utils/overmindUtils'
 import { SseClient } from '@/utils/sseClient'
 import { parsePlanPosition, anchorTransform } from '@/utils/planPosition'
+import { isHeatPump, heatPumpAlarm, numberOrNull, HEAT_PUMP_CARD_PATHS } from '@/utils/heatPump'
 import { orientationFor } from '@/lib/presence/sensorOrientation'
 import { specForApp } from '@/lib/presence/sensorSpecs'
 import { pxPerMeter, setPxPerMeter } from '@/lib/presence/floorCalibration'
@@ -477,6 +520,46 @@ export default {
     isFlood (area) {
       const app = this.appFor(area.appId)
       return !!app && app.type === 'FLOOD_SENSOR'
+    },
+    isHeatPump (area) {
+      return isHeatPump(this.appFor(area.appId))
+    },
+    heatPumpAlarmOf (area) {
+      return heatPumpAlarm(this.appFor(area.appId))
+    },
+    heatPumpColorOf (area) {
+      if (this.heatPumpAlarmOf(area)) {
+        return 'red'
+      }
+      const state = this.appFor(area.appId).state
+      return state && state.operatingProgram === 'heating' ? 'orange darken-2' : 'blue-grey darken-1'
+    },
+    heatPumpProgramIconOf (area) {
+      const state = this.appFor(area.appId).state
+      switch (state && state.operatingProgram) {
+        case 'heating':
+          return 'local_fire_department'
+        case 'hotWater':
+          return 'water_drop'
+        case 'off':
+          return 'power_settings_new'
+      }
+      return null
+    },
+    // An unknown program code is shown as it is, a missing one as "–".
+    heatPumpProgramTextOf (area) {
+      const state = this.appFor(area.appId).state
+      const p = state ? state.operatingProgram : undefined
+      return p === undefined || p === null || p === '' ? '–' : String(p)
+    },
+    getHeatPumpTemperatureOf (area, field) {
+      const app = this.appFor(area.appId)
+      return overmindUtils.formatClimateTemperature(app && app.state ? app.state[field] : undefined, this.$i18n.locale)
+    },
+    getHeatPumpLevelOf (area) {
+      const app = this.appFor(area.appId)
+      const level = numberOrNull(app && app.state ? app.state.ventilationLevel : undefined)
+      return level === null ? '–' : String(level)
     },
     getClimateRoomTemperatureOf (area) {
       const app = this.appFor(area.appId)
@@ -1045,11 +1128,12 @@ export default {
         }
         groupChildPower.set(app.id, new Map())
       }
-      const paths = pathsForApplianceType(app.type, 'compact')
+      // The heat pump has no `type`: its card picks its own fields.
+      const paths = isHeatPump(app) ? HEAT_PUMP_CARD_PATHS.slice() : pathsForApplianceType(app.type, 'compact')
       if (paths.length === 0) {
         continue
       }
-      if (app.type === 'CLIMATE' || app.type === 'FLOOD_SENSOR') {
+      if (app.type === 'CLIMATE' || app.type === 'FLOOD_SENSOR' || isHeatPump(app)) {
         climatePerAppliance.push({ applianceId: area.appId, paths })
         continue
       }
@@ -1228,6 +1312,10 @@ export default {
 }
 
 .flood-card {
+  white-space: nowrap;
+}
+
+.heat-pump-card {
   white-space: nowrap;
 }
 
