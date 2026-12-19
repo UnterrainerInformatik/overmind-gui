@@ -68,6 +68,19 @@ test('a time with an offset is read as is', () => {
   assert.strictEqual(a.parseServerTime(12), null)
 })
 
+test('the arm delay is taken in milliseconds, nonsense is no delay', () => {
+  const delay = d => a.normalizeAlarmState(raw(1, [], d === undefined ? {} : { armDelaySeconds: d })).armDelayMs
+  assert.strictEqual(delay(300), 300000)
+  assert.strictEqual(delay(60), 60000)
+  assert.strictEqual(delay(undefined), null)
+  assert.strictEqual(delay(null), null)
+  assert.strictEqual(delay(0), null)
+  assert.strictEqual(delay(-5), null)
+  assert.strictEqual(delay('300'), null)
+  assert.strictEqual(delay(NaN), null)
+  assert.strictEqual(delay(Infinity), null)
+})
+
 test('acceptState never goes back in revision', () => {
   const s = r => a.normalizeAlarmState(raw(r, []))
   assert.strictEqual(a.acceptState(s(3), s(4), false), true, 'newer')

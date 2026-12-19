@@ -5,9 +5,13 @@ import { singleton as axiosUtils } from '@/utils/axiosUtils'
  * `2026-12-18-server-intrusion-alarm`, design "API contract"; GUI change
  * `kiosk-intrusion-alarm-from-server`):
  *
- *   GET  intrusionAlarm        -> { armed, awaySince, armedSince, active, revision, entries[] }
+ *   GET  intrusionAlarm        -> { armed, awaySince, armedSince, active, revision,
+ *                                   armDelaySeconds, entries[] }
  *        entry = { applianceId, kind: motion|light|open|tilted, name, time }
- *        Times are UTC without offset. Open, no database work, safe to poll.
+ *        Times are UTC without offset. `armDelaySeconds` is the server's arm
+ *        delay after "Alle WEG" (java-overmind-server change
+ *        `intrusion-alarm-expose-arm-delay`; GUI change
+ *        `kiosk-arm-delay-from-server`). Open, no database work, safe to poll.
  *   POST intrusionAlarmConfirm { revision? } -> 200 the new state, or 409 with
  *        the current state when the revision is stale (an entry was added
  *        since). axiosUtils drops the 409 body, so the caller reads again.

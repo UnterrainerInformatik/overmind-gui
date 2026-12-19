@@ -25,6 +25,11 @@ export interface IntrusionAlarmState {
   /** true while there is at least one entry. */
   active: boolean;
   entries: IntrusionEntry[];
+  /**
+   * How long after "Alle WEG" the server arms, in milliseconds (its
+   * `armDelaySeconds`); `null` when the server sent no positive number.
+   */
+  armDelayMs: number | null;
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -66,7 +71,10 @@ export function normalizeAlarmState (raw: any): IntrusionAlarmState | null {
     armed: raw.armed === true,
     revision: raw.revision,
     active: entries.length > 0,
-    entries
+    entries,
+    armDelayMs: typeof raw.armDelaySeconds === 'number' && isFinite(raw.armDelaySeconds) && raw.armDelaySeconds > 0
+      ? raw.armDelaySeconds * 1000
+      : null
   }
 }
 
