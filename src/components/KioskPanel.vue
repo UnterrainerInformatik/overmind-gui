@@ -1,23 +1,20 @@
 <template>
   <v-card
     outlined
-    :class="[`ma-1 pa-${borderSize - 1} ${
-      borderColor ? borderColor : (enabled ? 'on ' : 'off ') + 'darken-1'
-    }`, { 'kiosk-panel--compact': compact }]"
-    :style="borderColorRaw ? { borderColor: borderColorRaw + ' !important' } : {}"
+    :class="[`ma-1 pa-${borderSize - 1} kiosk-panel kiosk-panel--${state}`, { 'kiosk-panel--compact': compact }]"
+    :style="{ borderColor: edge, backgroundColor: edge }"
     :max-width="maxWidth"
     :min-width="minWidth"
     v-bind="$attrs"
     v-on="$listeners"
   >
     <v-card
-      :class="'fill-height elevation-0 ma-0 ' + getBgColor(enabled)"
-      :style="bgColorRaw ? { backgroundColor: bgColorRaw + ' !important' } : {}"
+      class="fill-height elevation-0 ma-0 kiosk-panel-fill"
+      :style="{ backgroundColor: fill, color: textColor }"
     >
       <v-card-text
-        :class="`text-body-1 ${
-          $vuetify.theme.dark ? 'grey--text' : 'black--text'
-        } fill-height ${pa ? 'pa-' + pa : ''}`"
+        :class="`text-body-1 fill-height ${pa ? 'pa-' + pa : ''}`"
+        :style="{ color: textColor }"
       >
         <div v-if="renderTitle" :class="['normal-text', compact ? 'kiosk-panel-title' : 'mb-4']">
           <slot name="title" v-bind:enabled="enabled"></slot>
@@ -33,10 +30,15 @@
 export default {
   name: 'KioskPanel',
 
+  // Colours from the tokens (openspec change `design-tokens-and-readability`):
+  // a switch tile (`isEnabled` given) is filled in the on or off colour with
+  // on-fill text; any other tile names its edge and fill as CSS values
+  // (`borderColor`, `bgColor`, e.g. `var(--c-surface-1)`). The `...Raw` props
+  // are a configured colour of the active state and win over both.
   props: {
     isEnabled: {},
-    borderColor: {},
-    bgColor: {},
+    borderColor: { type: String, default: null },
+    bgColor: { type: String, default: null },
     borderColorRaw: null,
     bgColorRaw: null,
     minWidth: { default: '140px' },
@@ -55,35 +57,32 @@ export default {
   }),
 
   computed: {
+    state () {
+      if (this.isEnabled == null) {
+        return 'none'
+      }
+      return this.enabled ? 'on' : 'off'
+    },
+    edge () {
+      return this.borderColorRaw || this.borderColor ||
+        { on: 'var(--c-on)', off: 'var(--c-off-edge)', none: 'var(--c-border)' }[this.state]
+    },
+    fill () {
+      return this.bgColorRaw || this.bgColor ||
+        { on: 'var(--c-on)', off: 'var(--c-off)', none: 'var(--c-surface-1)' }[this.state]
+    },
+    textColor () {
+      if (this.state !== 'none' || this.bgColorRaw) {
+        return 'var(--c-text-on-fill)'
+      }
+      return 'var(--c-text-medium)'
+    }
   },
 
   watch: {
   },
 
   methods: {
-    getBgColor (enabled) {
-      if (this.bgColor) {
-        return this.bgColor
-      }
-
-      let c = 'off'
-      if (enabled) {
-        c = 'on'
-      }
-      if (this.isEnabled == null || this.isEnabled === undefined) {
-        c = 'disabled'
-        if (this.$vuetify.theme.dark) {
-          c += ' darken-4'
-        }
-      } else {
-        if (this.$vuetify.theme.dark) {
-          c += ' darken-4'
-        } else {
-          c += ' lighten-1'
-        }
-      }
-      return c
-    },
     calculateEnabledState () {
       if (typeof this.isEnabled !== 'function') {
         return
@@ -110,8 +109,8 @@ export default {
 @import 'index.scss';
 
 .normal-text {
-  font-size: 18px !important;
-  line-height: 18px !important;
+  font-size: var(--fs-20) !important;
+  line-height: 20px !important;
 }
 
 // Fixed height so every tile of a row matches; a text longer than three lines
@@ -137,7 +136,7 @@ export default {
   }
 
   .normal-text {
-    font-size: 16px !important;
+    font-size: var(--fs-16) !important;
     line-height: 17px !important;
   }
 }

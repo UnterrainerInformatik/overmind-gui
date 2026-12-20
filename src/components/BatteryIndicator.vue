@@ -20,7 +20,7 @@
           </v-col>
         </v-row>
         <v-row class="ma-0 pa-0">
-          <v-col class="ma-0 mt-n1 pa-0 small">
+          <v-col class="ma-0 mt-n1 pa-0 battery-indicator-level">
               {{ level }}
           </v-col>
         </v-row>
@@ -63,7 +63,9 @@ export default {
 <style lang="scss">
 @import 'index.scss';
 
-.small {
-  font-size: 10px;
+// a value on the plan: 14 px (readable-display)
+.battery-indicator-level {
+  font-size: var(--fs-14);
+  line-height: 14px;
 }
 </style>

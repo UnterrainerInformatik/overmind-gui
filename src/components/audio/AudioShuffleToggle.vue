@@ -3,7 +3,7 @@
     icon
     class="audio-shuffle-toggle"
     :class="{ 'audio-shuffle-toggle--on': shown }"
-    :color="shown ? 'light-blue lighten-2' : null"
+    :color="shown ? 'var(--c-highlight)' : null"
     :input-value="shown"
     :disabled="disabled || !target"
     :aria-pressed="shown ? 'true' : 'false'"

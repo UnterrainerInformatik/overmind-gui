@@ -79,7 +79,7 @@
             <span class="audio-eq-speaker-name">{{ speaker.name }}</span>
             <span class="audio-eq-speaker-role">{{ roleLabel(speaker.role) }}</span>
             <span class="audio-eq-speaker-presets">{{ presetsOf(speaker) }}</span>
-            <v-icon v-if="mismatch(speaker)" x-small color="warning" class="audio-eq-speaker-mark" :title="$t('page.kiosk.audio.plan.eq.presetMismatch')">warning</v-icon>
+            <v-icon v-if="mismatch(speaker)" x-small color="var(--c-warning-text)" class="audio-eq-speaker-mark" :title="$t('page.kiosk.audio.plan.eq.presetMismatch')">warning</v-icon>
           </div>
         </div>
       </div>
@@ -157,10 +157,10 @@ export default {
 
   computed: {
     sliderColor () {
-      return volumeSliderColors(this.$vuetify.theme.dark).color
+      return volumeSliderColors().color
     },
     sliderTrackColor () {
-      return volumeSliderColors(this.$vuetify.theme.dark).trackColor
+      return volumeSliderColors().trackColor
     },
     disabled () {
       return this.error !== null
@@ -491,15 +491,11 @@ export default {
   display: flex;
   flex-direction: column;
   margin: 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-m);
   overflow: hidden;
-  background-color: var(--v-background-base, #fff);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  background-color: var(--c-surface-2);
+  box-shadow: var(--shadow-2);
   cursor: default;
-}
-
-.theme--dark .audio-eq-panel {
-  background-color: #2b2b2b;
 }
 
 .audio-eq-panel-head {
@@ -507,7 +503,7 @@ export default {
   align-items: center;
   flex: 0 0 40px;
   padding: 0 4px 0 12px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  border-bottom: 1px solid var(--c-divider);
 
   .audio-eq-panel-icon.v-icon {
     margin-right: 6px;
@@ -543,7 +539,7 @@ export default {
 }
 
 .audio-eq-panel-reason {
-  font-size: 13px;
+  font-size: var(--fs-14);
 }
 
 .audio-eq-panel-error-line {
@@ -552,7 +548,7 @@ export default {
   gap: 8px;
   flex: 0 0 auto;
   padding: 2px 12px;
-  color: var(--v-error-base, #E53935);
+  color: var(--c-error-text);
 }
 
 .audio-eq-bands {
@@ -629,8 +625,8 @@ export default {
   }
 
   .audio-eq-crossover-choice--active.v-btn {
-    background-color: #1976D2 !important;
-    color: #fff !important;
+    background-color: var(--c-selected) !important;
+    color: var(--c-text-on-fill) !important;
   }
 }
 
@@ -643,7 +639,7 @@ export default {
   align-items: center;
   gap: 8px;
   min-height: 28px;
-  font-size: 13px;
+  font-size: var(--fs-14);
 
   .audio-eq-speaker-name {
     flex: 0 1 auto;
@@ -664,7 +660,7 @@ export default {
   }
 
   &.audio-eq-speaker--mismatch .audio-eq-speaker-presets {
-    color: var(--v-warning-base, #FB8C00);
+    color: var(--c-warning-text);
   }
 }
 
@@ -674,7 +670,7 @@ export default {
   gap: 10px;
   flex: 0 0 auto;
   padding: 4px 12px 6px;
-  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  border-top: 1px solid var(--c-divider);
 
   .audio-eq-reset.v-btn {
     flex: 0 0 auto;
@@ -687,7 +683,7 @@ export default {
     flex: 1 1 auto;
     flex-direction: column;
     min-width: 0;
-    font-size: 11px;
+    font-size: var(--fs-12);
     line-height: 14px;
     opacity: 0.75;
 

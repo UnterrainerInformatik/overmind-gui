@@ -13,7 +13,7 @@
       <v-progress-linear :aria-label="$t('control.progress')"
         v-if="progress > 0 && !played"
         class="audio-list-row-progress"
-        :color="$vuetify.theme.dark ? '#fff' : 'primary'"
+        color="var(--c-text-high)"
         :value="Math.round(progress * 100)"
         height="3"
       ></v-progress-linear>
@@ -23,7 +23,7 @@
       <v-icon
         v-if="played"
         class="audio-list-row-played"
-        color="green"
+        color="var(--c-ok-text)"
         small
         role="img"
         :aria-label="$t('page.kiosk.audio.books.played')"
@@ -74,11 +74,7 @@ export default {
   color: inherit;
   background: none;
   border: none;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
-}
-
-.theme--dark .audio-list-row {
-  border-bottom-color: rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid var(--c-divider);
 }
 
 .audio-list-row-text {
@@ -98,7 +94,7 @@ export default {
 }
 
 .audio-list-row-name {
-  font-size: 15px;
+  font-size: var(--fs-16);
   line-height: 20px;
 }
 
@@ -109,7 +105,7 @@ export default {
 
 .audio-list-row .audio-list-row-progress {
   margin-top: 4px;
-  border-radius: 2px;
+  border-radius: var(--radius-s);
 }
 
 .audio-list-row-trailing {
@@ -121,22 +117,18 @@ export default {
 }
 
 .audio-list-row-duration {
-  opacity: 0.7;
+  color: var(--c-text-medium);
 }
 
 .audio-list-row--compact {
   padding: 0 10px 0 8px;
   border-bottom: none;
-  border-radius: 6px;
-  background-color: rgba(128, 128, 128, 0.15);
+  border-radius: var(--radius-m);
+  background-color: var(--c-surface-3);
 
   .audio-list-row-name {
     font-size: 14px;
     line-height: 18px;
   }
-}
-
-.theme--dark .audio-list-row--compact {
-  border-bottom: none;
 }
 </style>

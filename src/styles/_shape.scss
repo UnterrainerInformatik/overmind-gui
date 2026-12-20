@@ -1,0 +1,56 @@
+// Corner radius and dialog head spacing for every card, tile, row and dialog
+// (openspec change `design-tokens-and-readability`, design D9). Emitted once
+// from App.vue, after Vuetify's own styles, with the same specificity, so a
+// component may still give one of its parts another token.
+
+// Tiles, cards and rows: medium. Vuetify's `rounded-*` helpers and `tile`
+// (both !important) still win where a part must be square.
+.v-sheet.v-card {
+  border-radius: var(--radius-m);
+}
+
+// Dialogs: large; a fullscreen dialog keeps its square corners.
+.v-application .v-dialog:not(.v-dialog--fullscreen) {
+  border-radius: var(--radius-l);
+}
+
+// One head spacing for every dialog (Vuetify's 16/24/10 px, on the 4 px grid).
+// Spacing helper classes on a title (`pa-0`, `mb-5`) are !important and win.
+.v-application .v-dialog > .v-card > .v-card__title {
+  padding: var(--sp-4) var(--sp-5) var(--sp-3);
+}
+
+// Chips are pills (Vuetify's default); inputs keep Vuetify's small radius.
+
+// The warning fill is the only light state fill: what stands on it is dark
+// (readable-display; white on amber is 1.8:1). Vuetify gives filled buttons,
+// chips, alerts and avatars white text by default.
+.v-application .warning {
+  color: var(--c-text-on-light) !important;
+
+  .v-icon,
+  .v-btn__content {
+    color: var(--c-text-on-light) !important;
+  }
+}
+
+// Text sizes Vuetify sets below the type scale (readable-display): extra small
+// chips (10 px) and the titles of dense lists (13 px).
+.v-application .v-chip.v-size--x-small {
+  font-size: var(--fs-12);
+}
+
+.v-application .v-list--dense .v-list-item .v-list-item__title,
+.v-application .v-list-item--dense .v-list-item__title {
+  font-size: var(--fs-14);
+}
+
+.v-application .v-list--dense .v-list-item .v-list-item__subtitle,
+.v-application .v-list-item--dense .v-list-item__subtitle {
+  font-size: var(--fs-12);
+}
+
+// Expansion panel heads: 15 px in Vuetify.
+.v-application .v-expansion-panel-header {
+  font-size: var(--fs-16);
+}

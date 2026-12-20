@@ -1,0 +1,28 @@
+// Layer scale (design D8), bottom to top. Components use these names
+// instead of numbers; numbers below 10 that only order the parts of one
+// component may stay.
+//
+// Vuetify's own values are not rewritten: app bar 5, menus 8 (counted up
+// from their activator), dialogs 202 and up (each stacked dialog counts up).
+// Where Vuetify's stacking wins over a token it is noted here:
+// - Dialogs: Vuetify puts a dialog at 202 and its overlay at 201 (each
+//   further dialog counts up) and does not read --z-dialog. That is between
+//   --z-bar and --z-menu, which keeps the order of the scale: a dialog covers
+//   the audio bar, menus open above it. --z-dialog marks the slot only.
+// - The info bar (--z-bar) is not covered by a dialog's overlay because the
+//   overlay and the dialogs are laid out below it (styles/_kiosk.scss).
+// - Menus and tooltips: `:z-index` takes a number, so components read
+//   --z-menu through `token()`. A menu opened from inside a dialog is placed
+//   above that dialog by Vuetify, whatever --z-menu says.
+// - The app bar (page header) keeps Vuetify's 5 and the audio bar's v-footer
+//   its 3; both are below every other level and only cover page content.
+:root {
+  --z-content: 0;
+  --z-raised: 10;
+  --z-fixed: 100;
+  --z-bar: 200;
+  --z-menu: 300;
+  --z-dialog: 400;
+  --z-notice: 500;
+  --z-alarm: 600;
+}

@@ -3,8 +3,8 @@
     <div class="kiosk-audio-bar">
       <KioskPanel
         class="kiosk-link-panel kiosk-audio-playlists"
-        borderColor="disabled"
-        bgColor="disabled darken-4"
+        borderColor="var(--c-border)"
+        bgColor="var(--c-surface-1)"
         pa="1"
         :renderTitle="false"
         maxWidth="220px"
@@ -97,10 +97,10 @@ export default {
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 25;
+  z-index: var(--z-fixed);
   display: flex;
   flex-direction: column;
-  background-color: var(--v-background-base, #121212);
+  background-color: var(--c-bg);
 }
 
 .kiosk-audio-bar {

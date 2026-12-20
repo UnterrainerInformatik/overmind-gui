@@ -279,7 +279,7 @@ export default {
       return this.$vuetify.breakpoint.smOnly
     },
     volumeColors () {
-      return volumeSliderColors(this.$vuetify.theme.dark)
+      return volumeSliderColors()
     },
     selectedRoom () {
       return selectedRoomOf(this.state, this.selection)
@@ -641,7 +641,7 @@ export default {
   flex: 0 0 auto;
   width: 14px;
   height: 14px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   background-color: var(--kiosk-audio-target-color);
 }
 
@@ -657,7 +657,7 @@ export default {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 11px;
+  font-size: var(--fs-12);
   line-height: 13px;
 }
 

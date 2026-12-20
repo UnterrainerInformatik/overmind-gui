@@ -133,7 +133,7 @@
       block
       small
       class="mb-3 heat-pump-hot-water"
-      :color="shown('hotWaterOnce') === true ? 'teal darken-1' : ''"
+      :color="shown('hotWaterOnce') === true ? 'var(--c-neutral)' : ''"
       :loading="pending.hotWaterOnce !== null"
       :disabled="controlsDisabled"
       @click="pick('hotWaterOnce', shown('hotWaterOnce') !== true)"
@@ -431,10 +431,10 @@ export default {
     },
     choiceColor (control, value) {
       if (this.pending[control] === value) {
-        return 'teal darken-3'
+        return 'var(--c-accent-fill)' // pending: the darker accent
       }
       if (this.pending[control] === null && this.reported(control) === value) {
-        return 'teal darken-1'
+        return 'var(--c-neutral)' // reported
       }
       return ''
     },

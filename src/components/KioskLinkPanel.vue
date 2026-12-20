@@ -1,8 +1,8 @@
 <template>
   <KioskPanel
     :class="[stacked ? 'kiosk-link-panel--stacked' : 'kiosk-link-panel']"
-    borderColor="disabled"
-    bgColor="disabled darken-4"
+    borderColor="var(--c-border)"
+    bgColor="var(--c-surface-1)"
     pa="1"
     :renderTitle="false"
     :maxWidth="stacked ? 'none' : '220px'"
@@ -92,12 +92,7 @@ export default {
 .v-card.kiosk-link-panel--stacked {
   flex: 1 1 0;
   height: var(--kiosk-action-tile-height);
-  border-color: #3a3a3a !important;
   overflow: hidden;
-
-  > .v-card {
-    background-color: #1e1e1e !important;
-  }
 
   .v-card__text,
   .normal-text {
@@ -116,14 +111,14 @@ export default {
 }
 
 .v-icon.kiosk-link-panel-stack-icon {
-  font-size: 28px;
-  color: #4fc3f7;
+  font-size: var(--fs-28);
+  color: var(--c-highlight);
 }
 
 .kiosk-link-panel-stack-text {
-  font-size: 13px;
-  line-height: 15px;
-  color: rgba(255, 255, 255, 0.87);
+  font-size: var(--fs-14);
+  line-height: 16px;
+  color: var(--c-text-high);
   // at most two lines, broken between words
   overflow: hidden;
   display: -webkit-box;

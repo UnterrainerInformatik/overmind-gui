@@ -3,11 +3,10 @@
     dense
     class="ma-2 mx-0 pa-0 flex-grow-1 flex-shrink-1 d-flex flex-column"
   >
-    <v-toolbar dense :class="item.enabled ? 'success' : 'secondary darken-1'">
+    <v-toolbar dense :color="item.enabled ? 'var(--c-ok)' : 'var(--c-surface-3)'">
       <v-btn
         :class="
-          'ma-0 pa-0 ml-n2 mr-3 success' +
-            ($vuetify.theme.dark ? ' lighten-3' : ' darken-3')
+          'ma-0 pa-0 ml-n2 mr-3 success lighten-3'
         "
         fab
         small
@@ -16,9 +15,9 @@
         ><v-icon>power_settings_new</v-icon></v-btn
       >
       <div
-        class="text-caption text-md-subtitle-1 text-lg-subtitle-1 text-xl-subtitle-1"
+        class="text-body-2 text-md-subtitle-1 text-lg-subtitle-1 text-xl-subtitle-1"
       >
-        {{ item.name }} <span style="font-size: xx-small !important;">[{{ item.id }}]</span>
+        {{ item.name }} <span class="plan-panel-id">[{{ item.id }}]</span>
       </div>
       <v-spacer></v-spacer>
 
@@ -50,6 +49,11 @@
 </template>
 
 <style lang="scss">
+// the id next to the name: secondary text, 12 px (readable-display)
+.plan-panel-id {
+  font-size: var(--fs-12) !important;
+}
+
 @import 'index.scss';
 </style>
 

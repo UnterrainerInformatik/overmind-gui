@@ -189,7 +189,7 @@ export default {
   height: 56px;
   padding: 0 16px;
   cursor: pointer;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  border-bottom: 1px solid var(--c-divider);
 }
 
 .audio-editor-message {

@@ -47,7 +47,7 @@
         </v-card>
 
         <v-card v-if="peopleFetchError" outlined color="error" class="pa-4 mb-4">
-          <v-icon left color="white">warning</v-icon>
+          <v-icon left color="var(--c-text-on-fill)">warning</v-icon>
           {{ $t('page.kiosk.personenVerwaltung.fetchError') }}
         </v-card>
         <v-card v-else-if="!peopleLoading && people.length === 0" outlined class="pa-4 mb-4">
@@ -71,7 +71,7 @@
                 :aria-label="$t('page.kiosk.personenVerwaltung.deletePerson')"
                 @click.stop="requestDeletePerson(person.name)"
               >
-                <v-icon color="error">delete</v-icon>
+                <v-icon color="var(--c-error-text)">delete</v-icon>
               </v-btn>
             </v-list-item-action>
           </v-list-item>
@@ -104,7 +104,7 @@
                     :loading="removingImageId === image.id"
                     @click="requestRemoveImage(image)"
                   >
-                    <v-icon color="error" small>delete</v-icon>
+                    <v-icon color="var(--c-error-text)" small>delete</v-icon>
                   </v-btn>
                 </v-card-actions>
               </v-card>

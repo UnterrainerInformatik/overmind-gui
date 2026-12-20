@@ -24,7 +24,7 @@
             <v-progress-linear :aria-label="$t('control.progress')"
               v-if="isInProgress(episode)"
               class="audio-podcast-episode-progress mt-1"
-              :color="$vuetify.theme.dark ? '#fff' : 'primary'"
+              color="var(--c-text-high)"
               :value="Math.round(progressOf(episode) * 100)"
               height="3"
             ></v-progress-linear>
@@ -149,7 +149,7 @@ export default {
 .audio-podcast-episode {
   display: flex;
   align-items: center;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+  border-bottom: 1px solid var(--c-divider);
 
   &.audio-podcast-episode--played .audio-podcast-episode-name {
     opacity: 0.6;

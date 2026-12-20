@@ -38,12 +38,12 @@ export default {
 @import 'index.scss';
 
 .middle {
-  font-size: 15px;
+  font-size: var(--fs-14);
   font-weight: normal;
   line-height: 20px;
 }
 .small {
-  font-size: 10px;
+  font-size: var(--fs-12);
   font-weight: normal;
   line-height: 10px;
 }

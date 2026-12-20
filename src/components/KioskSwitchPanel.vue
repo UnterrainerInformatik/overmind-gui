@@ -8,16 +8,13 @@
     :bgColorRaw="active && item.colorActiveBg ? item.colorActiveBg : null"
   >
     <template v-slot:title="state">
-      <v-avatar
-        :color="
-          state.enabled && item.colorActive
-            ? item.colorActive
-            : (state.enabled ? 'on ' : 'off ') + ' darken-1'
-        "
+      <KioskStateAvatar
+        :on="!!state.enabled"
+        :color="item.colorActive || null"
         :size="compact ? 32 : 38"
       >
         <v-icon>power_settings_new</v-icon>
-      </v-avatar>
+      </KioskStateAvatar>
     </template>
     <template>
       <span v-html="item.description"></span>
@@ -31,6 +28,7 @@
 
 <script lang="js">
 import KioskPanel from '@/components/KioskPanel.vue'
+import KioskStateAvatar from '@/components/KioskStateAvatar.vue'
 import { singleton as eventsService } from '@/utils/webservices/eventsService'
 
 export default {
@@ -43,7 +41,8 @@ export default {
   },
 
   components: {
-    KioskPanel
+    KioskPanel,
+    KioskStateAvatar
   },
 
   data: () => ({

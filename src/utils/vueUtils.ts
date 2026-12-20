@@ -26,18 +26,6 @@ class VueUtils {
   }
 
   /**
-   * This method gets the correct image (light/dark) for the currently selected theme.
-   *
-   * @param isDark send this.$vuetify.theme.dark here
-   * @param namePreDelimiter the part of the file-name that goes before the black/white part
-   * @param namePostDelimiter the part of the file-name that goes after the black/white part
-   * @returns the string of the image that matches the theme-mode
-   */
-  public getThemedImage (isDark: boolean, namePreDelimiter: string, namePostDelimiter: string) {
-    return namePreDelimiter + (isDark ? 'white' : 'black') + namePostDelimiter
-  }
-
-  /**
    * Groups the give array into groups of the given size (at max).
    *
    * @param array the input array

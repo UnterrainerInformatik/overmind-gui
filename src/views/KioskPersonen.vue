@@ -33,12 +33,12 @@
       </div>
 
       <v-card v-if="camerasError" outlined color="error" class="ma-1 pa-4 personen-state">
-        <v-icon left color="white">warning</v-icon>
+        <v-icon left color="var(--c-text-on-fill)">warning</v-icon>
         {{ $t('page.kiosk.personen.registryError') }}
       </v-card>
 
       <v-card v-else-if="streamError" outlined color="error" class="ma-1 pa-4 personen-state">
-        <v-icon left color="white">warning</v-icon>
+        <v-icon left color="var(--c-text-on-fill)">warning</v-icon>
         {{ $t('page.kiosk.personen.streamError', { name: selectedCameraName }) }}
       </v-card>
 

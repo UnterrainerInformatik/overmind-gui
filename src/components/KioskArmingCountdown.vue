@@ -133,8 +133,8 @@ export default {
   right: 0;
   bottom: 0;
   left: 0;
-  z-index: 2001;
-  border: 4px solid #d50000;
+  z-index: var(--z-alarm);
+  border: 4px solid var(--c-error);
   pointer-events: none;
 }
 </style>

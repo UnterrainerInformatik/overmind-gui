@@ -1,5 +1,5 @@
 <template>
-  <KioskPanel borderColor="secondary" bgColor="black" :min-width="width" :max-width="width" :pa="1" :renderTitle="false">
+  <KioskPanel borderColor="var(--c-surface-3)" bgColor="var(--c-surface-1)" :min-width="width" :max-width="width" :pa="1" :renderTitle="false">
     <template>
       <VideoStreamRtc v-if="rtc" :width="width-8" :height="height-4" :wsUrl="url" :mode="mode" :photoEnabled="photoEnabled" :overlayObjects="overlayObjects"></VideoStreamRtc>
       <VideoStream v-else :width="width-8" :height="height-4" :url="url" :photoEnabled="photoEnabled" :overlayObjects="overlayObjects"></VideoStream>

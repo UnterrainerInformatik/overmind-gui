@@ -3,7 +3,7 @@
     <v-card
       mx-auto
       max-width="600"
-      class="secondary"
+      color="var(--c-surface-2)"
       align="left"
       elevation="8"
     >

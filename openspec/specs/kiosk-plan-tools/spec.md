@@ -111,7 +111,7 @@ Under the map every tool SHALL show one status row, in every view, that sums up 
 
 #### Scenario: Lights
 - **WHEN** the tool Licht shows the region Haus with five lights on, 19 off and two not reachable
-- **THEN** the row shows a dot in the colour for on with "an: 5", a dot in the colour for off with "aus: 19" and a red dot (the colour the map paints unreachable devices in) with "nicht erreichbar: 2"
+- **THEN** the row shows a dot in the colour for on with "an: 5", a dot in the colour for off with "aus: 19" and a dot in the offline colour (the colour of the map's not-reachable marker, see `readable-display`) with "nicht erreichbar: 2"
 
 #### Scenario: Live
 - **WHEN** a light of the region shown is switched on elsewhere

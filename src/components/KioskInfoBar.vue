@@ -192,12 +192,13 @@ export default {
 </script>
 
 <style lang="scss">
-// Above dialogs and menus, which Vuetify stacks from about 200 upwards.
+// Bar level (src/styles/tokens/_layers.scss). Dialogs and their overlay are
+// laid out below the bar (styles/_kiosk.scss), so a dialog never covers it.
 .v-application .kiosk-info-bar.v-system-bar {
-  z-index: 2000;
+  z-index: var(--z-bar);
   padding: 0 12px;
   user-select: none;
-  font-size: 15px;
+  font-size: var(--fs-16);
   font-weight: 500;
   line-height: 1;
   display: flex;
@@ -205,7 +206,7 @@ export default {
   gap: 8px;
 
   .v-icon {
-    font-size: 20px;
+    font-size: var(--fs-20);
     margin: 0;
     color: inherit;
     flex: 0 0 auto;
@@ -215,7 +216,7 @@ export default {
 // The idle bar: date and time at the left end, in the secondary text colour.
 .kiosk-info-bar-clock {
   font-variant-numeric: tabular-nums;
-  opacity: 0.7;
+  color: var(--c-text-medium);
   white-space: nowrap;
 }
 
@@ -271,9 +272,9 @@ export default {
 .kiosk-info-bar-waiting {
   flex: 0 0 auto;
   padding: 3px 8px;
-  border-radius: 10px;
-  background-color: rgba(0, 0, 0, 0.25);
-  font-size: 13px;
+  border-radius: var(--radius-m);
+  background-color: var(--c-shade-1);
+  font-size: var(--fs-14);
 }
 
 .kiosk-info-bar-confirm {
@@ -286,13 +287,13 @@ export default {
   min-width: 56px;
   margin-right: -12px;
   padding: 0 16px;
-  background-color: rgba(0, 0, 0, 0.3);
+  background-color: var(--c-shade-2);
   color: inherit;
   font: inherit;
   cursor: pointer;
 
   &:active {
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: var(--c-shade-3);
   }
 }
 

@@ -20,7 +20,7 @@
       <v-navigation-drawer
         v-if="!kioskMode"
         v-cloak
-        color="secondary"
+        color="var(--c-surface-2)"
         app
         v-model="twoWayDrawerVisible"
         clipped
@@ -74,7 +74,7 @@
               to="/app/kioskoverview"
               :aria-label="$t('tooltip.mnu.kiosk')"
             >
-              <v-icon color="white">exit_to_app</v-icon>
+              <v-icon color="var(--c-text-on-fill)">exit_to_app</v-icon>
             </v-btn>
           </template>
           {{ $t('tooltip.mnu.kiosk') }}
@@ -139,7 +139,6 @@ export default {
       y: 0
     },
     localeBackingField: '',
-    darkTheme: 'false',
     languageKey: 'de',
     floorplan: new Image(),
     sseConnected: true,
@@ -229,18 +228,9 @@ export default {
 
     setLanguage(storedLanguage(), false)
 
-    const theme = localStorage.getItem('darkTheme')
-    if (theme) {
-      console.log('Loaded darkTheme: ' + theme)
-      if (theme === 'false') {
-        this.$vuetify.theme.dark = false
-      } else {
-        this.$vuetify.theme.dark = true
-      }
-    } else {
-      console.log('Setting darkTheme default')
-      this.$vuetify.theme.dark = 'false'
-    }
+    // One dark theme only (openspec change `design-tokens-and-readability`,
+    // D3): the stored choice of the removed light theme is dropped.
+    localStorage.removeItem('darkTheme')
 
     const tool = localStorage.getItem('tooltips')
     if (tool) {
@@ -286,7 +276,11 @@ export default {
 </script>
 
 <style lang="scss">
+// Design tokens (colours, type, spacing, layers) as CSS custom properties.
+@import 'styles/tokens/index.scss';
 @import 'styles/kiosk.scss';
+// Radius of cards, tiles, rows and dialogs; dialog head spacing.
+@import 'styles/shape.scss';
 // Hit areas, focus ring and reduced motion for every control. Global on
 // purpose: `styles/index.scss` is imported into scoped component styles and
 // must stay free of rendering rules.
@@ -300,11 +294,11 @@ export default {
   min-height: 100vh;
   max-height: 100vh;
   height: 100vh;
-  border: 1px solid rgba(#000, 0.12);
+  border: 1px solid var(--c-divider);
 }
 
 .sse-disconnected {
-  background-color: #1a0000 !important;
+  background-color: var(--c-disconnected) !important;
 }
 
 .v-navigation-drawer {
@@ -318,7 +312,7 @@ export default {
 
 // Drawn as the former h3.
 .app-bar-title {
-  font-size: 1.17em;
+  font-size: var(--fs-20);
   font-weight: bold;
   margin: 0;
 }

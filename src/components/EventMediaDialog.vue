@@ -384,12 +384,12 @@ $events-detail-inset: var(--kiosk-top-inset, 0px);
 }
 
 .events-archive-note {
-  font-size: 13px;
+  font-size: var(--fs-14);
   opacity: 0.85;
 }
 
 .events-archive-note--failed {
-  color: var(--v-error-base, #ff5252);
+  color: var(--c-error-text);
   opacity: 1;
 }
 </style>

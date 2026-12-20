@@ -1,6 +1,6 @@
 <template>
-<v-card :class="'success elevation-0 ' + ($vuetify.theme.dark ? 'darken-1' : 'darken-3')" width="70" min-width="70" outlined>
-  <v-card :class="'ma-0 secondary text-center elevation-0 ' + ($vuetify.theme.dark ? 'darken-1 text--lighten-1' : 'text--darken-3') + ' grey--text'">
+<v-card class="elevation-0 last-online" width="70" min-width="70" outlined>
+  <v-card class="ma-0 text-center elevation-0 last-online-inner">
     <span class="text-caption text-no-wrap">{{
       dateUtils.isoToDatePadded(value, $i18n.locale)
     }}</span>
@@ -14,6 +14,17 @@
 
 <style lang="scss">
 @import 'index.scss';
+
+// Last time reachable: a green edge, readable text (readable-display).
+.v-card.last-online {
+  border-color: var(--c-ok-text);
+  background-color: var(--c-ok-text);
+}
+
+.v-card.last-online-inner {
+  background-color: var(--c-surface-3);
+  color: var(--c-text-high);
+}
 </style>
 
 <script lang="js">

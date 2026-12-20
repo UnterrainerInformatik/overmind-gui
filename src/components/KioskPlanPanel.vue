@@ -10,17 +10,14 @@
     :minWidth="item.minWidth"
   >
     <template v-slot:title>
-      <v-avatar
-        :color="
-          active && item.colorActive
-            ? item.colorActive
-            : (active ? 'on ' : 'off ') + ' darken-1'
-        "
+      <KioskStateAvatar
+        :on="active"
+        :color="item.colorActive || null"
         :size="compact ? 32 : 38"
       >
         <v-icon v-if="item.icon">{{ item.icon }}</v-icon>
         <v-icon v-else>power_settings_new</v-icon>
-      </v-avatar>
+      </KioskStateAvatar>
     </template>
     <template>
       <div class="plan-panel-content">
@@ -39,6 +36,7 @@
 
 <script lang="js">
 import KioskPanel from '@/components/KioskPanel.vue'
+import KioskStateAvatar from '@/components/KioskStateAvatar.vue'
 import { singleton as plansService } from '@/utils/webservices/plansService'
 import { dispatchMultiStateAction } from '@/types/multiStateButton'
 
@@ -55,7 +53,8 @@ export default {
   },
 
   components: {
-    KioskPanel
+    KioskPanel,
+    KioskStateAvatar
   },
 
   data: () => ({

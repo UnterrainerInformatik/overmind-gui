@@ -461,26 +461,16 @@ export default {
 
 <style lang="scss">
 .audio-library-search {
-  // Filter colour (search field, artists) and album colour (change
-  // `kiosk-search-filter-colours`). Tints are separate rgba values, because
-  // color-mix() is missing on older kiosk browsers.
-  --audio-filter-color: #00897b;
-  --audio-filter-tint: rgba(0, 137, 123, 0.1);
-  --audio-album-color: #ef6c00;
-  --audio-album-tint: rgba(239, 108, 0, 0.1);
+  // Filter colour (search field, artists) and album colour from the tokens.
+  --audio-filter-color: var(--c-filter);
+  --audio-filter-tint: var(--c-filter-tint);
+  --audio-album-color: var(--c-album);
+  --audio-album-tint: var(--c-album-tint);
 
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
-}
-
-.theme--dark .audio-library-search,
-.audio-library-search.theme--dark {
-  --audio-filter-color: #4db6ac;
-  --audio-filter-tint: rgba(77, 182, 172, 0.14);
-  --audio-album-color: #ffb74d;
-  --audio-album-tint: rgba(255, 183, 77, 0.14);
 }
 
 // The search field always wears the filter colour, idle and focused. Vuetify
@@ -541,7 +531,7 @@ export default {
   min-height: 56px;
   padding: 0 16px;
   cursor: pointer;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  border-bottom: 1px solid var(--c-divider);
 
   // Only the parts that add are dimmed: a track's preview button and slider
   // work while the playlist is busy and on tracks already in it.
@@ -562,7 +552,7 @@ export default {
   }
 
   &.audio-search-result--current {
-    background-color: rgba(128, 128, 128, 0.2);
+    background-color: var(--c-surface-3);
 
     .audio-queue-title {
       font-weight: bold;

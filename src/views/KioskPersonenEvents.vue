@@ -59,7 +59,7 @@
         </div>
 
         <v-card v-if="camerasError" outlined color="error" class="pa-4 mb-4">
-          <v-icon left color="white">warning</v-icon>
+          <v-icon left color="var(--c-text-on-fill)">warning</v-icon>
           {{ $t('page.kiosk.personenEvents.registryError') }}
         </v-card>
         <v-card v-else-if="!camerasLoading && cameras.length === 0" outlined class="pa-4 mb-4">
@@ -71,7 +71,7 @@
           ></KioskLinkPanel>
         </v-card>
         <v-card v-else-if="fetchError" outlined color="error" class="pa-4 mb-4">
-          <v-icon left color="white">warning</v-icon>
+          <v-icon left color="var(--c-text-on-fill)">warning</v-icon>
           {{ $t('page.kiosk.personenEvents.fetchError') }}
         </v-card>
         <v-card v-else-if="!loading && events.length === 0" outlined class="pa-4 mb-4">
@@ -1176,12 +1176,12 @@ export default {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: var(--fs-14);
   opacity: 0.9;
 }
 
 .events-archive-state--failed {
-  color: var(--v-error-base, #ff5252);
+  color: var(--c-error-text);
   opacity: 1;
 }
 

@@ -7,7 +7,7 @@ As soon as an item is turned into a change (a directory exists under
 keep it as a done marker. OpenSpec is the record from that point on; this file
 stays short and only ever lists work that is still un-proposed.
 
-## UI/UX-Durchsicht 2026-12-20: drei offene Proposals
+## UI/UX-Durchsicht 2026-12-20: zwei offene Proposals
 
 Ergebnis eines Durchgangs durch alle 18 Seiten im Headless-Chrome in Tablet- (1280x800), Handy-
 (390x844) und Desktop-Größe (1920x1080), je Seite mit einem axe-core-Lauf, dazu eine Durchsicht des
@@ -22,7 +22,9 @@ Werkzeugleiste, Audio als Werkzeug) ist der Change `kiosk-plan-tools`. Die übri
 D, E und der Rest von F als F2) sind zu vier größeren Proposals zusammengelegt, in der empfohlenen
 Reihenfolge 1 bis 4; bei jedem steht, aus welchen Punkten es besteht. Proposal 1 (Bedienelemente:
 Touch, Namen, Fokus und Sprache; aus C.1, C.2, C.5, C.7, C.8, C.9, D.6, D.7 und E.7) ist der Change
-`accessible-controls-and-locale`. Unten stehen 2 bis 4. Die Entscheidungen
+`accessible-controls-and-locale`. Proposal 2 (Design-Tokens und Lesbarkeit; aus D.1 bis D.5, C.3,
+C.4 und C.6) ist der Change `design-tokens-and-readability`; das helle Theme entfällt
+(Entscheidung vom 2026-12-20). Unten stehen 3 und 4. Die Entscheidungen
 des Benutzers vom 2026-12-20 sind eingearbeitet; offene Punkte gibt es keine mehr.
 
 Die Audio-Leiste und ihre Popups (Audio-Plan mit allen sieben Werkzeugen, Warteschlange, Radio,
@@ -52,38 +54,6 @@ ist er nicht zu sehen. Er bleibt, wie er ist.
   `/mnt/data/nextcloud/projects/grundstuecksplan/` (siehe Change `site-plan-regions-minimap`).
 - **Mock:** `ai/mocks/kiosk-mock.html`, ein antippbarer Prototyp in 1024x600. Er war
   die Vorlage für G und F; Geräte im Garten, Klimawerte und Audio-Zonen darin sind Beispiele.
-
-### 2. Design-Tokens und Lesbarkeit
-
-Aus D.1 bis D.5, C.3, C.4 und C.6. Kontrast, Schriftgröße und die Bedeutung der Farben werden
-zusammen mit den Tokens gelöst, damit keine Farbe und keine Größe zweimal angefasst wird.
-
-1. **Farb-Tokens.** 259 Farbliterale mit 108 verschiedenen Hex-Werten in den Komponenten, insgesamt
-   12 CSS-Variablen. Einen semantischen Satz festlegen (Flächenstufen, Textstufen, ein, aus,
-   ok/Warnung/Fehler/Info, offline) als CSS-Variablen aus dem Vuetify-Theme und die Literale
-   schrittweise ersetzen.
-2. **Schriftskala.** Etwa 15 verschiedene `font-size`-Werte zwischen 9 und 28 px, je Komponente
-   gesetzt. Auf eine Skala mit 5-6 Stufen verringern (Untergrenze siehe 7).
-3. **Abstände, Radien, Schatten.** Kiosk-Kacheln, klassische Zeilen, Chips und Dialoge haben je
-   eigene Radien und Innenabstände; einen Satz wählen. 103 `!important` und 74 Inline-`style=""`
-   zeigen, wo die Komponenten gegen Vuetify arbeiten; das meiste verschwindet mit den Tokens.
-4. **z-index-Skala.** Die Werte 2, 5, 10, 20, 25, 30, 1000, 2000 und 2001 sind über die Dateien
-   verstreut. Die Ebenen (Inhalt, fixe Teile, Leiste, Dialog, Alarm) an einer Stelle benennen.
-5. **Theme-Farben.** `off: #000065` ist auf dem fast schwarzen Hintergrund kaum als Kachel zu
-   erkennen; `primary`/`secondary` sind zwei Grautöne. Die dunkle Palette gemeinsam mit 6
-   überarbeiten. Entscheiden, ob das helle Theme unterstützt wird; wenn nicht, den Schalter
-   entfernen.
-6. **Kontrast.** axe zählt 264 Verstöße auf Appliances, 32 auf WindowContacts, 14 auf KioskCameras,
-   5 auf der Übersicht. Typisch: graue Beschriftung auf der dunkelblauen `off`-Kachel (3,7:1),
-   dunkelgrünes „Zuletzt erreichbar“ auf Dunkelgrau, umrandete Chips, die wie deaktiviert
-   aussehen, dunkelrotes Löschen-Symbol. Text auf 4,5:1 heben, Symbole und Ränder auf 3:1.
-7. **Schriftgröße.** 9-11 px Text steht auf den Grundrissen (bis zu 38 Beschriftungen auf
-   `KioskContact`), in den Zeitstempeln der klassischen Listen und bei den IDs auf Plans. 12 px als
-   Untergrenze, 14 px für alles, was am Wand-Tablet auf Armlänge lesbar sein muss.
-8. **Zustand nicht nur über Farbe.** Ein/Aus ist Gelb gegen Blau, die Raumflächen im Klimaplan sind
-   grün/türkis/orange ohne Legende, und Rot steht sowohl für einen Alarm als auch für das normale
-   Strom-Symbol auf `KioskContact`. Form, Symbol oder Text dazunehmen und Rot den Alarmen
-   vorbehalten.
 
 ### 3. Zustände, Listen und gemeinsame Kiosk-Bausteine
 

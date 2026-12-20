@@ -31,7 +31,6 @@
 		}
 	},
 	"mnu": {
-		"dark": "Dunkles Design",
 		"help": "Hilfetexte",
 		"language": "Sprache",
 		"menu": "Menü"
@@ -822,7 +821,6 @@
 	},
 	"tooltip": {
 		"mnu": {
-			"dark": "Zwischen heller und dunkler Einstellung wechseln",
 			"help": "Hilfetexte ein- oder ausschalten",
 			"kiosk": "Kiosk Modus öffnen",
 			"logout": "Abmelden oder Benutzer wechseln",
@@ -916,6 +914,10 @@
 			"error": "nicht erreichbar",
 			"open": "offen",
 			"tilted": "gekippt",
+			"closed": "geschlossen",
+			"temperature": "Temperatur",
+			"heating": "Klima heizt",
+			"cooling": "Klima kühlt",
 			"running": "Klima an",
 			"triggered": "ausgelöst",
 			"calm": "ruhig",

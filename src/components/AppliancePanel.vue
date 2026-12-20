@@ -6,20 +6,26 @@
     <v-expansion-panels accordion hover class="ma-0 pa-0">
       <v-expansion-panel class="ma-0 pa-0">
         <v-expansion-panel-header
-          :class="
-            'my-0 py-0 secondary ' + ($vuetify.theme.dark ? 'darken-1' : '')
-          "
+          class="my-0 py-0"
+          style="background-color: var(--c-surface-2)"
         >
           <v-tooltip top :open-delay="openDelay" :disabled="!tooltips">
             <template v-slot:activator="{ on, attrs }">
-              <v-avatar class="ml-n4" :color="getColorFor(item)" size="42">
+              <!-- not reachable: offline colour with the no-connection
+                   symbol (readable-display) -->
+              <v-avatar
+                class="ml-n4"
+                :class="{ 'appliance-offline': getColorFor(item) === 'error' }"
+                :color="getColorFor(item) === 'error' ? 'var(--c-offline)' : getColorFor(item)"
+                size="42"
+              >
                 <v-icon
                   v-bind="attrs"
                   role="img"
-                  :aria-label="$t('page.appliances.' + item.type)"
+                  :aria-label="$t('page.appliances.' + item.type) + (getColorFor(item) === 'error' ? ', ' + $t('plan.status.error') : '')"
                   v-on="on"
                 >{{
-                  overmindUtils.getIconFor(item)
+                  getColorFor(item) === 'error' ? 'link_off' : overmindUtils.getIconFor(item)
                 }}</v-icon>
               </v-avatar></template
             >
@@ -28,7 +34,7 @@
           <v-container fluid class="ma-0 pa-0">
             <v-row class="ma-0 pa-0 align-center">
               <v-col class="ma-0 pa-0">
-                <span class="ml-2 text-caption"
+                <span class="ml-2 text-body-2"
                   >{{ item.name }} [{{ item.id }}]</span
                 >
               </v-col>
@@ -67,15 +73,13 @@
           </v-container>
         </v-expansion-panel-header>
         <v-expansion-panel-content
-          :class="'secondary' + ($vuetify.theme.dark ? '' : ' lighten-1')"
+          style="background-color: var(--c-surface-1)"
         >
           <v-expansion-panels accordion hover class="ma-0 pa-0 mt-2">
             <v-expansion-panel class="ma-0 pa-0">
               <v-expansion-panel-header
-                :class="
-                  'my-0 py-0 secondary ' +
-                    ($vuetify.theme.dark ? 'darken-2' : 'darken-1')
-                "
+                class="my-0 py-0"
+                style="background-color: var(--c-surface-3)"
               >
                 <span class="my-1">
                   <v-btn
@@ -115,8 +119,7 @@
               </v-expansion-panel-header>
               <v-expansion-panel-content
                 :class="
-                  'mt-1 secondary' +
-                    ($vuetify.theme.dark ? 'lighten-1' : ' lighten-2')
+                  'mt-1'
                 "
               >
                 <v-row>
@@ -158,6 +161,10 @@
 
 <style lang="scss">
 @import 'index.scss';
+
+.v-avatar.appliance-offline {
+  box-shadow: inset 0 0 0 1px var(--c-border);
+}
 </style>
 
 <script lang="js">

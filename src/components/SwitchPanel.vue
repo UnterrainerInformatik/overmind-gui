@@ -3,11 +3,11 @@
     dense
     class="ma-2 mx-0 pa-0 flex-grow-1 flex-shrink-1 d-flex flex-column"
   >
-    <v-toolbar dense class="secondary darken-1">
+    <v-toolbar dense color="var(--c-surface-3)">
       <v-menu right close-on-click>
         <template v-slot:activator="{ on, attrs }">
           <v-btn
-            :class="'ma-0 pa-0 ml-n2 mr-3 warning' + themeClass()"
+            class="ma-0 pa-0 ml-n2 mr-3 warning"
             v-bind="attrs"
             v-on="on"
             fab
@@ -18,8 +18,7 @@
         </template>
         <v-list
           :class="
-            'accent' +
-              ($vuetify.theme.dark ? ' lighten-1' : ' lighten-1')
+            'accent lighten-1'
           "
         >
           <v-list-item dense class="pr-0" v-for="(mode, i) in item.modes" :key="i">
@@ -28,7 +27,7 @@
             </v-list-item-content>
             <v-list-item-action>
               <v-btn
-                :class="'ma-0 pa-0 ml-n2 mr-3 warning' + themeClass()"
+                class="ma-0 pa-0 ml-n2 mr-3 warning"
                 fab
                 small
                 :aria-label="mode.description"
@@ -41,7 +40,7 @@
         </v-list>
       </v-menu>
       <div
-        class="ma-1 pa-0 text-caption text-md-subtitle-1 text-lg-subtitle-1 text-xl-subtitle-1"
+        class="ma-1 pa-0 text-body-2 text-md-subtitle-1 text-lg-subtitle-1 text-xl-subtitle-1"
       >
         {{ item.name }}
       </div>
@@ -74,9 +73,6 @@ export default {
   },
 
   methods: {
-    themeClass () {
-      return (this.$vuetify.theme.dark ? ' ' : ' ')
-    },
     async triggerEvent (id, sensorPath, eventPath) {
       console.log('triggerEvent')
       return eventsService.trigger(() => {

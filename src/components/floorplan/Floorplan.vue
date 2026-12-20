@@ -23,7 +23,7 @@
       <span v-if="loaded">
         <span v-for="(icon, k) in viewIcons" :key="'A' + k">
           <v-icon
-            :color="icon.color ? icon.color : ''"
+            :color="icon.color ? mapColor(icon.color) : ''"
             :size="24 * icon.sizeMult"
             :style="`position: absolute; top: ${sy(icon.y)}px; left: ${
               sx(icon.x)
@@ -84,7 +84,7 @@
               v-if="appFor(area.appId).state.hasExternalPower == false"
             >
               <v-col class="ma-0 pa-0">
-                <v-icon class="ma-0 pa-0" size="15" color="white"
+                <v-icon class="ma-0 pa-0" size="15" color="var(--c-text-on-fill)"
                   >{{
                     overmindUtils.getBatteryIcon(
                       Math.round(
@@ -95,39 +95,39 @@
                   }}<i class="" aria-hidden="true"></i
                 ></v-icon> </v-col
               ><v-col class="ma-0 mr-1 pa-0">
-                <span class="small"
+                <span class="plan-value"
                   >{{
                     Math.round(
                       appFor(area.appId).state.batteries[0].batteryLevel *
                         100
                     )
-                  }}&nbsp;%</span
-                >
+                  }}</span
+                ><span class="plan-unit">&nbsp;%</span>
               </v-col>
             </v-row>
             <v-row class="ma-0 pa-0">
               <v-col class="ma-0 pa-0">
-                <v-icon class="ma-0 pa-0" size="15" color="white"
+                <v-icon class="ma-0 pa-0" size="15" color="var(--c-text-on-fill)"
                   >thermostat</v-icon
                 > </v-col
               ><v-col class="ma-0 mr-1 pa-0">
-                <span class="small">{{ getTemperatureOf(area) }}&nbsp;°C</span>
+                <span class="plan-value">{{ getTemperatureOf(area) }}</span><span class="plan-unit">&nbsp;°C</span>
               </v-col>
             </v-row>
             <v-row class="ma-0 pa-0">
               <v-col class="ma-0 pa-0">
-                <v-icon class="ma-0 pa-0" size="15" color="white"
+                <v-icon class="ma-0 pa-0" size="15" color="var(--c-text-on-fill)"
                   >water_drop</v-icon
                 > </v-col
               ><v-col class="ma-0 mr-1 pa-0">
-                <span class="small">{{ getHumidityOf(area) }}&nbsp;%</span>
+                <span class="plan-value">{{ getHumidityOf(area) }}</span><span class="plan-unit">&nbsp;%</span>
               </v-col>
             </v-row>
           </v-card>
           <!-- climate unit card (no polygon of its own) -->
           <v-card
             v-if="!isError(area) && isClimate(area)"
-            :color="overmindUtils.getClimateColor(appFor(area.appId))"
+            :color="cssVar(overmindUtils.getClimateColor(appFor(area.appId)))"
             v-on:click="areaClicked($event, area, true)"
             class="plan-card climate-card"
             :style="
@@ -139,10 +139,10 @@
           >
             <v-row class="ma-0 pa-0 flex-nowrap">
               <v-col class="ma-0 pa-0">
-                <v-icon class="ma-0 pa-0" size="15" color="white">hvac</v-icon>
+                <v-icon class="ma-0 pa-0" size="15" color="var(--c-text-on-fill)">hvac</v-icon>
               </v-col>
               <v-col class="ma-0 mr-1 pa-0">
-                <v-icon class="ma-0 pa-0" size="15" color="white">{{
+                <v-icon class="ma-0 pa-0" size="15" color="var(--c-text-on-fill)">{{
                   isOn(area)
                     ? overmindUtils.getClimateModeIcon(appFor(area.appId).state.mode)
                     : 'power_settings_new'
@@ -151,10 +151,10 @@
             </v-row>
             <v-row class="ma-0 pa-0">
               <v-col class="ma-0 mx-1 pa-0 climate-values">
-                <span class="small">{{ getClimateRoomTemperatureOf(area) }}</span
+                <span class="plan-value">{{ getClimateRoomTemperatureOf(area) }}</span
                 ><span v-if="showClimateSetTemperature(area)" class="climate-setpoint"
                   >&nbsp;→&nbsp;{{ getClimateSetTemperatureOf(area) }}</span
-                ><span class="small">&nbsp;°C</span>
+                ><span class="plan-unit">&nbsp;°C</span>
               </v-col>
             </v-row>
           </v-card>
@@ -174,35 +174,35 @@
             "
           >
             <div class="mx-1 heat-pump-head">
-              <v-icon class="ma-0 pa-0" size="15" color="white">heat_pump</v-icon>
+              <v-icon class="ma-0 pa-0" size="15" color="var(--c-text-on-fill)">heat_pump</v-icon>
               <v-icon
                 v-if="heatPumpProgramIconOf(area)"
                 class="ma-0 pa-0 heat-pump-program"
                 size="15"
-                color="white"
+                color="var(--c-text-on-fill)"
               >{{ heatPumpProgramIconOf(area) }}</v-icon>
-              <span v-else class="small heat-pump-program">{{ heatPumpProgramTextOf(area) }}</span>
+              <span v-else class="plan-value heat-pump-program">{{ heatPumpProgramTextOf(area) }}</span>
               <v-icon
                 v-if="heatPumpAlarmOf(area) === 'brake'"
                 class="ma-0 pa-0 heat-pump-lock"
                 size="15"
-                color="white"
+                color="var(--c-text-on-fill)"
               >lock</v-icon>
             </div>
             <div class="mx-1 climate-values heat-pump-temperatures">
-              <span class="small">{{ getHeatPumpTemperatureOf(area, 'tempInsideCurrent') }}</span
+              <span class="plan-value">{{ getHeatPumpTemperatureOf(area, 'tempInsideCurrent') }}</span
               ><span class="climate-setpoint">&nbsp;→&nbsp;{{ getHeatPumpTemperatureOf(area, 'tempInsideTargetNormal') }}</span
-              ><span class="small">&nbsp;°C</span>
+              ><span class="plan-unit">&nbsp;°C</span>
             </div>
             <div class="mx-1 heat-pump-level">
-              <v-icon class="ma-0 pa-0" size="15" color="white">air</v-icon>
-              <span class="small">&nbsp;{{ getHeatPumpLevelOf(area) }}</span>
+              <v-icon class="ma-0 pa-0" size="15" color="var(--c-text-on-fill)">air</v-icon>
+              <span class="plan-value">&nbsp;{{ getHeatPumpLevelOf(area) }}</span>
             </div>
           </v-card>
           <!-- water sensor card (no polygon of its own) -->
           <v-card
             v-if="!isError(area) && isFlood(area)"
-            :color="isOn(area) ? undefined : 'teal darken-2'"
+            :color="isOn(area) ? undefined : 'var(--c-neutral)'"
             v-on:click="areaClicked($event, area, true)"
             :class="[
               'plan-card flood-card',
@@ -216,10 +216,10 @@
             "
           >
             <div class="mr-1">
-              <v-icon class="ma-0 pa-0" size="15" color="white">water_drop</v-icon>
-              <span class="small">{{ overmindUtils.formatBatteryLevel(appFor(area.appId)) }}&nbsp;%</span>
+              <v-icon class="ma-0 pa-0" size="15" color="var(--c-text-on-fill)">water_drop</v-icon>
+              <span class="plan-value">{{ overmindUtils.formatBatteryLevel(appFor(area.appId)) }}</span><span class="plan-unit">&nbsp;%</span>
             </div>
-            <div v-if="isOn(area)" class="small flood-card-wet">{{ $t('page.kiosk.flood.wet') }}</div>
+            <div v-if="isOn(area)" class="plan-value flood-card-wet">{{ $t('page.kiosk.flood.wet') }}</div>
           </v-card>
           <v-avatar
             v-if="
@@ -230,18 +230,17 @@
               !isHeatPump(area)
             "
             :size="avatarBaseSize * scale"
-            :color="
-              (getColor(area) == 'transparent'
-                ? 'grey darken-3'
-                : getColor(area)) +
-              (allowQuickAction(area)
-                ? ''
-                : appFor(area.appId) === undefined ||
-                  appFor(area.appId).switchable !== 'DETAIL_ONLY' ||
-                  !displayEnhancedDialog
-                ? ' darken-2'
-                : '')
-            "
+            :color="markerColor(area)"
+            :class="[
+              'plan-marker',
+              'plan-marker--' + getColor(area),
+              {
+                'plan-marker--passive': !allowQuickAction(area) &&
+                  (appFor(area.appId) === undefined ||
+                    appFor(area.appId).switchable !== 'DETAIL_ONLY' ||
+                    !displayEnhancedDialog)
+              }
+            ]"
             v-on:click="areaClicked($event, area, true)"
             :style="
               (clickableIcons &&
@@ -257,17 +256,22 @@
             <v-icon
               size="20"
               v-if="!displayWatts(area)"
-              :color="getColor(area) == 'transparent' ? 'grey' : 'white'"
+              :color="getColor(area) == 'transparent' ? 'var(--c-text-medium)' : 'var(--c-text-on-fill)'"
               >{{ icon }}</v-icon
             >
-            <span class="small" v-if="displayWatts(area)">{{
-              formatPower(getPowerOf(area))
-            }}</span>
+            <span class="plan-watts" v-if="displayWatts(area)"
+              ><span class="plan-value">{{ powerParts(getPowerOf(area))[0] }}</span
+              ><span class="plan-unit">&nbsp;{{ powerParts(getPowerOf(area))[1] }}</span></span
+            >
           </v-avatar>
+          <!-- not reachable (readable-display): offline colour and a
+               no-connection symbol, not red and not a power symbol -->
           <v-avatar
             v-if="isError(area) && appFor(area.appId) && !isHeatPump(area)"
             :size="avatarBaseSize * scale"
-            color="red"
+            color="var(--c-offline)"
+            class="plan-marker plan-marker--offline"
+            :aria-label="$t('plan.status.error')"
             v-on:click="areaClicked($event, area, true)"
             :style="
               (clickableIcons
@@ -276,7 +280,7 @@
               placementStyle(area)
             "
           >
-            <v-icon size="20" color="white">bolt</v-icon>
+            <v-icon size="20" color="var(--c-text-on-fill)">link_off</v-icon>
           </v-avatar>
           <span v-if="isOccupancySensor(area)">
             <span v-for="pt in presencePointsFor(area)" :key="'pp-' + area.appId + '-' + pt.id">
@@ -403,7 +407,7 @@
         :class="['plan-device', 'plan-device--' + dotState(area)]"
         @click="areaClicked($event, area, true)"
       >
-        <v-icon>{{ icon }}</v-icon>
+        <v-icon>{{ dotState(area) === 'error' ? 'link_off' : icon }}</v-icon>
         <span>
           <b>{{ area.title }}</b>
           <small>{{ tileText(area) }}</small>
@@ -441,6 +445,7 @@ import FloorplanDialogFactory from '@/components/floorplan/dialogs/FloorplanDial
 import { DoubleBufferedObservableMap } from '@/utils/doubleBufferedObservableMap'
 import { singleton as appliancesService } from '@/utils/webservices/appliancesService'
 import { singleton as overmindUtils, pathsForApplianceType, setPathValue } from '@/utils/overmindUtils'
+import { token, cssVar, mapColor } from '@/utils/tokens'
 import { SseClient } from '@/utils/sseClient'
 import { parsePlanPosition, anchorTransform, anchorFraction } from '@/utils/planPosition'
 import {
@@ -475,12 +480,6 @@ const REGION_LIST_PX = 440
 // Margin around a floor's rectangle of the house plan on a narrow screen.
 const FLOOR_MARGIN_PX = 8
 const ZOOM_MS = 200
-// The Material colours of the climate cards, for the status row's dot.
-const CLIMATE_CARD_HEX = {
-  'orange darken-2': '#f57c00',
-  'blue darken-1': '#1e88e5',
-  'teal darken-1': '#00897b'
-}
 
 const DEBUG_TRANSPORTS = false
 const DEBUG_PRESENCE = true
@@ -712,6 +711,13 @@ export default {
       return out
     },
     /** The elements summed up in the status row: those of the view shown, all of them in the site overview. */
+    // The tool's map colours (token specs of src/utils/planTools.ts), resolved.
+    fillOn () { return mapColor(this.colorOn) },
+    fillOff () { return mapColor(this.colorOff) },
+    fillMiddle () { return mapColor(this.colorMiddle) },
+    fillError () { return mapColor(this.colorError) },
+    fillGrey () { return mapColor(this.colorGrey) },
+    fillTransparent () { return mapColor(this.colorTransparent) },
     statusAreas () {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const seq = this.updateSeq
@@ -729,7 +735,6 @@ export default {
       const areas = this.statusAreas
       const count = (fn) => areas.filter(fn).length
       const errors = count((a) => this.elementState(a) === 'error')
-      const theme = this.$vuetify.theme.currentTheme
       const items = []
       const add = (id, color, n, always) => {
         if (always || n > 0) {
@@ -739,28 +744,34 @@ export default {
       switch (this.planKind) {
         case 'lights':
         case 'plugs':
-          add('on', theme.on, count((a) => this.elementState(a) === 'on'), true)
-          add('off', theme.off, count((a) => this.elementState(a) === 'off'), true)
+          add('on', token('--c-on'), count((a) => this.elementState(a) === 'on'), true)
+          add('off', token('--c-off'), count((a) => this.elementState(a) === 'off'), true)
           break
         case 'contact': {
           const isContact = (a) => this.appFor(a.appId).type === 'CONTACT_SENSOR'
-          add('open', this.colorOn, count((a) => isContact(a) && this.elementState(a) === 'on'), true)
-          add('tilted', this.colorMiddle, count((a) => isContact(a) && this.elementState(a) === 'middle'), false)
-          // the climate cards' colour: by mode, one colour for mixed modes
+          add('open', this.fillOn, count((a) => isContact(a) && this.elementState(a) === 'on'), true)
+          add('tilted', this.fillMiddle, count((a) => isContact(a) && this.elementState(a) === 'middle'), false)
+          add('closed', this.fillOff, count((a) => isContact(a) && this.elementState(a) === 'off'), false)
+          // rooms filled by their temperature (Shelly H&T): the scale itself
+          add('temperature', 'linear-gradient(90deg, ' + overmindUtils.tempRawColors.slice(0, 8).join(', ') + ')',
+            count((a) => this.isHT(a) && this.elementState(a) !== 'error'), false)
+          // the climate cards: one entry per mode colour
           const running = areas.filter((a) => this.isClimate(a) && this.elementState(a) === 'on')
-          const colors = [...new Set(running.map((a) => CLIMATE_CARD_HEX[overmindUtils.getClimateColor(this.appFor(a.appId))] || CLIMATE_CARD_HEX['teal darken-1']))]
-          add('running', colors.length === 1 ? colors[0] : CLIMATE_CARD_HEX['teal darken-1'], running.length, false)
+          const modeCount = (name) => running.filter((a) => overmindUtils.getClimateColor(this.appFor(a.appId)) === name).length
+          add('heating', token('--c-heat'), modeCount('--c-heat'), false)
+          add('cooling', token('--c-cool'), modeCount('--c-cool'), false)
+          add('running', token('--c-neutral'), modeCount('--c-neutral'), false)
           break
         }
         case 'movement':
-          add('triggered', this.colorOn, count((a) => this.elementState(a) === 'on'), true)
+          add('triggered', this.fillOn, count((a) => this.elementState(a) === 'on'), true)
           break
         case 'presence':
-          add('occupied', this.colorOn, count((a) => this.elementState(a) === 'on'), true)
+          add('occupied', this.fillOn, count((a) => this.elementState(a) === 'on'), true)
           break
       }
-      // drawn red with a bolt on the map
-      add('error', '#f44336', errors, false)
+      // the not-reachable marker on the map (readable-display)
+      add('error', token('--c-offline'), errors, false)
       return items
     },
     viewIcons () {
@@ -928,6 +939,8 @@ export default {
   },
 
   methods: {
+    cssVar,
+    mapColor,
     /** Screen x of an image x of the shown sheet, relative to the plan box. */
     sx (x) {
       return (x - this.transform.offsetX) * this.scale
@@ -1165,10 +1178,10 @@ export default {
     },
     heatPumpColorOf (area) {
       if (this.heatPumpAlarmOf(area)) {
-        return 'red'
+        return cssVar('--c-error')
       }
       const state = this.appFor(area.appId).state
-      return state && state.operatingProgram === 'heating' ? 'orange darken-2' : 'blue-grey darken-1'
+      return cssVar(state && state.operatingProgram === 'heating' ? '--c-heat' : '--c-info')
     },
     heatPumpProgramIconOf (area) {
       const state = this.appFor(area.appId).state
@@ -1282,6 +1295,12 @@ export default {
     },
     formatPower (p) {
       return overmindUtils.formatPower(p, false, this.$i18n.locale)
+    },
+    // "1,15 kW" → ['1,15', 'kW']: value and unit in their own sizes
+    powerParts (p) {
+      const text = this.formatPower(p)
+      const i = text.lastIndexOf(' ')
+      return i < 0 ? [text, ''] : [text.slice(0, i), text.slice(i + 1)]
     },
     getPowerOf (area) {
       const app = this.appFor(area.appId)
@@ -1477,31 +1496,31 @@ export default {
         this.ctx.closePath()
         const app = this.appFor(area.appId)
         if (!app) {
-          this.ctx.fillStyle = this.colorTransparent
+          this.ctx.fillStyle = this.fillTransparent
         } else {
           const st = this.elementState(area)
           const override = this.colorOverrides.find((e) => e.id === area.appId && e.index === area.index)
           if (override) {
-            this.ctx.fillStyle = this.colorGrey
+            this.ctx.fillStyle = this.fillGrey
           } else {
             if (app.colorPalette) {
               this.ctx.fillStyle = app.colorPalette()
             } else {
               switch (st) {
                 case 'none':
-                  this.ctx.fillStyle = this.colorTransparent
+                  this.ctx.fillStyle = this.fillTransparent
                   break
                 case 'on':
-                  this.ctx.fillStyle = this.colorOn
+                  this.ctx.fillStyle = this.fillOn
                   break
                 case 'middle':
-                  this.ctx.fillStyle = this.colorMiddle
+                  this.ctx.fillStyle = this.fillMiddle
                   break
                 case 'off':
-                  this.ctx.fillStyle = this.colorOff
+                  this.ctx.fillStyle = this.fillOff
                   break
                 case 'error':
-                  this.ctx.fillStyle = this.colorError
+                  this.ctx.fillStyle = this.fillError
               }
             }
           }
@@ -1646,6 +1665,15 @@ export default {
         return true
       }
       return false
+    },
+    // The marker's fill: on and off from the tokens, a neutral surface for an
+    // element without state or with a colour override.
+    markerColor (area) {
+      const c = this.getColor(area)
+      if (c === 'on' || c === 'off') {
+        return cssVar('--c-' + c)
+      }
+      return cssVar('--c-surface-3')
     },
     getColor (area) {
       const app = this.appFor(area.appId)
@@ -1997,20 +2025,45 @@ export default {
 <style lang="scss">
 @import '../index.scss';
 
-.small {
-  font-size: 11px;
+// Markers of lights and plugs (readable-display, D6): on is a filled
+// circle, off has a 2 px edge as well, so the two differ without colour. A
+// marker that cannot be operated here is dimmed.
+.v-avatar.plan-marker--off {
+  box-shadow: inset 0 0 0 2px var(--c-off-edge);
+}
+
+.v-avatar.plan-marker--offline {
+  box-shadow: inset 0 0 0 1px var(--c-border);
+}
+
+.v-avatar.plan-marker--passive {
+  filter: brightness(0.75);
+}
+
+.plan-watts {
+  white-space: nowrap;
+  color: var(--c-text-on-fill);
+}
+
+// Text on the plan (readable-display): values 14 px, units 12 px.
+.plan-value {
+  font-size: var(--fs-14);
+}
+
+.plan-unit {
+  font-size: var(--fs-12);
 }
 
 // Cards drawn on the plan (HT sensor, climate unit): tight rows, so the card
 // covers as little of the plan as possible.
 .plan-card {
-  line-height: 14px;
+  line-height: 16px;
   padding: 1px 0;
 }
 
 .plan-card .v-icon {
   vertical-align: top;
-  height: 14px;
+  height: 16px;
 }
 
 .climate-card {
@@ -2026,19 +2079,20 @@ export default {
 .v-card.plan-card.heat-pump-card {
   white-space: nowrap;
   padding: 3px 4px;
-  border: 3px solid #ff3d00 !important;
-  border-radius: 10px !important;
+  // amber, not red: red is the heat pump's alarm only (readable-display)
+  border: 3px solid var(--c-warning-text) !important;
+  border-radius: var(--radius-m);
   background-image: linear-gradient(
     160deg,
-    rgba(255, 255, 255, 0.45) 0%,
-    rgba(255, 255, 255, 0) 45%,
-    rgba(110, 0, 0, 0.55) 100%
+    var(--c-pressed) 0%,
+    transparent 45%,
+    var(--c-shade-2) 100%
   );
-  box-shadow: 0 0 10px rgba(255, 45, 0, 0.8) !important;
+  box-shadow: 0 0 10px var(--c-warning-dark) !important;
 }
 
 .v-card.plan-card.heat-pump-card.heat-pump-alarm {
-  border-color: #ffffff !important;
+  border-color: var(--c-text-on-fill) !important;
 }
 
 .flood-card-wet {
@@ -2053,25 +2107,25 @@ export default {
 
 // Arrow and set point: smaller than the measured value they follow.
 .climate-setpoint {
-  font-size: 9px;
+  font-size: var(--fs-12);
   // keeps the smaller text from stretching the row (and the card) by 2px
   line-height: 1;
 }
 
 .presence-point {
   position: absolute;
-  border-radius: 50%;
-  background: rgba(180, 255, 170, 0.95);
-  border: 1px solid rgba(40, 90, 40, 0.7);
+  border-radius: var(--radius-full);
+  background: rgba(180, 255, 170, 0.95); // tokens-allow: debug tool (presence)
+  border: 1px solid rgba(40, 90, 40, 0.7); // tokens-allow
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
 .presence-coverage {
   position: absolute;
-  border-radius: 50%;
-  background: rgba(120, 180, 255, 0.12);
-  border: 1px dashed rgba(120, 180, 255, 0.5);
+  border-radius: var(--radius-full);
+  background: rgba(120, 180, 255, 0.12); // tokens-allow: debug tool (presence)
+  border: 1px dashed rgba(120, 180, 255, 0.5); // tokens-allow
   pointer-events: none;
 }
 
@@ -2080,16 +2134,16 @@ export default {
   top: 0;
   left: 0;
   cursor: crosshair;
-  z-index: 10;
+  z-index: var(--z-raised);
 }
 
 .presence-cal-marker {
   position: absolute;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
-  background: rgba(255, 200, 0, 0.95);
-  border: 1px solid rgba(0, 0, 0, 0.6);
+  border-radius: var(--radius-full);
+  background: rgba(255, 200, 0, 0.95); // tokens-allow: debug tool (presence)
+  border: 1px solid rgba(0, 0, 0, 0.6); // tokens-allow
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -2099,10 +2153,10 @@ export default {
   top: 8px;
   left: 8px;
   padding: 4px 8px;
-  background: rgba(0, 0, 0, 0.7);
-  color: white;
-  font-size: 12px;
-  border-radius: 4px;
+  background: var(--c-shade-3);
+  color: var(--c-text-high);
+  font-size: var(--fs-12);
+  border-radius: var(--radius-s);
   pointer-events: none;
 }
 
@@ -2118,12 +2172,12 @@ export default {
 }
 
 .plan-box {
-  border-radius: 6px;
+  border-radius: var(--radius-m);
 }
 
 .plan-layout--side .plan-box {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #000;
+  border: 1px solid var(--c-divider);
+  background: var(--c-bg);
 }
 
 .plan-dot {
@@ -2131,50 +2185,50 @@ export default {
   width: 10px;
   height: 10px;
   margin: -5px 0 0 -5px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px #000;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 1px var(--c-bg);
   pointer-events: none;
-  background: #3f51b5;
+  background: var(--c-off-edge);
 
   &.plan-dot--on {
     width: 13px;
     height: 13px;
     margin: -6.5px 0 0 -6.5px;
-    background: #ffd600;
+    background: var(--c-on-edge);
   }
 
   &.plan-dot--error {
-    background: #757575;
+    background: var(--c-offline);
   }
 
   &.plan-dot--none {
-    background: #9e9e9e;
+    background: var(--c-text-disabled);
   }
 
   &.plan-dot--alarm {
     width: 16px;
     height: 16px;
     margin: -8px 0 0 -8px;
-    background: #ff1744;
+    background: var(--c-error);
   }
 }
 
 .plan-house-frame {
   position: absolute;
-  border: 2px solid #4fc3f7;
-  border-radius: 6px;
-  background: rgba(79, 195, 247, 0.06);
+  border: 2px solid var(--c-highlight);
+  border-radius: var(--radius-m);
+  background: var(--c-hover);
   cursor: pointer;
 
   span {
     position: absolute;
     right: 4px;
     bottom: 4px;
-    font-size: 12px;
-    background: rgba(0, 0, 0, 0.8);
-    color: #4fc3f7;
+    font-size: var(--fs-14);
+    background: var(--c-shade-3);
+    color: var(--c-highlight);
     padding: 1px 6px;
-    border-radius: 3px;
+    border-radius: var(--radius-s);
   }
 }
 
@@ -2202,34 +2256,34 @@ export default {
   text-align: left;
   min-height: 64px;
   padding: 8px 12px;
-  border-radius: 8px;
-  background: #1e1e1e;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.87);
+  border-radius: var(--radius-m);
+  background: var(--c-surface-1);
+  border: 1px solid var(--c-border);
+  color: var(--c-text-high);
   cursor: pointer;
 
   b {
     display: block;
-    font-size: 15px;
+    font-size: var(--fs-16);
     font-weight: 500;
   }
 
   span {
     display: block;
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.6);
+    font-size: var(--fs-14);
+    color: var(--c-text-medium);
   }
 
   .plan-region-row-active {
-    color: #ffd600;
+    color: var(--c-on-edge);
   }
 
   &.plan-region-row--last {
-    border-color: #4fc3f7;
+    border-color: var(--c-highlight);
   }
 
   &.plan-region-row--alarm {
-    border-color: #ff1744;
+    border-color: var(--c-error-text);
   }
 }
 
@@ -2242,16 +2296,16 @@ export default {
 
 .plan-devices-head {
   grid-column: 1 / -1;
-  font-size: 12px;
+  font-size: var(--fs-12);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--c-text-medium);
 }
 
 .plan-devices-empty {
   grid-column: 1 / -1;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: var(--fs-14);
+  color: var(--c-text-medium);
 }
 
 .plan-device {
@@ -2260,10 +2314,10 @@ export default {
   gap: 8px;
   min-height: 56px;
   padding: 0 10px;
-  border-radius: 8px;
-  background: #151a3d;
-  border: 1px solid #2a2f6b;
-  color: rgba(255, 255, 255, 0.87);
+  border-radius: var(--radius-m);
+  background: var(--c-off);
+  border: 1px solid var(--c-off-edge);
+  color: var(--c-text-on-fill);
   text-align: left;
   cursor: pointer;
   min-width: 0;
@@ -2286,21 +2340,23 @@ export default {
 
   small {
     display: block;
-    color: rgba(255, 255, 255, 0.6);
+    font-size: var(--fs-12);
   }
 
   &.plan-device--on {
-    background: #3d3700;
-    border-color: #c8b400;
+    background: var(--c-on);
+    border-color: var(--c-on-edge);
   }
 
+  // not reachable: the offline colour, not a faded row (readable-display)
   &.plan-device--error {
-    opacity: 0.6;
+    background: var(--c-offline);
+    border-color: var(--c-border);
   }
 
   &.plan-device--alarm {
-    background: #5a1f1f;
-    border-color: #ff1744;
+    background: var(--c-error-dark);
+    border-color: var(--c-error-text);
   }
 }
 
@@ -2331,8 +2387,8 @@ export default {
   padding: 0 8px;
   overflow: hidden;
   white-space: nowrap;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.87);
+  font-size: var(--fs-14);
+  color: var(--c-text-high);
 }
 
 .plan-status-item {
@@ -2346,8 +2402,8 @@ export default {
   display: inline-block;
   width: 12px;
   height: 12px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 1px var(--c-border);
 }
 
 .plan-status-region {
@@ -2355,17 +2411,17 @@ export default {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--c-text-medium);
 }
 
 .sse-activity-indicator {
   position: absolute;
   top: 4px;
   right: 16px;
-  font-size: 12px;
+  font-size: var(--fs-12);
   line-height: 1.2;
   font-family: monospace;
-  color: rgba(190, 190, 230, 1);
+  color: var(--c-text-medium);
   pointer-events: none;
   user-select: none;
   z-index: 5;

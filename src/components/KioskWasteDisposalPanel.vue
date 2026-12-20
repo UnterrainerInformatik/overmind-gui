@@ -1,8 +1,8 @@
 <template>
   <KioskPanel
     v-if="wasteDisposalJson"
-    borderColor="secondary"
-    bgColor="black"
+    borderColor="var(--c-surface-3)"
+    bgColor="var(--c-surface-1)"
     min-width="140px"
     :renderTitle="false"
   >
@@ -29,7 +29,7 @@
                     >{{ $t('page.kiosk.wasteBin.' + item.name) }}</v-col
                   >
                   <v-col class="ma-0 ml-1 mr-n5 pa-0">
-                    <v-icon color="black" small v-if="item.warn">logout</v-icon>
+                    <v-icon color="var(--c-text-on-light)" small v-if="item.warn">logout</v-icon>
                     <v-icon small v-if="item.return">input</v-icon>
                   </v-col>
                   <v-col
@@ -159,14 +159,15 @@ export default {
 <style lang="scss">
 @import 'index.scss';
 
+// Shared by the status panels (global class): one size for all.
 .middle {
-  font-size: 16px !important;
+  font-size: var(--fs-16) !important;
   font-weight: normal;
-  line-height: 10px;
+  line-height: 20px;
 }
 .small {
-  font-size: 10px !important;
+  font-size: var(--fs-12) !important;
   font-weight: normal;
-  line-height: 10px;
+  line-height: 12px;
 }
 </style>

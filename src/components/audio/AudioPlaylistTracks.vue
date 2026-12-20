@@ -287,7 +287,7 @@ export default {
   align-items: center;
   flex-wrap: nowrap;
   padding: 0 8px 4px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  border-bottom: 1px solid var(--c-divider);
 
   .v-btn.audio-tracks-action {
     min-height: 48px;
@@ -316,7 +316,7 @@ export default {
   flex-wrap: wrap;
   min-height: 56px;
   padding: 0 8px 0 0;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  border-bottom: 1px solid var(--c-divider);
 
   .audio-queue-cover:first-child {
     margin-left: 16px;
@@ -329,7 +329,7 @@ export default {
   }
 
   &.audio-track--current {
-    background-color: rgba(128, 128, 128, 0.2);
+    background-color: var(--c-surface-3);
 
     .audio-queue-title {
       font-weight: bold;
@@ -364,7 +364,7 @@ export default {
 // The row that follows the finger in fallback mode; SortableJS puts it on <body>.
 .audio-track.audio-track--fallback {
   opacity: 0.9 !important;
-  background-color: var(--v-background-base, #121212);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  background-color: var(--c-bg);
+  box-shadow: var(--shadow-3);
 }
 </style>

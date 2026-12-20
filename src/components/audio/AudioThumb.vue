@@ -4,7 +4,7 @@
     <span
       v-else
       class="audio-thumb-placeholder"
-      :style="{ backgroundColor: color, fontSize: `${Math.round(size * 0.4)}px` }"
+      :style="{ backgroundColor: color, fontSize: initialsSize }"
     >{{ initials }}</span>
   </span>
 </template>
@@ -32,6 +32,13 @@ export default {
   }),
 
   computed: {
+    // 40 % of the thumbnail, snapped to the type scale (12 to 28 px)
+    initialsSize () {
+      const want = this.size * 0.4
+      const steps = [12, 14, 16, 20, 24, 28]
+      const best = steps.reduce((a, b) => Math.abs(b - want) < Math.abs(a - want) ? b : a)
+      return 'var(--fs-' + best + ')'
+    },
     color () {
       return placeholderColor(this.name)
     },
@@ -53,9 +60,9 @@ export default {
   position: relative;
   display: block;
   flex: 0 0 auto;
-  border-radius: 4px;
+  border-radius: var(--radius-s);
   overflow: hidden;
-  background-color: rgba(128, 128, 128, 0.15);
+  background-color: var(--c-surface-3);
 
   img,
   .audio-thumb-placeholder {
@@ -75,7 +82,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--c-text-on-fill);
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.02em;

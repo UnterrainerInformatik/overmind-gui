@@ -1,20 +1,20 @@
 <template>
-  <KioskPanel borderColor="secondary" bgColor="black">
+  <KioskPanel borderColor="var(--c-surface-3)" bgColor="var(--c-surface-1)">
     <template v-slot:title>
       <v-row>
-        <v-col class="ma-0 pa-0 text-center text-button" style="font-weight: bold; font-size: 18px !important;">
+        <v-col class="ma-0 pa-0 text-center text-button kiosk-clock-day">
           {{ dateUtils.dateToDateLong(date, $i18n.locale).split(',')[0] }}<br />
         </v-col>
       </v-row>
     </template>
     <template>
       <v-row class="ma-0 mb-2 pa-0">
-        <v-col class="ma-0 mt-2 pa-0 text-h5 text-center" style="font-size: 26px !important;">
+        <v-col class="ma-0 mt-2 pa-0 text-h5 text-center kiosk-clock-time">
           {{ dateUtils.dateToTime(date, $i18n.locale) }}
         </v-col>
       </v-row>
       <v-row class="ma-0 pa-0" fill-height>
-        <v-col class="ma-0 mt-3 pa-0 heading text-center">
+        <v-col class="ma-0 mt-3 pa-0 kiosk-clock-date text-center">
           {{ dateUtils.dateToDatePadded(date, $i18n.locale).split('.')[0] }}.{{ dateUtils.dateToDatePadded(date, $i18n.locale).split('.')[1] }}<br />
         </v-col>
       </v-row>
@@ -73,8 +73,19 @@ export default {
 <style lang="scss">
 @import 'index.scss';
 
-.heading {
-  font-size: 18px;
+// The clock is sized to its tile: the one named exception of the type scale
+// (design-tokens-and-readability, D4).
+.kiosk-clock-day {
+  font-weight: bold;
+  font-size: 18px !important; // tokens-allow
+}
+
+.kiosk-clock-time {
+  font-size: 26px !important; // tokens-allow
+}
+
+.kiosk-clock-date {
+  font-size: 18px; // tokens-allow
   line-height: 20px;
 }
 </style>

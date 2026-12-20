@@ -85,7 +85,7 @@ $control-fab-sizes: (x-small: 32px, small: 40px);
   // of its neighbour, on top of the overhang of both hit areas. It is the
   // last action of its row, so the margin is on its left.
   .control-destructive {
-    margin-left: 8px !important;
+    margin-left: var(--sp-2) !important;
   }
 
   @each $size, $px in $control-icon-sizes {
@@ -106,7 +106,7 @@ $control-focus-selectors: '.v-btn, .v-card--link, .v-card[tabindex], .v-sheet[ta
 .v-application {
   #{$control-focus-selectors} {
     &:focus-visible {
-      outline: 2px solid var(--control-focus-ring);
+      outline: 2px solid var(--c-focus);
       outline-offset: 2px;
     }
 
@@ -122,7 +122,7 @@ $control-focus-selectors: '.v-btn, .v-card--link, .v-card[tabindex], .v-sheet[ta
   [tabindex]:not([tabindex="-1"]),
   summary {
     &:focus-visible {
-      outline: 2px solid var(--control-focus-ring);
+      outline: 2px solid var(--c-focus);
       outline-offset: 2px;
     }
   }
@@ -141,14 +141,6 @@ $control-focus-selectors: '.v-btn, .v-card--link, .v-card[tabindex], .v-sheet[ta
     }
   }
 
-  // At least 3:1 against the surface around the control.
-  &.theme--dark {
-    --control-focus-ring: #90caf9;
-  }
-
-  &.theme--light {
-    --control-focus-ring: #1565c0;
-  }
 }
 
 // --- Reduced motion ---------------------------------------------------------

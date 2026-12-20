@@ -93,12 +93,12 @@
         dense
         hide-details
         inset
-        color="teal darken-1"
+        color="var(--c-neutral)"
         class="ma-0 pa-0 climate-swing"
         :class="'climate-swing-' + d"
         :label="$t('page.kiosk.climate.' + d)"
         :input-value="shownSwing(d)"
-        :loading="pendingSwing(d) !== null ? 'teal' : false"
+        :loading="pendingSwing(d) !== null ? 'var(--c-accent)' : false"
         :disabled="offline"
         @change="pickSwing(d, $event)"
       ></v-switch>
@@ -131,7 +131,7 @@
     <v-chip
       v-if="compressorRunning"
       small
-      color="teal darken-1"
+      color="var(--c-neutral)"
       class="mt-2 climate-compressor"
     >
       <v-icon small left>settings</v-icon>
@@ -260,10 +260,10 @@ export default {
     },
     choiceColor (reported, pending, value) {
       if (pending === value) {
-        return 'teal darken-3'
+        return 'var(--c-accent-fill)' // pending: the darker accent
       }
       if (pending === null && reported !== undefined && reported !== null && String(reported) === value) {
-        return 'teal darken-1'
+        return 'var(--c-neutral)' // reported
       }
       return ''
     },

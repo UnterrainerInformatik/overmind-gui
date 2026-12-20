@@ -1,8 +1,8 @@
 <template>
   <KioskPanel
-    borderColor="secondary"
+    borderColor="var(--c-surface-3)"
     :renderTitle="false"
-    bgColor="black"
+    bgColor="var(--c-surface-1)"
     min-width="350"
     max-width="350"
     min-height="150px"
@@ -413,13 +413,14 @@ export default {
       return 0
     },
     segmentColor (p, i) {
+      // a gauge scale, data colours like the temperature scale
       if (i === 1) {
-        return 'rgb(255, 255, 0, 0.7)'
+        return 'rgb(255, 255, 0, 0.7)' // tokens-allow
       }
       if (i === 6) {
-        return 'rgb(200, 130, 0, 0.8)'
+        return 'rgb(200, 130, 0, 0.8)' // tokens-allow
       }
-      return 'rgb(0, 255, 0, 0.9)'
+      return 'rgb(0, 255, 0, 0.9)' // tokens-allow
     }
   },
 
@@ -465,13 +466,14 @@ export default {
 <style lang="scss">
 @import 'index.scss';
 
+// Shared by the status panels (global class): one size for all.
 .middle {
-  font-size: 15px;
+  font-size: var(--fs-16) !important;
   font-weight: normal;
   line-height: 20px;
 }
 .small {
-  font-size: 12px;
+  font-size: var(--fs-12) !important;
   font-weight: normal;
   line-height: 12px;
 }

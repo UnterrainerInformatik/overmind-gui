@@ -46,6 +46,7 @@
 </style>
 
 <script lang="js">
+import { token } from '@/utils/tokens'
 import { VideoRTC } from '@/utils/video-rtc.js'
 
 if (!customElements.get('go2rtc-video')) {
@@ -162,7 +163,7 @@ export default {
       const boxWidth = w * canvas.width
       const boxHeight = h * canvas.height
 
-      ctx.strokeStyle = '#00e676'
+      ctx.strokeStyle = token('--c-ok-text')
       ctx.lineWidth = 2 * scale
       ctx.strokeRect(boxX, boxY, boxWidth, boxHeight)
 
@@ -173,9 +174,9 @@ export default {
       ctx.font = `${fontSize}px sans-serif`
       const textWidth = ctx.measureText(label).width
       const labelY = boxY > barHeight ? boxY - pad : boxY + fontSize
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.6)'
+      ctx.fillStyle = token('--c-shade-3')
       ctx.fillRect(boxX, labelY - fontSize, textWidth + 2 * pad, barHeight)
-      ctx.fillStyle = '#00e676'
+      ctx.fillStyle = token('--c-ok-text')
       ctx.fillText(label, boxX + pad, labelY)
     },
     overlayLabel (object) {

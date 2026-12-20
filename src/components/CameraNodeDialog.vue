@@ -12,8 +12,8 @@
         <v-chip
           x-small
           outlined
-          :color="node.enabled ? 'success' : 'warning'"
-        >{{ node.enabled ? $t('page.kiosk.cameras.enabledYes') : $t('page.kiosk.cameras.enabledNo') }}</v-chip>
+          :color="node.enabled ? 'var(--c-ok-text)' : 'var(--c-warning-text)'"
+        ><v-icon x-small left>{{ node.enabled ? 'check_circle' : 'warning' }}</v-icon>{{ node.enabled ? $t('page.kiosk.cameras.enabledYes') : $t('page.kiosk.cameras.enabledNo') }}</v-chip>
       </v-card-title>
       <v-card-text>
         <div class="node-detail-url">{{ node.frigateBaseUrl }}</div>
@@ -64,8 +64,8 @@
                 <v-chip
                   x-small
                   outlined
-                  :color="camera.enabled ? 'success' : 'warning'"
-                >{{ camera.enabled ? $t('page.kiosk.cameras.enabledYes') : $t('page.kiosk.cameras.enabledNo') }}</v-chip>
+                  :color="camera.enabled ? 'var(--c-ok-text)' : 'var(--c-warning-text)'"
+                ><v-icon x-small left>{{ camera.enabled ? 'check_circle' : 'warning' }}</v-icon>{{ camera.enabled ? $t('page.kiosk.cameras.enabledYes') : $t('page.kiosk.cameras.enabledNo') }}</v-chip>
               </v-list-item-title>
               <v-list-item-subtitle class="cameras-line node-detail-camera-assignment">
                 {{ assignmentText(camera) }}

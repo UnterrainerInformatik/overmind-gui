@@ -3,7 +3,7 @@
     v-model="open"
     offset-y
     left
-    :z-index="1500"
+    :z-index="zMenu"
     content-class="kiosk-settings-menu"
   >
     <template v-slot:activator="{ on, attrs }">
@@ -37,6 +37,8 @@
 </template>
 
 <script lang="js">
+import { token } from '@/utils/tokens'
+
 /**
  * The kiosk's settings button and its menu (openspec changes
  * `kiosk-frame-and-navigation`, decision 4, and `kiosk-plan-tools`): the way
@@ -53,6 +55,8 @@ export default {
   },
 
   data: () => ({
+    // Menu level of the layer tokens (src/styles/tokens/_layers.scss).
+    zMenu: Number(token('--z-menu')) || 300,
     open: false,
     entries: [
       { key: 'menuPersonen', icon: 'face', to: '/app/kioskpersonen' },
@@ -84,17 +88,17 @@ export default {
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 4px;
-  color: rgba(255, 255, 255, 0.87);
+  border-radius: var(--radius-m);
+  color: var(--c-text-high);
   cursor: pointer;
 
   &:hover,
   &:focus-visible {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--c-hover);
   }
 
   &:active {
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: var(--c-pressed);
   }
 
   .v-icon {
@@ -107,11 +111,11 @@ export default {
   width: 56px;
   height: var(--kiosk-action-tile-height);
   margin: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background-color: #1e1e1e;
+  border: 1px solid var(--c-border);
+  background-color: var(--c-surface-1);
 
   .v-icon {
-    font-size: 28px;
+    font-size: var(--fs-28);
   }
 }
 

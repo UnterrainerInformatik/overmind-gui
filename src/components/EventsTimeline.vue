@@ -330,7 +330,7 @@ $events-timeline-width: 56px;
      sits in a corner of it any more since the settings button moved into the
      page header (openspec change `kiosk-frame-and-navigation`). */
   height: calc(100vh - var(--kiosk-bottom-inset, 0px) - var(--kiosk-top-inset, 0px) - var(--kiosk-header-height, 0px));
-  z-index: 20;
+  z-index: var(--z-fixed);
   /* `fixed` is also what makes this the containing block every absolutely
      positioned part below - the rail, the scale, the marks - is measured
      against. This rule used to be split in two, a `position: relative` here
@@ -366,7 +366,7 @@ $events-timeline-rail-center: $events-timeline-graphic-lane / 2;
 @mixin events-timeline-text-lane {
   left: 2px;
   right: $events-timeline-graphic-lane + 2px;
-  font-size: 10px;
+  font-size: var(--fs-12);
   line-height: 11px;
   text-align: right;
   white-space: nowrap;
@@ -470,7 +470,7 @@ $events-timeline-rail-center: $events-timeline-graphic-lane / 2;
   @include events-timeline-centred-on-rail(18px);
   top: 5px;
   height: 3px;
-  border-radius: 1px;
+  border-radius: var(--radius-s);
   background: currentColor;
   opacity: 0.7;
 }
@@ -484,8 +484,8 @@ $events-timeline-rail-center: $events-timeline-graphic-lane / 2;
   @include events-timeline-centred-on-rail(24px);
   top: 3px;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--radius-s);
   opacity: 1;
-  background: var(--v-primary-base, #1976d2);
+  background: var(--c-selected);
 }
 </style>

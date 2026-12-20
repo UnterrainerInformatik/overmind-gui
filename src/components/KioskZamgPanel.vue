@@ -2,8 +2,8 @@
   <KioskPanel
     v-if="weather"
     class="kiosk-zamg-panel"
-    :borderColor="freshness.state === 'stale' ? 'red' : 'secondary'"
-    bgColor="black"
+    :borderColor="freshness.state === 'stale' ? 'var(--c-error)' : 'var(--c-surface-3)'"
+    bgColor="var(--c-surface-1)"
     min-width="230"
     max-width="230"
     :renderTitle="false"
@@ -15,7 +15,7 @@
         </v-col></v-row>
       -->
       <v-card
-        class="black ma-n3 pa-1"
+        class="ma-n3 pa-1" style="background-color: var(--c-bg)"
         min-width="220"
         max-width="220"
         height="140"
@@ -40,7 +40,7 @@
                   <div>
                     <v-row>
                       <v-col class="ma-0 pa-0">
-                        <v-icon color="black">thermostat</v-icon>
+                        <v-icon color="var(--c-text-on-light)">thermostat</v-icon>
                       </v-col>
                     </v-row>
                     <v-row>
@@ -77,7 +77,7 @@
                       <div>
                         <v-row>
                           <v-col class="ma-0 pa-0">
-                            <v-icon color="black">psychology</v-icon>
+                            <v-icon color="var(--c-text-on-light)">psychology</v-icon>
                           </v-col>
                         </v-row>
                         <v-row>
@@ -151,7 +151,7 @@
                   <div>
                     <v-row>
                       <v-col class="ma-0 pa-0">
-                        <v-icon color="black">home</v-icon>
+                        <v-icon color="var(--c-text-on-light)">home</v-icon>
                       </v-col>
                     </v-row>
                     <v-row>
@@ -171,16 +171,16 @@
             <v-col class="ma-0 pa-0 text-center">
               <div class="small zamg-values ma-0 pa-0">
                 <span class="zamg-sun" :title="$t('page.kiosk.zamg.sun')"
-                  ><v-icon size="16" color="white">wb_sunny</v-icon
+                  ><v-icon size="16" color="var(--c-text-on-fill)">wb_sunny</v-icon
                   >{{ fmt(weather.sun, 0, weather.sunUnit) }}</span
                 ><span
                   :class="['zamg-rain', raining ? 'light-blue--text' : '']"
                   :title="$t('page.kiosk.zamg.rain')"
-                  ><v-icon size="16" :color="raining ? 'light-blue' : 'white'"
+                  ><v-icon size="16" :color="raining ? 'var(--c-info-text)' : 'var(--c-text-on-fill)'"
                     >water_drop</v-icon
                   >{{ fmt(rain.value, 1, rain.unit) }}</span
                 ><span class="zamg-wind"
-                  ><v-icon size="16" color="white">air</v-icon
+                  ><v-icon size="16" color="var(--c-text-on-fill)">air</v-icon
                   >{{ fmt(weather.wind, 0, weather.windUnit) }}</span
                 >
               </div>
@@ -202,9 +202,9 @@
           <v-row class="ma-0 pa-0 justify-center">
             <v-col class="ma-0 pa-0 text-center">
               <div class="small ma-0 pa-0 height-auto">
-                <v-icon x-small color="white">wb_sunny</v-icon>
+                <v-icon x-small color="var(--c-text-on-fill)">wb_sunny</v-icon>
                 &nbsp;{{ sunRise }} - {{ noon }} - {{ sunSet }}&nbsp;
-                <v-icon x-small color="white">brightness_2</v-icon>
+                <v-icon x-small color="var(--c-text-on-fill)">brightness_2</v-icon>
               </div>
             </v-col>
           </v-row>
@@ -402,15 +402,16 @@ export default {
 <style lang="scss">
 @import 'index.scss';
 
+// Shared by the status panels (global class): one size for all.
 .middle {
-  font-size: 15px !important;
+  font-size: var(--fs-16) !important;
   font-weight: normal;
   line-height: 20px;
 }
 .small {
-  font-size: 14px !important;
+  font-size: var(--fs-12) !important;
   font-weight: normal;
-  line-height: 10px;
+  line-height: 12px;
 }
 .bold {
   font-weight: bold;
@@ -425,7 +426,7 @@ export default {
   margin-right: 1px;
 }
 .zamg-status {
-  font-size: 11px !important;
+  font-size: var(--fs-12) !important;
   line-height: 12px;
   height: 12px;
 }

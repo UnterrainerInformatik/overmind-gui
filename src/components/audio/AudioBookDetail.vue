@@ -255,10 +255,10 @@ export default {
   padding: 4px 8px;
   text-align: left;
   color: inherit;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+  border-bottom: 1px solid var(--c-divider);
 
   &.audio-book-chapter--current {
-    background-color: rgba(25, 118, 210, 0.15);
+    background-color: var(--c-surface-3);
     font-weight: 500;
   }
 }

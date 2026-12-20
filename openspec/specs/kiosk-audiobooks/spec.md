@@ -157,7 +157,7 @@ fixed palette by the entry's name. The same name SHALL always get the same colou
 
 #### Scenario: Book without cover in the list
 - **WHEN** a book "Tschick" has no `imageUrl`
-- **THEN** its list row's thumbnail shows "T" on a coloured background, in both light and dark theme
+- **THEN** its list row's thumbnail shows "T" in readable text on a coloured background
 
 #### Scenario: Book without cover
 - **WHEN** the detail of a book without `imageUrl` is opened

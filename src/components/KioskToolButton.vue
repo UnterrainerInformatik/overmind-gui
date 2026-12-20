@@ -48,24 +48,24 @@ export default {
   min-width: 44px;
   height: 44px;
   padding: 0 10px;
-  border-radius: 6px;
-  color: rgba(255, 255, 255, 0.87);
-  font-size: 14px;
+  border-radius: var(--radius-m);
+  color: var(--c-text-high);
+  font-size: var(--fs-14);
   white-space: nowrap;
   cursor: pointer;
 
   .v-icon {
     color: inherit;
-    font-size: 22px;
+    font-size: var(--fs-24);
   }
 
   &:hover,
   &:focus-visible {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--c-hover);
   }
 
   &:active {
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: var(--c-pressed);
   }
 
   &:disabled {
@@ -80,8 +80,8 @@ export default {
 
   // fill and a white underline: not by colour alone
   &.kiosk-tool-btn--active {
-    background-color: #1976d2;
-    color: #fff;
+    background-color: var(--c-selected);
+    color: var(--c-text-on-fill);
     font-weight: 500;
 
     &::after {
@@ -91,8 +91,8 @@ export default {
       right: 6px;
       bottom: 3px;
       height: 3px;
-      border-radius: 2px;
-      background-color: #fff;
+      border-radius: var(--radius-s);
+      background-color: var(--c-text-on-fill);
     }
   }
 }

@@ -3,7 +3,7 @@
     <v-container fluid class="ma-0 pa-0 d-flex flex-wrap align-start">
       <v-container fluid class="migrations-list">
         <v-card v-if="fetchError" outlined color="error" class="pa-4">
-          <v-icon left color="white">warning</v-icon>
+          <v-icon left color="var(--c-text-on-fill)">warning</v-icon>
           {{ $t('page.kiosk.migrations.fetchError') }}
         </v-card>
 
@@ -18,13 +18,13 @@
                 <span class="text-h6 text-truncate">{{ entry.fieldAccessorKey }} &rarr; {{ entry.targetValue }}</span>
                 <v-spacer></v-spacer>
                 <span class="migrations-header-count" :title="$t('page.kiosk.migrations.pending')">
-                  <v-icon color="info" small>schedule</v-icon>{{ entry.pendingCount }}
+                  <v-icon color="var(--c-info-text)" small>schedule</v-icon>{{ entry.pendingCount }}
                 </span>
                 <span class="migrations-header-count" :title="$t('page.kiosk.migrations.done')">
-                  <v-icon color="success" small>check_circle</v-icon>{{ entry.doneCount }}
+                  <v-icon color="var(--c-ok-text)" small>check_circle</v-icon>{{ entry.doneCount }}
                 </span>
                 <span class="migrations-header-count" :title="$t('page.kiosk.migrations.error')">
-                  <v-icon color="error" small>error</v-icon>{{ entry.errorCount }}
+                  <v-icon color="var(--c-error-text)" small>error</v-icon>{{ entry.errorCount }}
                 </span>
               </div>
             </v-expansion-panel-header>
@@ -68,7 +68,7 @@
                     >
                       <div class="d-flex justify-space-between align-center migrations-chip-content">
                         <div class="d-flex align-center">
-                          <v-icon color="info" small left>schedule</v-icon>
+                          <v-icon color="var(--c-info-text)" small left>schedule</v-icon>
                           {{ node.name }}
                         </div>
                         <span v-if="node.attemptCount !== null && node.attemptCount !== undefined">{{ node.attemptCount }}</span>
@@ -88,7 +88,7 @@
                     >
                       <div class="d-flex justify-space-between align-center migrations-chip-content">
                         <div class="d-flex align-center">
-                          <v-icon color="success" small left>check_circle</v-icon>
+                          <v-icon color="var(--c-ok-text)" small left>check_circle</v-icon>
                           {{ node.name }}
                         </div>
                         <span v-if="node.attemptCount !== null && node.attemptCount !== undefined">{{ node.attemptCount }}</span>
@@ -108,7 +108,7 @@
                     >
                       <div class="d-flex justify-space-between align-center migrations-chip-content">
                         <div class="d-flex align-center">
-                          <v-icon color="error" small left>error</v-icon>
+                          <v-icon color="var(--c-error-text)" small left>error</v-icon>
                           {{ node.name }}
                         </div>
                         <span v-if="node.attemptCount !== null && node.attemptCount !== undefined">{{ node.attemptCount }}</span>
@@ -140,7 +140,7 @@
                  readable, so the icon carries the signal and the text stays
                  legible - same split as the fetchError card above -->
             <div v-else-if="applianceError" class="d-flex align-center">
-              <v-icon color="error" small class="mr-2">warning</v-icon>
+              <v-icon color="var(--c-error-text)" small class="mr-2">warning</v-icon>
               {{ $t('page.kiosk.migrations.applianceLoadError') }}
             </div>
             <template v-else-if="selectedAppliance">
@@ -601,7 +601,7 @@ export default {
      jump when a column starts scrolling */
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+  scrollbar-color: var(--c-text-disabled) transparent;
 }
 
 .migrations-node-list::-webkit-scrollbar {
@@ -614,8 +614,8 @@ export default {
 
 .migrations-node-list::-webkit-scrollbar-thumb {
   /* light thumb: the kiosk runs the dark theme, a dark thumb was invisible */
-  background-color: rgba(255, 255, 255, 0.35);
-  border-radius: 4px;
+  background-color: var(--c-text-disabled);
+  border-radius: var(--radius-s);
 }
 
 .migrations-chip {

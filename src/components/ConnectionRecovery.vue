@@ -7,7 +7,7 @@
       timeout="5000"
       class="connection-recovery-renewed"
     >
-      <v-icon color="white" class="mr-2">sync</v-icon>
+      <v-icon color="var(--c-text-on-fill)" class="mr-2">sync</v-icon>
       {{ $t('message.recovery.renewed') }}
     </v-snackbar>
 
@@ -16,10 +16,10 @@
       class="connection-recovery-hint"
       role="alert"
     >
-      <v-icon color="white" class="mr-3">cloud_off</v-icon>
+      <v-icon color="var(--c-text-on-fill)" class="mr-3">cloud_off</v-icon>
       <span class="connection-recovery-hint-text">{{ $t('message.recovery.unreachable') }}</span>
       <v-btn
-        color="white"
+        color="var(--c-text-on-fill)"
         light
         class="ml-4 connection-recovery-reload"
         @click="reload"
@@ -74,19 +74,19 @@ export default {
   left: 0;
   right: 0;
   top: 0;
-  z-index: 1000;
+  z-index: var(--z-notice);
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 64px;
   padding: 8px 16px;
-  background-color: #b71c1c;
+  background-color: var(--c-error);
   color: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-2);
 }
 
 .connection-recovery-hint-text {
-  font-size: 1.25rem;
+  font-size: var(--fs-20);
   font-weight: 500;
 }
 </style>

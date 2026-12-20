@@ -80,9 +80,9 @@ export default {
   display: block;
   width: 100%;
   padding-top: 100%;
-  border-radius: 4px;
+  border-radius: var(--radius-s);
   overflow: hidden;
-  background-color: rgba(128, 128, 128, 0.15);
+  background-color: var(--c-surface-3);
 
   img,
   .audio-cover-tile-placeholder {
@@ -103,13 +103,13 @@ export default {
   flex-direction: column;
   justify-content: center;
   padding: 8px;
-  color: #fff;
+  color: var(--c-text-on-fill);
   overflow: hidden;
   word-break: break-word;
 }
 
 .audio-cover-tile-placeholder-name {
-  font-size: 13px;
+  font-size: var(--fs-14);
   font-weight: 500;
   line-height: 16px;
   display: -webkit-box;
@@ -120,7 +120,7 @@ export default {
 
 .audio-cover-tile-placeholder-author {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: var(--fs-12);
   line-height: 14px;
   opacity: 0.85;
   display: -webkit-box;
@@ -138,8 +138,8 @@ export default {
   justify-content: center;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
-  background-color: rgba(46, 125, 50, 0.95);
+  border-radius: var(--radius-full);
+  background-color: var(--c-ok);
 }
 
 .audio-cover-tile-progress {
@@ -148,13 +148,13 @@ export default {
   right: 0;
   bottom: 0;
   height: 4px;
-  background-color: rgba(0, 0, 0, 0.45);
+  background-color: var(--c-shade-3);
 }
 
 .audio-cover-tile-progress-bar {
   display: block;
   height: 100%;
-  background-color: var(--v-primary-base, #1976d2);
+  background-color: var(--c-text-high);
 }
 
 .audio-cover-tile-name,
@@ -167,7 +167,7 @@ export default {
 }
 
 .audio-cover-tile-name {
-  font-size: 13px;
+  font-size: var(--fs-14);
   line-height: 16px;
 }
 

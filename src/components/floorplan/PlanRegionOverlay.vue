@@ -116,7 +116,7 @@ export default {
 
   rect {
     cursor: pointer;
-    fill: #fff;
+    fill: var(--c-text-on-fill);
     fill-opacity: 0.001;
     stroke: none;
   }
@@ -125,15 +125,15 @@ export default {
 .plan-region-overlay--full {
   rect {
     fill-opacity: 0.02;
-    stroke: #9e9e9e;
+    stroke: var(--c-border);
     stroke-width: 3;
     stroke-dasharray: 14 9;
   }
 
   rect.plan-region-floor {
-    fill: #4fc3f7;
+    fill: var(--c-highlight);
     fill-opacity: 0.08;
-    stroke: #4fc3f7;
+    stroke: var(--c-highlight);
     stroke-width: 5;
     stroke-dasharray: none;
   }
@@ -144,9 +144,9 @@ export default {
 }
 
 .plan-region-overlay rect.plan-region-current {
-  fill: #4fc3f7;
+  fill: var(--c-highlight);
   fill-opacity: 0.35;
-  stroke: #4fc3f7;
+  stroke: var(--c-highlight);
   stroke-dasharray: none;
 }
 
@@ -159,9 +159,9 @@ export default {
 }
 
 .plan-region-overlay rect.plan-region-alarm {
-  fill: #ff1744;
+  fill: var(--c-error);
   fill-opacity: 0.4;
-  stroke: #ff1744;
+  stroke: var(--c-error);
   stroke-width: 9;
   stroke-dasharray: none;
   animation: plan-region-pulse 1s ease-in-out infinite;

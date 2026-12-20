@@ -70,10 +70,10 @@ export default {
   computed: {
     // shared kiosk volume slider accent (src/utils/audioVolumeColors.js)
     volumeColor () {
-      return volumeSliderColors(this.$vuetify.theme.dark).color
+      return volumeSliderColors().color
     },
     volumeTrackColor () {
-      return volumeSliderColors(this.$vuetify.theme.dark).trackColor
+      return volumeSliderColors().trackColor
     }
   },
 
@@ -130,15 +130,11 @@ export default {
   display: flex;
   flex-direction: column;
   margin: 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-m);
   overflow: hidden;
-  background-color: var(--v-background-base, #fff);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  background-color: var(--c-surface-2);
+  box-shadow: var(--shadow-2);
   cursor: default;
-}
-
-.theme--dark .audio-balance-panel {
-  background-color: #2b2b2b;
 }
 
 .audio-balance-panel-head {
@@ -146,7 +142,7 @@ export default {
   align-items: center;
   flex: 0 0 40px;
   padding: 0 4px 0 12px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  border-bottom: 1px solid var(--c-divider);
 
   .audio-balance-panel-icon.v-icon {
     margin-right: 6px;
@@ -182,7 +178,7 @@ export default {
     flex: 0 1 40%;
     max-width: 220px;
     min-width: 0;
-    font-size: 13px;
+    font-size: var(--fs-14);
     line-height: 16px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -190,7 +186,7 @@ export default {
   }
 
   .audio-balance-speaker-note {
-    font-size: 11px;
+    font-size: var(--fs-12);
     opacity: 0.7;
   }
 
@@ -203,7 +199,7 @@ export default {
   .audio-balance-speaker-value {
     flex: 0 0 30px;
     text-align: right;
-    font-size: 13px;
+    font-size: var(--fs-14);
     font-variant-numeric: tabular-nums;
   }
 

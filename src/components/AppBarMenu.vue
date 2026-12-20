@@ -5,14 +5,14 @@
     :close-on-content-click="false"
     transition="slide-y-transition"
     rounded="b-lg t-0"
-    z-index="900"
+    :z-index="zMenu"
   >
     <template v-slot:activator="{ on: menu, attrs }">
       <v-tooltip
         bottom
         :open-delay="openDelay"
         :disabled="!tooltips"
-        z-index="1000"
+        :z-index="zMenu"
       >
         <template v-slot:activator="{ on: tooltip }">
           <v-btn
@@ -24,7 +24,7 @@
             :class="$route.path.startsWith('/settings/') ? 'v-btn--active' : ''"
             :aria-label="$t('tooltip.mnu.preferences')"
           >
-            <v-icon color="white">settings</v-icon>
+            <v-icon color="var(--c-text-on-fill)">settings</v-icon>
           </v-btn>
         </template>
         {{ $t('tooltip.mnu.preferences') }}
@@ -35,11 +35,7 @@
       <v-list-group
         sub-group
         prepend-icon="expand_more"
-        :class="
-          $vuetify.theme.dark
-            ? 'grey--text text--lighten-3'
-            : 'grey--text text--darken-3'
-        "
+        class="grey--text text--lighten-3"
       >
         <template v-slot:activator>
           <v-list-item-title>{{ $t('mnu.language') }}</v-list-item-title>
@@ -81,18 +77,6 @@
 
       <v-tooltip top :open-delay="openDelay" :disabled="!tooltips">
         <template v-slot:activator="{ on, attrs }">
-          <v-list-item v-bind="attrs" v-on="on">
-            <v-list-item-action>
-              <v-switch v-model="dark" color="secondary" :aria-label="$t('mnu.dark')"></v-switch>
-            </v-list-item-action>
-            <v-list-item-title>{{ $t('mnu.dark') }}</v-list-item-title>
-          </v-list-item>
-        </template>
-        {{ $t('tooltip.mnu.dark') }}
-      </v-tooltip>
-
-      <v-tooltip top :open-delay="openDelay" :disabled="!tooltips">
-        <template v-slot:activator="{ on, attrs }">
           <v-list-item
             to="/settings/about"
             exact
@@ -115,11 +99,14 @@
 <script lang="js">
 import { mapGetters } from 'vuex'
 import { setLanguage } from '@/locales/language'
+import { token } from '@/utils/tokens'
 
 export default {
   name: 'AppBarMenu',
 
   data: () => ({
+    // Menu level of the layer tokens (src/styles/tokens/_layers.scss).
+    zMenu: Number(token('--z-menu')) || 300,
     navMenu: false
   }),
 
@@ -132,16 +119,6 @@ export default {
         this.$store.dispatch('gui/tooltips/tooltips', value)
         localStorage.setItem('tooltips', value)
         console.log('Saved tooltips: ' + value)
-      }
-    },
-    dark: {
-      get () {
-        return this.$vuetify.theme.dark
-      },
-      set (value) {
-        this.$vuetify.theme.dark = value
-        localStorage.setItem('darkTheme', this.$vuetify.theme.dark)
-        console.log('Saved darkTheme: ' + this.$vuetify.theme.dark)
       }
     },
     ...mapGetters('gui/tooltips', {

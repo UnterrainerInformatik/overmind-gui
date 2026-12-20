@@ -115,8 +115,8 @@ export default {
   justify-content: center;
   padding: 8px;
   min-height: 110px;
-  border: 1px solid rgba(128, 128, 128, 0.35);
-  border-radius: 4px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-s);
   color: inherit;
 
   .audio-radio-image {

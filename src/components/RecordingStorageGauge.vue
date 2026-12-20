@@ -347,6 +347,6 @@ export default {
 }
 
 .storage-gauge-dense-line {
-  font-size: 0.8125rem;
+  font-size: var(--fs-12);
 }
 </style>

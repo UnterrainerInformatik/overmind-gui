@@ -76,10 +76,10 @@ export default {
   min-width: 120px;
   padding: 0 10px 0 0;
   overflow: hidden;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background-color: #1e1e1e;
-  color: rgba(255, 255, 255, 0.87);
+  border-radius: var(--radius-m);
+  border: 1px solid var(--c-border);
+  background-color: var(--c-surface-1);
+  color: var(--c-text-high);
   text-align: left;
   cursor: pointer;
   transition: box-shadow 0.2s;
@@ -91,7 +91,7 @@ export default {
 
   &.audio-stream-chip--selected {
     box-shadow: inset 0 0 0 2px var(--audio-stream-color);
-    background-color: #2a2a2a;
+    background-color: var(--c-surface-2);
   }
 
   &.audio-stream-chip--pulse {
@@ -134,20 +134,20 @@ export default {
 }
 
 .audio-stream-chip-name {
-  font-size: 13px;
+  font-size: var(--fs-14);
   line-height: 17px;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--c-text-medium);
 
   b {
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.92);
+    color: var(--c-text-high);
   }
 }
 
 .audio-stream-chip-title {
   font-size: 12px;
   line-height: 16px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--c-text-medium);
 }
 
 .audio-stream-chip-check.v-icon {

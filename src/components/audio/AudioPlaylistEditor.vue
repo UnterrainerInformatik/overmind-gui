@@ -541,7 +541,7 @@ export default {
   }
 
   &.audio-editor-columns--wide .audio-editor-column--search {
-    border-left: 1px solid rgba(128, 128, 128, 0.25);
+    border-left: 1px solid var(--c-divider);
   }
 }
 </style>

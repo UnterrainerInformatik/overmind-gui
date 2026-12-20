@@ -25,9 +25,7 @@
   <div v-else class="multi-state-panel-wrapper">
     <v-icon
       class="multi-state-hint-icon"
-      :class="{ 'multi-state-hint-icon-override': isOverrideActive }"
       small
-      :style="activeState && activeState.colorDialog ? { color: activeState.colorSelectedIcon + ' !important' } : {}"
     >format_list_bulleted</v-icon>
     <KioskPanel
       :isEnabled="calculateEnabled"
@@ -37,15 +35,15 @@
       :borderColorRaw="activeState && activeState.colorSelectedIcon ? activeState.colorSelectedIcon : null"
     >
       <template v-slot:title>
-        <v-avatar
-          :color="isOverrideActive && activeState.colorSelectedIcon ? activeState.colorSelectedIcon : (isOverrideActive ? 'on ' : 'off ') + ' darken-1'
-          "
+        <KioskStateAvatar
+          :on="!!isOverrideActive"
+          :color="isOverrideActive && activeState.colorSelectedIcon ? activeState.colorSelectedIcon : null"
           :size="compact ? 32 : 38"
         >
           <v-icon v-if="activeState && activeState.icon">{{ activeState.icon }}</v-icon>
           <v-icon v-else-if="config.icon">{{ config.icon }}</v-icon>
           <v-icon v-else>tune</v-icon>
-        </v-avatar>
+        </KioskStateAvatar>
       </template>
       <template>
         <div class="multi-state-panel-content">
@@ -86,6 +84,7 @@
 
 <script lang="js">
 import KioskPanel from '@/components/KioskPanel.vue'
+import KioskStateAvatar from '@/components/KioskStateAvatar.vue'
 import { singleton as plansService } from '@/utils/webservices/plansService'
 import { dispatchMultiStateAction } from '@/types/multiStateButton'
 
@@ -109,7 +108,8 @@ export default {
   },
 
   components: {
-    KioskPanel
+    KioskPanel,
+    KioskStateAvatar
   },
 
   data: () => ({
@@ -272,13 +272,9 @@ export default {
   top: 8px;
   right: 8px;
   z-index: 2;
-  font-size: 16px !important;
-  color: #0d47a1 !important;
+  font-size: var(--fs-16) !important;
+  color: var(--c-text-on-fill) !important;
   pointer-events: none;
-}
-
-.multi-state-hint-icon-override.v-icon {
-  color: #b8860b !important;
 }
 
 .multi-state-panel-content {
@@ -288,7 +284,7 @@ export default {
 }
 
 .multi-state-panel-label {
-  opacity: 0.65;
+  font-size: var(--fs-12);
 }
 
 .multi-state-panel-state {
@@ -312,11 +308,14 @@ export default {
 
 .multi-state-item-active {
   opacity: 1;
-  background-color: rgba(25, 118, 210, 0.22);
+  background-color: var(--c-surface-3);
 }
 
-.multi-state-item-passive {
-  opacity: 0.45;
+// Not chosen: medium text instead of a faded row, which missed 4.5:1.
+.multi-state-item-passive .v-list-item__title,
+.multi-state-item-passive .v-list-item__subtitle,
+.multi-state-item-passive .v-icon {
+  color: var(--c-text-medium) !important;
 }
 
 // Inline display (openspec change `kiosk-frame-and-navigation`): label line,
@@ -328,18 +327,18 @@ export default {
   display: flex;
   flex-direction: column;
   padding: 3px 6px 6px;
-  border: 1px solid #3a3a3a;
-  border-radius: 4px;
-  background-color: #0b0b0b;
+  border: 1px solid var(--c-surface-3);
+  border-radius: var(--radius-m);
+  background-color: var(--c-surface-1);
   overflow: hidden;
 }
 
 .multi-state-inline-label {
   flex: 0 0 auto;
   height: 18px;
-  font-size: 13px;
+  font-size: var(--fs-14);
   line-height: 18px;
-  color: rgba(255, 255, 255, 0.66);
+  color: var(--c-text-medium);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -364,17 +363,17 @@ export default {
   justify-content: center;
   gap: 1px;
   padding: 0 4px;
-  border: 1px solid #2a3170;
-  border-radius: 6px;
-  background-color: #14183c;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 14px;
+  border: 1px solid var(--c-off-edge);
+  border-radius: var(--radius-m);
+  background-color: var(--c-off);
+  color: var(--c-text-on-fill);
+  font-size: var(--fs-14);
   line-height: 16px;
   cursor: pointer;
   overflow: hidden;
 
   .v-icon {
-    font-size: 18px;
+    font-size: var(--fs-20);
     color: inherit;
   }
 
@@ -391,9 +390,9 @@ export default {
 }
 
 .multi-state-inline-state--active {
-  background-color: #4a4300;
-  border: 2px solid #c8b400;
-  color: #fff;
+  background-color: var(--c-on);
+  border: 2px solid var(--c-on-edge);
+  color: var(--c-text-on-fill);
   font-weight: 700;
 }
 </style>

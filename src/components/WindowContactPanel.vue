@@ -16,12 +16,19 @@
           v-bind="attrs"
           v-on="on"
           :class="
-            'ma-0 mt-1 pa-0 darken-1 ' +
-            overmindUtils.getOpenColorFor(contact.appliance)
+            'ma-0 mt-1 pa-0 ' +
+            (overmindUtils.getOpenColorFor(contact.appliance)
+              ? 'darken-1 ' + overmindUtils.getOpenColorFor(contact.appliance)
+              : '')
           "
+          :color="overmindUtils.getOpenColorFor(contact.appliance) ? undefined : 'var(--c-offline)'"
         >
+          <!-- no state: not reachable, the offline colour with the
+               no-connection symbol (readable-display) -->
           <v-icon class="ml-n2">{{
-            overmindUtils.getOpenIconFor(contact.appliance)
+            overmindUtils.getOpenColorFor(contact.appliance)
+              ? overmindUtils.getOpenIconFor(contact.appliance)
+              : 'link_off'
           }}</v-icon>
           <v-icon
             v-if="
@@ -37,7 +44,7 @@
           <v-container fluid class="ma-0 pa-0">
             <v-row class="ma-0 pa-0 align-center">
               <v-col class="ma-0 pa-0">
-                <span class="ml-2 text-caption">{{ contact.description }}</span>
+                <span class="ml-2 text-body-2">{{ contact.description }}</span>
               </v-col>
               <v-col cols="3" class="ma-0 pa-0">
                 <span

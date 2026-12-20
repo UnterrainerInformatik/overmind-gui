@@ -29,7 +29,7 @@
         <v-tabs
           :value="tabIndex"
           class="audio-books-tabs"
-          :color="$vuetify.theme.dark ? '#fff' : 'primary'"
+          color="var(--c-text-high)"
           grow
           show-arrows
           @change="selectTab(TABS[$event])"

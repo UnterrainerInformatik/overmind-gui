@@ -120,8 +120,8 @@ export default {
 
 <style lang="scss">
 .v-application .kiosk-page-header.v-app-bar.v-toolbar.v-sheet {
-  background-color: #1e1e1e;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: var(--c-surface-1);
+  border-bottom: 1px solid var(--c-divider);
 
   .v-toolbar__content {
     padding: 0 4px 0 0;
@@ -136,16 +136,16 @@ export default {
   justify-content: center;
   width: 56px;
   height: 47px;
-  color: rgba(255, 255, 255, 0.87);
+  color: var(--c-text-high);
   cursor: pointer;
 
   &:hover,
   &:focus-visible {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--c-hover);
   }
 
   &:active {
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: var(--c-pressed);
   }
 
   .v-icon {
@@ -178,22 +178,22 @@ export default {
   gap: 6px;
   height: 40px;
   padding: 0 12px;
-  border-radius: 6px;
-  background: #5a1f1f;
-  border: 1px solid #a33;
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 14px;
+  border-radius: var(--radius-m);
+  background: var(--c-error-dark);
+  border: 1px solid var(--c-error-text);
+  color: var(--c-text-on-fill);
+  font-size: var(--fs-14);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
 
   .v-icon {
     color: inherit;
-    font-size: 20px;
+    font-size: var(--fs-20);
   }
 
   &:active {
-    background: #7a2a2a;
+    background: var(--c-error);
   }
 }
 
@@ -201,10 +201,10 @@ export default {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  font-size: 20px;
+  font-size: var(--fs-20);
   font-weight: 500;
   line-height: 1.2;
-  color: rgba(255, 255, 255, 0.87);
+  color: var(--c-text-high);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

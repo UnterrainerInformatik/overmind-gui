@@ -252,8 +252,8 @@ export default {
   padding: 0 4px;
   gap: 0;
   justify-content: space-between;
-  background-color: #1e1e1e;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: var(--c-surface-1);
+  border-bottom: 1px solid var(--c-divider);
 
   .plan-tool-bar-spacer {
     display: none;

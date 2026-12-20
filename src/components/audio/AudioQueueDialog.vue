@@ -379,7 +379,7 @@ export default {
   }
 
   .audio-queue-column--playlists {
-    border-left: 1px solid rgba(128, 128, 128, 0.25);
+    border-left: 1px solid var(--c-divider);
   }
 
   .audio-queue-queue-head,
@@ -401,11 +401,11 @@ export default {
   align-items: center;
   padding: 6px 16px;
   cursor: pointer;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  border-bottom: 1px solid var(--c-divider);
 
   &.audio-queue-entry--current,
   &.audio-playlist-entry--current {
-    background-color: rgba(128, 128, 128, 0.2);
+    background-color: var(--c-surface-3);
     font-weight: bold;
   }
 }
@@ -430,13 +430,13 @@ export default {
   width: 40px;
   height: 40px;
   margin-right: 12px;
-  border-radius: 2px;
+  border-radius: var(--radius-s);
 
   &.audio-queue-cover--empty {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: rgba(128, 128, 128, 0.2);
+    background-color: var(--c-surface-3);
   }
 }
 

@@ -1,0 +1,107 @@
+// Colour tokens (openspec change `design-tokens-and-readability`, design D1/D2).
+// Emitted once from App.vue. Components take every design colour from here;
+// data colours (temperature scale, lamp colour picker, placeholder covers,
+// album tints) are not tokens and stay in their own code.
+//
+// The state colours Vuetify knows (on, off, ok/success, warning, error, info,
+// accent, primary, secondary) live in the theme object of
+// src/plugins/vuetify.ts and reach CSS as `--v-<name>-base`
+// (`customProperties: true`); the tokens below point to them so that
+// `class="on"` and `color="error"` in templates stay in step.
+:root {
+  // Surfaces
+  --c-bg: #121212;
+  --c-surface-1: #1e1e1e;
+  --c-surface-2: #2a2a2a;
+  --c-surface-3: var(--v-primary-base);
+
+  // Text levels on surfaces.
+  --c-text-high: rgba(255, 255, 255, 0.87);
+  --c-text-medium: #bdbdbd;
+  --c-text-disabled: #8a8a8a;
+  // Text and icons on a state fill (on, off, ok, error, info, offline, climate
+  // modes, filled accent). Full white: 87 % white misses 4.5:1 on the on, ok,
+  // error, heat and neutral fills (4.1 to 4.4:1).
+  --c-text-on-fill: #ffffff;
+  // Text on the warning fill (the only light fill).
+  --c-text-on-light: rgba(0, 0, 0, 0.87);
+
+  // Search colours (change `kiosk-search-filter-colours`): the filter (search
+  // field, artists) in the accent, albums in amber; tints as separate values,
+  // because color-mix() is missing on older kiosk browsers.
+  --c-filter: #4db6ac;
+  --c-filter-tint: rgba(77, 182, 172, 0.14);
+  --c-album: #ffb74d;
+  --c-album-tint: rgba(255, 183, 77, 0.14);
+
+  // Labels on the map: a light pill under dark text, a dark pill under light
+  // text, readable over any fill of the map (plans, audio plan).
+  --c-label-bg: rgba(255, 255, 255, 0.8);
+  --c-scrim: rgba(33, 33, 33, 0.85);
+
+  // Thin lines between parts (not a control edge)
+  --c-divider: rgba(255, 255, 255, 0.12);
+  // Darkening over any fill (chips and buttons inside a coloured bar)
+  --c-shade-1: rgba(0, 0, 0, 0.25);
+  --c-shade-2: rgba(0, 0, 0, 0.3);
+  --c-shade-3: rgba(0, 0, 0, 0.5);
+
+  // Overlays of a control under the finger or the mouse
+  --c-hover: rgba(255, 255, 255, 0.08);
+  --c-pressed: rgba(255, 255, 255, 0.16);
+
+  // The chosen one of a set (active tool of the plan tool bar)
+  --c-selected: #1976d2;
+  // Interactive highlight: icons of link tiles, volume sliders
+  --c-highlight: #4fc3f7;
+
+  // Edges of controls
+  --c-border: var(--v-secondary-base);
+  // Keyboard focus ring: at least 3:1 against every surface.
+  --c-focus: #90caf9;
+
+  // Accent: icons and marks; the filled accent carries white text.
+  --c-accent: #4db6ac;
+  --c-accent-fill: var(--v-accent-base);
+  // Dark accent fill of a tile whose active state is the accent (Urlaub,
+  // Sunblocker); the accent fill is its edge and symbol.
+  --c-accent-dark: #02120f;
+
+  // Switch states
+  --c-on: var(--v-on-base);
+  --c-on-strong: var(--v-on-darken1); // filled state symbol on an on tile
+  --c-on-edge: #c8b400; // edge of the active button of a multi-state row
+  --c-off: var(--v-off-base);
+  --c-off-edge: #5c7ce0;
+  --c-offline: #616161;
+
+  // Severity fills (same as the info bar)
+  --c-ok: var(--v-success-base);
+  --c-warning: var(--v-warning-base);
+  --c-error: var(--v-error-base);
+  --c-info: var(--v-info-base);
+  // Their dark pulse ends
+  --c-ok-dark: #124116;
+  --c-warning-dark: #b36b00;
+  --c-error-dark: #7f0000;
+  --c-info-dark: #1c2a30;
+
+  // Severity as text and icon colour on surfaces
+  --c-ok-text: #66bb6a;
+  --c-error-text: #ff8a80;
+  --c-warning-text: #ffb300;
+  --c-info-text: #64b5f6;
+
+  // Window states on the Fenster / Klima plan
+  --c-open: #ff4600;
+  --c-tilted: #a0a000;
+
+  // Climate modes
+  --c-heat: #b85400;
+  --c-cool: #1565c0;
+  --c-neutral: #00796b;
+
+  // Lost server connection (sse-connection-indicator); wanted, not a token
+  // of the normal page.
+  --c-disconnected: #1a0000;
+}

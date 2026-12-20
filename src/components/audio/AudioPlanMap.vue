@@ -180,18 +180,21 @@ import { planAppliances } from '@/utils/audioPlanAppliances'
 import { hasBalance } from '@/utils/audioBalance'
 import { hasEq, eqReachable } from '@/utils/audioEq'
 import { layoutRooms, isSmallOnScreen, PLAN_WIDTH, PLAN_HEIGHT, MIN_TOUCH_PX } from '@/utils/audioPlanGeometry'
+import { token } from '@/utils/tokens'
 
 const DRAG_THRESHOLD_PX = 6
 const PX_PER_LEVEL = 2
 const HATCH_STEP_PX = 6
-const UNAVAILABLE_COLOR = '#9E9E9E'
-const LINKED_COLOR = '#FFB300'
+// Colours from the tokens (read when used: the token stylesheet is in by then).
+// A room that cannot be reached is in the offline colour (readable-display).
+const UNAVAILABLE_COLOR = () => token('--c-offline')
+const LINKED_COLOR = () => token('--c-warning-text')
 /** Outline of grouped rooms in the group tool; light, so it stands out on the main group's dark fill. */
-const GROUPED_OUTLINE_COLOR = '#ECEFF1'
+const GROUPED_OUTLINE_COLOR = () => token('--c-text-high')
 /** Outline of the room whose Balance or EQ panel is open. */
-const PANEL_OUTLINE_COLOR = '#4FC3F7'
-// estimated width of one character of a room name at 12 px
-const CHAR_PX = 7
+const PANEL_OUTLINE_COLOR = () => token('--c-highlight')
+// estimated width of one character of a room name at 14 px
+const CHAR_PX = 8
 
 /**
  * The rooms of the plan's Audio tool (openspec changes `kiosk-audio-plan-popup`,
@@ -281,7 +284,7 @@ export default {
       const line = {
         dark: strong ? 1.5 : 1,
         line: strong ? 2.5 : 1.5,
-        darkColor: strong ? 'rgba(0, 0, 0, 0.7)' : 'rgba(0, 0, 0, 0.5)'
+        darkColor: token(strong ? '--c-shade-3' : '--c-shade-2')
       }
       const colors = [...new Set(this.placed.map(r => this.fillOf(r.room)))]
       return colors.flatMap(color => [
@@ -318,7 +321,7 @@ export default {
     },
     fillOf (room) {
       if (!room.available) {
-        return UNAVAILABLE_COLOR
+        return UNAVAILABLE_COLOR()
       }
       return room.grouped || room.pinned ? MAIN_GROUP_COLOR : room.color
     },
@@ -361,16 +364,16 @@ export default {
     },
     outlineOf (room) {
       if (this.pressed && this.pressed.room.id === room.id) {
-        return { color: '#FFFFFF', width: 2 }
+        return { color: token('--c-text-on-fill'), width: 2 }
       }
       if (this.panelOpenOf(room)) {
-        return { color: PANEL_OUTLINE_COLOR, width: 3 }
+        return { color: PANEL_OUTLINE_COLOR(), width: 3 }
       }
       if (this.tool === 'light' && room.lightLinked) {
-        return { color: LINKED_COLOR, width: 3 }
+        return { color: LINKED_COLOR(), width: 3 }
       }
       if (this.tool === 'group' && (room.grouped || room.pinned) && room.available) {
-        return { color: GROUPED_OUTLINE_COLOR, width: 1.5 }
+        return { color: GROUPED_OUTLINE_COLOR(), width: 1.5 }
       }
       return null
     },
@@ -648,7 +651,7 @@ export default {
   display: flex;
   align-items: center;
   white-space: nowrap;
-  color: #212121;
+  color: var(--c-text-on-light);
 
   &.audio-plan-room--unavailable,
   &.audio-plan-room--no-balance,
@@ -663,40 +666,40 @@ export default {
 }
 
 .audio-plan-mark-balance.v-icon {
-  color: #fff !important;
+  color: var(--c-text-on-fill) !important;
   padding: 2px;
-  border-radius: 50%;
-  background-color: rgba(33, 33, 33, 0.75);
+  border-radius: var(--radius-full);
+  background-color: var(--c-scrim);
 }
 
 .audio-plan-mark-name {
-  font-size: 12px;
+  font-size: var(--fs-14);
   font-weight: 500;
-  line-height: 14px;
+  line-height: 16px;
   padding: 0 3px;
-  border-radius: 3px;
-  background-color: rgba(255, 255, 255, 0.7);
+  border-radius: var(--radius-s);
+  background-color: var(--c-label-bg);
 }
 
 .audio-plan-mark-bulb.v-icon {
-  color: #FFB300 !important;
-  text-shadow: 0 0 2px #000;
+  color: var(--c-warning-text) !important;
+  text-shadow: 0 0 2px var(--c-bg);
 }
 
 .audio-plan-mark-pin.v-icon {
-  color: #263238 !important;
-  text-shadow: 0 0 2px #fff;
+  color: var(--c-text-on-light) !important;
+  text-shadow: 0 0 2px var(--c-text-on-fill);
 }
 
 .audio-plan-mark-level {
-  font-size: 15px;
+  font-size: var(--fs-16);
   font-weight: 700;
   line-height: 18px;
   padding: 0 4px;
-  border-radius: 3px;
+  border-radius: var(--radius-s);
   font-variant-numeric: tabular-nums;
-  background-color: rgba(255, 255, 255, 0.8);
-  color: #212121;
+  background-color: var(--c-label-bg);
+  color: var(--c-text-on-light);
 }
 
 // Chips: rooms without an area, in a column over the plan's empty bottom-right
@@ -757,12 +760,12 @@ export default {
   max-width: 180px;
   padding: 0 10px;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: var(--radius-full);
   pointer-events: auto;
   cursor: pointer;
-  color: #212121;
+  color: var(--c-text-on-light);
   background-color: var(--audio-plan-chip-color);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-1);
 
   .audio-plan-map--volume &,
   .audio-plan-map--mute & {
@@ -785,11 +788,11 @@ export default {
   }
 
   &.audio-plan-room--pressed {
-    box-shadow: 0 0 0 2px #fff;
+    box-shadow: 0 0 0 2px var(--c-text-on-fill);
   }
 
   .audio-plan-map--light &.audio-plan-room--linked {
-    box-shadow: inset 0 0 0 3px #FFB300;
+    box-shadow: inset 0 0 0 3px var(--c-warning-text);
   }
 
   .audio-plan-map--light &:not(.audio-plan-room--linked) {
@@ -802,11 +805,11 @@ export default {
   }
 
   &.audio-plan-room--balance-open {
-    box-shadow: inset 0 0 0 3px #4FC3F7;
+    box-shadow: inset 0 0 0 3px var(--c-highlight);
   }
 
   .audio-plan-map--group &.audio-plan-room--grouped {
-    box-shadow: inset 0 0 0 1.5px #ECEFF1, 0 1px 3px rgba(0, 0, 0, 0.4);
+    box-shadow: inset 0 0 0 1.5px var(--c-text-high), var(--shadow-1);
   }
 
   > * {
@@ -816,15 +819,15 @@ export default {
 
 // on a pill of its own, so it stays readable over hatching and dimmed fills
 .audio-plan-chip-name {
-  font-size: 13px;
+  font-size: var(--fs-14);
   line-height: 18px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   margin: 0 4px;
   padding: 0 4px;
-  border-radius: 3px;
-  background-color: rgba(255, 255, 255, 0.75);
+  border-radius: var(--radius-s);
+  background-color: var(--c-label-bg);
 }
 
 .audio-plan-chip-level {
@@ -846,18 +849,18 @@ export default {
 
   // `╱`: stripes across a gradient running to the bottom right
   &.audio-plan-chip-hatch--manual {
-    background-image: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.5) 0 1px, var(--audio-plan-chip-color) 1px 2.5px, transparent 2.5px 6px);
+    background-image: repeating-linear-gradient(135deg, var(--c-shade-3) 0 1px, var(--audio-plan-chip-color) 1px 2.5px, transparent 2.5px 6px);
   }
 
   // `╲`
   &.audio-plan-chip-hatch--light {
-    background-image: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.5) 0 1px, var(--audio-plan-chip-color) 1px 2.5px, transparent 2.5px 6px);
+    background-image: repeating-linear-gradient(45deg, var(--c-shade-3) 0 1px, var(--audio-plan-chip-color) 1px 2.5px, transparent 2.5px 6px);
   }
 
   &.audio-plan-chip-hatch--manual.audio-plan-chip-hatch--light {
     background-image:
-      repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.5) 0 1px, var(--audio-plan-chip-color) 1px 2.5px, transparent 2.5px 6px),
-      repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.5) 0 1px, var(--audio-plan-chip-color) 1px 2.5px, transparent 2.5px 6px);
+      repeating-linear-gradient(45deg, var(--c-shade-3) 0 1px, var(--audio-plan-chip-color) 1px 2.5px, transparent 2.5px 6px),
+      repeating-linear-gradient(135deg, var(--c-shade-3) 0 1px, var(--audio-plan-chip-color) 1px 2.5px, transparent 2.5px 6px);
   }
 
   .audio-plan-map--mute & {
@@ -869,16 +872,16 @@ export default {
 // dragging, the level large beside it.
 .audio-plan-finger {
   position: fixed;
-  z-index: 10;
+  z-index: var(--z-raised);
   transform: translate(-100%, -50%) translateX(-28px);
   display: flex;
   flex-direction: column;
   align-items: center;
   pointer-events: none;
   padding: 2px 8px;
-  border-radius: 6px;
-  color: #fff;
-  background-color: rgba(33, 33, 33, 0.85);
+  border-radius: var(--radius-m);
+  color: var(--c-text-on-fill);
+  background-color: var(--c-scrim);
   white-space: nowrap;
 
   &.audio-plan-finger--right {

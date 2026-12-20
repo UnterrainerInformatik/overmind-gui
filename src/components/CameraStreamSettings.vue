@@ -29,7 +29,7 @@
               :key="role"
               x-small
               outlined
-              color="primary"
+              color="var(--c-text-high)"
               class="mr-1"
             >{{ $t('page.kiosk.cameras.streams.role' + capitalized(role)) }}</v-chip>
             <v-spacer></v-spacer>
@@ -47,7 +47,7 @@
               :title="$t('page.kiosk.cameras.streams.removeStream')"
               @click="removeStream(stream)"
             >
-              <v-icon small color="error">delete</v-icon>
+              <v-icon small color="var(--c-error-text)">delete</v-icon>
             </v-btn>
           </div>
 

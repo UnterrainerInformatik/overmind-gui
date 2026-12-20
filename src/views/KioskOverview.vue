@@ -400,8 +400,8 @@ export default {
       description: '<b>SUNBLOCKER</b>',
       descriptionActive: "Nicht vergessen 'Terrassentüre auf' einzuschalten, falls Du auf die Terrasse gehst...",
       icon: 'wb_sunny',
-      colorActive: '#004d40',
-      colorActiveBg: 'rgba(0, 18, 15, 0.9)',
+      colorActive: 'var(--c-accent-fill)',
+      colorActiveBg: 'var(--c-accent-dark)',
       maxWidth: '280px'
     },
     allStateMulti: {
@@ -428,9 +428,10 @@ export default {
           label: 'WEG',
           icon: 'directions_walk',
           planIdForCheckIfOn: 65,
-          colorSelectedIcon: 'rgba(255, 0, 0, 0.6)',
-          colorSelected: 'rgba(255, 0, 0, 0.3)',
-          colorDialog: 'rgba(255, 0, 0, 0.15)',
+          // armed house: red is the alarm colour (readable-display)
+          colorSelectedIcon: 'var(--c-error)',
+          colorSelected: 'var(--c-error-dark)',
+          colorDialog: 'var(--c-error-dark)',
           onAction: { kind: 'event-trigger', applianceId: 22, sensorPath: 'switch1', eventPath: 'off.click' },
           offAction: { kind: 'event-trigger', applianceId: 22, sensorPath: 'switch1', eventPath: 'off.click' }
         }
@@ -566,8 +567,8 @@ export default {
         sensorPath: 'switch2',
         eventPath: 'on.click',
         description: 'URLAUB',
-        colorActive: '#004d40',
-        colorActiveBg: 'rgba(0, 18, 15, 0.9)',
+        colorActive: 'var(--c-accent-fill)',
+        colorActiveBg: 'var(--c-accent-dark)',
         isEnabled: () => {
           return plansService.isPlanEnabled(102)
         }
@@ -596,7 +597,7 @@ export default {
   line-height: 18px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.66);
+  color: var(--c-text-medium);
 }
 
 // Twelve columns; the tiles' own 4px margins make the 8px gaps.

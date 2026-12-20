@@ -39,7 +39,7 @@
         </div>
 
         <v-card v-if="camerasFetchError" outlined color="error" class="pa-4 mb-4">
-          <v-icon left color="white">warning</v-icon>
+          <v-icon left color="var(--c-text-on-fill)">warning</v-icon>
           {{ $t('page.kiosk.cameras.fetchError') }}
         </v-card>
         <v-card v-else-if="!camerasLoading && cameras.length === 0" outlined class="pa-4 mb-4">
@@ -57,12 +57,12 @@
                   x-small
                   outlined
                   class="mr-1 mb-1"
-                  :color="camera.enabled ? 'success' : 'warning'"
-                >{{ camera.enabled ? $t('page.kiosk.cameras.enabledYes') : $t('page.kiosk.cameras.enabledNo') }}</v-chip>
-                <v-chip v-if="camera.usedOnLivePage" x-small outlined color="primary" class="mr-1 mb-1">
+                  :color="camera.enabled ? 'var(--c-ok-text)' : 'var(--c-warning-text)'"
+                ><v-icon x-small left>{{ camera.enabled ? 'check_circle' : 'warning' }}</v-icon>{{ camera.enabled ? $t('page.kiosk.cameras.enabledYes') : $t('page.kiosk.cameras.enabledNo') }}</v-chip>
+                <v-chip v-if="camera.usedOnLivePage" x-small outlined color="var(--c-text-high)" class="mr-1 mb-1">
                   {{ $t('page.kiosk.cameras.usageLive') }}
                 </v-chip>
-                <v-chip v-if="camera.usedOnEventsPage" x-small outlined color="primary" class="mr-1 mb-1">
+                <v-chip v-if="camera.usedOnEventsPage" x-small outlined color="var(--c-text-high)" class="mr-1 mb-1">
                   {{ $t('page.kiosk.cameras.usageEvents') }}
                 </v-chip>
                 <v-chip
@@ -147,7 +147,7 @@
                 :title="$t('page.kiosk.cameras.delete')"
                 @click.stop="requestDeleteCamera(camera)"
               >
-                <v-icon color="error">delete</v-icon>
+                <v-icon color="var(--c-error-text)">delete</v-icon>
               </v-btn>
             </v-list-item-action>
           </v-list-item>
@@ -164,7 +164,7 @@
         </v-btn>
 
         <v-card v-if="nodesFetchError" outlined color="error" class="pa-4 mb-4">
-          <v-icon left color="white">warning</v-icon>
+          <v-icon left color="var(--c-text-on-fill)">warning</v-icon>
           {{ $t('page.kiosk.cameras.nodesFetchError') }}
         </v-card>
         <v-card v-else-if="!nodesLoading && nodes.length === 0" outlined class="pa-4 mb-4">
@@ -185,8 +185,8 @@
                   x-small
                   outlined
                   class="mr-1 mb-1"
-                  :color="node.enabled ? 'success' : 'warning'"
-                >{{ node.enabled ? $t('page.kiosk.cameras.enabledYes') : $t('page.kiosk.cameras.enabledNo') }}</v-chip>
+                  :color="node.enabled ? 'var(--c-ok-text)' : 'var(--c-warning-text)'"
+                ><v-icon x-small left>{{ node.enabled ? 'check_circle' : 'warning' }}</v-icon>{{ node.enabled ? $t('page.kiosk.cameras.enabledYes') : $t('page.kiosk.cameras.enabledNo') }}</v-chip>
               </v-list-item-title>
 
               <v-list-item-subtitle class="cameras-line">{{ node.frigateBaseUrl }}</v-list-item-subtitle>
@@ -230,7 +230,7 @@
                 :title="$t('page.kiosk.cameras.delete')"
                 @click.stop="requestDeleteNode(node)"
               >
-                <v-icon color="error">delete</v-icon>
+                <v-icon color="var(--c-error-text)">delete</v-icon>
               </v-btn>
             </v-list-item-action>
           </v-list-item>

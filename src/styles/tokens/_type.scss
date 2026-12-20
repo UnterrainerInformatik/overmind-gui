@@ -1,0 +1,10 @@
+// Type scale (design D4): six sizes, nothing below 12 px.
+// 14 px for everything read at arm's length on the wall tablet.
+:root {
+  --fs-12: 12px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+  --fs-28: 28px;
+}

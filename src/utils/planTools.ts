@@ -5,6 +5,8 @@
  * `Floorplan` props of the page it replaces, unchanged, so each tool draws and
  * operates exactly what that page did.
  */
+// Colours are token specs (`--c-on/0.6`: token and alpha), resolved by
+// `mapColor` in src/utils/tokens.ts.
 export type PlanToolId = 'lights' | 'plugs' | 'climate' | 'detectors' | 'presence' | 'audio'
 
 export interface PlanTool {
@@ -52,11 +54,11 @@ export const PLAN_TOOLS: PlanTool[] = [
           coords: [1016, 288, 1117, 289, 1117, 401, 1017, 401]
         }
       ],
-      colorOn: 'rgba(120, 120, 0, 0.6)',
-      colorOff: 'rgba(60, 60, 255, 0.4)',
-      colorError: 'rgba(255, 0, 0, 0.3)',
-      colorGrey: 'rgba(60, 60, 60, 0.6)',
-      colorTransparent: 'rgba(0, 0, 0, 0)',
+      colorOn: '--c-on/0.6',
+      colorOff: '--c-off/0.4',
+      colorError: '--c-offline/0.4',
+      colorGrey: '--c-surface-3/0.6',
+      colorTransparent: 'transparent',
       applianceTypeFilter: ['LIGHT']
     }
   },
@@ -88,17 +90,17 @@ export const PLAN_TOOLS: PlanTool[] = [
         { title: '2nd-steven-bed', appId: 0, iconPos: [920, 235] },
         { title: '2nd-steven-entrance', appId: 0, iconPos: [965, 272] }
       ],
-      colorOn: 'rgba(160, 160, 0, 0.8)',
-      colorOff: 'rgba(60, 60, 255, 0.6)',
-      colorError: 'rgba(255, 0, 0, 0.6)',
-      colorGrey: 'rgba(60, 60, 60, 0.8)',
-      colorTransparent: 'rgba(0, 0, 0, 0)',
+      colorOn: '--c-on/0.8',
+      colorOff: '--c-off/0.6',
+      colorError: '--c-offline/0.6',
+      colorGrey: '--c-surface-3/0.8',
+      colorTransparent: 'transparent',
       applianceTypeFilter: ['PLUG'],
       icons: [
-        { icon: 'electric_bolt', sizeMult: 1.2, color: 'rgba(255, 255, 255, 0.6)', x: 65, y: 420 },
-        { icon: 'solar_power', sizeMult: 1.2, color: 'rgba(255, 255, 255, 0.6)', x: 480, y: 435 },
-        { icon: 'solar_power', sizeMult: 1.2, color: 'rgba(255, 255, 255, 0.6)', x: 724, y: 369 },
-        { icon: 'fireplace', sizeMult: 1.2, color: 'rgba(255, 255, 255, 0.6)', x: 70, y: 5 }
+        { icon: 'electric_bolt', sizeMult: 1.2, color: '--c-text-high/0.6', x: 65, y: 420 },
+        { icon: 'solar_power', sizeMult: 1.2, color: '--c-text-high/0.6', x: 480, y: 435 },
+        { icon: 'solar_power', sizeMult: 1.2, color: '--c-text-high/0.6', x: 724, y: 369 },
+        { icon: 'fireplace', sizeMult: 1.2, color: '--c-text-high/0.6', x: 70, y: 5 }
       ]
     }
   },
@@ -113,12 +115,12 @@ export const PLAN_TOOLS: PlanTool[] = [
       planKind: 'contact',
       icon: 'meeting_room',
       additionalAreas: [],
-      colorOn: 'rgba(280, 70, 0, 0.6)',
-      colorMiddle: 'rgba(160, 160, 0, 0.8)',
-      colorOff: 'rgba(60, 60, 255, 0.6)',
-      colorError: 'rgba(255, 0, 0, 0.6)',
-      colorGrey: 'rgba(60, 60, 60, 0.8)',
-      colorTransparent: 'rgba(0, 0, 0, 0)',
+      colorOn: '--c-open/0.6',
+      colorMiddle: '--c-tilted/0.8',
+      colorOff: '--c-off/0.6',
+      colorError: '--c-offline/0.6',
+      colorGrey: '--c-surface-3/0.8',
+      colorTransparent: 'transparent',
       classFqnFilter: [
         'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyDoorWindow2Appliance',
         'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyDoorWindowBleAppliance',
@@ -140,11 +142,11 @@ export const PLAN_TOOLS: PlanTool[] = [
       planKind: 'movement',
       icon: 'vibration',
       additionalAreas: [],
-      colorOn: 'rgba(120, 120, 0, 0.6)',
-      colorOff: 'rgba(60, 60, 255, 0.4)',
-      colorError: 'rgba(255, 0, 0, 0.3)',
-      colorGrey: 'rgba(60, 60, 60, 0.6)',
-      colorTransparent: 'rgba(0, 0, 0, 0)',
+      colorOn: '--c-on/0.6',
+      colorOff: '--c-off/0.4',
+      colorError: '--c-offline/0.4',
+      colorGrey: '--c-surface-3/0.6',
+      colorTransparent: 'transparent',
       classFqnFilter: [
         'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyMotionAppliance',
         'info.unterrainer.server.overmindserver.vendors.shelly.appliances.ShellyFloodAppliance'
@@ -162,11 +164,11 @@ export const PLAN_TOOLS: PlanTool[] = [
       planKind: 'presence',
       icon: 'sensor_occupied',
       additionalAreas: [],
-      colorOn: 'rgba(120, 120, 0, 0.6)',
-      colorOff: 'rgba(60, 60, 255, 0.4)',
-      colorError: 'rgba(255, 0, 0, 0.3)',
-      colorGrey: 'rgba(60, 60, 60, 0.6)',
-      colorTransparent: 'rgba(0, 0, 0, 0)',
+      colorOn: '--c-on/0.6',
+      colorOff: '--c-off/0.4',
+      colorError: '--c-offline/0.4',
+      colorGrey: '--c-surface-3/0.6',
+      colorTransparent: 'transparent',
       applianceTypeFilter: ['OCCUPANCY_SENSOR']
     }
   },

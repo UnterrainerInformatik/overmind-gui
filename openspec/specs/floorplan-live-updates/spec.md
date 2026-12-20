@@ -233,7 +233,7 @@ The staleness gate (`!item.lastTimeOnline || (now - lastTimeOnline) > staleMinut
 - **WHEN** an appliance has `type: 'RELAY'`, `state.relays[0].state` is absent, `state.relays[*].power` reports numeric values, and `lastTimeOnline` is fresh
 - **THEN** `addOnOffStateTo` sets `onOffState` to `'on'` if the summed power is `> 0`, otherwise `'off'`
 - **AND** `onOffState` is NOT set to `'error'`
-- **AND** the Floorplan renders the appliance with its normal avatar (not the red bolt) and shows its wattage when on
+- **AND** the Floorplan renders the appliance with its normal avatar (not the not-reachable marker) and shows its wattage when on
 
 #### Scenario: RELAY-typed switch with relay state present
 
@@ -245,7 +245,7 @@ The staleness gate (`!item.lastTimeOnline || (now - lastTimeOnline) > staleMinut
 
 - **WHEN** an appliance has `type: 'RELAY'`, `state.relays` is missing or empty, and no `power` value is reported on any relay
 - **THEN** `addOnOffStateTo` sets `onOffState` to `'error'`
-- **AND** the Floorplan renders the red bolt avatar (genuinely "no information to display" case)
+- **AND** the Floorplan renders the not-reachable marker of `readable-display` (genuinely "no information to display" case)
 
 #### Scenario: iconPos1 must not affect onOffState classification
 

@@ -31,7 +31,6 @@
 		}
 	},
 	"mnu": {
-		"dark": "Dark Theme",
 		"help": "Help Tooltips",
 		"language": "Language",
 		"menu": "Menu"
@@ -822,7 +821,6 @@
 	},
 	"tooltip": {
 		"mnu": {
-			"dark": "Switch between light- and dark-theme",
 			"help": "Turn the help tooltips on or off",
 			"kiosk": "Open kiosk-mode",
 			"logout": "",
@@ -916,6 +914,10 @@
 			"error": "not reachable",
 			"open": "open",
 			"tilted": "tilted",
+			"closed": "closed",
+			"temperature": "temperature",
+			"heating": "air heating",
+			"cooling": "air cooling",
 			"running": "air on",
 			"triggered": "triggered",
 			"calm": "calm",

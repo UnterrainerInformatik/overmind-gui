@@ -1,15 +1,15 @@
 <template>
   <KioskPanel
     v-if="value"
-    borderColor="secondary"
-    bgColor="black"
+    borderColor="var(--c-surface-3)"
+    bgColor="var(--c-surface-1)"
     min-width="90"
     max-width="90"
     :renderTitle="false"
   >
     <template>
       <v-card
-        class="black ma-n3 pa-0"
+        class="ma-n3 pa-0" style="background-color: var(--c-bg)"
         min-width="80"
         max-width="80"
         height="140"
@@ -20,11 +20,11 @@
               class="middle ma-0 pa-0 text-center"
               style="font-weight: bold"
             >
-              <v-card outlined class="ma-0 pa-0" :color="error ? 'red' : 'blue darken-4'">
+              <v-card outlined class="ma-0 pa-0" :color="error ? 'var(--c-error)' : 'var(--c-cool)'">
                 <v-card-text class="ma-0 pa-0">
-                  <v-card class="ma-0 pa-0" size="36" color="black">
+                  <v-card class="ma-0 pa-0" size="36" color="var(--c-text-on-light)">
                     <v-card-text>
-                      <v-icon :color="error ? 'red' : 'blue darken-4'"
+                      <v-icon :color="error ? 'var(--c-error-text)' : 'var(--c-cool)'"
                         >water_drop</v-icon
                       >
                     </v-card-text>
@@ -106,15 +106,16 @@ export default {
 <style lang="scss">
 @import 'index.scss';
 
+// Shared by the status panels (global class): one size for all.
 .middle {
-  font-size: 18px;
+  font-size: var(--fs-16) !important;
   font-weight: normal;
   line-height: 20px;
 }
 .small {
-  font-size: 10px;
+  font-size: var(--fs-12) !important;
   font-weight: normal;
-  line-height: 10px;
+  line-height: 12px;
 }
 .bold {
   font-weight: bold;

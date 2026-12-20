@@ -84,9 +84,11 @@ import { layoutRooms } from '@/utils/audioPlanGeometry'
 import { hasBalance } from '@/utils/audioBalance'
 import { hasEq } from '@/utils/audioEq'
 import { planView } from '@/utils/planView'
+import { token } from '@/utils/tokens'
 
 const PULSE_MS = 1500
-const UNAVAILABLE_COLOR = '#9E9E9E'
+// not reachable: the offline colour (readable-display)
+const UNAVAILABLE_COLOR = () => token('--c-offline')
 
 /**
  * The tool Audio of the kiosk plan (openspec change `kiosk-plan-tools`, design
@@ -229,7 +231,7 @@ export default {
   methods: {
     fillOf (room) {
       if (!room.available) {
-        return UNAVAILABLE_COLOR
+        return UNAVAILABLE_COLOR()
       }
       return room.grouped || room.pinned ? MAIN_GROUP_COLOR : room.color
     },
@@ -328,18 +330,18 @@ export default {
   }
 
   &.plan-audio-streams--fade-right {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); // tokens-allow: a mask, not a colour
+    mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); // tokens-allow: a mask, not a colour
   }
 
   &.plan-audio-streams--fade-left {
-    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent);
-    mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent);
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); // tokens-allow: a mask, not a colour
+    mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); // tokens-allow: a mask, not a colour
   }
 
   &.plan-audio-streams--fade-left.plan-audio-streams--fade-right {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
-    mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); // tokens-allow: a mask, not a colour
+    mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); // tokens-allow: a mask, not a colour
   }
 }
 

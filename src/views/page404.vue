@@ -23,7 +23,7 @@
 
 <style>
 .paragraph-text {
-  font-size: 18px;
+  font-size: var(--fs-20);
 }
 </style>
 <!-- a padding to disable MSIE and Chrome friendly error page -->

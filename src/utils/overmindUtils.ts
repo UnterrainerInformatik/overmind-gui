@@ -92,7 +92,7 @@ class OvermindUtils {
   private static instanceField: OvermindUtils
 
   // The next variable is just here to see the colors live...
-  public tempRawColors = ['rgba(0, 0, 200, 0.6)', 'rgba(255, 255, 255, 0.6)', 'rgba(144, 202, 249, 0.6)', 'rgba(38, 166, 154, 0.6)', 'rgba(0, 255, 0, 0.6)', 'rgba(212, 225, 70, 0.6)', 'rgba(255, 100, 50, 0.6)', 'rgba(200, 0, 0, 0.6)', 'rgba(255, 255, 255, 0.6)', 'rgba(0, 0, 0, 0.6)']
+  public tempRawColors = ['rgba(0, 0, 200, 0.6)', 'rgba(255, 255, 255, 0.6)', 'rgba(144, 202, 249, 0.6)', 'rgba(38, 166, 154, 0.6)', 'rgba(0, 255, 0, 0.6)', 'rgba(212, 225, 70, 0.6)', 'rgba(255, 100, 50, 0.6)', 'rgba(200, 0, 0, 0.6)', 'rgba(255, 255, 255, 0.6)', 'rgba(0, 0, 0, 0.6)'] // tokens-allow: temperature scale (data colours)
   public tempRawColorsLerpable = [[0, 0, 200, 0.6], [255, 255, 255, 0.6], [144, 202, 249, 0.6], [38, 166, 154, 0.6], [0, 255, 0, 0.6], [255, 225, 70, 0.6], [255, 100, 50, 0.6], [200, 0, 0, 0.6], [255, 255, 255, 0.6], [0, 0, 0, 0.6]]
   // Boundaries are oriented like in between the colors:
   // c1 --<b1>-- c2 --<b2>-- c3
@@ -164,7 +164,7 @@ class OvermindUtils {
   }
 
   public colorArrayToRgba (c) {
-    return `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${c[3]})`
+    return `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${c[3]})` // tokens-allow: temperature scale
   }
 
   public lerpColorArrayToRgba (from, to, p) {
@@ -351,7 +351,7 @@ class OvermindUtils {
           if (item && item.state && item.state.temperatures && item.state.temperatures[0] && item.state.temperatures[0].temperature) {
             return this.getTempColorFor(item.state.temperatures[0].temperature)
           }
-          return 'rgba(160, 160, 160, 0.6)'
+          return 'rgba(160, 160, 160, 0.6)' // tokens-allow: temperature scale, no value
         }
         return
       case 'CONTACT_SENSOR':
@@ -412,17 +412,19 @@ class OvermindUtils {
 
   // Vuetify colour of a climate unit: warm for heat, cold for cool, neutral
   // for the other modes, muted while off.
+  // The colour token of a climate card: by mode while running, a neutral
+  // surface while off (design-tokens-and-readability, D6).
   public getClimateColor (item) {
     if (!item || !item.state || item.state.power !== true) {
-      return 'grey darken-2'
+      return '--c-surface-3'
     }
     switch (item.state.mode) {
       case 'heat':
-        return 'orange darken-2'
+        return '--c-heat'
       case 'cool':
-        return 'blue darken-1'
+        return '--c-cool'
     }
-    return 'teal darken-1'
+    return '--c-neutral'
   }
 
   // One decimal in the given locale ("22,0" in de-AT), or "–" while unknown.

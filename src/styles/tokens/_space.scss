@@ -1,0 +1,20 @@
+// Spacing, radius and elevation (design D9).
+// Spacing is Vuetify's 4 px grid (pa-1 … pa-6 stay legal in templates).
+:root {
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  --radius-s: 4px; // chips, inputs
+  --radius-m: 8px; // tiles, rows, cards
+  --radius-l: 12px; // dialogs
+  --radius-full: 9999px; // circles, pills
+
+  // Vuetify elevations 2, 6 and 12
+  --shadow-1: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);
+  --shadow-2: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);
+  --shadow-3: 0 7px 8px -4px rgba(0, 0, 0, 0.2), 0 12px 17px 2px rgba(0, 0, 0, 0.14), 0 5px 22px 4px rgba(0, 0, 0, 0.12);
+}

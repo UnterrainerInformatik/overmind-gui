@@ -79,9 +79,9 @@ export default {
   width: 60px;
   height: 48px;
   overflow: hidden;
-  background: #0b0b0b;
-  border-left: 1px solid rgba(255, 255, 255, 0.12);
-  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--c-bg);
+  border-left: 1px solid var(--c-divider);
+  border-right: 1px solid var(--c-divider);
 }
 
 .plan-minimap-image {

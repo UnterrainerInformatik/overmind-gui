@@ -5,8 +5,9 @@
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint",
-    "test:unit": "node tests/unit/run.js"
+    "lint": "vue-cli-service lint && node scripts/check-tokens.js",
+    "test:unit": "node tests/unit/run.js",
+    "check:tokens": "node scripts/check-tokens.js"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^1.2.36",

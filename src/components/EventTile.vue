@@ -96,8 +96,8 @@ export default {
 /* .v-card--outlined's border is what this replaces, so the rule is qualified
    with .v-card to clear that specificity. */
 .v-card.events-card--highlighted {
-  border-color: var(--v-primary-base, #1976d2);
-  box-shadow: 0 0 0 2px var(--v-primary-base, #1976d2);
+  border-color: var(--c-selected);
+  box-shadow: 0 0 0 2px var(--c-selected);
 }
 
 /* The marker sits over the thumbnail and takes no space in the tile's flow -
@@ -110,20 +110,20 @@ export default {
   position: absolute;
   top: 4px;
   right: 4px;
-  color: #fff;
+  color: var(--c-text-on-fill);
   /* the thumbnails are photographs: a plain white glyph disappears over a
      bright frame, so the badge carries its own ground */
-  background: rgba(0, 0, 0, 0.55);
-  border-radius: 50%;
+  background: var(--c-shade-3);
+  border-radius: var(--radius-full);
   padding: 2px;
 }
 
 .v-icon.events-card-archived--failed {
-  color: var(--v-error-base, #ff5252);
+  color: var(--c-error-text);
 }
 
 .v-icon.events-card-archived--pending {
-  color: var(--v-warning-base, #fb8c00);
+  color: var(--c-warning-text);
 }
 
 .events-card-name {

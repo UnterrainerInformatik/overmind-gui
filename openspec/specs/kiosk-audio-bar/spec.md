@@ -626,17 +626,13 @@ tool of the plan.
 - **WHEN** a room called "Elternschlafzimmer" is the target
 - **THEN** its name is cut with an ellipsis and the selector stays at most 88 px wide
 
-### Requirement: Volume slider contrast
+### Requirement: Volume slider colours
 
-The bar's volume slider SHALL use the same colours as the sliders of the balance panel: `#4FC3F7` for the filled part and the thumb on the dark theme, `#1976D2` on the
-light theme, and a track of `rgba(255,255,255,0.35)` on the dark theme and `rgba(0,0,0,0.3)` on the
-light theme. The number below the slider SHALL be shown at full text opacity.
+The bar's volume slider SHALL use the same colours as the sliders of the balance panel: `#4FC3F7`
+for the filled part and the thumb, and a track of `rgba(255,255,255,0.35)`. The number below the
+slider SHALL be shown at full text opacity.
 
-#### Scenario: Dark theme
-- **WHEN** the user opens the bar's volume menu on the dark theme
+#### Scenario: Slider colours
+- **WHEN** the user opens the bar's volume menu
 - **THEN** the slider's filled part and thumb are `rgb(79, 195, 247)`
 - **AND** its unfilled track is white at 35 % opacity
-
-#### Scenario: Light theme
-- **WHEN** the user opens the bar's volume menu on the light theme
-- **THEN** the slider's filled part and thumb are `rgb(25, 118, 210)`
