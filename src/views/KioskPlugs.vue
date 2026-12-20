@@ -2,6 +2,7 @@
   <div class="home">
     <v-container fluid class="ma-0 pa-0 d-flex flex-wrap">
       <Floorplan
+        planKind="plugs"
         icon="power"
         :displayEnhancedDialog="displayEnhancedDialog"
         :clickableMap="false"
@@ -44,8 +45,9 @@
         ]"
       >
       </Floorplan>
-      <v-divider></v-divider>
-      <KioskTogglePanel compact :text="$t('page.kiosk.toggleDetails')" @handle-change="handleToggleDetailsChange">
+      <!-- the page's own tiles: with the house only, not in the site overview or a garden -->
+      <v-divider v-if="showPageTiles"></v-divider>
+      <KioskTogglePanel v-if="showPageTiles" compact :text="$t('page.kiosk.toggleDetails')" @handle-change="handleToggleDetailsChange">
       </KioskTogglePanel>
     </v-container>
   </div>
@@ -55,6 +57,7 @@
 // @ is an alias to /src
 import KioskTogglePanel from '@/components/KioskTogglePanel.vue'
 import Floorplan from '@/components/floorplan/Floorplan.vue'
+import { planView, isHouseView } from '@/utils/planView'
 
 export default {
   name: 'kioskPlugs',
@@ -65,6 +68,7 @@ export default {
   },
 
   data: () => ({
+    plan: planView,
     displayEnhancedDialog: false,
     areas: [
       {
@@ -149,6 +153,9 @@ export default {
   },
 
   computed: {
+    showPageTiles () {
+      return isHouseView(this.plan.view)
+    }
   },
 
   methods: {

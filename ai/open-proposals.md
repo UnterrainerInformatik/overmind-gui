@@ -7,7 +7,7 @@ As soon as an item is turned into a change (a directory exists under
 keep it as a done marker. OpenSpec is the record from that point on; this file
 stays short and only ever lists work that is still un-proposed.
 
-## UI/UX-Durchsicht 2026-12-20: sechs offene Proposals
+## UI/UX-Durchsicht 2026-12-20: fünf offene Proposals
 
 Ergebnis eines Durchgangs durch alle 18 Seiten im Headless-Chrome in Tablet- (1280x800), Handy-
 (390x844) und Desktop-Größe (1920x1080), je Seite mit einem axe-core-Lauf, dazu eine Durchsicht des
@@ -16,7 +16,9 @@ Dashboard-Heuristiken. Jeder der Punkte unten ist ein OpenSpec-Change; die Unter
 sein Umfang und können beim Anlegen des Change gekürzt werden. Proposal A (Kiosk-Rahmen und
 Navigation) ist der Change `kiosk-frame-and-navigation`; Verweise auf „A.n“ unten meinen ihn.
 Proposal H (PV-Übersicht: Richtung von Netz und Batterie) ist der Change
-`kiosk-power-panel-direction`. Empfohlene Reihenfolge der übrigen: G, F, C, B, D, E. Die Entscheidungen
+`kiosk-power-panel-direction`. Proposal G (Lageplan mit Regionen und Minimap) ist der Change
+`site-plan-regions-minimap`; Verweise auf „G.n“ unten meinen ihn. Empfohlene Reihenfolge der
+übrigen: F, C, B, D, E. Die Entscheidungen
 des Benutzers vom 2026-12-20 sind eingearbeitet; offene Punkte gibt es keine mehr.
 
 Die Audio-Leiste und ihre Popups (Audio-Plan mit allen sieben Werkzeugen, Warteschlange, Radio,
@@ -44,8 +46,8 @@ ist er nicht zu sehen. Er bleibt, wie er ist.
   vereinfacht sie, verkleinert sie oder nimmt ihr Werte. Umgebaut wird nur die Richtungsanzeige von
   Netz und Batterie (Change `kiosk-power-panel-direction`).
 - **Gesamtkarte:** liegt vor, Generator und Bilder in
-  `/mnt/data/nextcloud/projects/grundstuecksplan/` (siehe G.12).
-- **Mock:** `ai/mocks/kiosk-mock.html`, ein antippbarer Prototyp in 1024x600 (siehe G.13). Er ist
+  `/mnt/data/nextcloud/projects/grundstuecksplan/` (siehe Change `site-plan-regions-minimap`).
+- **Mock:** `ai/mocks/kiosk-mock.html`, ein antippbarer Prototyp in 1024x600. Er ist
   die Vorlage für G und F; Geräte im Garten, Klimawerte und Audio-Zonen darin sind Beispiele.
 
 ### B. Handy und kleine Bildschirme
@@ -198,62 +200,3 @@ Werkzeugleiste, Listen und Karten, Schließen mit X.
    die Kachel „Audio“ der Übersicht entfernen; Der
    Playlist-Editor bleibt über die Warteschlange erreichbar. Damit läuft die Audio-Leiste auf
    jeder Kiosk-Seite.
-
-### G. Lageplan mit Regionen und Minimap
-
-Vom Benutzer gewünscht und am 2026-12-20 in allen Punkten entschieden. Zum Haus kommen der Garten
-rund ums Haus und der Pool-Garten dazu (rechts vom Hausgrundstück, nach oben versetzt). Auf einen
-Bildschirm passt das nicht mehr in bedienbarer Größe.
-
-1. **Jedes Element einmal gesetzt.** Alle Elemente (Symbole, Flächen, Wertkarten,
-   Präsenz-Kalibrierung) bekommen ihre Position einmal. Im Haus bleiben das die Bildpixel von
-   `plan.png` (`iconPos` „x,y[,Anker]“, `coords` der Flächen); alle bestehenden Positionen bleiben
-   gültig. Im Garten sind es die Bildpixel der Gesamtkarte (1276x1037).
-2. **Unterkarten sind Ausschnitte mit anderem Maßstab.** Eine Unterkarte ist ein Rechteck der
-   Gesamtkarte; die Position eines Elements auf ihr wird umgerechnet (Versatz + Maßstab), nie eigens
-   gesetzt. Hauspositionen werden je Geschoß von `plan.png` auf die Gesamtkarte umgerechnet, über
-   ein Rechteckpaar je Geschoß (Punkt 12). Die Umrechnung als reine Funktion mit Unit-Tests, wie
-   `utils/planPosition.ts`.
-3. **Vier Regionen, als Daten, nicht im Code:** Haus (die drei Geschoße nebeneinander, das heutige
-   `plan.png`), Garten oben, Garten unten, Pool-Garten. Der Garten ums Haus hat zwei Ausschnitte im
-   Querformat, weil das Grundstück hochkant ist. Rechtecke in der Gesamtkarte (x, y, Breite, Höhe):
-   Garten oben 0,260,551,360; Garten unten 0,600,551,437; Pool-Garten 551,0,725,475. Sie
-   überlappen sich um 20 px; ein Element gehört zur ersten Region, in der es liegt.
-4. **Überblick = die Gesamtkarte.** Beide Grundstücke maßstäblich, das Erdgeschoß an seinem Platz,
-   Keller und 1. Stock als Einsätze unten rechts. Am Tablet 536x436, daneben die Liste der vier
-   Regionen mit Zustand. Im Überblick wird nicht gesteuert: jedes Element ist ein Punkt in der
-   Farbe seines Zustands. Tippen auf einen Garten öffnet dessen Ausschnitt, Tippen auf ein Geschoß
-   das Haus. Ein Alarm lässt das betroffene Geschoß bzw. die Region langsam pulsieren (1 Hz), bei
-   `prefers-reduced-motion` steht ein fester roter Rahmen.
-5. **Mini-Minimap als Zurück-Knopf.** In jeder Region steht die Karte klein (60x48) links in der
-   Werkzeugleiste, die aktuelle Region markiert. Tippen auf eine andere Region wechselt direkt,
-   Tippen auf die aktuelle führt zum Überblick. Dafür gibt es eine eigene Fassung der Karte ohne
-   Schrift und mit kräftigen Linien (Punkt 12). Ein Alarm pulsiert auch hier.
-6. **Letzte Region merken.** Je Gerät in der zuletzt benutzten Region starten, sonst im Haus.
-7. **Geschoße: am Tablet und PC nebeneinander, am Handy getrennt.** Die Region „Haus“ zeigt am
-   Tablet und PC alle drei Geschoße nebeneinander wie heute, damit kein Tippen dazukommt. Am Handy
-   (Notfallbedienung) zerfällt sie in drei Unterkarten, eine je Geschoß. Die Grenze über die Breite
-   festlegen, nicht über die Geräteerkennung.
-8. **Für alle Werkzeuge.** In `Floorplan.vue` einmal bauen, sodass Licht, Steckdosen,
-   Fenster/Klima, Melder, Präsenz und Audio (`AudioPlanMap`, `audioPlanGeometry.ts`, siehe F.1) es
-   gleich bekommen. Ein kurzer Zoom-Übergang beim Wechsel, bei `prefers-reduced-motion` ohne.
-9. **Das Haus im Garten-Ausschnitt ist nur Anzeige.** Seine Elemente erscheinen als kleine Punkte
-   (Audio: kleine Flächen), ein Rahmen „Haus öffnen“ liegt darüber, ein Tippen öffnet das Haus.
-10. **Geräteliste neben dem Garten-Ausschnitt.** Rechts vom Ausschnitt stehen die Elemente der
-    Region als Kacheln (Name, Zustand); Tippen schaltet wie auf der Karte. So im Mock, vom Benutzer
-    nicht eigens bestätigt.
-11. **„Region aus“.** Im Werkzeug Licht steht rechts in der Leiste „<Region> aus (n)“ und schaltet
-    alle Lichter der Region aus. „Alle Lichter aus“ fürs ganze Haus braucht es nicht („Alle weg“
-    macht das); „alle aus, außer hier“ wird nicht gebaut.
-12. **Karten.** Generator `/mnt/data/nextcloud/projects/grundstuecksplan/generate.py` (Maße in
-    Metern), Bilder in `out/`: `detailplan-fire-tablet.png` und `@2x` (1276x1037, die Gesamtkarte)
-    und `minimap.png` und `@2x` (320 px breit, dieselbe Karte ohne Schrift, Linien 6-fach,
-    Geschoße als Flächen). Rechtecke der Haus-Außenkante je Geschoß (x, y, Breite, Höhe), links in
-    `plan.png` (gemessen), rechts in der Gesamtkarte (aus dem Generator gerechnet): Keller
-    0,41,426,375 → 600.6,647.7,300.0,263.6; Erdgeschoß 458,1,392,345 → 71.7,401.4,234.8,201.4;
-    1. Stock 852,45,424,375 → 945.1,647.7,304.6,268.4. Das Erdgeschoß ist in `plan.png` um etwa
-    3 % anders verzerrt als im Scan; im Überblick sind das höchstens 3 px.
-13. **Mock.** `ai/mocks/kiosk-mock.html`: Festgelegtes und nächste Schritte oben, dann ein
-    Prototyp, je fünf Karten für Licht, Fenster/Klima und Audio, der Alarm, die Startseite mit der
-    PV-Übersicht. Prüfen: Headless-Chrome mit `--allow-file-access-from-files`; `?test` tippt den
-    Prototyp durch und schreibt das Ergebnis in den Seitentitel.

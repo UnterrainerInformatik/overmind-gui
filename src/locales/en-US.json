@@ -840,5 +840,59 @@
 			"system": "Change settings and run global actions",
 			"windowContacts": "Window- and door-contacts and their respective state"
 		}
+	},
+	"plan": {
+		"overview": "Overview",
+		"openHouse": "Open house",
+		"regionOff": "{region} off ({n})",
+		"regionOffShort": "off ({n})",
+		"minimap": "Site map: tap another region to switch to it, the current one opens the overview",
+		"empty": "No devices of this page in this region.",
+		"region": {
+			"house": "House",
+			"gardenUpper": "Upper garden",
+			"gardenLower": "Lower garden",
+			"pool": "Pool garden"
+		},
+		"floor": {
+			"basement": "Basement",
+			"ground": "Ground floor",
+			"first": "First floor"
+		},
+		"state": {
+			"empty": "no devices",
+			"error": "unreachable",
+			"errors": "{n} unreachable",
+			"lights": {
+				"on": "on",
+				"off": "off",
+				"some": "{n} on",
+				"none": "all off"
+			},
+			"plugs": {
+				"on": "on",
+				"off": "off",
+				"some": "{n} on",
+				"none": "all off"
+			},
+			"contact": {
+				"on": "open",
+				"off": "closed",
+				"some": "{n} open",
+				"none": "all closed"
+			},
+			"movement": {
+				"on": "triggered",
+				"off": "quiet",
+				"some": "{n} triggered",
+				"none": "all quiet"
+			},
+			"presence": {
+				"on": "occupied",
+				"off": "empty",
+				"some": "{n} occupied",
+				"none": "nobody there"
+			}
+		}
 	}
 }

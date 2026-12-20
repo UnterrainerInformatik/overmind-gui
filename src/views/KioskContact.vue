@@ -2,6 +2,7 @@
   <div class="home">
     <v-container fluid class="ma-0 pa-0 d-flex flex-wrap">
       <Floorplan
+        planKind="contact"
         icon="meeting_room"
         :displayEnhancedDialog="true"
         :additionalAreas="areas"

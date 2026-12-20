@@ -15,12 +15,33 @@
       <v-icon>arrow_back</v-icon>
     </button>
     <h1 class="kiosk-page-header-title">{{ title }}</h1>
+    <template v-if="showPlanNav">
+      <PlanMinimap
+        :current="plan.view"
+        :narrow="plan.narrow"
+        :alarmTargets="plan.alarmTargets"
+        @select="selectView"
+      ></PlanMinimap>
+      <span v-if="!plan.narrow" class="kiosk-page-header-region">{{ regionName }}</span>
+    </template>
+    <button
+      v-if="isPlanPage && plan.regionAction"
+      type="button"
+      class="kiosk-page-header-region-off"
+      @click="runRegionAction"
+    >
+      <v-icon>power_settings_new</v-icon>
+      <span>{{ regionActionText }}</span>
+    </button>
     <KioskSettingsMenu></KioskSettingsMenu>
   </v-app-bar>
 </template>
 
 <script lang="js">
 import KioskSettingsMenu from '@/components/KioskSettingsMenu.vue'
+import PlanMinimap from '@/components/floorplan/PlanMinimap.vue'
+import { planView, setView, runRegionAction } from '@/utils/planView'
+import { regionById, floorById } from '@/utils/planGeometry'
 
 /**
  * The page header of every kiosk page except the overview (openspec change
@@ -29,18 +50,44 @@ import KioskSettingsMenu from '@/components/KioskSettingsMenu.vue'
  * bar, so `v-main` keeps clear of it by itself. The back target is fixed per
  * route (`meta.back`, else the overview): after a reload or a direct link
  * there is no history to go back to.
+ *
+ * On a plan page (`meta.plan`) it also shows the minimap, the name of the
+ * region shown and the page's region action (openspec change
+ * `site-plan-regions-minimap`), read from the `planView` store.
  */
 export default {
   name: 'KioskPageHeader',
 
   components: {
-    KioskSettingsMenu
+    KioskSettingsMenu,
+    PlanMinimap
   },
+
+  data: () => ({
+    plan: planView
+  }),
 
   computed: {
     title () {
       const key = 'pageTitle.' + this.$route.name
       return this.$te(key) ? this.$t(key) : ''
+    },
+    isPlanPage () {
+      return !!(this.$route.meta && this.$route.meta.plan)
+    },
+    showPlanNav () {
+      return this.isPlanPage && this.plan.view !== 'overview'
+    },
+    regionName () {
+      const def = regionById(this.plan.view) || floorById(this.plan.view)
+      return def ? this.$t(def.key) : ''
+    },
+    regionActionText () {
+      const action = this.plan.regionAction
+      if (this.plan.narrow) {
+        return this.$t('plan.regionOffShort', { n: action.count })
+      }
+      return this.$t('plan.regionOff', { region: this.$t(action.key), n: action.count })
     },
     backTarget () {
       return (this.$route.meta && this.$route.meta.back) || 'kioskOverview'
@@ -48,6 +95,12 @@ export default {
   },
 
   methods: {
+    selectView (id) {
+      setView(id)
+    },
+    runRegionAction () {
+      runRegionAction()
+    },
     back () {
       this.$router.push({ name: this.backTarget }).catch(() => {
         // a second tap while the first one is still navigating
@@ -89,6 +142,42 @@ export default {
 
   .v-icon {
     color: inherit;
+  }
+}
+
+.kiosk-page-header-region {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kiosk-page-header-region-off {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: #5a1f1f;
+  border: 1px solid #a33;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+
+  .v-icon {
+    color: inherit;
+    font-size: 20px;
+  }
+
+  &:active {
+    background: #7a2a2a;
   }
 }
 

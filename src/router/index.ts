@@ -25,31 +25,31 @@ const routes: Array<RouteConfig> = [
     path: '/app/kiosklights',
     name: 'kioskLights',
     component: () => import('../views/KioskLights.vue'),
-    meta: { kiosk: true }
+    meta: { kiosk: true, plan: true }
   },
   {
     path: '/app/kioskplugs',
     name: 'kioskPlugs',
     component: () => import('../views/KioskPlugs.vue'),
-    meta: { kiosk: true }
+    meta: { kiosk: true, plan: true }
   },
   {
     path: '/app/kioskmovement',
     name: 'kioskMovement',
     component: () => import('../views/KioskMovement.vue'),
-    meta: { kiosk: true }
+    meta: { kiosk: true, plan: true }
   },
   {
     path: '/app/kioskpresence',
     name: 'kioskPresence',
     component: () => import('../views/KioskPresence.vue'),
-    meta: { kiosk: true }
+    meta: { kiosk: true, plan: true }
   },
   {
     path: '/app/kioskcontact',
     name: 'kioskContact',
     component: () => import('../views/KioskContact.vue'),
-    meta: { kiosk: true }
+    meta: { kiosk: true, plan: true }
   },
   {
     path: '/app/kioskcamera',

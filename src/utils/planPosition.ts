@@ -1,12 +1,17 @@
 // Pure helpers for a plan position text (`iconPos`, `iconPos1`): "x,y" or
-// "x,y,ANCHOR". No imports on purpose, so tests/unit/run.js can load this file
+// "x,y,ANCHOR" on the house plan, "G,x,y" or "G,x,y,ANCHOR" on the site map.
+// No imports on purpose, so tests/unit/run.js can load this file
 // in plain node.
 
 export type PlanAnchor = 'TL' | 'T' | 'TR' | 'L' | 'C' | 'R' | 'BL' | 'B' | 'BR'
 
+export type PlanSheet = 'house' | 'site'
+
 export interface PlanPosition {
   /** The numbers of the text; undefined for an empty text. */
   pos: number[] | undefined;
+  /** The sheet the numbers are image pixels of: `site` after a leading `G`. */
+  sheet: PlanSheet;
   /** Which point of the drawn element lies on the plan point. */
   anchor: PlanAnchor;
 }
@@ -31,21 +36,40 @@ function isNumberPart (part: string): boolean {
 }
 
 /**
- * Reads a position text. Parts that are numbers form `pos`; the third part, if
- * it names one of the nine anchors (any case, spaces allowed), is the anchor.
- * A missing or unknown anchor is `TL`. Never throws.
+ * Reads a position text. A first part `G` (any case, spaces allowed) marks a
+ * site map position; it is dropped before the rest is read. Parts that are
+ * numbers form `pos`; the part after x and y, if it names one of the nine
+ * anchors (any case, spaces allowed), is the anchor. A missing or unknown
+ * anchor is `TL`. Never throws.
  */
 export function parsePlanPosition (text: unknown): PlanPosition {
   if (typeof text !== 'string' || !text) {
-    return { pos: undefined, anchor: DEFAULT_ANCHOR }
+    return { pos: undefined, sheet: 'house', anchor: DEFAULT_ANCHOR }
   }
-  const parts = text.split(',')
+  let parts = text.split(',')
+  let sheet: PlanSheet = 'house'
+  if (parts[0].trim().toUpperCase() === 'G') {
+    sheet = 'site'
+    parts = parts.slice(1)
+  }
   const code = (parts[2] || '').trim().toUpperCase()
   const known = Object.prototype.hasOwnProperty.call(ANCHOR_SHIFT, code)
   return {
     pos: parts.filter(isNumberPart).map(Number),
+    sheet,
     anchor: known ? (code as PlanAnchor) : DEFAULT_ANCHOR
   }
+}
+
+/**
+ * Where the plan point lies on the element, as fractions of its width and
+ * height: 0,0 for `TL`, 0.5,0.5 for `C`. Unknown anchors are `TL`.
+ */
+export function anchorFraction (anchor: unknown): [number, number] {
+  const shift = typeof anchor === 'string' && Object.prototype.hasOwnProperty.call(ANCHOR_SHIFT, anchor)
+    ? ANCHOR_SHIFT[anchor as PlanAnchor]
+    : ANCHOR_SHIFT[DEFAULT_ANCHOR]
+  return [shift[0] / 100, shift[1] / 100]
 }
 
 /**

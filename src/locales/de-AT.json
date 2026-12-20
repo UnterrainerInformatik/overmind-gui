@@ -840,5 +840,59 @@
 			"system": "Einstellungen ändern und globale Aktionen durchführen",
 			"windowContacts": "Fenster- und Türkontakte und deren momentaner Zustand"
 		}
+	},
+	"plan": {
+		"overview": "Überblick",
+		"openHouse": "Haus öffnen",
+		"regionOff": "{region} aus ({n})",
+		"regionOffShort": "aus ({n})",
+		"minimap": "Lageplan: andere Region antippen wechselt dorthin, die aktuelle öffnet den Überblick",
+		"empty": "Keine Geräte dieser Seite in dieser Region.",
+		"region": {
+			"house": "Haus",
+			"gardenUpper": "Garten oben",
+			"gardenLower": "Garten unten",
+			"pool": "Pool-Garten"
+		},
+		"floor": {
+			"basement": "Keller",
+			"ground": "Erdgeschoß",
+			"first": "1. Stock"
+		},
+		"state": {
+			"empty": "keine Geräte",
+			"error": "nicht erreichbar",
+			"errors": "{n} nicht erreichbar",
+			"lights": {
+				"on": "an",
+				"off": "aus",
+				"some": "{n} an",
+				"none": "alles aus"
+			},
+			"plugs": {
+				"on": "an",
+				"off": "aus",
+				"some": "{n} an",
+				"none": "alles aus"
+			},
+			"contact": {
+				"on": "offen",
+				"off": "zu",
+				"some": "{n} offen",
+				"none": "alles zu"
+			},
+			"movement": {
+				"on": "ausgelöst",
+				"off": "ruhig",
+				"some": "{n} ausgelöst",
+				"none": "alles ruhig"
+			},
+			"presence": {
+				"on": "belegt",
+				"off": "leer",
+				"some": "{n} belegt",
+				"none": "niemand da"
+			}
+		}
 	}
 }

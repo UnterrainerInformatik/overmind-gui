@@ -1,16 +1,19 @@
 <template>
-  <span>
+  <!-- the whole house plan keeps its 100vw box; every other view takes the
+       page's width, so the measurement below does not depend on the view -->
+  <span :style="view.id === 'house' ? undefined : 'width: 100%'">
     <v-row
       v-resize="reCompose"
       ref="backgroundMeasurement"
       class="ma-0 pa-0"
     ></v-row>
-    <div :style="`position: relative; width: 100vw`">
+    <div :class="layoutClass">
+    <div ref="planBox" :class="['plan-box', 'plan-box--' + view.id]" :style="boxStyle">
       <canvas
         class="noFocus"
         ref="canvas"
-        :width="imgWidth"
-        :height="imgHeight"
+        :width="boxWidth"
+        :height="boxHeight"
         style="position: absolute; pointer-events: none"
         >Your browser does not support the HTML5 canvas tag.
       </canvas>
@@ -19,12 +22,12 @@
         class="sse-activity-indicator"
       >{{ displayMsgsPerMin }} · {{ displayLagMs }}</div>
       <span v-if="loaded">
-        <span v-for="(icon, k) in icons" :key="'A' + k">
+        <span v-for="(icon, k) in viewIcons" :key="'A' + k">
           <v-icon
             :color="icon.color ? icon.color : ''"
             :size="24 * icon.sizeMult"
-            :style="`position: absolute; top: ${icon.y * scale}px; left: ${
-              icon.x * scale
+            :style="`position: absolute; top: ${sy(icon.y)}px; left: ${
+              sx(icon.x)
             }px`"
             >{{ icon.icon }}</v-icon
           >
@@ -33,7 +36,7 @@
           <template v-if="isOccupancySensor(area) && coverageEllipseFor(area)">
             <div
               class="presence-coverage"
-              :style="`top: ${coverageEllipseFor(area).topPx * scale}px; left: ${coverageEllipseFor(area).leftPx * scale}px; width: ${coverageEllipseFor(area).widthPx * scale}px; height: ${coverageEllipseFor(area).heightPx * scale}px; transform: translate(-50%, -50%) rotate(${coverageEllipseFor(area).yawDeg}deg);`"
+              :style="`top: ${sy(coverageEllipseFor(area).topPx)}px; left: ${sx(coverageEllipseFor(area).leftPx)}px; width: ${coverageEllipseFor(area).widthPx * scale}px; height: ${coverageEllipseFor(area).heightPx * scale}px; transform: translate(-50%, -50%) rotate(${coverageEllipseFor(area).yawDeg}deg);`"
             ></div>
           </template>
           <FloorplanDialogFactory
@@ -282,23 +285,50 @@
             <span v-for="pt in presencePointsFor(area)" :key="'pp-' + area.appId + '-' + pt.id">
               <div
                 class="presence-point"
-                :style="`top: ${pt.topPx * scale}px; left: ${pt.leftPx * scale}px; width: ${14 * scale}px; height: ${14 * scale}px;`"
+                :style="`top: ${sy(pt.topPx)}px; left: ${sx(pt.leftPx)}px; width: ${14 * scale}px; height: ${14 * scale}px;`"
               ></div>
             </span>
           </span>
         </span>
       </span>
-      <!-- a page's own elements, placed in image pixels times `scale` -->
-      <slot :scale="scale" :loaded="loaded"></slot>
+      <!-- a page's own elements, placed in image pixels times `scale`; only
+           on the whole house plan, where the offset is 0 -->
+      <slot v-if="view.id === 'house'" :scale="scale" :view="view" :loaded="loaded"></slot>
       <img
-        :width="imgWidth"
-        :height="imgHeight"
+        :width="sheetWidth"
+        :height="sheetHeight"
         class="noFocus"
-        :src="$store.state.gui.floorplan"
+        :src="viewImage"
+        :srcset="viewSrcset"
+        :style="imageStyle"
         alt="Map of the building"
         usemap="#image-map"
         rel="preload"
       />
+      <!-- dots: every element of the page in the site overview, the house's
+           elements inside a garden cut-out; state only, taps go through -->
+      <i
+        v-for="area in dotAreas"
+        :key="'dot-' + area.appId + '-' + (area.index || 0)"
+        class="plan-dot"
+        :class="'plan-dot--' + dotState(area)"
+        :style="dotStyle(area)"
+      ></i>
+      <div
+        v-if="houseFrame"
+        class="plan-house-frame"
+        :style="houseFrame"
+        @click="openView('house')"
+      >
+        <span>{{ $t('plan.openHouse') }}</span>
+      </div>
+      <PlanRegionOverlay
+        v-if="view.mode === 'dots'"
+        mode="full"
+        :narrow="plan.narrow"
+        :alarmTargets="plan.alarmTargets"
+        @select="openView"
+      ></PlanRegionOverlay>
       <map name="image-map" v-if="loaded">
         <area
           class="noFocus"
@@ -314,23 +344,52 @@
         />
       </map>
       <div
-        v-if="calMode"
+        v-if="calMode && view.sheet === 'house'"
         class="presence-cal-overlay"
-        :style="`width: ${imgWidth}px; height: ${imgHeight}px;`"
+        :style="`width: ${boxWidth}px; height: ${boxHeight}px;`"
         v-on:click="onCalibrationClick"
       >
         <div
           v-if="calClickA"
           class="presence-cal-marker"
-          :style="`top: ${calClickA.yPx * scale}px; left: ${calClickA.xPx * scale}px;`"
+          :style="`top: ${sy(calClickA.yPx)}px; left: ${sx(calClickA.xPx)}px;`"
         ></div>
         <div class="presence-cal-hint">
           {{ calClickA ? 'click 2nd point exactly 10m from the first' : 'calibration mode — click first point' }}
         </div>
       </div>
-      <!--
-      img:{{ imgWidth }} / {{ imgHeight }} full:{{ fullImgWidth }} / {{ fullImgHeight }} scale:{{ scale }} scaleX:{{ scaleX }} scaleY:{{ scaleY }}
-      -->
+    </div>
+    <!-- site overview: the regions with the state of the page's elements -->
+    <div v-if="view.mode === 'dots'" class="plan-side plan-region-list">
+      <button
+        v-for="row in regionRows"
+        :key="row.id"
+        type="button"
+        :class="['plan-region-row', { 'plan-region-row--last': row.last, 'plan-region-row--alarm': row.alarm }]"
+        @click="openView(row.id)"
+      >
+        <b>{{ $t(row.key) }}</b>
+        <span :class="{ 'plan-region-row-active': row.active > 0 }">{{ row.text }}</span>
+      </button>
+    </div>
+    <!-- garden: the region's elements of the page as tiles -->
+    <div v-if="isGarden" class="plan-side plan-devices">
+      <div class="plan-devices-head">{{ $t(viewKey) }}</div>
+      <button
+        v-for="area in tileAreas"
+        :key="'tile-' + area.appId + '-' + (area.index || 0)"
+        type="button"
+        :class="['plan-device', 'plan-device--' + dotState(area)]"
+        @click="areaClicked($event, area, true)"
+      >
+        <v-icon>{{ icon }}</v-icon>
+        <span>
+          <b>{{ area.title }}</b>
+          <small>{{ tileText(area) }}</small>
+        </span>
+      </button>
+      <div v-if="tileAreas.length === 0" class="plan-devices-empty">{{ $t('plan.empty') }}</div>
+    </div>
     </div>
   </span>
 </template>
@@ -346,11 +405,39 @@ import { DoubleBufferedObservableMap } from '@/utils/doubleBufferedObservableMap
 import { singleton as appliancesService } from '@/utils/webservices/appliancesService'
 import { singleton as overmindUtils, pathsForApplianceType, setPathValue } from '@/utils/overmindUtils'
 import { SseClient } from '@/utils/sseClient'
-import { parsePlanPosition, anchorTransform } from '@/utils/planPosition'
+import { parsePlanPosition, anchorTransform, anchorFraction } from '@/utils/planPosition'
+import {
+  SHEETS,
+  REGIONS,
+  FLOORS,
+  regionById,
+  floorById,
+  floorOf,
+  regionOf,
+  toSheet,
+  boxMiddle,
+  contains,
+  viewTransform,
+  fitInto
+} from '@/utils/planGeometry'
+import { planView, setView, setNarrow, setRegionAction, NARROW_WIDTH } from '@/utils/planView'
+import { isFlooded } from '@/utils/floodState'
+import { acquire as acquireIntrusion, release as releaseIntrusion, intrusionAlarmStore } from '@/utils/intrusionAlarmState'
+import PlanRegionOverlay from '@/components/floorplan/PlanRegionOverlay.vue'
+import site1x from '@/assets/plan/site.png'
+import site2x from '@/assets/plan/site@2x.png'
 import { isHeatPump, heatPumpAlarm, numberOrNull, HEAT_PUMP_CARD_PATHS } from '@/utils/heatPump'
 import { orientationFor } from '@/lib/presence/sensorOrientation'
 import { specForApp } from '@/lib/presence/sensorSpecs'
 import { pxPerMeter, setPxPerMeter } from '@/lib/presence/floorCalibration'
+
+// Width of the column beside a garden cut-out, and beside the site overview
+// (design D7).
+const DEVICE_COLUMN_PX = 320
+const REGION_LIST_PX = 440
+// Margin around a floor's rectangle of the house plan on a narrow screen.
+const FLOOR_MARGIN_PX = 8
+const ZOOM_MS = 200
 
 const DEBUG_TRANSPORTS = false
 const DEBUG_PRESENCE = true
@@ -362,7 +449,8 @@ export default {
 
   components: {
     FloorplanDialogFactory,
-    BatteryIndicator
+    BatteryIndicator,
+    PlanRegionOverlay
   },
 
   props: {
@@ -384,7 +472,11 @@ export default {
     colorMiddle: {},
     colorError: {},
     colorGrey: {},
-    colorTransparent: {}
+    colorTransparent: {},
+    /** Which page this is, for the state texts: lights, plugs, contact, movement, presence. */
+    planKind: { type: String, default: 'lights' },
+    /** Offer "<region> aus (n)" in the page header for gardens and single floors. */
+    regionOff: { type: Boolean, default: false }
   },
 
   data: () => ({
@@ -416,12 +508,228 @@ export default {
     lagProbeIntervalId: null,
     displayRefreshIntervalId: null,
     displayMsgsPerMin: '0 msgs/min',
-    displayLagMs: '0 ms'
+    displayLagMs: '0 ms',
+    plan: planView,
+    intrusion: intrusionAlarmStore,
+    intrusionAcquired: false,
+    measuredWidth: 1000,
+    availHeight: 460
   }),
 
   computed: {
+    // Regions and the remembered view only on the plan pages (`meta.plan`);
+    // anywhere else the whole house plan, as before.
+    planEnabled () {
+      return !!(this.$route && this.$route.meta && this.$route.meta.plan)
+    },
+    viewId () {
+      return this.planEnabled ? this.plan.view : 'house'
+    },
+    /** What is shown: a rectangle of one sheet, controls or dots (design D3). */
+    view () {
+      const id = this.viewId
+      if (id === 'overview') {
+        return { id, sheet: 'site', rect: { x: 0, y: 0, w: SHEETS.site.w, h: SHEETS.site.h }, mode: 'dots' }
+      }
+      const region = regionById(id)
+      if (region && region.sheet === 'site') {
+        return { id, sheet: 'site', rect: region.rect, mode: 'control' }
+      }
+      const floor = floorById(id)
+      if (floor) {
+        const m = FLOOR_MARGIN_PX
+        const x = Math.max(0, floor.house.x - m)
+        const y = Math.max(0, floor.house.y - m)
+        const rect = {
+          x,
+          y,
+          w: Math.min(SHEETS.house.w, floor.house.x + floor.house.w + m) - x,
+          h: Math.min(SHEETS.house.h, floor.house.y + floor.house.h + m) - y
+        }
+        return { id, sheet: 'house', rect, mode: 'control', floor: id }
+      }
+      return { id: 'house', sheet: 'house', rect: { x: 0, y: 0, w: SHEETS.house.w, h: SHEETS.house.h }, mode: 'control' }
+    },
+    viewKey () {
+      const def = regionById(this.view.id) || floorById(this.view.id)
+      return def ? def.key : 'plan.overview'
+    },
+    isGarden () {
+      return this.view.sheet === 'site' && this.view.mode === 'control'
+    },
+    /** Size of the shown sub-map in screen pixels (design D7). */
+    viewSize () {
+      const v = this.view
+      if (v.id === 'house') {
+        return { w: this.imgWidth, h: this.imgHeight }
+      }
+      // every other view: the page's width (the house's 100vw box is gone)
+      const width = this.measuredWidth
+      if (v.floor) {
+        return { w: width, h: v.rect.h * width / v.rect.w }
+      }
+      const narrow = this.plan.narrow
+      if (v.mode === 'dots') {
+        return narrow
+          ? fitInto(v.rect, width, Infinity)
+          : fitInto(v.rect, Math.max(100, width - REGION_LIST_PX), Math.max(100, this.availHeight - 8))
+      }
+      return narrow
+        ? fitInto(v.rect, width, Infinity)
+        : fitInto(v.rect, Math.max(100, width - DEVICE_COLUMN_PX), Math.max(100, this.availHeight))
+    },
+    boxWidth () {
+      return this.viewSize.w
+    },
+    boxHeight () {
+      return this.viewSize.h
+    },
+    transform () {
+      return viewTransform(this.view, this.viewSize.w)
+    },
+    // Screen pixels per image pixel of the shown sheet. For the whole house
+    // plan exactly `imgWidth / 1276`, as before regions existed.
     scale () {
-      return this.imgWidth / this.fullImgWidth
+      return this.transform.scale
+    },
+    sheetWidth () {
+      return SHEETS[this.view.sheet].w * this.scale
+    },
+    sheetHeight () {
+      return SHEETS[this.view.sheet].h * this.scale
+    },
+    viewImage () {
+      return this.view.sheet === 'house' ? this.$store.state.gui.floorplan : site1x
+    },
+    viewSrcset () {
+      return this.view.sheet === 'house' ? undefined : `${site1x} 1x, ${site2x} 2x`
+    },
+    layoutClass () {
+      if (this.view.id === 'house' || this.view.floor) {
+        return 'plan-layout'
+      }
+      return ['plan-layout', 'plan-layout--side', { 'plan-layout--stacked': this.plan.narrow }]
+    },
+    // The whole house plan keeps the box of old (full width, nothing clipped);
+    // every other view is a clipping box of its own size, with the image
+    // scaled and shifted inside it.
+    boxStyle () {
+      if (this.view.id === 'house') {
+        return 'position: relative; width: 100vw'
+      }
+      return `position: relative; width: ${this.boxWidth}px; height: ${this.boxHeight}px; overflow: hidden; isolation: isolate; flex: none`
+    },
+    imageStyle () {
+      if (this.view.id === 'house') {
+        return undefined
+      }
+      return `position: absolute; left: ${-this.transform.offsetX * this.scale}px; top: ${-this.transform.offsetY * this.scale}px; max-width: none; z-index: -1`
+    },
+    viewIcons () {
+      return this.view.sheet === 'house' && this.view.mode === 'control' ? this.icons : []
+    },
+    /** Areas drawn and operated in the shown view. */
+    visibleAreas () {
+      const v = this.view
+      if (v.mode !== 'control') {
+        return []
+      }
+      if (v.id === 'house') {
+        return this.areas.filter((a) => a.sheet === 'house')
+      }
+      if (v.floor) {
+        return this.areas.filter((a) => a.sheet === 'house' && a.floor === v.floor)
+      }
+      return this.areas.filter((a) => a.sheet === 'site' && a.region === v.id)
+    },
+    /** One entry per element of the page that has a state (no page decoration). */
+    stateAreas () {
+      return this.areas.filter((a) => a.appId && !a.secondary && a.sitePoint)
+    },
+    dotAreas () {
+      const v = this.view
+      if (v.mode === 'dots') {
+        return this.stateAreas
+      }
+      if (this.isGarden) {
+        return this.stateAreas.filter((a) => a.sheet === 'house' && contains(v.rect, a.sitePoint))
+      }
+      return []
+    },
+    // "Haus öffnen" over the ground floor, when it lies well inside a garden cut-out.
+    houseFrame () {
+      if (!this.isGarden) {
+        return null
+      }
+      const r = this.view.rect
+      const g = FLOORS.find((f) => f.id === 'ground').site
+      if (!(g.y + g.h > r.y + 40 && g.y < r.y + r.h - 40 && g.x < r.x + r.w)) {
+        return null
+      }
+      return `left: ${this.sx(g.x) - 6}px; top: ${this.sy(g.y) - 6}px; width: ${g.w * this.scale + 12}px; height: ${g.h * this.scale + 12}px`
+    },
+    tileAreas () {
+      return this.isGarden ? this.getAreasWithIcon().filter((a) => a.appId && !a.secondary) : []
+    },
+    regionRows () {
+      return REGIONS.map((r) => {
+        const areas = this.stateAreas.filter((a) => a.region === r.id)
+        const active = areas.filter((a) => this.isActive(a)).length
+        const errors = areas.filter((a) => this.elementState(a) === 'error').length
+        const alarm = r.id === 'house'
+          ? FLOORS.some((f) => this.plan.alarmTargets.includes(f.id))
+          : this.plan.alarmTargets.includes(r.id)
+        return {
+          id: r.id,
+          key: r.key,
+          active,
+          alarm,
+          last: this.plan.last === r.id || (r.id === 'house' && !!floorById(this.plan.last)),
+          text: this.summaryText(areas.length, active, errors)
+        }
+      })
+    },
+    /** Floors and gardens holding an appliance in alarm (design D9). */
+    alarmTargets () {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const seq = this.updateSeq
+      const inAlarm = this.appliances.filter((a) => a.enabled && a.type === 'FLOOD_SENSOR' && isFlooded(a))
+      const st = this.intrusion.state
+      if (st && st.active) {
+        for (const entry of st.entries) {
+          const app = this.appMap.get(entry.applianceId)
+          if (app) {
+            inAlarm.push(app)
+          }
+        }
+      }
+      const targets = new Set()
+      for (const app of inAlarm) {
+        const { pos, sheet } = parsePlanPosition(app.iconPos)
+        if (!pos || pos.length < 2) {
+          continue
+        }
+        const p = [pos[0], pos[1]]
+        const target = sheet === 'house' ? floorOf(p).id : regionOf(p, 'site')
+        if (target) {
+          targets.add(target)
+        }
+      }
+      return [...targets].sort()
+    },
+    /** The lights a "<region> aus" would switch off (design D10). */
+    regionOffAreas () {
+      const v = this.view
+      if (!this.planEnabled || !this.regionOff || v.mode !== 'control' || !(v.floor || v.sheet === 'site')) {
+        return []
+      }
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const seq = this.updateSeq
+      return this.getAreasWithIcon().filter((a) => a.appId && !a.secondary && this.constructIdFrom(a) && this.elementState(a) === 'on')
+    },
+    regionActionInfo () {
+      const n = this.regionOffAreas.length
+      return n > 0 ? { key: this.viewKey, count: n } : null
     },
     scaleX () {
       return this.imgWidth / this.fullImgWidth
@@ -432,6 +740,39 @@ export default {
   },
 
   watch: {
+    // A new view gets a canvas of a new size, which clears it: draw again
+    // once Vue applied it, and zoom in.
+    viewId () {
+      this.$nextTick(() => {
+        this.reCompose()
+        this.paint()
+        this.zoomIn()
+      })
+    },
+    viewSize () {
+      this.$nextTick(() => this.paint())
+    },
+    alarmTargets: {
+      immediate: true,
+      handler (targets) {
+        if (this.planEnabled && targets.join() !== this.plan.alarmTargets.join()) {
+          this.plan.alarmTargets = targets
+        }
+      }
+    },
+    regionActionInfo: {
+      immediate: true,
+      handler (info) {
+        if (!this.planEnabled || !this.regionOff) {
+          return
+        }
+        const cur = this.plan.regionAction
+        if ((info === null && cur === null) || (info && cur && info.key === cur.key && info.count === cur.count)) {
+          return
+        }
+        setRegionAction(info, this.switchRegionOff)
+      }
+    },
     updateSeq (newVal) {
       if (DEBUG_TRANSPORTS) {
         // eslint-disable-next-line no-console
@@ -448,6 +789,147 @@ export default {
   },
 
   methods: {
+    /** Screen x of an image x of the shown sheet, relative to the plan box. */
+    sx (x) {
+      return (x - this.transform.offsetX) * this.scale
+    },
+    sy (y) {
+      return (y - this.transform.offsetY) * this.scale
+    },
+    openView (id) {
+      setView(id)
+    },
+    paint () {
+      const canvas = this.$refs.canvas
+      if (canvas) {
+        this.ctx = canvas.getContext('2d')
+      }
+      if (this.ctx) {
+        this.redraw(false)
+      }
+    },
+    // A short zoom on a change of view; none when the device asks for less motion.
+    zoomIn () {
+      const box = this.$refs.planBox
+      if (!box || typeof box.animate !== 'function') {
+        return
+      }
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return
+      }
+      box.animate([
+        { opacity: 0, transform: 'scale(0.96)' },
+        { opacity: 1, transform: 'none' }
+      ], { duration: ZOOM_MS, easing: 'ease-out' })
+    },
+    /**
+     * The one answer to "what state is this element in", for the area fill,
+     * the icon colour, the dots, the region list, the tiles and "region off"
+     * (design D4): on, off, middle, error or none.
+     */
+    elementState (area) {
+      const app = this.appFor(area.appId)
+      if (!app) {
+        return 'none'
+      }
+      let st = app.onOffState
+      if (Array.isArray(st)) {
+        st = st[area.index]
+      }
+      if (st === 'on' || st === 'off' || st === 'middle' || st === 'error') {
+        return st
+      }
+      return 'none'
+    },
+    /** Counts as "on" in the page's sense: a light on, a window open, motion. */
+    isActive (area) {
+      const app = this.appFor(area.appId)
+      if (!app || app.type === 'HT') {
+        return false
+      }
+      const st = this.elementState(area)
+      if (this.planKind === 'contact') {
+        return app.type === 'CONTACT_SENSOR' && (st === 'on' || st === 'middle')
+      }
+      return st === 'on'
+    },
+    dotState (area) {
+      const app = this.appFor(area.appId)
+      if (app && app.type === 'FLOOD_SENSOR' && isFlooded(app)) {
+        return 'alarm'
+      }
+      if (this.isActive(area)) {
+        return 'on'
+      }
+      const st = this.elementState(area)
+      return st === 'error' ? 'error' : st === 'none' ? 'none' : 'off'
+    },
+    dotStyle (area) {
+      const p = this.view.sheet === 'site' ? area.sitePoint : toSheet(area.sitePoint, 'site', this.view.sheet)
+      if (!p) {
+        return 'display: none'
+      }
+      return `left: ${this.sx(p[0])}px; top: ${this.sy(p[1])}px`
+    },
+    summaryText (total, active, errors) {
+      const kind = 'plan.state.' + this.planKind
+      if (total === 0) {
+        return this.$t('plan.state.empty')
+      }
+      let text = active > 0 ? this.$t(kind + '.some', { n: active }) : this.$t(kind + '.none')
+      if (errors > 0) {
+        text += ' · ' + this.$t('plan.state.errors', { n: errors })
+      }
+      return text
+    },
+    tileText (area) {
+      const app = this.appFor(area.appId)
+      if (app && app.type === 'HT') {
+        return this.getTemperatureOf(area) + ' °C · ' + this.getHumidityOf(area) + ' %'
+      }
+      if (app && app.type === 'CLIMATE') {
+        return this.$t('plan.state.' + this.planKind + (this.isOn(area) ? '.on' : '.off')) + ' · ' + this.getClimateRoomTemperatureOf(area) + ' °C'
+      }
+      if (this.elementState(area) === 'error') {
+        return this.$t('plan.state.error')
+      }
+      if (this.isActive(area)) {
+        const power = this.getPowerOf(area)
+        const on = this.$t('plan.state.' + this.planKind + '.on')
+        return power !== undefined ? on + ' · ' + this.formatPower(power) : on
+      }
+      return this.$t('plan.state.' + this.planKind + '.off')
+    },
+    // "<region> aus": the same command a tap sends, for every light that is on.
+    // One that fails is reported by the dialog's snackbar; the others go on.
+    switchRegionOff () {
+      for (const area of this.regionOffAreas) {
+        const id = this.constructIdFrom(area)
+        const ref = id && this.$refs[id] && this.$refs[id][0]
+        if (ref && this.allowQuickAction(area)) {
+          ref.defaultAction()
+        }
+      }
+    },
+    /** Sheet, region, floor and dot point of an area, set once when it is built. */
+    placeArea (area) {
+      if (area.sheet !== 'site') {
+        area.sheet = 'house'
+      }
+      const hasIcon = Array.isArray(area.iconPos) && area.iconPos.length >= 2
+      const point = hasIcon ? [area.iconPos[0], area.iconPos[1]] : boxMiddle(area.coords)
+      let center = point
+      if (hasIcon) {
+        // the middle of the drawn icon, avatarBaseSize image pixels wide
+        const f = anchorFraction(area.iconAnchor)
+        const half = this.avatarBaseSize
+        center = [point[0] + (0.5 - f[0]) * half, point[1] + (0.5 - f[1]) * half]
+      }
+      area.region = point ? regionOf(point, area.sheet) : (area.sheet === 'house' ? 'house' : undefined)
+      area.floor = area.sheet === 'house' && point ? floorOf(point).id : undefined
+      area.sitePoint = center ? toSheet(center, area.sheet, 'site') : undefined
+      return area
+    },
     appFor (id) {
       // Reactive read of updateSeq: every bump in the transport-update callback
       // invalidates template expressions that route through appFor, forcing a
@@ -472,7 +954,17 @@ export default {
       if (!this.$refs.backgroundMeasurement) {
         return
       }
-      const measured = this.$refs.backgroundMeasurement.getBoundingClientRect().width
+      const box = this.$refs.backgroundMeasurement.getBoundingClientRect()
+      const measured = box.width
+      this.measuredWidth = measured
+      if (this.planEnabled) {
+        setNarrow(measured < NARROW_WIDTH)
+      }
+      // the room down to the audio bar (v-main's bottom padding); bars that
+      // are not laid out yet are caught by the second measurement after loading
+      const main = document.querySelector('.v-main')
+      const bottom = main ? parseFloat(window.getComputedStyle(main).paddingBottom) || 0 : 0
+      this.availHeight = Math.max(100, window.innerHeight - bottom - box.top - 12)
       const nextWidth = measured - measured / 30
       const nextHeight = this.fullImgHeight * (nextWidth / this.fullImgWidth)
       const sizeChanged = nextWidth !== this.imgWidth || nextHeight !== this.imgHeight
@@ -485,17 +977,10 @@ export default {
       // Writing to <canvas> width/height attrs clears the pixel buffer, and
       // Vue applies those attrs in the next DOM patch. Defer the redraw so it
       // runs after the wipe, not before.
-      const paint = () => {
-        const canvas = this.$refs.canvas
-        if (canvas) {
-          this.ctx = canvas.getContext('2d')
-        }
-        this.redraw(false)
-      }
       if (sizeChanged) {
-        this.$nextTick(paint)
+        this.$nextTick(this.paint)
       } else {
-        paint()
+        this.paint()
       }
     },
     displayBattery (area) {
@@ -653,7 +1138,7 @@ export default {
       return overmindUtils.getPowerOf(app, area.index)
     },
     getAreasWithIcon () {
-      return this.areas.filter(a => a.iconPos && a.iconPos[0] && a.iconPos[1])
+      return this.visibleAreas.filter(a => a.iconPos && a.iconPos[0] && a.iconPos[1])
     },
     isOccupancySensor (area) {
       const app = this.appFor(area.appId)
@@ -662,6 +1147,10 @@ export default {
     coverageEllipseFor (area) {
       const app = this.appFor(area.appId)
       if (!app || !area.iconPos || area.iconPos[0] === undefined || area.iconPos[1] === undefined) {
+        return null
+      }
+      // pxPerMeter belongs to the house plan; a sensor in the garden is drawn as its icon only
+      if (area.sheet !== 'house') {
         return null
       }
       const spec = specForApp(app)
@@ -695,7 +1184,7 @@ export default {
       const rect = target.getBoundingClientRect()
       const xScreen = event.clientX - rect.left
       const yScreen = event.clientY - rect.top
-      const point = { xPx: xScreen / this.scale, yPx: yScreen / this.scale }
+      const point = { xPx: xScreen / this.scale + this.transform.offsetX, yPx: yScreen / this.scale + this.transform.offsetY }
       if (!this.calClickA) {
         this.calClickA = point
         this.calClickB = null
@@ -721,7 +1210,7 @@ export default {
       if (!app || !area.iconPos || area.iconPos[0] === undefined || area.iconPos[1] === undefined) {
         return []
       }
-      if (app.onOffState === 'error') {
+      if (app.onOffState === 'error' || area.sheet !== 'house') {
         return []
       }
       const presence0 = app.state && app.state.presences && app.state.presences[0]
@@ -786,7 +1275,7 @@ export default {
       return points
     },
     getAreasWithCoords () {
-      return this.areas.filter(a => this.hasCoords(a))
+      return this.visibleAreas.filter(a => this.hasCoords(a))
     },
     hasCoords (area) {
       return area.coords
@@ -818,27 +1307,26 @@ export default {
       if (reset) {
         this.colorOverrides = []
       }
-      const scale = this.scale
-      this.ctx.clearRect(0, 0, this.imgWidth, this.imgHeight)
       for (const area of this.areas) {
         const item = this.appFor(area.appId)
         overmindUtils.addOnOffStateTo(item, area.index)
       }
+      if (!this.ctx) {
+        return
+      }
+      this.ctx.clearRect(0, 0, this.boxWidth, this.boxHeight)
       for (const area of this.getAreasWithCoords()) {
         this.ctx.beginPath()
-        this.ctx.moveTo(area.coords[0] * scale, area.coords[1] * scale)
+        this.ctx.moveTo(this.sx(area.coords[0]), this.sy(area.coords[1]))
         for (let item = 2; item < area.coords.length - 1; item += 2) {
-          this.ctx.lineTo(area.coords[item] * scale, area.coords[item + 1] * scale)
+          this.ctx.lineTo(this.sx(area.coords[item]), this.sy(area.coords[item + 1]))
         }
         this.ctx.closePath()
         const app = this.appFor(area.appId)
         if (!app) {
           this.ctx.fillStyle = this.colorTransparent
         } else {
-          let st = app.onOffState
-          if (Array.isArray(st)) {
-            st = st[area.index]
-          }
+          const st = this.elementState(area)
           const override = this.colorOverrides.find((e) => e.id === area.appId && e.index === area.index)
           if (override) {
             this.ctx.fillStyle = this.colorGrey
@@ -915,9 +1403,13 @@ export default {
       const filtered = this.appliances.filter((a) => a.enabled && ((this.applianceTypeFilter !== undefined && this.applianceTypeFilter.find((e) => e === a.usageType || e === a.type)) || (this.classFqnFilter !== undefined && this.classFqnFilter.find((e) => e === a.classFqn))))
       if (filtered) {
         filtered.forEach(app => {
-          // A position may carry an anchor as its third part ("x,y,TR")
-          const { pos: iconPos, anchor: iconAnchor } = parsePlanPosition(app.iconPos)
-          const { pos: icon1Pos, anchor: icon1Anchor } = parsePlanPosition(app.iconPos1)
+          // A position may carry an anchor after x and y ("x,y,TR") and the
+          // sheet mark G in front ("G,x,y,TR"): then it is on the site map.
+          // An area is on the sheet of its position; the second area on that
+          // of the second position when there is one (spec plan-site-coordinates).
+          const { pos: iconPos, sheet: iconSheet, anchor: iconAnchor } = parsePlanPosition(app.iconPos)
+          const { pos: icon1Pos, sheet: icon1Sheet, anchor: icon1Anchor } = parsePlanPosition(app.iconPos1)
+          const sheet1 = app.iconPos1 ? icon1Sheet : iconSheet
           if (app.type === 'RELAY_DUAL') {
             newAreas.push({
               title: app.config.relay1Name,
@@ -925,6 +1417,7 @@ export default {
               index: 0,
               iconPos: iconPos,
               iconAnchor: iconAnchor,
+              sheet: iconSheet,
               coords: this.parseNumberArray(app.imgMapCoords)
             })
             newAreas.push({
@@ -933,6 +1426,7 @@ export default {
               index: 1,
               iconPos: icon1Pos,
               iconAnchor: icon1Anchor,
+              sheet: sheet1,
               coords: this.parseNumberArray(app.imgMapCoords1)
             })
           } else {
@@ -941,6 +1435,7 @@ export default {
               appId: app.id,
               iconPos: iconPos,
               iconAnchor: iconAnchor,
+              sheet: iconSheet,
               coords: this.parseNumberArray(app.imgMapCoords)
             })
             // A second area of the same light, e.g. a staircase drawn on both
@@ -950,15 +1445,19 @@ export default {
               newAreas.push({
                 title: app.name,
                 appId: app.id,
+                sheet: sheet1,
+                secondary: true,
                 coords: coords1
               })
             }
           }
         })
       }
+      // a page's own areas are on the house plan unless they say otherwise
       this.additionalAreas.forEach(area => {
-        newAreas.push(area)
+        newAreas.push(Object.assign({}, area))
       })
+      newAreas.forEach(area => this.placeArea(area))
       this.appMap.swap()
       this.areas = newAreas
       this.redraw(true)
@@ -972,7 +1471,7 @@ export default {
      */
     placementStyle (area) {
       const transform = anchorTransform(area.iconAnchor)
-      return `position: absolute; top: ${area.iconPos[1] * this.scale}px; left: ${area.iconPos[0] * this.scale}px` +
+      return `position: absolute; top: ${this.sy(area.iconPos[1])}px; left: ${this.sx(area.iconPos[0])}px` +
         (transform ? `; transform: ${transform}` : '')
     },
     parseNumberArray (a) {
@@ -1004,15 +1503,9 @@ export default {
       if (override) {
         return 'grey'
       }
-      let st = app.onOffState
-      if (Array.isArray(st)) {
-        st = st[area.index]
-      }
-      if (st === 'on') {
-        return 'on'
-      }
-      if (st === 'off') {
-        return 'off'
+      const state = this.elementState(area)
+      if (state === 'on' || state === 'off') {
+        return state
       }
       if (app && app.state && app.iconPos1) {
         if (app.state[app.iconPos1] > 0) {
@@ -1093,8 +1586,13 @@ export default {
     } catch {
       this.calMode = false
     }
+    if (this.planEnabled) {
+      acquireIntrusion()
+      this.intrusionAcquired = true
+    }
     this.reCompose()
     await this.getAppliances(true)
+    this.reCompose()
 
     const seen = new Set()
     const perAppliance = []
@@ -1138,6 +1636,19 @@ export default {
         continue
       }
       perAppliance.push({ applianceId: area.appId, paths })
+    }
+    // Every water sensor is kept live on every plan page, so that a flood
+    // pulses in the site overview and the minimap whatever the page shows.
+    if (this.planEnabled) {
+      for (const app of this.appliances) {
+        if (app.enabled && app.type === 'FLOOD_SENSOR' && !seen.has(app.id)) {
+          seen.add(app.id)
+          const paths = pathsForApplianceType(app.type, 'compact')
+          if (paths.length > 0) {
+            climatePerAppliance.push({ applianceId: app.id, paths })
+          }
+        }
+      }
     }
     if (perAppliance.length === 0 && climatePerAppliance.length === 0) {
       return
@@ -1272,6 +1783,16 @@ export default {
       console.debug('[Floorplan beforeDestroy]', { sseHandleId: this.sseHandle ? this.sseHandle.id : null })
     }
     this.stopActivityIndicator()
+    if (this.intrusionAcquired) {
+      releaseIntrusion()
+      this.intrusionAcquired = false
+    }
+    if (this.planEnabled) {
+      if (this.regionOff) {
+        setRegionAction(null, null)
+      }
+      this.plan.alarmTargets = []
+    }
     if (this.sseHandle) {
       SseClient.getInstance().unregisterTransport(this.sseHandle)
       this.sseHandle = null
@@ -1398,6 +1919,204 @@ export default {
   font-size: 12px;
   border-radius: 4px;
   pointer-events: none;
+}
+
+.plan-layout--side {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.plan-layout--stacked {
+  flex-direction: column;
+}
+
+.plan-box {
+  border-radius: 6px;
+}
+
+.plan-layout--side .plan-box {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #000;
+}
+
+.plan-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #000;
+  pointer-events: none;
+  background: #3f51b5;
+
+  &.plan-dot--on {
+    width: 13px;
+    height: 13px;
+    margin: -6.5px 0 0 -6.5px;
+    background: #ffd600;
+  }
+
+  &.plan-dot--error {
+    background: #757575;
+  }
+
+  &.plan-dot--none {
+    background: #9e9e9e;
+  }
+
+  &.plan-dot--alarm {
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    background: #ff1744;
+  }
+}
+
+.plan-house-frame {
+  position: absolute;
+  border: 2px solid #4fc3f7;
+  border-radius: 6px;
+  background: rgba(79, 195, 247, 0.06);
+  cursor: pointer;
+
+  span {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    font-size: 12px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #4fc3f7;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+}
+
+.plan-side {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: stretch;
+  overflow-y: auto;
+}
+
+.plan-layout--stacked .plan-side {
+  width: 100%;
+  overflow-y: visible;
+}
+
+.plan-region-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plan-region-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  min-height: 64px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.87);
+  cursor: pointer;
+
+  b {
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  span {
+    display: block;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .plan-region-row-active {
+    color: #ffd600;
+  }
+
+  &.plan-region-row--last {
+    border-color: #4fc3f7;
+  }
+
+  &.plan-region-row--alarm {
+    border-color: #ff1744;
+  }
+}
+
+.plan-devices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  align-content: start;
+}
+
+.plan-devices-head {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.plan-devices-empty {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.plan-device {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #151a3d;
+  border: 1px solid #2a2f6b;
+  color: rgba(255, 255, 255, 0.87);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+
+  .v-icon {
+    color: inherit;
+  }
+
+  span {
+    min-width: 0;
+  }
+
+  b {
+    display: block;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  small {
+    display: block;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  &.plan-device--on {
+    background: #3d3700;
+    border-color: #c8b400;
+  }
+
+  &.plan-device--error {
+    opacity: 0.6;
+  }
+
+  &.plan-device--alarm {
+    background: #5a1f1f;
+    border-color: #ff1744;
+  }
 }
 
 .sse-activity-indicator {
