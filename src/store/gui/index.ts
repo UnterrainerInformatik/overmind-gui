@@ -13,16 +13,12 @@ const store = {
   },
 
   state: () => ({
-    modalLoading: false,
     drawerVisible: false,
     lastMdAndUp: true,
     floorplan: null
   }),
 
   mutations: {
-    modalLoading (state, value) {
-      state.modalLoading = value
-    },
     drawerVisible (state, value) {
       state.drawerVisible = value
     },
@@ -38,10 +34,6 @@ const store = {
   },
 
   actions: {
-    modalLoading (context, value) {
-      context.commit('modalLoading', value)
-      return Promise.resolve()
-    },
     drawerVisible (context, { value, time }) {
       setTimeout(() => {
         context.commit('drawerVisible', value)
@@ -63,9 +55,6 @@ const store = {
   },
 
   getters: {
-    modalLoading: state => {
-      return state.modalLoading
-    },
     drawerVisible: state => {
       return state.drawerVisible
     },

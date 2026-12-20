@@ -1,16 +1,17 @@
 <template>
-  <div class="home">
-    <v-container fluid class="ma-0 pa-0 d-flex flex-wrap align-start">
-      <v-container fluid class="migrations-list">
-        <v-card v-if="fetchError" outlined color="error" class="pa-4">
-          <v-icon left color="var(--c-text-on-fill)">warning</v-icon>
-          {{ $t('page.kiosk.migrations.fetchError') }}
-        </v-card>
-
-        <v-card v-else-if="!loading && entries.length === 0" outlined class="pa-4">
-          {{ $t('page.kiosk.migrations.empty') }}
-        </v-card>
-
+  <div ref="root" class="kiosk-migrations">
+    <div class="migrations-list">
+      <KioskListState
+        :loading="loading || asOf === null"
+        :error="fetchError"
+        :empty="asOf !== null && entries.length === 0"
+        :empty-text="$t('page.kiosk.migrations.empty')"
+        :error-text="$t('page.kiosk.migrations.fetchError')"
+        :as-of="asOf"
+        :rows="3"
+        :row-height="48"
+        @retry="retry"
+      >
         <v-expansion-panels accordion v-model="expandedIndex" class="migrations-panels">
           <v-expansion-panel v-for="entry in entries" :key="entry.fieldAccessorKey">
             <v-expansion-panel-header class="migrations-panel-header">
@@ -58,7 +59,7 @@
             <tbody>
               <tr>
                 <td class="migrations-cell">
-                  <div v-if="entry.pendingNodes && entry.pendingNodes.length" class="migrations-node-list" :style="nodeListStyle">
+                  <div v-if="entry.pendingNodes && entry.pendingNodes.length" class="migrations-node-list" :style="nodeListStyle" tabindex="0" role="region" :aria-label="$t('page.kiosk.migrations.pending')">
                     <v-chip
                       v-for="node in entry.pendingNodes"
                       :key="node.applianceId"
@@ -78,7 +79,7 @@
                   <div v-else class="text-center text-h5">{{ entry.pendingCount }}</div>
                 </td>
                 <td class="migrations-cell">
-                  <div v-if="entry.doneNodes && entry.doneNodes.length" class="migrations-node-list" :style="nodeListStyle">
+                  <div v-if="entry.doneNodes && entry.doneNodes.length" class="migrations-node-list" :style="nodeListStyle" tabindex="0" role="region" :aria-label="$t('page.kiosk.migrations.done')">
                     <v-chip
                       v-for="node in entry.doneNodes"
                       :key="node.applianceId"
@@ -98,7 +99,7 @@
                   <div v-else class="text-center text-h5">{{ entry.doneCount }}</div>
                 </td>
                 <td class="migrations-cell">
-                  <div v-if="entry.errorNodes && entry.errorNodes.length" class="migrations-node-list" :style="nodeListStyle">
+                  <div v-if="entry.errorNodes && entry.errorNodes.length" class="migrations-node-list" :style="nodeListStyle" tabindex="0" role="region" :aria-label="$t('page.kiosk.migrations.error')">
                     <v-chip
                       v-for="node in entry.errorNodes"
                       :key="node.applianceId"
@@ -123,12 +124,12 @@
             </v-expansion-panel-content>
           </v-expansion-panel>
         </v-expansion-panels>
-      </v-container>
-    </v-container>
+      </KioskListState>
+    </div>
 
     <v-dialog v-model="nodeDialog" max-width="500">
       <v-card v-if="selectedNode" outlined>
-        <v-card-title>{{ selectedNode.node.name }}</v-card-title>
+        <KioskDialogHead :title="selectedNode.node.name" @close="closeNodeDialog"></KioskDialogHead>
         <v-card-text>
           <div class="migrations-appliance-info mb-2">
             <div v-if="applianceLoading" class="d-flex align-center">
@@ -211,15 +212,30 @@ import { singleton as appliancesService } from '@/utils/webservices/appliancesSe
 import { singleton as dateUtils } from '@/utils/dateUtils'
 import { singleton as overmindUtils } from '@/utils/overmindUtils'
 import { Debouncer } from '@/utils/debouncer'
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
+import KioskListState from '@/components/kiosk/KioskListState.vue'
+import { nextError } from '@/utils/loadError'
+
+// What the expanded panel takes besides its node lists and the collapsed
+// headers: table head and paddings, calibrated at 1024x600.
+const NODE_LIST_FRAME = 72
 
 export default {
   name: 'kioskMigrations',
+
+  components: { KioskDialogHead, KioskListState },
 
   data: () => ({
     interval: null,
     entries: [],
     loading: true,
-    fetchError: false,
+    // what the last status load threw, null after a good one
+    fetchError: null,
+    // time of the last good status load
+    asOf: null,
+    // height of the popup body the overview fills (design D5)
+    bodyHeight: 0,
+    resizeObserver: null,
     debouncer: new Debouncer(),
     nodeDialog: false,
     selectedNode: null,
@@ -264,7 +280,9 @@ export default {
     // keeps the list readable if enough migrations run at once to eat the
     // whole budget - the page scrolls then, which beats an unreadable list.
     nodeListStyle () {
-      return { maxHeight: `max(120px, calc(100vh - var(--kiosk-bottom-inset, 0px) - var(--kiosk-top-inset, 0px) - var(--kiosk-header-height, 0px) - ${72 + this.entries.length * 48}px))` }
+      const staleLine = this.fetchError && this.asOf ? 44 : 0
+      const rest = this.bodyHeight - NODE_LIST_FRAME - this.entries.length * 48 - staleLine
+      return { maxHeight: `${Math.max(120, rest)}px` }
     },
     // The time a done node was migrated. It does not exist in today's
     // backend - it arrives with the companion change
@@ -327,11 +345,20 @@ export default {
         const response = await migrationsService.getStatus()
         this.entries = response.entries || []
         this.syncExpansion()
-        this.fetchError = false
+        this.fetchError = null
+        this.asOf = new Date()
       } catch (err) {
-        this.fetchError = true
+        // the migrations on screen stay, with the time they are from
+        this.fetchError = nextError(this.fetchError, err)
       }
       this.loading = false
+    },
+    retry () {
+      this.debouncer.debounce(async () => this.getStatus(true))
+    },
+    measure () {
+      const root = this.$refs.root
+      this.bodyHeight = root ? root.clientHeight : 0
     },
     async retryAllErrors (entry) {
       try {
@@ -518,11 +545,19 @@ export default {
   },
 
   mounted () {
+    this.measure()
+    if (typeof ResizeObserver !== 'undefined' && this.$refs.root) {
+      this.resizeObserver = new ResizeObserver(() => this.measure())
+      this.resizeObserver.observe(this.$refs.root)
+    }
     this.debouncer.debounce(async () => this.getStatus(true))
     this.interval = setInterval(() => this.debouncer.debounce(async () => this.getStatus(false)), 5000)
   },
 
   beforeDestroy () {
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect()
+    }
     if (this.interval) {
       clearInterval(this.interval)
     }
@@ -533,13 +568,25 @@ export default {
 <style lang="scss">
 @import 'index.scss';
 
+// popup content: fills the popup body, the node lists scroll themselves
+.kiosk-migrations {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
 .migrations-list {
-  max-width: none;
   padding: 8px;
 }
 
 .migrations-col {
   width: 33.33%;
+}
+
+// equal columns whatever they hold: the widths of the head decide
+.migrations-table > .v-data-table__wrapper > table {
+  table-layout: fixed;
 }
 
 /* keep every header at the collapsed 48px height (Vuetify grows the active

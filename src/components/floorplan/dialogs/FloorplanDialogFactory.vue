@@ -2,11 +2,16 @@
 <div class="text-center">
   <v-dialog v-model="dialogOpen" width="500">
     <v-card class="ma-0 pa-0">
-      <v-card-title class="text-h6 accent mb-5">
-        {{ app.name }}
-        <v-spacer></v-spacer>
-        <v-icon @click="showAdditionalInfo === 0 ? showAdditionalInfo = false : showAdditionalInfo = 0">help_center</v-icon>
-      </v-card-title>
+      <KioskDialogHead class="accent mb-5" :title="app.name || ''" @close="dialogOpen = false">
+        <v-btn
+          icon
+          class="floorplan-dialog-info"
+          :aria-label="$t('plan.details')"
+          :title="$t('plan.details')"
+          :aria-pressed="String(showAdditionalInfo === 0)"
+          @click="showAdditionalInfo === 0 ? showAdditionalInfo = false : showAdditionalInfo = 0"
+        ><v-icon>help_center</v-icon></v-btn>
+      </KioskDialogHead>
 
       <v-card-text>
         <component v-if="component" v-bind:is="component" :item="item" :app="app"></component>
@@ -91,6 +96,7 @@
 </template>
 
 <script lang="js">
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
 import { singleton as overmindUtils } from '@/utils/overmindUtils'
 import { singleton as dateUtils } from '@/utils/dateUtils'
 import { singleton as appliancesService } from '@/utils/webservices/appliancesService'
@@ -113,6 +119,7 @@ export default {
   },
 
   components: {
+    KioskDialogHead
   },
 
   data: () => ({

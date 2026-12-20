@@ -8,7 +8,7 @@
     @input="$emit('input', $event)"
   >
     <v-card class="camera-assistant">
-      <v-card-title>{{ $t('page.kiosk.cameras.assistant.title') }}</v-card-title>
+      <KioskDialogHead :title="$t('page.kiosk.cameras.assistant.title')" @close="cancel"></KioskDialogHead>
       <v-card-text class="pa-0">
         <!-- Vuetify's stepper header is a single non-wrapping row, which
              overflows a phone; `vertical` is the mode that fits there, so the
@@ -49,7 +49,7 @@
                   class="mb-2 assistant-node-select"
                 ></v-select>
                 <div v-if="selectedNode" class="assistant-node-status" :class="statusClass(selectedNode)">
-                  {{ statusText(selectedNode) }}
+                  <v-icon x-small class="mr-1" :class="statusClass(selectedNode)" aria-hidden="true">{{ statusIcon(selectedNode) }}</v-icon>{{ statusText(selectedNode) }}
                 </div>
                 <v-alert v-if="selectedNodeUnreachable" dense outlined type="warning" class="mt-2 mb-0 assistant-node-warning">
                   {{ $t('page.kiosk.cameras.assistant.nodeUnreachable', { name: selectedNode.name }) }}
@@ -373,6 +373,7 @@
 </template>
 
 <script lang="js">
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
 import { cameraDisplay } from '@/mixins/cameraDisplay'
 import { singleton as camerasService } from '@/utils/webservices/camerasService'
 
@@ -406,6 +407,8 @@ const emptyDraft = () => ({
 
 export default {
   name: 'cameraSetupAssistant',
+
+  components: { KioskDialogHead },
 
   mixins: [cameraDisplay],
 

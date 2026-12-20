@@ -7,9 +7,12 @@
     @input="$emit('input', $event)"
   >
     <v-card class="audio-queue-dialog">
-      <v-card-title class="audio-dialog-title">
-        <span>{{ $t('page.kiosk.audio.queue') }}</span>
-        <v-spacer></v-spacer>
+      <KioskDialogHead
+        class="audio-dialog-title"
+        close-class="audio-dialog-close"
+        :title="$t('page.kiosk.audio.queue')"
+        @close="$emit('input', false)"
+      >
         <v-btn
           v-if="$vuetify.breakpoint.xsOnly"
           icon
@@ -23,10 +26,7 @@
         <v-btn v-else text class="audio-queue-edit-playlists" @click="editorOpen = true">
           <v-icon left>edit</v-icon>{{ $t('page.kiosk.audio.editor.editPlaylists') }}
         </v-btn>
-        <v-btn icon class="audio-dialog-close" :aria-label="$t('page.kiosk.audio.close')" @click="$emit('input', false)">
-          <v-icon>close</v-icon>
-        </v-btn>
-      </v-card-title>
+      </KioskDialogHead>
 
       <v-card-text class="pa-0 audio-queue-body" :class="{ 'audio-queue-body--wide': wide }">
         <div class="audio-queue-column audio-queue-column--queue">
@@ -35,12 +35,18 @@
             <v-spacer></v-spacer>
             <AudioShuffleToggle class="audio-queue-shuffle" :target="target"></AudioShuffleToggle>
           </div>
-          <div class="audio-queue-queue-list">
-            <div v-if="loadingQueue && queue.length === 0" class="pa-4">
-              <v-progress-linear :aria-label="$t('control.loading')" indeterminate></v-progress-linear>
-            </div>
-            <div v-else-if="queueFailed" class="pa-4 audio-queue-message">{{ $t('page.kiosk.audio.loadFailed') }}</div>
-            <div v-else-if="queue.length === 0" class="pa-4 audio-queue-message audio-queue-empty">{{ $t('page.kiosk.audio.queueEmpty') }}</div>
+          <KioskListState
+            class="audio-queue-queue-list"
+            :loading="loadingQueue && queue.length === 0"
+            :error="queueFailed"
+            :empty="!loadingQueue && queue.length === 0"
+            :content="queue.length > 0"
+            :empty-text="$t('page.kiosk.audio.queueEmpty')"
+            :error-text="$t('page.kiosk.audio.loadFailed')"
+            :rows="6"
+            :row-height="56"
+            @retry="loadQueue()"
+          >
             <div
               v-for="(track, index) in queue"
               :key="`q-${index}`"
@@ -57,7 +63,7 @@
               </div>
               <v-icon v-if="index === currentIndex" class="ml-2">equalizer</v-icon>
             </div>
-          </div>
+          </KioskListState>
         </div>
 
         <div class="audio-queue-column audio-queue-column--playlists">
@@ -65,7 +71,7 @@
             <div class="audio-queue-section audio-queue-playlists-head px-4 pt-2">
               <span class="text-overline">{{ $t('page.kiosk.audio.playlists') }}</span>
             </div>
-            <div v-if="!playlistsFailed && playlists.length > 0" class="px-4 pb-2">
+            <div v-if="playlists.length > 0" class="px-4 pb-2">
               <v-text-field
                 :value="playlistFilter"
                 class="audio-queue-playlist-filter"
@@ -79,10 +85,20 @@
               ></v-text-field>
             </div>
           </div>
-          <div class="audio-queue-playlists-list">
-            <div v-if="playlistsFailed" class="px-4 pb-4 audio-queue-message">{{ $t('page.kiosk.audio.loadFailed') }}</div>
-            <div v-else-if="!loadingPlaylists && playlists.length === 0" class="px-4 pb-4 audio-queue-message">{{ $t('page.kiosk.audio.noPlaylists') }}</div>
-            <div v-else-if="playlists.length > 0 && shownPlaylists.length === 0" class="px-4 pb-4 audio-queue-message audio-queue-no-match">{{ $t('page.kiosk.audio.editor.noPlaylists') }}</div>
+          <KioskListState
+            class="audio-queue-playlists-list"
+            :loading="loadingPlaylists && playlists.length === 0"
+            :error="playlistsFailed"
+            :empty="!loadingPlaylists && playlists.length === 0"
+            :no-match="playlists.length > 0 && shownPlaylists.length === 0"
+            :content="shownPlaylists.length > 0"
+            :empty-text="$t('page.kiosk.audio.noPlaylists')"
+            :error-text="$t('page.kiosk.audio.loadFailed')"
+            :rows="6"
+            :row-height="56"
+            @retry="loadPlaylists()"
+            @clear="playlistFilter = ''"
+          >
             <div
               v-for="playlist in shownPlaylists"
               :key="`p-${playlist.id}`"
@@ -98,7 +114,7 @@
                 <div v-if="playlist.trackCount !== null" class="audio-queue-artist text-caption">{{ playlist.trackCount }}</div>
               </div>
             </div>
-          </div>
+          </KioskListState>
         </div>
       </v-card-text>
     </v-card>
@@ -114,6 +130,8 @@ import { SseClient } from '@/utils/sseClient'
 import AudioShuffleToggle from '@/components/audio/AudioShuffleToggle.vue'
 
 // Lazy, so vuedraggable and the editor only load when someone edits.
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
+import KioskListState from '@/components/kiosk/KioskListState.vue'
 const AudioPlaylistEditor = () => import('@/components/audio/AudioPlaylistEditor.vue')
 
 /** Events within this window lead to one reload, like the editor's. */
@@ -135,7 +153,7 @@ const LIVE_RELOAD_DEBOUNCE_MS = 300
 export default {
   name: 'AudioQueueDialog',
 
-  components: { AudioPlaylistEditor, AudioShuffleToggle },
+  components: { AudioPlaylistEditor, AudioShuffleToggle, KioskDialogHead, KioskListState },
 
   mixins: [audioCommand],
 
@@ -148,10 +166,11 @@ export default {
     queue: [],
     queueIndex: null,
     loadingQueue: false,
-    queueFailed: false,
+    // what the last load threw, null when fine
+    queueFailed: null,
     playlists: [],
     loadingPlaylists: false,
-    playlistsFailed: false,
+    playlistsFailed: null,
     editorOpen: false,
     editorMounted: false,
     playlistFilter: '',
@@ -238,12 +257,12 @@ export default {
         }
         this.queue = answer.items
         this.queueIndex = answer.currentIndex
-        this.queueFailed = false
+        this.queueFailed = null
       } catch (err) {
         if (!quiet && this.target && this.target.targetId === targetId) {
           this.queue = []
           this.queueIndex = null
-          this.queueFailed = true
+          this.queueFailed = err
         }
       } finally {
         if (!quiet) {
@@ -257,10 +276,10 @@ export default {
       }
       try {
         this.playlists = await audioService.getPlaylists()
-        this.playlistsFailed = false
+        this.playlistsFailed = null
       } catch (err) {
         if (!quiet) {
-          this.playlistsFailed = true
+          this.playlistsFailed = err
         }
       } finally {
         if (!quiet) {

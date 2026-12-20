@@ -7,19 +7,28 @@
     @input="$emit('input', $event)"
   >
     <v-card class="audio-radio-dialog">
-      <v-card-title class="audio-dialog-title">
-        <span>{{ $t('page.kiosk.audio.radio') }}</span>
-        <v-spacer></v-spacer>
-        <v-btn icon class="audio-dialog-close" :aria-label="$t('page.kiosk.audio.close')" @click="$emit('input', false)">
-          <v-icon>close</v-icon>
-        </v-btn>
-      </v-card-title>
+      <KioskDialogHead
+        class="audio-dialog-title"
+        close-class="audio-dialog-close"
+        :title="$t('page.kiosk.audio.radio')"
+        @close="$emit('input', false)"
+      ></KioskDialogHead>
 
       <v-card-text>
-        <v-progress-linear :aria-label="$t('control.loading')" v-if="loading && stations.length === 0" indeterminate></v-progress-linear>
-        <div v-else-if="failed" class="audio-radio-message">{{ $t('page.kiosk.audio.loadFailed') }}</div>
-        <div v-else-if="stations.length === 0" class="audio-radio-message audio-radio-empty">{{ $t('page.kiosk.audio.noStations') }}</div>
-        <div v-else class="audio-radio-grid" :class="{ 'audio-radio-grid--xs': $vuetify.breakpoint.xsOnly }">
+        <KioskListState
+          class="audio-radio-state"
+          :loading="loading"
+          :error="failed"
+          :empty="!loading && stations.length === 0"
+          :content="stations.length > 0"
+          :empty-text="$t('page.kiosk.audio.noStations')"
+          :error-text="$t('page.kiosk.audio.loadFailed')"
+          tiles
+          :tile-size="120"
+          :rows="6"
+          @retry="load"
+        >
+        <div class="audio-radio-grid" :class="{ 'audio-radio-grid--xs': $vuetify.breakpoint.xsOnly }">
           <button
             v-for="(station, index) in stations"
             :key="`s-${index}`"
@@ -33,6 +42,7 @@
             <span class="audio-radio-name">{{ station.name }}</span>
           </button>
         </div>
+        </KioskListState>
       </v-card-text>
     </v-card>
   </v-dialog>
@@ -41,6 +51,8 @@
 <script lang="js">
 import { singleton as audioService } from '@/utils/webservices/audioService'
 import { audioCommand } from '@/mixins/audioCommand'
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
+import KioskListState from '@/components/kiosk/KioskListState.vue'
 
 /**
  * The radio quick select (openspec changes `kiosk-audio-bar` and
@@ -50,6 +62,8 @@ import { audioCommand } from '@/mixins/audioCommand'
  */
 export default {
   name: 'AudioRadioDialog',
+
+  components: { KioskDialogHead, KioskListState },
 
   mixins: [audioCommand],
 
@@ -61,7 +75,8 @@ export default {
   data: () => ({
     stations: [],
     loading: false,
-    failed: false
+    // what the last load threw, null when fine
+    failed: null
   }),
 
   watch: {
@@ -77,9 +92,9 @@ export default {
       this.loading = true
       try {
         this.stations = await audioService.getRadio()
-        this.failed = false
+        this.failed = null
       } catch (err) {
-        this.failed = true
+        this.failed = err
       } finally {
         this.loading = false
       }

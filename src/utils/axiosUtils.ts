@@ -3,6 +3,7 @@ import axios, { AxiosInstance, AxiosRequestConfig, AxiosRequestHeaders } from 'a
 import { singleton as log } from '@/utils/loggingUtils'
 import { singleton as objectUtils } from '@/utils/objectUtils'
 import { singleton as recovery } from '@/utils/connectionRecovery'
+import { kindOfRequestError } from '@/utils/loadError'
 
 /** Time limit of a call that gets no answer, unless the call names its own. */
 export const DEFAULT_TIMEOUT_MS = 10000
@@ -181,6 +182,7 @@ export class AxiosUtils {
       if (cancelled) {
         const error: any = new Error('Internal Error.')
         error.cancelled = true
+        error.kind = 'cancelled'
         error.serverMessage = 'canceled'
         error.serverReason = null
         error.status = err
@@ -221,6 +223,8 @@ export class AxiosUtils {
       // code 500", which a caller that words that case itself must not show.
       error.serverReason = data != null ? (data.reason != null ? data.reason : (data.message != null ? data.message : null)) : null
       error.status = status
+      // Why it failed, for the error state of a list (`loadError.ts`).
+      error.kind = kindOfRequestError(err)
       throw error
     })
   }

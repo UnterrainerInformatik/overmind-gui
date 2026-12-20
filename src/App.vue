@@ -84,7 +84,6 @@
       </v-app-bar>
 
       <v-main>
-        <ModalLoading></ModalLoading>
         <Snackbar></Snackbar>
         <v-container fluid>
           <router-view>Loading...</router-view>
@@ -92,6 +91,8 @@
       </v-main>
 
       <KioskAudioBar v-if="showAudioBar"></KioskAudioBar>
+      <!-- side functions as popups over the page (`?popup=`) -->
+      <KioskPopupHost v-if="kioskMode"></KioskPopupHost>
     </v-app>
     <input type="hidden" id="hiddenCopyField" />
   </div>
@@ -102,7 +103,6 @@ import { mapGetters, mapActions } from 'vuex'
 import NavDrawer from '@/components/NavDrawer.vue'
 import AppBarMenu from '@/components/AppBarMenu.vue'
 import Snackbar from '@/components/Snackbar.vue'
-import ModalLoading from '@/components/ModalLoading.vue'
 import KioskAudioBar from '@/components/audio/KioskAudioBar.vue'
 import KioskArmingCountdown from '@/components/KioskArmingCountdown.vue'
 import KioskFloodAlarm from '@/components/KioskFloodAlarm.vue'
@@ -110,6 +110,7 @@ import KioskInfoBar from '@/components/KioskInfoBar.vue'
 import KioskIntrusionAlarm from '@/components/KioskIntrusionAlarm.vue'
 import KioskWindowAlerts from '@/components/KioskWindowAlerts.vue'
 import KioskPageHeader from '@/components/KioskPageHeader.vue'
+import KioskPopupHost from '@/components/kiosk/KioskPopupHost.vue'
 import ConnectionRecovery from '@/components/ConnectionRecovery.vue'
 import { SseClient } from '@/utils/sseClient'
 import { pageTitleKey } from '@/utils/planTools'
@@ -121,7 +122,6 @@ export default {
   components: {
     NavDrawer,
     AppBarMenu,
-    ModalLoading,
     Snackbar,
     KioskAudioBar,
     KioskArmingCountdown,
@@ -130,6 +130,7 @@ export default {
     KioskIntrusionAlarm,
     KioskWindowAlerts,
     KioskPageHeader,
+    KioskPopupHost,
     ConnectionRecovery
   },
 

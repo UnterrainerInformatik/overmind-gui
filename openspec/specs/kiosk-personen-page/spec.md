@@ -13,7 +13,8 @@ see who is there right now without opening a separate app.
 
 The `KioskPersonen` page SHALL show a navigation button, labeled
 "Personen", as the first button of the column left of the video.
-Tapping it SHALL open the person/face management page.
+Tapping it SHALL open the person/face management as a popup over the
+Personen page (capability `kiosk-popups`).
 
 #### Scenario: Button shown below the back button
 - **WHEN** the user views the `KioskPersonen` page
@@ -22,7 +23,7 @@ Tapping it SHALL open the person/face management page.
 
 #### Scenario: Opening the management page
 - **WHEN** the user taps the "Personen" button
-- **THEN** the person/face management page opens
+- **THEN** the person/face management opens in a popup and the Personen page stays below it
 
 ### Requirement: Live Keller camera feed
 

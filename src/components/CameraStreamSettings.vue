@@ -7,7 +7,7 @@
     @input="$emit('input', $event)"
   >
     <v-card v-if="draft" class="stream-settings">
-      <v-card-title>{{ $t('page.kiosk.cameras.streams.title', { name: camera.displayName }) }}</v-card-title>
+      <KioskDialogHead :title="$t('page.kiosk.cameras.streams.title', { name: camera.displayName })" @close="cancel"></KioskDialogHead>
       <v-card-text>
         <!-- ---------------------------------------------------------------
              The streams themselves. A stream that was never probed shows its
@@ -287,6 +287,7 @@
 </template>
 
 <script lang="js">
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { cameraDisplay } from '@/mixins/cameraDisplay'
 import { singleton as camerasService } from '@/utils/webservices/camerasService'
@@ -309,7 +310,7 @@ const PARAMETER_FIELDS = [
 export default {
   name: 'cameraStreamSettings',
 
-  components: { ConfirmDialog },
+  components: { ConfirmDialog, KioskDialogHead },
 
   mixins: [cameraDisplay],
 

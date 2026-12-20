@@ -7,19 +7,11 @@
     @input="$emit('input', $event)"
   >
     <v-card v-if="entry" outlined class="events-detail-card">
-      <v-card-title>
-        <span class="text-truncate">{{ entry.title || entry.subLabel || $t('component.events.unknown') }}</span>
-        <v-spacer></v-spacer>
-        <v-btn
-          icon
-          class="events-detail-close"
-          :title="$t('component.events.close')"
-          :aria-label="$t('component.events.close')"
-          @click="close"
-        >
-          <v-icon>close</v-icon>
-        </v-btn>
-      </v-card-title>
+      <KioskDialogHead
+        close-class="events-detail-close"
+        :title="entry.title || entry.subLabel || $t('component.events.unknown')"
+        @close="close"
+      ></KioskDialogHead>
       <v-card-text>
         <div class="events-detail-time mb-2">{{ subtitle }}</div>
         <v-img
@@ -65,6 +57,7 @@
 </template>
 
 <script type="js">
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
 import Hls from 'hls.js'
 
 /**
@@ -87,6 +80,8 @@ import Hls from 'hls.js'
  */
 export default {
   name: 'EventMediaDialog',
+
+  components: { KioskDialogHead },
 
   props: {
     /** the open flag, as `v-model` */

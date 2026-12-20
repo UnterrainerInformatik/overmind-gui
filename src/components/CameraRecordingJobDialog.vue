@@ -7,9 +7,10 @@
     @input="$emit('input', $event)"
   >
     <v-card class="recording-job-dialog">
-      <v-card-title>
-        {{ $t('page.kiosk.cameras.recordingJob.title', { name: camera ? camera.displayName : '' }) }}
-      </v-card-title>
+      <KioskDialogHead
+        :title="$t('page.kiosk.cameras.recordingJob.title', { name: camera ? camera.displayName : '' })"
+        @close="$emit('input', false)"
+      ></KioskDialogHead>
 
       <v-card-text>
         <!-- Above every view: a refused start is answered by a re-read, which
@@ -145,6 +146,7 @@
 </template>
 
 <script lang="js">
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import DateTimeField from '@/components/DateTimeField.vue'
 import { durationText } from '@/mixins/durationText'
@@ -182,6 +184,7 @@ export default {
   mixins: [durationText],
 
   components: {
+    KioskDialogHead,
     DateTimeField,
     ConfirmDialog
   },

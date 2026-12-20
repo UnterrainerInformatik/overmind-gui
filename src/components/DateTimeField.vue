@@ -31,7 +31,7 @@
 
     <v-dialog v-model="dialog" :max-width="stacked ? 360 : 720" scrollable>
       <v-card class="date-time-field-dialog">
-        <v-card-title class="py-2 text-subtitle-1">{{ label }}</v-card-title>
+        <KioskDialogHead :title="label || ''" @close="dialog = false"></KioskDialogHead>
         <v-card-text class="pa-0">
           <div class="date-time-field-pickers" :class="{ 'date-time-field-pickers--stacked': stacked }">
             <v-date-picker
@@ -64,10 +64,13 @@
 </template>
 
 <script lang="js">
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
 import { formatValue, joinValue, splitValue, valueFromDate } from '@/utils/dateTimeField'
 
 export default {
   name: 'DateTimeField',
+
+  components: { KioskDialogHead },
 
   props: {
     /** `YYYY-MM-DDTHH:mm` in local time, or empty. */

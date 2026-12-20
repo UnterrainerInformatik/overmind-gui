@@ -96,3 +96,21 @@ $kiosk-info-colors: (
     }
   }
 }
+
+// The age of a check (openspec change `kiosk-states-lists-and-popups`, D3):
+// with a symbol beside it, never the colour alone.
+.age-fresh {
+  color: var(--c-ok-text) !important;
+}
+
+.age-old {
+  color: var(--c-text-medium) !important;
+}
+
+.age-failed {
+  color: var(--c-error-text) !important;
+}
+
+.age-unknown {
+  color: var(--c-text-disabled) !important;
+}

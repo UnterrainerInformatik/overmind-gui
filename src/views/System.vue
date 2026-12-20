@@ -1,75 +1,32 @@
 <template>
   <div class="home">
-    <v-container fluid class="ma-0 mt-3 pa-0">
-      <v-btn
-        rounded
-        :disabled="disabled"
-        :color="color"
-        @click.stop="reload()"
-        >{{ $t('page.system.reload') }}</v-btn
-      >
+    <v-container fluid class="ma-0 mt-3 pa-0 system-page">
+      <SystemPanel :heading-level="2"></SystemPanel>
     </v-container>
   </div>
 </template>
 
 <script type="js">
-// @ is an alias to /src
-import { singleton as overmindUtils } from '@/utils/overmindUtils'
-import { singleton as systemService } from '@/utils/webservices/systemService'
+import SystemPanel from '@/components/kiosk/SystemPanel.vue'
 
+/**
+ * The classic System page: the same content as the kiosk's System popup
+ * (openspec change `kiosk-states-lists-and-popups`, capability
+ * `kiosk-system-popup`).
+ */
 export default {
-  name: 'Plans',
+  name: 'System',
 
   components: {
-  },
-
-  data: () => ({
-    systemService,
-    color: 'warning',
-    disabled: false
-  }),
-
-  watch: {
-  },
-
-  computed: {
-  },
-
-  methods: {
-    reload () {
-      this.disabled = true
-      systemService.reloadAppliances().then(() => {
-        this.blink('success')
-        this.disabled = false
-      }).catch(() => {
-        this.blink('error')
-        this.disabled = false
-      })
-    },
-    blink (color) {
-      this.color = color
-      overmindUtils.setTimeoutChain([
-        () => {
-          this.color = 'warning'
-        },
-        () => {
-          this.color = color
-        },
-        () => {
-          this.color = 'warning'
-        },
-        () => {
-          this.color = color
-        },
-        () => {
-          this.color = 'warning'
-        }
-      ], 500)
-    }
+    SystemPanel
   }
 }
 </script>
 
 <style lang="scss">
 @import 'index.scss';
+
+.system-page {
+  max-width: 720px;
+}
 </style>

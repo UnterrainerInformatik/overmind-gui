@@ -48,13 +48,20 @@
     ></v-progress-linear>
 
     <div ref="scroll" class="audio-tracks-scroll">
-      <div v-if="failed" class="pa-4 audio-editor-message audio-tracks-failed">
-        <div>{{ $t('page.kiosk.audio.editor.loadFailed') }}</div>
-        <v-btn text color="primary" class="audio-tracks-retry mt-2" @click="$emit('retry')">{{ $t('page.kiosk.audio.editor.retry') }}</v-btn>
-      </div>
-      <div v-else-if="!loading && rows.length === 0" class="pa-4 audio-editor-message audio-tracks-empty">{{ $t('page.kiosk.audio.editor.noTracks') }}</div>
+      <KioskListState
+        class="audio-tracks-state"
+        :class="{ 'audio-tracks-failed': !!failed && !rows.length, 'px-4 pt-2': !rows.length || !!failed }"
+        :loading="loading && !rows.length"
+        :error="failed"
+        :as-of="asOf"
+        :empty="!loading && rows.length === 0"
+        :content="rows.length > 0"
+        :empty-text="$t('page.kiosk.audio.editor.noTracks')"
+        :error-text="$t('page.kiosk.audio.editor.loadFailed')"
+        :rows="6"
+        @retry="$emit('retry')"
+      >
       <draggable
-        v-else
         :list="rows"
         class="audio-tracks-list"
         :class="{ 'audio-tracks-list--busy': busy }"
@@ -124,6 +131,7 @@
           </div>
         </div>
       </draggable>
+      </KioskListState>
     </div>
 
   </div>
@@ -136,6 +144,7 @@ import { createAutoScroller } from '@/utils/dragAutoScroll'
 import { playingRow } from '@/utils/audioPlaying'
 import { singleton as audioService } from '@/utils/webservices/audioService'
 import AudioSeekSlider from '@/components/audio/AudioSeekSlider.vue'
+import KioskListState from '@/components/kiosk/KioskListState.vue'
 
 /**
  * The tracks of the open playlist (openspec change `kiosk-playlist-editor`,
@@ -158,13 +167,16 @@ import AudioSeekSlider from '@/components/audio/AudioSeekSlider.vue'
 export default {
   name: 'AudioPlaylistTracks',
 
-  components: { draggable, AudioSeekSlider },
+  components: { draggable, AudioSeekSlider, KioskListState },
 
   props: {
     playlist: { type: Object, required: true },
     tracks: { type: Array, default: () => [] },
     loading: { type: Boolean, default: false },
-    failed: { type: Boolean, default: false },
+    /** what the last load threw, null when fine */
+    failed: { type: [Object, Error], default: null },
+    /** time of the last successful load */
+    asOf: { type: Date, default: null },
     busy: { type: Boolean, default: false },
     showAddButton: { type: Boolean, default: false },
     /** The resolved target rows play on, or null while the audio state is not loaded. */

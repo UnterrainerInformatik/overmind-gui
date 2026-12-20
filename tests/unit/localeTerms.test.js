@@ -52,6 +52,10 @@ const SAME_IN_BOTH = [
   'pageTitle.kioskAudio', // Audio
   'pageTitle.kioskPlan.audio', // Audio
   'pageTitle.system', // System
+  'page.kiosk.frame.menuSystem', // System
+  'page.system.languages.de', // Deutsch
+  'page.system.languages.en', // English
+  'page.system.server', // Server
   'plan.tool.audio', // Audio
   'plan.details', // Details
   'plan.status.streams', // Streams

@@ -4,6 +4,7 @@ import { singleton as recovery } from '@/utils/connectionRecovery'
 import { applyDebugQuery } from '@/utils/debugMode'
 import { isKnownTool } from '@/utils/planTools'
 import { rememberedTool, setView, isKnownView } from '@/utils/planView'
+import { POPUP_QUERY, isKnownPopup, queryWithoutPopup, routeChanged } from '@/utils/kioskPopup'
 
 Vue.use(VueRouter)
 
@@ -44,12 +45,11 @@ const routes: Array<RouteConfig> = [
     component: () => import('../views/KioskCamera.vue'),
     meta: { kiosk: true }
   },
-  {
-    path: '/app/kioskcameras',
-    name: 'kioskCameras',
-    component: () => import('../views/KioskCameras.vue'),
-    meta: { kiosk: true }
-  },
+  // camera management, Personen management and migrations are popups now
+  // (openspec change `kiosk-states-lists-and-popups`, design D4)
+  { path: '/app/kioskcameras', redirect: () => ({ path: '/app/kioskoverview', query: { popup: 'cameras' } }) },
+  { path: '/app/kioskmigrations', redirect: () => ({ path: '/app/kioskoverview', query: { popup: 'migrations' } }) },
+  { path: '/app/kioskpersonenverwaltung', redirect: () => ({ path: '/app/kioskpersonen', query: { popup: 'persons' } }) },
   {
     path: '/app/kioskaudio',
     name: 'kioskAudio',
@@ -63,12 +63,6 @@ const routes: Array<RouteConfig> = [
     meta: { kiosk: true }
   },
   {
-    path: '/app/kioskpersonenverwaltung',
-    name: 'kioskPersonenVerwaltung',
-    component: () => import('../views/KioskPersonenVerwaltung.vue'),
-    meta: { kiosk: true, back: 'kioskPersonen' }
-  },
-  {
     path: '/app/kioskpersonenevents',
     name: 'kioskPersonenEvents',
     component: () => import('../views/KioskPersonenEvents.vue'),
@@ -79,12 +73,6 @@ const routes: Array<RouteConfig> = [
     name: 'kioskPersonenArchiv',
     component: () => import('../views/KioskPersonenArchiv.vue'),
     meta: { kiosk: true, back: 'kioskPersonen' }
-  },
-  {
-    path: '/app/kioskmigrations',
-    name: 'kioskMigrations',
-    component: () => import('../views/KioskMigrations.vue'),
-    meta: { kiosk: true }
   },
   {
     path: '/app/plans',
@@ -144,6 +132,13 @@ router.beforeEach((to, from, next) => {
   pendingTarget = to
   // `?debug=1` / `?debug=0` on any page switches the debug mode of this device.
   applyDebugQuery(to.query)
+  // `?popup=` opens a side function over a kiosk page; an unknown name, or one
+  // on a page outside the kiosk frame, is dropped from the address.
+  const popup = to.query[POPUP_QUERY]
+  if (popup !== undefined && (!isKnownPopup(popup) || !(to.meta && to.meta.kiosk))) {
+    next({ path: to.path, query: queryWithoutPopup(to.query), hash: to.hash, replace: true })
+    return
+  }
   if (to.name === 'kioskPlan') {
     // `?view=overview` (the overview's tile "Überblick") opens that view.
     const view = to.query.view
@@ -169,6 +164,10 @@ export function isChunkLoadError (err: any): boolean {
   }
   return err.name === 'ChunkLoadError' || /Loading (CSS )?chunk \S+ failed/.test(String(err.message))
 }
+
+router.afterEach(to => {
+  routeChanged(to)
+})
 
 router.onError(err => {
   if (!isChunkLoadError(err)) {

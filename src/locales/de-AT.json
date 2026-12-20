@@ -63,7 +63,9 @@
 			"SHUTTERS": "Rollos",
 			"STATE_CHECKER": "Zustandsprüfer",
 			"SWITCH": "Schalter",
-			"undefined": "Nicht verfügbar"
+			"undefined": "Nicht verfügbar",
+			"HT": "Temperatur/Feuchte",
+			"OCCUPANCY_SENSOR": "Anwesenheitssensor"
 		},
 		"kiosk": {
 			"infoBar": {
@@ -108,13 +110,13 @@
 					"dry": "Entfeuchten"
 				},
 				"fans": {
-					"auto": "Auto",
-					"quiet": "Leise",
 					"1": "1",
 					"2": "2",
 					"3": "3",
 					"4": "4",
-					"5": "5"
+					"5": "5",
+					"auto": "Auto",
+					"quiet": "Leise"
 				},
 				"swingV": "Schwenken vertikal",
 				"swingH": "Schwenken horizontal",
@@ -422,8 +424,8 @@
 				"required": "Pflichtfeld",
 				"save": "Speichern",
 				"saveError": "Die Aktion ist fehlgeschlagen",
-				"statusError": "Zuletzt nicht erreichbar ({at})",
-				"statusOk": "Zuletzt erreichbar ({at})",
+				"statusError": "Nicht erreichbar (geprüft {at})",
+				"statusOk": "Erreichbar (geprüft {at})",
 				"statusUnknown": "Noch nicht geprüft",
 				"streamSettings": "Stream-Einstellungen",
 				"streams": {
@@ -558,7 +560,8 @@
 					"listTitle": "Laufende Aufzeichnungs-Aufträge",
 					"listUntil": "bis {end}",
 					"listRemaining": "noch {duration}"
-				}
+				},
+				"statusOld": "Zuletzt geprüft {at}: erreichbar"
 			},
 			"migrations": {
 				"applianceBattery": "Batterie",
@@ -609,7 +612,9 @@
 				"title": "Personenverwaltung",
 				"upload": "Hochladen",
 				"uploadError": "Bild(er) konnten nicht hochgeladen werden",
-				"uploadFiles": "Weitere Bilder"
+				"uploadFiles": "Weitere Bilder",
+				"imageCount": "{count} Bilder",
+				"people": "Personen"
 			},
 			"personen": {
 				"camera": "Kamera",
@@ -747,7 +752,8 @@
 				"menuCameras": "Kameras",
 				"menuClassic": "Klassische Ansicht",
 				"menuPersonen": "Personen",
-				"menuAudio": "Audio"
+				"menuAudio": "Audio",
+				"menuSystem": "System"
 			},
 			"section": {
 				"frequent": "Häufig",
@@ -759,10 +765,51 @@
 			"viewToggle": {
 				"active": "Aktiv",
 				"all": "Alle"
+			},
+			"search": "Plan suchen (Name oder Nummer)",
+			"empty": "Es gibt keine Pläne.",
+			"loadError": "Pläne konnten nicht geladen werden",
+			"rank": "Rang {rank}",
+			"rankHint": "Gespeicherte Priorität {priority}",
+			"active": "aktiv",
+			"inactive": "nicht aktiv",
+			"number": "Nr. {id}",
+			"scheduleOn": "ein {text}",
+			"scheduleOff": "aus {text}",
+			"schedule": {
+				"daily": "täglich {time}",
+				"everyMinute": "jede Minute",
+				"days": "{days} {time}",
+				"months": "{when}, {months}",
+				"range": "{from} bis {to}"
 			}
 		},
 		"system": {
-			"reload": "Geräte neu laden"
+			"reload": "Geräte neu laden",
+			"guiVersion": "GUI-Version",
+			"serverModules": "Server-Module",
+			"serverAnswers": "Server antwortet",
+			"serverSilent": "Server antwortet nicht",
+			"checking": "Server wird geprüft …",
+			"lastAnswer": "letzte Antwort {time}",
+			"noAnswerSince": "keine Antwort seit {time}",
+			"liveOk": "Live-Verbindung besteht",
+			"liveLost": "Live-Verbindung getrennt",
+			"language": "Sprache",
+			"reloadConfirm": "Alle Geräte werden vom Server neu geladen. Das kann bis zu einer Minute dauern.",
+			"reloadOk": "Die Geräte wurden neu geladen ({time}).",
+			"reloadFailed": "Neu laden fehlgeschlagen: {reason}",
+			"versionsError": "Server-Versionen konnten nicht geladen werden",
+			"status": "Zustand",
+			"actions": "Aktionen",
+			"languages": {
+				"de": "Deutsch",
+				"en": "English"
+			},
+			"versions": "Versionen",
+			"reloadHint": "Lädt alle Geräte neu vom Server.",
+			"live": "Live-Verbindung",
+			"server": "Server"
 		},
 		"windowContacts": {
 			"basement": "Keller",
@@ -774,7 +821,29 @@
 			"none": "keine Daten verfügbar",
 			"opened": "geöffnet",
 			"tilted": "gekippt",
-			"twilight": "dämmernd"
+			"twilight": "dämmernd",
+			"empty": "Es gibt keine Fensterkontakte.",
+			"loadError": "Fensterkontakte konnten nicht geladen werden"
+		},
+		"applianceList": {
+			"search": "Gerät suchen (Name, Nummer, Typ, Tag)",
+			"type": "Typ",
+			"allTypes": "Alle Typen",
+			"noType": "Ohne Typ",
+			"offline": "nicht erreichbar",
+			"batteryLow": "Batterie schwach",
+			"disabled": "deaktiviert",
+			"groupCount": "{count} Gerät | {count} Geräte",
+			"groupOffline": "{count} nicht erreichbar",
+			"openAll": "alle öffnen",
+			"closeAll": "alle schließen",
+			"empty": "Es gibt keine Geräte.",
+			"loadError": "Geräte konnten nicht geladen werden",
+			"states": "Zustand"
+		},
+		"switches": {
+			"empty": "Es gibt keine Schalter.",
+			"loadError": "Schalter konnten nicht geladen werden"
 		}
 	},
 	"pageTitle": {
@@ -965,6 +1034,23 @@
 			"temperature": "Temperatur:"
 		},
 		"selectCamera": "Kamera wählen",
-		"power": "Ein / aus"
+		"power": "Ein / aus",
+		"close": "Schließen",
+		"clearSearch": "Suche löschen"
+	},
+	"listState": {
+		"reason": {
+			"timeout": "Der Server antwortet nicht",
+			"offline": "Keine Verbindung zum Server",
+			"server": "Der Server meldet einen Fehler ({status})",
+			"serverNoStatus": "Der Server meldet einen Fehler",
+			"unknown": "Unbekannter Fehler"
+		},
+		"retry": "Erneut versuchen",
+		"asOf": "Stand {time}",
+		"loading": "Wird geladen",
+		"noMatch": "Kein Treffer",
+		"clearFilters": "Suche und Filter löschen",
+		"loadError": "Konnte nicht geladen werden"
 	}
 }

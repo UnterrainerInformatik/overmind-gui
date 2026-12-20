@@ -7,23 +7,15 @@
     @input="$emit('input', $event)"
   >
     <v-card class="audio-books-dialog">
-      <v-card-title class="audio-dialog-title audio-books-title">
-        <v-btn
-          v-if="detail"
-          icon
-          class="audio-books-back mr-1"
-          :aria-label="$t('page.kiosk.audio.books.back')"
-          :title="$t('page.kiosk.audio.books.back')"
-          @click="detail = null"
-        >
-          <v-icon>arrow_back</v-icon>
-        </v-btn>
-        <span class="audio-books-title-text">{{ detail ? detail.item.name : $t('page.kiosk.audio.books.title') }}</span>
-        <v-spacer></v-spacer>
-        <v-btn icon class="audio-dialog-close" :aria-label="$t('page.kiosk.audio.close')" @click="$emit('input', false)">
-          <v-icon>close</v-icon>
-        </v-btn>
-      </v-card-title>
+      <KioskDialogHead
+        class="audio-dialog-title audio-books-title"
+        close-class="audio-dialog-close"
+        :title="detail ? detail.item.name : $t('page.kiosk.audio.books.title')"
+        :back="!!detail"
+        :back-label="$t('page.kiosk.audio.books.back')"
+        @back="detail = null"
+        @close="$emit('input', false)"
+      ></KioskDialogHead>
 
       <div v-show="!detail" class="audio-books-head">
         <v-tabs
@@ -67,14 +59,27 @@
         ></AudioPodcastDetail>
 
         <template v-else>
-          <v-progress-linear :aria-label="$t('control.loading')" v-if="current.loading && !current.loaded" indeterminate class="audio-books-loading"></v-progress-linear>
-          <div v-else-if="current.notAvailable" class="audio-books-message audio-books-not-available">{{ $t('page.kiosk.audio.books.notAvailable') }}</div>
-          <div v-else-if="current.failed && !current.loaded" class="audio-books-message audio-books-failed">{{ $t('page.kiosk.audio.loadFailed') }}</div>
-          <template v-else-if="current.loaded">
+          <div v-if="current.notAvailable && !current.loading" class="audio-books-message audio-books-not-available">{{ $t('page.kiosk.audio.books.notAvailable') }}</div>
+          <KioskListState
+            v-else
+            class="audio-books-state"
+            :class="{ 'audio-books-failed': !!current.failed && !current.loaded }"
+            :loading="current.loading && !current.loaded"
+            :error="current.failed"
+            :as-of="current.asOf"
+            :empty="current.loaded && current.items.length === 0"
+            :no-match="current.items.length > 0 && listItems.length === 0"
+            :content="current.loaded && listItems.length > 0"
+            :empty-text="$t('page.kiosk.audio.books.empty')"
+            :error-text="$t('page.kiosk.audio.loadFailed')"
+            :rows="6"
+            @retry="load(tab)"
+            @clear="filter = ''"
+          >
             <div v-if="continueItems.length > 0" class="audio-books-continue">
               <div class="text-overline">{{ $t('page.kiosk.audio.books.continue') }}</div>
               <div class="audio-books-continue-row">
-                <AudioListRow
+                <KioskListRow
                   v-for="entry in continueItems"
                   :key="`c-${entry.uri}`"
                   class="audio-books-continue-tile"
@@ -82,30 +87,53 @@
                   :data-uri="entry.uri"
                   :name="entry.name"
                   :caption="entry.subtitle"
-                  :image-url="entry.imageUrl"
-                  :progress="progressOf(entry)"
                   @click="resume(entry)"
-                ></AudioListRow>
+                >
+                  <template v-slot:leading><AudioThumb :name="entry.name" :image-url="entry.imageUrl" :size="40"></AudioThumb></template>
+                  <v-progress-linear
+                    v-if="progressOf(entry) > 0"
+                    class="audio-books-row-progress"
+                    :aria-label="$t('control.progress')"
+                    color="var(--c-text-high)"
+                    :value="Math.round(progressOf(entry) * 100)"
+                    height="3"
+                  ></v-progress-linear>
+                </KioskListRow>
               </div>
             </div>
-            <div v-if="current.items.length === 0" class="audio-books-message audio-books-empty">{{ $t('page.kiosk.audio.books.empty') }}</div>
-            <div v-else-if="listItems.length === 0" class="audio-books-message audio-books-no-match">{{ $t('page.kiosk.audio.books.noMatch') }}</div>
-            <div v-else class="audio-books-list">
-              <AudioListRow
+            <div class="audio-books-list">
+              <KioskListRow
                 v-for="item in listItems"
                 :key="`l-${item.uri}`"
                 class="audio-books-list-row"
                 :data-uri="item.uri"
                 :name="item.name"
                 :caption="captionOf(item)"
-                :image-url="item.imageUrl"
-                :progress="tab === 'podcasts' ? 0 : progressOf(item)"
-                :played="tab !== 'podcasts' && item.fullyPlayed"
-                :trailing="tab !== 'podcasts' && item.duration ? durationText(item.duration) : null"
                 @click="open(item)"
-              ></AudioListRow>
+              >
+                <template v-slot:leading><AudioThumb :name="item.name" :image-url="item.imageUrl" :size="40"></AudioThumb></template>
+                <v-progress-linear
+                  v-if="tab !== 'podcasts' && progressOf(item) > 0 && !item.fullyPlayed"
+                  class="audio-books-row-progress"
+                  :aria-label="$t('control.progress')"
+                  color="var(--c-text-high)"
+                  :value="Math.round(progressOf(item) * 100)"
+                  height="3"
+                ></v-progress-linear>
+                <template v-if="tab !== 'podcasts' && (item.duration || item.fullyPlayed)" v-slot:trailing>
+                  <span v-if="item.duration" class="audio-books-row-duration text-caption">{{ durationText(item.duration) }}</span>
+                  <v-icon
+                    v-if="item.fullyPlayed"
+                    class="audio-books-row-played"
+                    color="var(--c-ok-text)"
+                    small
+                    role="img"
+                    :aria-label="$t('page.kiosk.audio.books.played')"
+                  >check_circle</v-icon>
+                </template>
+              </KioskListRow>
             </div>
-          </template>
+          </KioskListState>
         </template>
       </v-card-text>
     </v-card>
@@ -116,7 +144,10 @@
 import { singleton as audioService } from '@/utils/webservices/audioService'
 import { audioCommand } from '@/mixins/audioCommand'
 import { continueEntries, durationText, matchesFilter, progressOf, sortForGrid, RELOAD_DELAY_MS } from '@/utils/audiobooks'
-import AudioListRow from '@/components/audio/AudioListRow.vue'
+import KioskListRow from '@/components/kiosk/KioskListRow.vue'
+import KioskListState from '@/components/kiosk/KioskListState.vue'
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
+import AudioThumb from '@/components/audio/AudioThumb.vue'
 import AudioBookDetail from '@/components/audio/AudioBookDetail.vue'
 import AudioPodcastDetail from '@/components/audio/AudioPodcastDetail.vue'
 
@@ -146,7 +177,7 @@ function writeStoredTab (tab) {
 }
 
 function emptyList () {
-  return { items: [], episodes: [], loaded: false, loading: false, failed: false, notAvailable: false }
+  return { items: [], episodes: [], loaded: false, loading: false, failed: null, asOf: null, notAvailable: false }
 }
 
 /**
@@ -162,7 +193,7 @@ export default {
 
   mixins: [audioCommand],
 
-  components: { AudioListRow, AudioBookDetail, AudioPodcastDetail },
+  components: { KioskListRow, KioskListState, KioskDialogHead, AudioThumb, AudioBookDetail, AudioPodcastDetail },
 
   props: {
     value: { type: Boolean, default: false },
@@ -260,13 +291,14 @@ export default {
           list.items = await audioService.getAudiobooks(tab)
         }
         list.loaded = true
-        list.failed = false
+        list.asOf = new Date()
+        list.failed = null
         list.notAvailable = false
       } catch (err) {
         if (audioService.isNotAvailable(err)) {
           list.notAvailable = true
         } else {
-          list.failed = true
+          list.failed = err
         }
       } finally {
         list.loading = false
@@ -313,15 +345,13 @@ export default {
 </script>
 
 <style lang="scss">
-.audio-books-title {
-  flex-wrap: nowrap;
+.kiosk-list-row .audio-books-row-progress {
+  margin-top: 4px;
+  border-radius: var(--radius-s);
 }
 
-.audio-books-title-text {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.audio-books-row-duration {
+  color: var(--c-text-medium);
 }
 
 .audio-books-dialog .v-card__text.audio-books-body {

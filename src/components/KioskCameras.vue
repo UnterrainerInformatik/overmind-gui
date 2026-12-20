@@ -1,7 +1,5 @@
 <template>
-  <div class="home">
-    <v-container fluid class="ma-0 pa-0 d-flex flex-wrap align-start">
-      <v-container fluid class="cameras-content">
+  <div class="kiosk-cameras">
         <v-btn color="primary" class="mb-4" @click="openAssistant(null)">
           {{ $t('page.kiosk.cameras.addCamera') }}
         </v-btn>
@@ -38,120 +36,125 @@
           </v-list>
         </div>
 
-        <v-card v-if="camerasFetchError" outlined color="error" class="pa-4 mb-4">
-          <v-icon left color="var(--c-text-on-fill)">warning</v-icon>
-          {{ $t('page.kiosk.cameras.fetchError') }}
-        </v-card>
-        <v-card v-else-if="!camerasLoading && cameras.length === 0" outlined class="pa-4 mb-4">
-          {{ $t('page.kiosk.cameras.empty') }}
-        </v-card>
+        <KioskListState
+          class="mb-4 cameras-camera-list"
+          :loading="camerasLoading"
+          :error="camerasError"
+          :empty="camerasAsOf !== null && cameras.length === 0"
+          :empty-text="$t('page.kiosk.cameras.empty')"
+          :error-text="$t('page.kiosk.cameras.fetchError')"
+          :as-of="camerasAsOf"
+          :rows="3"
+          :row-height="96"
+          @retry="loadCameras"
+        >
+          <v-list outlined>
+            <v-list-item v-for="camera in cameras" :key="camera.id" class="cameras-row cameras-camera-row">
+              <v-list-item-content>
+                <v-list-item-title class="d-flex align-center flex-wrap">
+                  <span class="mr-2">{{ camera.displayName }}</span>
+                  <v-chip x-small outlined class="mr-1 mb-1">{{ camera.frigateKey }}</v-chip>
+                  <v-chip x-small outlined class="mr-1 mb-1">{{ nodeName(camera.nodeId) }}</v-chip>
+                  <v-chip
+                    x-small
+                    outlined
+                    class="mr-1 mb-1"
+                    :color="camera.enabled ? 'var(--c-ok-text)' : 'var(--c-warning-text)'"
+                  ><v-icon x-small left>{{ camera.enabled ? 'check_circle' : 'warning' }}</v-icon>{{ camera.enabled ? $t('page.kiosk.cameras.enabledYes') : $t('page.kiosk.cameras.enabledNo') }}</v-chip>
+                  <v-chip v-if="camera.usedOnLivePage" x-small outlined color="var(--c-text-high)" class="mr-1 mb-1">
+                    {{ $t('page.kiosk.cameras.usageLive') }}
+                  </v-chip>
+                  <v-chip v-if="camera.usedOnEventsPage" x-small outlined color="var(--c-text-high)" class="mr-1 mb-1">
+                    {{ $t('page.kiosk.cameras.usageEvents') }}
+                  </v-chip>
+                  <v-chip
+                    v-if="!camera.usedOnLivePage && !camera.usedOnEventsPage"
+                    x-small
+                    outlined
+                    class="mr-1 mb-1"
+                  >{{ $t('page.kiosk.cameras.usageNone') }}</v-chip>
+                </v-list-item-title>
 
-        <v-list v-else outlined class="mb-4">
-          <v-list-item v-for="camera in cameras" :key="camera.id" class="cameras-row cameras-camera-row">
-            <v-list-item-content>
-              <v-list-item-title class="d-flex align-center flex-wrap">
-                <span class="mr-2">{{ camera.displayName }}</span>
-                <v-chip x-small outlined class="mr-1 mb-1">{{ camera.frigateKey }}</v-chip>
-                <v-chip x-small outlined class="mr-1 mb-1">{{ nodeName(camera.nodeId) }}</v-chip>
-                <v-chip
-                  x-small
-                  outlined
-                  class="mr-1 mb-1"
-                  :color="camera.enabled ? 'var(--c-ok-text)' : 'var(--c-warning-text)'"
-                ><v-icon x-small left>{{ camera.enabled ? 'check_circle' : 'warning' }}</v-icon>{{ camera.enabled ? $t('page.kiosk.cameras.enabledYes') : $t('page.kiosk.cameras.enabledNo') }}</v-chip>
-                <v-chip v-if="camera.usedOnLivePage" x-small outlined color="var(--c-text-high)" class="mr-1 mb-1">
-                  {{ $t('page.kiosk.cameras.usageLive') }}
-                </v-chip>
-                <v-chip v-if="camera.usedOnEventsPage" x-small outlined color="var(--c-text-high)" class="mr-1 mb-1">
-                  {{ $t('page.kiosk.cameras.usageEvents') }}
-                </v-chip>
-                <v-chip
-                  v-if="!camera.usedOnLivePage && !camera.usedOnEventsPage"
-                  x-small
-                  outlined
-                  class="mr-1 mb-1"
-                >{{ $t('page.kiosk.cameras.usageNone') }}</v-chip>
-              </v-list-item-title>
+                <v-list-item-subtitle class="cameras-line cameras-assignment">
+                  {{ assignmentText(camera) }}
+                </v-list-item-subtitle>
 
-              <v-list-item-subtitle class="cameras-line cameras-assignment">
-                {{ assignmentText(camera) }}
-              </v-list-item-subtitle>
+                <v-list-item-subtitle
+                  v-if="recordingJobs[camera.id]"
+                  class="cameras-line cameras-recording-job"
+                >
+                  <!-- the dot carries the signal, not the text colour -->
+                  <v-icon x-small :color="RECORDING_COLOUR" class="mr-1">fiber_manual_record</v-icon>{{
+                    jobRemainingText(recordingJobs[camera.id], 'rowRecording') }}
+                </v-list-item-subtitle>
+                <v-list-item-subtitle
+                  v-else-if="recordingJobUnknown(camera)"
+                  class="cameras-line cameras-recording-job cameras-recording-job--unknown text--disabled"
+                >
+                  {{ $t('page.kiosk.cameras.recordingJob.rowUnknown') }}
+                </v-list-item-subtitle>
 
-              <v-list-item-subtitle
-                v-if="recordingJobs[camera.id]"
-                class="cameras-line cameras-recording-job"
-              >
-                <!-- the dot carries the signal, not the text colour -->
-                <v-icon x-small :color="RECORDING_COLOUR" class="mr-1">fiber_manual_record</v-icon>{{
-                  jobRemainingText(recordingJobs[camera.id], 'rowRecording') }}
-              </v-list-item-subtitle>
-              <v-list-item-subtitle
-                v-else-if="recordingJobUnknown(camera)"
-                class="cameras-line cameras-recording-job cameras-recording-job--unknown text--disabled"
-              >
-                {{ $t('page.kiosk.cameras.recordingJob.rowUnknown') }}
-              </v-list-item-subtitle>
+                <v-list-item-subtitle class="cameras-line cameras-status" :class="statusClass(camera)">
+                  <v-icon x-small class="mr-1" :class="statusClass(camera)" aria-hidden="true">{{ statusIcon(camera) }}</v-icon>{{ statusText(camera) }}
+                </v-list-item-subtitle>
 
-              <v-list-item-subtitle class="cameras-line" :class="statusClass(camera)">
-                {{ statusText(camera) }}
-              </v-list-item-subtitle>
+                <v-list-item-subtitle
+                  v-if="camera.provisioningState !== 'provisioned'"
+                  class="cameras-line"
+                  :class="provisioningClass(camera)"
+                >
+                  {{ provisioningText(camera) }}
+                </v-list-item-subtitle>
 
-              <v-list-item-subtitle
-                v-if="camera.provisioningState !== 'provisioned'"
-                class="cameras-line"
-                :class="provisioningClass(camera)"
-              >
-                {{ provisioningText(camera) }}
-              </v-list-item-subtitle>
+                <v-list-item-subtitle
+                  v-if="cameraTestResults[camera.id]"
+                  class="cameras-line"
+                  :class="testClass(cameraTestResults[camera.id])"
+                >
+                  {{ testText(cameraTestResults[camera.id]) }}
+                </v-list-item-subtitle>
+              </v-list-item-content>
 
-              <v-list-item-subtitle
-                v-if="cameraTestResults[camera.id]"
-                class="cameras-line"
-                :class="testClass(cameraTestResults[camera.id])"
-              >
-                {{ testText(cameraTestResults[camera.id]) }}
-              </v-list-item-subtitle>
-            </v-list-item-content>
-
-            <v-list-item-action class="cameras-actions control-row">
-              <v-btn
-                icon
-                :loading="testingCameraId === camera.id"
-                :title="$t('page.kiosk.cameras.test')"
-                @click.stop="testCamera(camera)"
-              >
-                <v-icon>network_check</v-icon>
-              </v-btn>
-              <v-btn
-                icon
-                class="cameras-recording-job-btn"
-                :title="$t('page.kiosk.cameras.recordingJob.action')"
-                @click.stop="openRecordingJob(camera)"
-              >
-                <v-icon :color="recordingJobs[camera.id] ? RECORDING_COLOUR : undefined">fiber_manual_record</v-icon>
-              </v-btn>
-              <v-btn
-                icon
-                class="cameras-streams-btn"
-                :title="$t('page.kiosk.cameras.streamSettings')"
-                @click.stop="openStreamSettings(camera)"
-              >
-                <v-icon>tune</v-icon>
-              </v-btn>
-              <v-btn icon :title="$t('page.kiosk.cameras.edit')" @click.stop="openEditCamera(camera)">
-                <v-icon>edit</v-icon>
-              </v-btn>
-              <v-btn
-                icon
-                class="control-destructive"
-                :title="$t('page.kiosk.cameras.delete')"
-                @click.stop="requestDeleteCamera(camera)"
-              >
-                <v-icon color="var(--c-error-text)">delete</v-icon>
-              </v-btn>
-            </v-list-item-action>
-          </v-list-item>
-        </v-list>
+              <v-list-item-action class="cameras-actions control-row">
+                <v-btn
+                  icon
+                  :loading="testingCameraId === camera.id"
+                  :title="$t('page.kiosk.cameras.test')"
+                  @click.stop="testCamera(camera)"
+                >
+                  <v-icon>network_check</v-icon>
+                </v-btn>
+                <v-btn
+                  icon
+                  class="cameras-recording-job-btn"
+                  :title="$t('page.kiosk.cameras.recordingJob.action')"
+                  @click.stop="openRecordingJob(camera)"
+                >
+                  <v-icon :color="recordingJobs[camera.id] ? RECORDING_COLOUR : undefined">fiber_manual_record</v-icon>
+                </v-btn>
+                <v-btn
+                  icon
+                  class="cameras-streams-btn"
+                  :title="$t('page.kiosk.cameras.streamSettings')"
+                  @click.stop="openStreamSettings(camera)"
+                >
+                  <v-icon>tune</v-icon>
+                </v-btn>
+                <v-btn icon :title="$t('page.kiosk.cameras.edit')" @click.stop="openEditCamera(camera)">
+                  <v-icon>edit</v-icon>
+                </v-btn>
+                <v-btn
+                  icon
+                  class="control-destructive"
+                  :title="$t('page.kiosk.cameras.delete')"
+                  @click.stop="requestDeleteCamera(camera)"
+                >
+                  <v-icon color="var(--c-error-text)">delete</v-icon>
+                </v-btn>
+              </v-list-item-action>
+            </v-list-item>
+          </v-list>
+        </KioskListState>
 
         <v-card v-if="cameraDeleteError" outlined color="error" class="pa-4 mb-4">
           {{ cameraDeleteError }}
@@ -163,88 +166,91 @@
           {{ $t('page.kiosk.cameras.addNode') }}
         </v-btn>
 
-        <v-card v-if="nodesFetchError" outlined color="error" class="pa-4 mb-4">
-          <v-icon left color="var(--c-text-on-fill)">warning</v-icon>
-          {{ $t('page.kiosk.cameras.nodesFetchError') }}
-        </v-card>
-        <v-card v-else-if="!nodesLoading && nodes.length === 0" outlined class="pa-4 mb-4">
-          {{ $t('page.kiosk.cameras.nodesEmpty') }}
-        </v-card>
+        <KioskListState
+          class="mb-4 cameras-node-list"
+          :loading="nodesLoading"
+          :error="nodesError"
+          :empty="nodesAsOf !== null && nodes.length === 0"
+          :empty-text="$t('page.kiosk.cameras.nodesEmpty')"
+          :error-text="$t('page.kiosk.cameras.nodesFetchError')"
+          :as-of="nodesAsOf"
+          :rows="2"
+          :row-height="96"
+          @retry="loadNodes"
+        >
+          <v-list outlined>
+            <v-list-item
+              v-for="node in nodes"
+              :key="node.id"
+              class="cameras-row cameras-node-row"
+              @click="openNodeDetail(node)"
+            >
+              <v-list-item-content>
+                <v-list-item-title class="d-flex align-center flex-wrap">
+                  <span class="mr-2">{{ node.name }}</span>
+                  <v-chip
+                    x-small
+                    outlined
+                    class="mr-1 mb-1"
+                    :color="node.enabled ? 'var(--c-ok-text)' : 'var(--c-warning-text)'"
+                  ><v-icon x-small left>{{ node.enabled ? 'check_circle' : 'warning' }}</v-icon>{{ node.enabled ? $t('page.kiosk.cameras.enabledYes') : $t('page.kiosk.cameras.enabledNo') }}</v-chip>
+                </v-list-item-title>
 
-        <v-list v-else outlined class="mb-4">
-          <v-list-item
-            v-for="node in nodes"
-            :key="node.id"
-            class="cameras-row cameras-node-row"
-            @click="openNodeDetail(node)"
-          >
-            <v-list-item-content>
-              <v-list-item-title class="d-flex align-center flex-wrap">
-                <span class="mr-2">{{ node.name }}</span>
-                <v-chip
-                  x-small
-                  outlined
-                  class="mr-1 mb-1"
-                  :color="node.enabled ? 'var(--c-ok-text)' : 'var(--c-warning-text)'"
-                ><v-icon x-small left>{{ node.enabled ? 'check_circle' : 'warning' }}</v-icon>{{ node.enabled ? $t('page.kiosk.cameras.enabledYes') : $t('page.kiosk.cameras.enabledNo') }}</v-chip>
-              </v-list-item-title>
+                <v-list-item-subtitle class="cameras-line">{{ node.frigateBaseUrl }}</v-list-item-subtitle>
 
-              <v-list-item-subtitle class="cameras-line">{{ node.frigateBaseUrl }}</v-list-item-subtitle>
+                <v-list-item-subtitle v-if="node.streamBaseUrl" class="cameras-line">
+                  {{ node.streamBaseUrl }}
+                </v-list-item-subtitle>
 
-              <v-list-item-subtitle v-if="node.streamBaseUrl" class="cameras-line">
-                {{ node.streamBaseUrl }}
-              </v-list-item-subtitle>
+                <v-list-item-subtitle class="cameras-line cameras-status" :class="statusClass(node)">
+                  <v-icon x-small class="mr-1" :class="statusClass(node)" aria-hidden="true">{{ statusIcon(node) }}</v-icon>{{ statusText(node) }}
+                </v-list-item-subtitle>
 
-              <v-list-item-subtitle class="cameras-line" :class="statusClass(node)">
-                {{ statusText(node) }}
-              </v-list-item-subtitle>
+                <!-- compact, so a disk running out shows in the list without the
+                     detail view being opened -->
+                <RecordingStorageGauge dense :figures="node" class="cameras-node-storage"></RecordingStorageGauge>
 
-              <!-- compact, so a disk running out shows in the list without the
-                   detail view being opened -->
-              <RecordingStorageGauge dense :figures="node" class="cameras-node-storage"></RecordingStorageGauge>
+                <v-list-item-subtitle
+                  v-if="nodeTestResults[node.id]"
+                  class="cameras-line"
+                  :class="testClass(nodeTestResults[node.id])"
+                >
+                  {{ testText(nodeTestResults[node.id]) }}
+                </v-list-item-subtitle>
+              </v-list-item-content>
 
-              <v-list-item-subtitle
-                v-if="nodeTestResults[node.id]"
-                class="cameras-line"
-                :class="testClass(nodeTestResults[node.id])"
-              >
-                {{ testText(nodeTestResults[node.id]) }}
-              </v-list-item-subtitle>
-            </v-list-item-content>
-
-            <v-list-item-action class="cameras-actions control-row">
-              <v-btn
-                icon
-                :loading="testingNodeId === node.id"
-                :title="$t('page.kiosk.cameras.test')"
-                @click.stop="testNode(node)"
-              >
-                <v-icon>network_check</v-icon>
-              </v-btn>
-              <v-btn icon :title="$t('page.kiosk.cameras.edit')" @click.stop="openEditNode(node)">
-                <v-icon>edit</v-icon>
-              </v-btn>
-              <v-btn
-                icon
-                class="control-destructive"
-                :title="$t('page.kiosk.cameras.delete')"
-                @click.stop="requestDeleteNode(node)"
-              >
-                <v-icon color="var(--c-error-text)">delete</v-icon>
-              </v-btn>
-            </v-list-item-action>
-          </v-list-item>
-        </v-list>
+              <v-list-item-action class="cameras-actions control-row">
+                <v-btn
+                  icon
+                  :loading="testingNodeId === node.id"
+                  :title="$t('page.kiosk.cameras.test')"
+                  @click.stop="testNode(node)"
+                >
+                  <v-icon>network_check</v-icon>
+                </v-btn>
+                <v-btn icon :title="$t('page.kiosk.cameras.edit')" @click.stop="openEditNode(node)">
+                  <v-icon>edit</v-icon>
+                </v-btn>
+                <v-btn
+                  icon
+                  class="control-destructive"
+                  :title="$t('page.kiosk.cameras.delete')"
+                  @click.stop="requestDeleteNode(node)"
+                >
+                  <v-icon color="var(--c-error-text)">delete</v-icon>
+                </v-btn>
+              </v-list-item-action>
+            </v-list-item>
+          </v-list>
+        </KioskListState>
 
         <v-card v-if="nodeDeleteError" outlined color="error" class="pa-4 mb-4">
           {{ nodeDeleteError }}
         </v-card>
-      </v-container>
-    </v-container>
 
     <v-dialog v-model="cameraDialog" max-width="560" :fullscreen="$vuetify.breakpoint.xsOnly" scrollable>
       <v-card>
-        <v-card-title>{{ $t('page.kiosk.cameras.editCameraTitle') }}</v-card-title>
+        <KioskDialogHead :title="$t('page.kiosk.cameras.editCameraTitle')" @close="cameraDialog = false"></KioskDialogHead>
         <v-card-text>
           <v-select
             v-model="cameraForm.nodeId"
@@ -354,9 +360,10 @@
 
     <v-dialog v-model="nodeDialog" max-width="480" :fullscreen="$vuetify.breakpoint.xsOnly" scrollable>
       <v-card>
-        <v-card-title>
-          {{ nodeForm.id === null ? $t('page.kiosk.cameras.createNodeTitle') : $t('page.kiosk.cameras.editNodeTitle') }}
-        </v-card-title>
+        <KioskDialogHead
+          :title="nodeForm.id === null ? $t('page.kiosk.cameras.createNodeTitle') : $t('page.kiosk.cameras.editNodeTitle')"
+          @close="nodeDialog = false"
+        ></KioskDialogHead>
         <v-card-text>
           <v-text-field
             v-model="nodeForm.name"
@@ -458,6 +465,8 @@
 </template>
 
 <script type="js">
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
+import KioskListState from '@/components/kiosk/KioskListState.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import CameraSetupAssistant from '@/components/CameraSetupAssistant.vue'
 import CameraStreamSettings from '@/components/CameraStreamSettings.vue'
@@ -536,18 +545,22 @@ export default {
     CameraStreamSettings,
     CameraNodeDialog,
     RecordingStorageGauge,
-    CameraRecordingJobDialog
+    CameraRecordingJobDialog,
+    KioskDialogHead,
+    KioskListState
   },
 
   data: () => ({
     cameras: [],
     camerasLoading: true,
-    camerasFetchError: false,
+    camerasError: null,
+    camerasAsOf: null,
     cameraDeleteError: null,
 
     nodes: [],
     nodesLoading: true,
-    nodesFetchError: false,
+    nodesError: null,
+    nodesAsOf: null,
     nodeDeleteError: null,
 
     cameraDialog: false,
@@ -673,14 +686,18 @@ export default {
 
     async loadCameras () {
       this.camerasLoading = true
-      this.camerasFetchError = false
+      let loaded = false
       try {
         this.cameras = await camerasService.getCameras()
+        this.camerasError = null
+        this.camerasAsOf = new Date()
+        loaded = true
       } catch (err) {
-        this.camerasFetchError = true
+        // the list on screen stays; the states show when it is from
+        this.camerasError = err
       }
       this.camerasLoading = false
-      if (!this.camerasFetchError) {
+      if (loaded) {
         await this.loadRecordingJobs()
       }
     },
@@ -773,11 +790,12 @@ export default {
 
     async loadNodes () {
       this.nodesLoading = true
-      this.nodesFetchError = false
       try {
         this.nodes = await camerasService.getNodes()
+        this.nodesError = null
+        this.nodesAsOf = new Date()
       } catch (err) {
-        this.nodesFetchError = true
+        this.nodesError = err
       }
       this.nodesLoading = false
     },
@@ -1039,11 +1057,6 @@ export default {
 
 <style lang="scss">
 @import 'index.scss';
-
-.cameras-content {
-  max-width: none;
-  padding: 8px;
-}
 
 /* A row carries more than a title and one subtitle - the source URL, the stored
    status, a provisioning reason and a test outcome all have to stay readable,

@@ -7,7 +7,7 @@ As soon as an item is turned into a change (a directory exists under
 keep it as a done marker. OpenSpec is the record from that point on; this file
 stays short and only ever lists work that is still un-proposed.
 
-## UI/UX-Durchsicht 2026-12-20: zwei offene Proposals
+## UI/UX-Durchsicht 2026-12-20: ein offenes Proposal
 
 Ergebnis eines Durchgangs durch alle 18 Seiten im Headless-Chrome in Tablet- (1280x800), Handy-
 (390x844) und Desktop-Größe (1920x1080), je Seite mit einem axe-core-Lauf, dazu eine Durchsicht des
@@ -24,7 +24,8 @@ Reihenfolge 1 bis 4; bei jedem steht, aus welchen Punkten es besteht. Proposal 1
 Touch, Namen, Fokus und Sprache; aus C.1, C.2, C.5, C.7, C.8, C.9, D.6, D.7 und E.7) ist der Change
 `accessible-controls-and-locale`. Proposal 2 (Design-Tokens und Lesbarkeit; aus D.1 bis D.5, C.3,
 C.4 und C.6) ist der Change `design-tokens-and-readability`; das helle Theme entfällt
-(Entscheidung vom 2026-12-20). Unten stehen 3 und 4. Die Entscheidungen
+(Entscheidung vom 2026-12-20). Proposal 3 (Zustände, Listen und gemeinsame Kiosk-Bausteine;
+aus E.1 bis E.6 und F2) ist der Change `kiosk-states-lists-and-popups`. Unten steht 4. Die Entscheidungen
 des Benutzers vom 2026-12-20 sind eingearbeitet; offene Punkte gibt es keine mehr.
 
 Die Audio-Leiste und ihre Popups (Audio-Plan mit allen sieben Werkzeugen, Warteschlange, Radio,
@@ -54,39 +55,6 @@ ist er nicht zu sehen. Er bleibt, wie er ist.
   `/mnt/data/nextcloud/projects/grundstuecksplan/` (siehe Change `site-plan-regions-minimap`).
 - **Mock:** `ai/mocks/kiosk-mock.html`, ein antippbarer Prototyp in 1024x600. Er war
   die Vorlage für G und F; Geräte im Garten, Klimawerte und Audio-Zonen darin sind Beispiele.
-
-### 3. Zustände, Listen und gemeinsame Kiosk-Bausteine
-
-Aus E.1 bis E.6 und F2. Die gemeinsamen Bausteine aus den Audio-Teilen (6) sind die Grundlage
-für die Listen (4, 5) und die Popups (7); die System-Seite (8) geht im Popup-Umbau auf.
-Zu F2: der Plan mit Werkzeugleiste, Audio als Werkzeug, die Stream-Zeile und der gemeinsame
-Werkzeugknopf sind der Change `kiosk-plan-tools`; Audio und Personen bleiben Seiten und werden
-über das Einstellungs-Menü geöffnet (Entscheidung vom 2026-12-20).
-
-1. **Laden.** `ModalLoading` sperrt die ganze App; Listen und Kacheln erscheinen sonst leer und
-   füllen sich später. Skelett- oder Platzhalter-Kacheln an Ort und Stelle verwenden und die Seite
-   bedienbar lassen.
-2. **Fehler und leere Zustände.** „Ereignisse konnten nicht geladen werden“ nennt keinen Grund und
-   hat keinen Knopf zum Wiederholen; leere Listen zeigen nichts. Jeder Liste die drei Zustände
-   geben: leer / Fehler mit Wiederholen / veraltet („Stand 08:50“ wie beim Wetter-Panel).
-3. **Veraltetes als gut dargestellt.** `KioskCameras` schreibt „Zuletzt erreichbar (04.09.2026)“ in
-   Grün bei Kameras mit „aktiv“. Farbe und Wortlaut sollen dem Alter des Werts folgen.
-4. **Geräteliste.** 193 Zeilen, rund 10 000 px Scrollweg, keine Suche, kein Filter, keine
-   Gruppierung. Suchfeld, Filter nach Typ und Zustand (offline, Batterie schwach) und Gruppierung
-   nach Raum oder Typ ergänzen; eine virtuelle Liste erwägen.
-5. **Pläne-Liste.** Zeigt rohe Prioritäten (`999999`, `2000000`) und rohe Cron-Ausdrücke
-   (`0 11 * * *`), IDs in 9 px. Die Priorität als Rang oder Bezeichnung zeigen, den Cron als Satz
-   („täglich 11:00“), und auch hier eine Suche ergänzen.
-6. **Gemeinsame Bausteine aus den Audio-Teilen.** Listenzeile (`AudioListRow`), Kachel mit Bild
-   (`AudioCoverTile`) und Dialogkopf mit X zu allgemeinen Kiosk-Bausteinen machen und auf den
-   älteren Seiten statt `KioskLinkPanel` und den Einzellösungen verwenden.
-7. **Popup über der Seite statt Seitenwechsel.** Nebenfunktionen (Kamera-Verwaltung, Migrationen,
-   Personen-Verwaltung) als Popup mit X über der Seite öffnen, wie Warteschlange, Radio und
-   Hörbücher. Damit entfallen dort die Punkte A.2 bis A.4; A gilt dann nur noch für die Seiten,
-   die Seiten bleiben.
-8. **System-Seite.** Ein Knopf auf einer leeren Seite. Entweder mit Migrationen und Kameras in eine
-   Einstellungs-/Admin-Seite zusammenlegen (siehe A.5) oder ergänzen, was dorthin gehört (Version,
-   Server-Zustand, Verbindungszustand, Sprache).
 
 ### 4. Handy und kleine Bildschirme
 

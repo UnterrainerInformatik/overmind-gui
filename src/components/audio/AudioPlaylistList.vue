@@ -26,14 +26,22 @@
       @change="$emit('update:showReadOnly', !!$event)"
     ></v-switch>
 
-    <v-progress-linear :aria-label="$t('control.loading')" v-if="loading" indeterminate class="audio-playlist-loading"></v-progress-linear>
-    <div v-if="failed" class="pa-4 audio-editor-message audio-playlist-failed">
-      <div>{{ $t('page.kiosk.audio.editor.loadFailed') }}</div>
-      <v-btn text color="primary" class="audio-playlist-retry mt-2" @click="$emit('retry')">{{ $t('page.kiosk.audio.editor.retry') }}</v-btn>
-    </div>
-    <div v-else-if="!loading && shown.length === 0" class="pa-4 audio-editor-message audio-playlist-none">{{ $t('page.kiosk.audio.editor.noPlaylists') }}</div>
+    <KioskListState
+      class="audio-playlist-state px-4"
+      :class="{ 'audio-playlist-failed': !!failed && !playlists.length }"
+      :loading="loading && !playlists.length"
+      :error="failed"
+      :as-of="asOf"
+      :empty="!loading && playlists.length === 0"
+      :no-match="playlists.length > 0 && shown.length === 0"
+      :content="shown.length > 0"
+      :empty-text="$t('page.kiosk.audio.editor.noPlaylists')"
+      :error-text="$t('page.kiosk.audio.editor.loadFailed')"
+      :rows="6"
+      @retry="$emit('retry')"
+      @clear="clearFilters"
+    >
     <v-virtual-scroll
-      v-else
       ref="scroll"
       class="audio-playlist-scroll"
       :items="shown"
@@ -64,12 +72,14 @@
         </div>
       </template>
     </v-virtual-scroll>
+    </KioskListState>
   </div>
 </template>
 
 <script lang="js">
 // Not in the global component list of plugins/vuetify.ts; only the editor's lazy chunk needs it.
 import { VVirtualScroll } from 'vuetify/lib'
+import KioskListState from '@/components/kiosk/KioskListState.vue'
 
 /**
  * The playlists of the editor (openspec change `kiosk-playlist-editor`, design
@@ -86,12 +96,15 @@ import { VVirtualScroll } from 'vuetify/lib'
 export default {
   name: 'AudioPlaylistList',
 
-  components: { VVirtualScroll },
+  components: { VVirtualScroll, KioskListState },
 
   props: {
     playlists: { type: Array, default: () => [] },
     loading: { type: Boolean, default: false },
-    failed: { type: Boolean, default: false },
+    /** what the last load threw, null when fine */
+    failed: { type: [Object, Error], default: null },
+    /** time of the last successful load */
+    asOf: { type: Date, default: null },
     busy: { type: Boolean, default: false },
     // Held by the editor, so they survive opening a playlist and coming back.
     filter: { type: String, default: '' },
@@ -131,6 +144,10 @@ export default {
   },
 
   methods: {
+    clearFilters () {
+      this.$emit('update:filter', '')
+      this.$emit('update:showReadOnly', true)
+    },
     observeScroll () {
       const scroll = this.$refs.scroll
       const el = scroll ? scroll.$el : null
@@ -176,6 +193,18 @@ export default {
   display: flex;
   align-items: center;
   padding: 12px 16px;
+}
+
+.audio-playlist-state {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+// the rows reach the edges; the states keep the list's inset
+.audio-playlist-state > .audio-playlist-scroll {
+  margin: 0 -16px;
 }
 
 .audio-playlist-scroll {

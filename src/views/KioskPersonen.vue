@@ -1,24 +1,31 @@
 <template>
   <div class="home">
     <v-container fluid class="ma-0 pa-0 d-flex">
-      <div ref="navColumn" class="d-flex flex-column">
-        <KioskLinkPanel
-          icon="manage_accounts"
-          :text="$t('page.kiosk.linkPersonenVerwaltung')"
-          route="/app/kioskpersonenverwaltung"
-        ></KioskLinkPanel>
-
-        <KioskLinkPanel
-          icon="event_note"
-          :text="$t('page.kiosk.linkPersonenEvents')"
-          route="/app/kioskpersonenevents"
-        ></KioskLinkPanel>
-
-        <KioskLinkPanel
-          icon="inventory_2"
-          :text="$t('page.kiosk.linkPersonenArchiv')"
-          route="/app/kioskpersonenarchiv"
-        ></KioskLinkPanel>
+      <div ref="navColumn" class="d-flex flex-column personen-nav">
+        <KioskListRow
+          class="personen-link-row personen-manage-link"
+          :name="$t('page.kiosk.linkPersonenVerwaltung')"
+          @click="openPopup('persons')"
+        >
+          <template v-slot:leading><v-icon>manage_accounts</v-icon></template>
+          <template v-slot:trailing><v-icon>chevron_right</v-icon></template>
+        </KioskListRow>
+        <KioskListRow
+          class="personen-link-row"
+          :name="$t('page.kiosk.linkPersonenEvents')"
+          to="/app/kioskpersonenevents"
+        >
+          <template v-slot:leading><v-icon>event_note</v-icon></template>
+          <template v-slot:trailing><v-icon>chevron_right</v-icon></template>
+        </KioskListRow>
+        <KioskListRow
+          class="personen-link-row"
+          :name="$t('page.kiosk.linkPersonenArchiv')"
+          to="/app/kioskpersonenarchiv"
+        >
+          <template v-slot:leading><v-icon>inventory_2</v-icon></template>
+          <template v-slot:trailing><v-icon>chevron_right</v-icon></template>
+        </KioskListRow>
 
         <v-card v-if="cameras.length > 1" outlined class="ma-1 pa-2 personen-camera-switch control-filters">
           <v-select
@@ -44,11 +51,14 @@
 
       <v-card v-else-if="!camerasLoading && cameras.length === 0" outlined class="ma-1 pa-4 personen-state">
         <div class="mb-2">{{ $t('page.kiosk.personen.noCamera') }}</div>
-        <KioskLinkPanel
-          icon="videocam"
-          :text="$t('page.kiosk.linkCameras')"
-          route="/app/kioskcameras"
-        ></KioskLinkPanel>
+        <KioskListRow
+          class="personen-link-row personen-cameras-link"
+          :name="$t('page.kiosk.linkCameras')"
+          @click="openPopup('cameras')"
+        >
+          <template v-slot:leading><v-icon>videocam</v-icon></template>
+          <template v-slot:trailing><v-icon>chevron_right</v-icon></template>
+        </KioskListRow>
       </v-card>
 
       <KioskVideoStreamPanel
@@ -67,7 +77,8 @@
 <script type="js">
 // @ is an alias to /src
 import KioskVideoStreamPanel from '@/components/KioskVideoStreamPanel.vue'
-import KioskLinkPanel from '@/components/KioskLinkPanel.vue'
+import KioskListRow from '@/components/kiosk/KioskListRow.vue'
+import { openPopup } from '@/utils/kioskPopup'
 import { singleton as frigateService } from '@/utils/webservices/frigateService'
 import { singleton as camerasService } from '@/utils/webservices/camerasService'
 import { Debouncer } from '@/utils/debouncer'
@@ -77,7 +88,7 @@ export default {
 
   components: {
     KioskVideoStreamPanel,
-    KioskLinkPanel
+    KioskListRow
   },
 
   data: () => ({
@@ -123,6 +134,10 @@ export default {
   },
 
   methods: {
+    openPopup (name) {
+      openPopup(this.$router, name)
+    },
+
     getNavColumnWidth () {
       const el = this.$refs.navColumn
       return el ? el.getBoundingClientRect().width : 0
@@ -223,6 +238,13 @@ export default {
 
 <style lang="scss">
 @import 'index.scss';
+
+// the column left of the video keeps the width of the former link tiles
+.personen-nav {
+  flex: 0 0 auto;
+  width: 220px;
+  margin: 4px;
+}
 
 .personen-camera-switch {
   max-width: 220px;

@@ -1,10 +1,19 @@
 <template>
   <div class="audio-podcast-detail">
     <div class="text-overline">{{ $t('page.kiosk.audio.books.episodes') }}</div>
-    <v-progress-linear :aria-label="$t('control.loading')" v-if="loading && !loaded" indeterminate class="audio-podcast-loading"></v-progress-linear>
-    <div v-else-if="failed && !loaded" class="audio-books-message audio-podcast-failed">{{ $t('page.kiosk.audio.loadFailed') }}</div>
-    <div v-else-if="episodes.length === 0" class="audio-books-message audio-podcast-empty">{{ $t('page.kiosk.audio.books.empty') }}</div>
-    <div v-else class="audio-podcast-episodes">
+    <KioskListState
+      class="audio-podcast-state"
+      :loading="loading && !loaded"
+      :error="failed"
+      :as-of="asOf"
+      :empty="loaded && episodes.length === 0"
+      :content="loaded && episodes.length > 0"
+      :empty-text="$t('page.kiosk.audio.books.empty')"
+      :error-text="$t('page.kiosk.audio.loadFailed')"
+      :rows="5"
+      @retry="load"
+    >
+    <div class="audio-podcast-episodes">
       <div
         v-for="episode in episodes"
         :key="`e-${episode.uri}`"
@@ -50,6 +59,7 @@
         </v-menu>
       </div>
     </div>
+    </KioskListState>
   </div>
 </template>
 
@@ -57,6 +67,7 @@
 import { singleton as audioService } from '@/utils/webservices/audioService'
 import { audioCommand } from '@/mixins/audioCommand'
 import { clockText, isInProgress, progressOf, RELOAD_DELAY_MS } from '@/utils/audiobooks'
+import KioskListState from '@/components/kiosk/KioskListState.vue'
 
 /**
  * The episodes of one podcast inside the audiobooks popup (openspec change
@@ -70,6 +81,8 @@ export default {
 
   mixins: [audioCommand],
 
+  components: { KioskListState },
+
   props: {
     podcast: { type: Object, required: true },
     target: { type: Object, default: null }
@@ -79,7 +92,9 @@ export default {
     episodes: [],
     loaded: false,
     loading: false,
-    failed: false,
+    // what the last load threw, null when fine
+    failed: null,
+    asOf: null,
     reloadTimer: null
   }),
 
@@ -102,9 +117,10 @@ export default {
       try {
         this.episodes = await audioService.getPodcastEpisodes(this.podcast.id)
         this.loaded = true
-        this.failed = false
+        this.asOf = new Date()
+        this.failed = null
       } catch (err) {
-        this.failed = true
+        this.failed = err
       } finally {
         this.loading = false
       }

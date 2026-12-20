@@ -9,13 +9,12 @@
     @keydown="onKeydown"
   >
     <v-card class="audio-playlist-editor">
-      <v-card-title class="audio-dialog-title audio-editor-title">
-        <span>{{ $t('page.kiosk.audio.editor.title') }}</span>
-        <v-spacer></v-spacer>
-        <v-btn icon class="audio-editor-icon audio-editor-close" :aria-label="$t('page.kiosk.audio.close')" @click="$emit('input', false)">
-          <v-icon>close</v-icon>
-        </v-btn>
-      </v-card-title>
+      <KioskDialogHead
+        class="audio-dialog-title audio-editor-title"
+        close-class="audio-editor-close"
+        :title="$t('page.kiosk.audio.editor.title')"
+        @close="$emit('input', false)"
+      ></KioskDialogHead>
       <v-divider></v-divider>
 
       <div class="audio-editor-body">
@@ -24,6 +23,7 @@
           :playlists="playlists"
           :loading="loadingPlaylists"
           :failed="playlistsFailed"
+          :as-of="playlistsAsOf"
           :busy="busy"
           :filter.sync="filter"
           :show-read-only.sync="showReadOnly"
@@ -39,6 +39,7 @@
             :tracks="tracks"
             :loading="loadingTracks"
             :failed="tracksFailed"
+            :as-of="tracksAsOf"
             :busy="busy"
             :show-add-button="!wide"
             :play-target="playTarget"
@@ -100,6 +101,7 @@ import AudioPlaylistList from '@/components/audio/AudioPlaylistList.vue'
 import AudioPlaylistTracks from '@/components/audio/AudioPlaylistTracks.vue'
 import AudioLibrarySearch from '@/components/audio/AudioLibrarySearch.vue'
 import AudioNamePrompt from '@/components/audio/AudioNamePrompt.vue'
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
 
 /**
  * The full-screen playlist editor, opened from the queue popup (openspec
@@ -133,7 +135,7 @@ const LIVE_RELOAD_DEBOUNCE_MS = 300
 export default {
   name: 'AudioPlaylistEditor',
 
-  components: { AudioPlaylistList, AudioPlaylistTracks, AudioLibrarySearch, AudioNamePrompt },
+  components: { AudioPlaylistList, AudioPlaylistTracks, AudioLibrarySearch, AudioNamePrompt, KioskDialogHead },
 
   mixins: [audioCommand],
 
@@ -149,11 +151,13 @@ export default {
     showReadOnly: false,
     playlists: [],
     loadingPlaylists: false,
-    playlistsFailed: false,
+    playlistsFailed: null,
+    playlistsAsOf: null,
     openPlaylist: null,
     tracks: [],
     loadingTracks: false,
-    tracksFailed: false,
+    tracksFailed: null,
+    tracksAsOf: null,
     busy: false,
     prompt: { open: false, mode: 'create' },
     confirmDelete: false,
@@ -217,14 +221,15 @@ export default {
       this.loadingPlaylists = true
       try {
         this.playlists = await audioService.getPlaylists()
-        this.playlistsFailed = false
+        this.playlistsAsOf = new Date()
+        this.playlistsFailed = null
         if (this.liveSeq === seq) {
           this.pending.list = false
         }
         return true
       } catch (err) {
         if (!quiet) {
-          this.playlistsFailed = true
+          this.playlistsFailed = err
         }
         return false
       } finally {
@@ -249,7 +254,8 @@ export default {
           return
         }
         this.tracks = tracks
-        this.tracksFailed = false
+        this.tracksAsOf = new Date()
+        this.tracksFailed = null
         if (this.liveSeq === seq) {
           this.pending.tracks = false
         }
@@ -265,7 +271,7 @@ export default {
         }
         if (!quiet) {
           this.tracks = []
-          this.tracksFailed = true
+          this.tracksFailed = err
         }
       } finally {
         this.loadingTracks = false
@@ -274,7 +280,8 @@ export default {
     open (playlist) {
       this.openPlaylist = playlist
       this.tracks = []
-      this.tracksFailed = false
+      this.tracksFailed = null
+      this.tracksAsOf = null
       this.view = 'playlist'
       this.loadTracks()
     },

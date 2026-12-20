@@ -31,16 +31,22 @@
         <v-icon left small>person</v-icon>{{ artist }}
       </v-chip>
     </div>
-    <v-progress-linear :aria-label="$t('control.loading')" class="audio-search-loading" :active="loading" indeterminate height="4"></v-progress-linear>
 
     <div ref="scroll" class="audio-search-scroll">
       <div v-if="!artist && !album && trimmed.length < 2" class="pa-4 audio-editor-message audio-search-hint">{{ $t('page.kiosk.audio.editor.searchHint') }}</div>
-      <div v-else-if="failed" class="pa-4 audio-editor-message audio-search-failed">
-        <div>{{ $t('page.kiosk.audio.editor.loadFailed') }}</div>
-        <v-btn text color="primary" class="audio-search-retry mt-2" @click="runSearch">{{ $t('page.kiosk.audio.editor.retry') }}</v-btn>
-      </div>
-      <div v-else-if="answered && isEmpty" class="pa-4 audio-editor-message audio-search-none">{{ $t('page.kiosk.audio.editor.noResults') }}</div>
-      <template v-else>
+      <KioskListState
+        v-else
+        class="audio-search-state"
+        :class="{ 'audio-search-failed': !!failed, 'px-4 pt-2': isEmpty }"
+        :loading="loading && isEmpty"
+        :error="failed"
+        :empty="answered && isEmpty"
+        :content="!isEmpty"
+        :empty-text="$t('page.kiosk.audio.editor.noResults')"
+        :error-text="$t('page.kiosk.audio.editor.loadFailed')"
+        :rows="5"
+        @retry="runSearch"
+      >
         <template v-if="results.albums.length > 0">
           <div class="audio-queue-section text-overline px-4 pt-2">{{ $t('page.kiosk.audio.editor.albums') }}</div>
           <div
@@ -150,7 +156,7 @@
           </div>
           <div v-if="moreTracks" ref="more" class="audio-search-more"></div>
         </template>
-      </template>
+      </KioskListState>
     </div>
   </div>
 </template>
@@ -160,6 +166,7 @@ import { mapGetters } from 'vuex'
 import { singleton as audioService } from '@/utils/webservices/audioService'
 import { audioCommand } from '@/mixins/audioCommand'
 import AudioSeekSlider from '@/components/audio/AudioSeekSlider.vue'
+import KioskListState from '@/components/kiosk/KioskListState.vue'
 
 const DEBOUNCE_MILLIS = 400
 const MIN_QUERY = 2
@@ -200,7 +207,7 @@ const emptyResults = () => ({ tracks: [], albums: [], artists: [] })
 export default {
   name: 'AudioLibrarySearch',
 
-  components: { AudioSeekSlider },
+  components: { AudioSeekSlider, KioskListState },
 
   mixins: [audioCommand],
 
@@ -219,7 +226,8 @@ export default {
     album: null,
     results: emptyResults(),
     loading: false,
-    failed: false,
+    // what the last search threw, null when fine
+    failed: null,
     answered: false,
     sequence: 0,
     timer: null,
@@ -351,7 +359,7 @@ export default {
       if (this.trimmed.length < MIN_QUERY) {
         this.results = emptyResults()
         this.answered = false
-        this.failed = false
+        this.failed = null
         return
       }
       this.timer = setTimeout(() => this.runSearch(), DEBOUNCE_MILLIS)
@@ -381,14 +389,14 @@ export default {
           return
         }
         this.results = answer
-        this.failed = false
+        this.failed = null
         this.answered = true
       } catch (err) {
         if (sequence !== this.sequence) {
           return
         }
         this.results = emptyResults()
-        this.failed = true
+        this.failed = err
       } finally {
         if (sequence === this.sequence) {
           this.loading = false
@@ -407,7 +415,7 @@ export default {
       this.album = { id: item.id, name: item.name, artist: this.artist }
       this.results = emptyResults()
       this.answered = false
-      this.failed = false
+      this.failed = null
       this.runSearch()
     },
     leaveAlbum () {
@@ -415,7 +423,7 @@ export default {
       this.album = null
       this.results = emptyResults()
       this.answered = false
-      this.failed = false
+      this.failed = null
       this.runSearch()
     },
     leaveArtist () {

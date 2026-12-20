@@ -2,7 +2,7 @@
   <div class="kiosk-audio">
     <div class="kiosk-audio-bar">
       <KioskPanel
-        class="kiosk-link-panel kiosk-audio-playlists"
+        class="kiosk-audio-playlists"
         borderColor="var(--c-border)"
         bgColor="var(--c-surface-1)"
         pa="1"
@@ -10,11 +10,11 @@
         maxWidth="220px"
         @click="openEditor"
       >
-        <div class="kiosk-link-panel-row">
+        <div class="kiosk-audio-playlists-row">
           <v-avatar color="disabled darken-2" size="24" class="mr-2">
             <v-icon small>queue_music</v-icon>
           </v-avatar>
-          <span class="kiosk-link-panel-text">{{ $t('page.kiosk.audioPlaylists') }}</span>
+          <span class="kiosk-audio-playlists-text">{{ $t('page.kiosk.audioPlaylists') }}</span>
         </div>
       </KioskPanel>
     </div>
@@ -118,5 +118,27 @@ export default {
 
 .kiosk-audio-notice {
   flex: 1 1 auto;
+}
+
+// the former link tile's row form (KioskLinkPanel keeps only the overview tile)
+.kiosk-audio-playlists {
+  height: var(--kiosk-link-tile-height);
+}
+
+.kiosk-audio-playlists .normal-text {
+  height: 100%;
+}
+
+.kiosk-audio-playlists-row {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+}
+
+.kiosk-audio-playlists-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>

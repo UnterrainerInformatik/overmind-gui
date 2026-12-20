@@ -58,25 +58,28 @@
           </div>
         </div>
 
-        <v-card v-if="camerasError" outlined color="error" class="pa-4 mb-4">
-          <v-icon left color="var(--c-text-on-fill)">warning</v-icon>
-          {{ $t('page.kiosk.personenEvents.registryError') }}
-        </v-card>
-        <v-card v-else-if="!camerasLoading && cameras.length === 0" outlined class="pa-4 mb-4">
+        <KioskListState
+          v-if="camerasError || camerasLoading"
+          class="mb-4"
+          :loading="camerasLoading"
+          :error="camerasError"
+          :error-text="$t('page.kiosk.personenEvents.registryError')"
+          tiles
+          :rows="8"
+          @retry="reloadAll"
+        ></KioskListState>
+        <v-card v-else-if="cameras.length === 0" outlined class="pa-4 mb-4">
           <div class="mb-2">{{ $t('page.kiosk.personenEvents.noCamera') }}</div>
-          <KioskLinkPanel
-            icon="videocam"
-            :text="$t('page.kiosk.linkCameras')"
-            route="/app/kioskcameras"
-          ></KioskLinkPanel>
+          <KioskListRow
+            class="personen-link-row personen-cameras-link"
+            :name="$t('page.kiosk.linkCameras')"
+            @click="openCameras"
+          >
+            <template v-slot:leading><v-icon>videocam</v-icon></template>
+            <template v-slot:trailing><v-icon>chevron_right</v-icon></template>
+          </KioskListRow>
         </v-card>
-        <v-card v-else-if="fetchError" outlined color="error" class="pa-4 mb-4">
-          <v-icon left color="var(--c-text-on-fill)">warning</v-icon>
-          {{ $t('page.kiosk.personenEvents.fetchError') }}
-        </v-card>
-        <v-card v-else-if="!loading && events.length === 0" outlined class="pa-4 mb-4">
-          {{ $t('page.kiosk.personenEvents.empty') }}
-        </v-card>
+        <template v-else>
 
         <v-card
           v-if="unreachableCameras.length"
@@ -88,27 +91,46 @@
           {{ $t('page.kiosk.personenEvents.partialFailure', { cameras: unreachableCameras.join(', ') }) }}
         </v-card>
 
-        <v-row v-if="events.length" dense>
-          <v-col v-for="event in events" :key="event.id" cols="6" sm="4" md="3" lg="2">
-            <EventTile
-              :entry="event"
-              :highlighted="event.id === highlightedId"
-              :camera-name="cameras.length > 1 ? cameraName(event) : ''"
-              :marker="archiveMarker(event)"
-              @select="openEvent"
-            ></EventTile>
-          </v-col>
-        </v-row>
+          <KioskListState
+            class="events-list"
+            :loading="loading"
+            :error="fetchError"
+            :empty="!loading && events.length === 0"
+            :content="events.length > 0"
+            :empty-text="$t('page.kiosk.personenEvents.empty')"
+            :error-text="$t('page.kiosk.personenEvents.fetchError')"
+            tiles
+            :rows="8"
+            @retry="loadEvents(true)"
+          >
+            <v-row dense>
+              <v-col v-for="event in events" :key="event.id" cols="6" sm="4" md="3" lg="2">
+                <EventTile
+                  :entry="event"
+                  :highlighted="event.id === highlightedId"
+                  :camera-name="cameras.length > 1 ? cameraName(event) : ''"
+                  :marker="archiveMarker(event)"
+                  @select="openEvent"
+                ></EventTile>
+              </v-col>
+            </v-row>
+          </KioskListState>
 
-        <v-card v-if="loadMoreError" outlined color="error" class="pa-4 mt-2 mb-4">
-          {{ $t('page.kiosk.personenEvents.loadMoreError') }}
-        </v-card>
+          <!-- "load more" keeps its own line: the list above stays -->
+          <div v-if="loadMoreError" class="events-load-more-error mt-2 mb-4" role="alert">
+            <v-icon small class="mr-2 events-load-more-error-icon" aria-hidden="true">warning</v-icon>
+            <span class="events-load-more-error-text">{{ $t('page.kiosk.personenEvents.loadMoreError') }} · {{ loadMoreReason }}</span>
+            <v-btn text small class="events-load-more-retry" @click="loadEvents(false)">
+              <v-icon left small>refresh</v-icon>{{ $t('listState.retry') }}
+            </v-btn>
+          </div>
 
-        <div v-if="hasMore" class="d-flex justify-center mt-2 mb-4">
-          <v-btn text :loading="loadingMore" @click="loadEvents(false)">
-            {{ $t('page.kiosk.personenEvents.loadMore') }}
-          </v-btn>
-        </div>
+          <div v-if="hasMore && !loadMoreError" class="d-flex justify-center mt-2 mb-4">
+            <v-btn text :loading="loadingMore" @click="loadEvents(false)">
+              {{ $t('page.kiosk.personenEvents.loadMore') }}
+            </v-btn>
+          </div>
+        </template>
       </v-container>
     </v-container>
 
@@ -188,7 +210,10 @@
 </template>
 
 <script type="js">
-import KioskLinkPanel from '@/components/KioskLinkPanel.vue'
+import KioskListRow from '@/components/kiosk/KioskListRow.vue'
+import KioskListState from '@/components/kiosk/KioskListState.vue'
+import { reasonText, toLoadError } from '@/utils/loadError'
+import { openPopup } from '@/utils/kioskPopup'
 import EventsTimeline from '@/components/EventsTimeline.vue'
 import EventTile from '@/components/EventTile.vue'
 import EventMediaDialog from '@/components/EventMediaDialog.vue'
@@ -259,7 +284,8 @@ export default {
 
   components: {
     DateTimeField,
-    KioskLinkPanel,
+    KioskListRow,
+    KioskListState,
     EventsTimeline,
     EventTile,
     EventMediaDialog,
@@ -275,7 +301,7 @@ export default {
     // order.
     cameras: [],
     camerasLoading: true,
-    camerasError: false,
+    camerasError: null,
     // display names of the cameras whose events could not be read on the last
     // load; the list keeps standing for the ones that could
     unreachableCameras: [],
@@ -283,8 +309,10 @@ export default {
     events: [],
     loading: true,
     loadingMore: false,
-    fetchError: false,
-    loadMoreError: false,
+    // what the first page's load threw, null when fine
+    fetchError: null,
+    // the same for "load more"
+    loadMoreError: null,
     hasMore: false,
 
     people: [],
@@ -346,6 +374,10 @@ export default {
   },
 
   computed: {
+    loadMoreReason () {
+      return this.loadMoreError ? reasonText(toLoadError(this.loadMoreError), (key, params) => this.$t(key, params)) : ''
+    },
+
     /** "All cameras" first, then the configured ones in registry order. */
     cameraItems () {
       return [{ value: null, text: this.$t('page.kiosk.personenEvents.allCameras') }]
@@ -463,6 +495,10 @@ export default {
   },
 
   methods: {
+    openCameras () {
+      openPopup(this.$router, 'cameras')
+    },
+
     buildFilters () {
       return {
         name: this.nameFilter || null,
@@ -585,14 +621,22 @@ export default {
 
     async loadCameras () {
       this.camerasLoading = true
-      this.camerasError = false
+      this.camerasError = null
       try {
         this.cameras = await camerasService.getCamerasForEventsPage()
       } catch (err) {
-        this.camerasError = true
+        this.camerasError = err
         this.cameras = []
       }
       this.camerasLoading = false
+    },
+
+    /** "Erneut versuchen" of the camera registry: cameras, then the first page. */
+    async reloadAll () {
+      await this.loadCameras()
+      if (!this.camerasError) {
+        this.loadEvents(true)
+      }
     },
 
     /**
@@ -622,7 +666,7 @@ export default {
           allFailed: page.unavailable.length >= ids.length
         }
       } catch (err) {
-        return { page: [], failed: [], full: false, allFailed: true }
+        return { page: [], failed: [], full: false, allFailed: true, error: err }
       }
     },
 
@@ -781,28 +825,31 @@ export default {
       }
       if (reset) {
         this.loading = true
-        this.fetchError = false
+        this.fetchError = null
         // The list is about to be replaced wholesale, so a highlight pointing
         // into the old one is dropped rather than left dangling on an event a
         // filter change may well have removed.
         this.highlightedId = null
       } else {
         this.loadingMore = true
-        this.loadMoreError = false
+        this.loadMoreError = null
       }
       const cursor = reset ? null : (this.events.length ? this.events[this.events.length - 1].startTime : null)
-      const { page, failed, full, allFailed } = await this.fetchPage(cursor)
+      const { page, failed, full, allFailed, error } = await this.fetchPage(cursor)
       if (requestId !== this.requestId) {
         // a newer filter change or load-more call already took over
         return
       }
       if (allFailed) {
+        // no camera answered: the call's own failure, or the server's word
+        // that every camera is out of reach
+        const reason = error || { kind: 'server', serverReason: this.$t('page.kiosk.personenEvents.partialFailure', { cameras: failed.join(', ') }) }
         if (reset) {
-          this.fetchError = true
+          this.fetchError = reason
           this.events = []
           this.hasMore = false
         } else {
-          this.loadMoreError = true
+          this.loadMoreError = reason
         }
       } else {
         this.unreachableCameras = failed
@@ -895,7 +942,7 @@ export default {
       // After a failed *initial* load the page sits on the error card with an
       // empty list; the first refresh that succeeds is what lets the kiosk
       // recover by itself instead of staying stranded until someone touches it.
-      this.fetchError = false
+      this.fetchError = null
       // One index read per tick, on the events tick rather than an interval of
       // its own, and before the early return below so a quiet tick still
       // refreshes the markers. Not awaited: the merge and its scroll
@@ -1156,6 +1203,25 @@ export default {
 
 <style lang="scss">
 @import 'index.scss';
+
+.events-load-more-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 4px 4px 12px;
+  border-radius: var(--radius-s);
+  background-color: var(--c-surface-2);
+  color: var(--c-text-medium);
+}
+
+.events-load-more-error .events-load-more-error-icon {
+  color: var(--c-warning-text);
+}
+
+.events-load-more-error-text {
+  flex: 1 1 200px;
+}
 
 .events-content {
   max-width: none;

@@ -332,7 +332,6 @@
           <KioskLinkPanel
             v-for="tile in navTiles"
             :key="tile.route"
-            stacked
             :icon="tile.icon"
             :text="$t(tile.text)"
             :route="tile.route"

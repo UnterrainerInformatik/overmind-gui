@@ -1,14 +1,14 @@
 <template>
   <div class="audio-book-detail" :class="{ 'audio-book-detail--xs': $vuetify.breakpoint.xsOnly }">
     <div class="audio-book-detail-head">
-      <AudioCoverTile
+      <KioskCoverTile
         class="audio-book-detail-cover"
         :name="shown.name"
         :author="authorText"
         :image-url="shown.imageUrl"
         :progress="progress"
         :played="shown.fullyPlayed"
-      ></AudioCoverTile>
+      ></KioskCoverTile>
       <div class="audio-book-detail-meta">
         <div class="text-h6 audio-book-detail-name">{{ shown.name }}</div>
         <div v-if="authorText" class="audio-book-detail-authors">{{ authorText }}</div>
@@ -50,9 +50,18 @@
     </div>
 
     <div class="text-overline mt-4">{{ $t('page.kiosk.audio.books.chapters') }}</div>
-    <v-progress-linear :aria-label="$t('control.loading')" v-if="loading && !loaded" indeterminate class="audio-book-detail-loading"></v-progress-linear>
-    <div v-else-if="failed && !loaded" class="audio-books-message audio-book-detail-failed">{{ $t('page.kiosk.audio.loadFailed') }}</div>
-    <div v-else class="audio-book-chapters">
+    <KioskListState
+      class="audio-book-detail-state"
+      :loading="loading && !loaded"
+      :error="failed"
+      :as-of="asOf"
+      :content="!!loaded"
+      :error-text="$t('page.kiosk.audio.loadFailed')"
+      :rows="5"
+      :row-height="48"
+      @retry="load"
+    >
+    <div class="audio-book-chapters">
       <button
         v-for="(chapter, index) in chapters"
         :key="`ch-${index}`"
@@ -68,6 +77,7 @@
         <span class="audio-book-chapter-length text-caption">{{ clockText(chapterEnd(index) - chapter.start) }}</span>
       </button>
     </div>
+    </KioskListState>
   </div>
 </template>
 
@@ -75,7 +85,8 @@
 import { singleton as audioService } from '@/utils/webservices/audioService'
 import { audioCommand } from '@/mixins/audioCommand'
 import { chapterEndOf, chapterIndexAt, clockText, durationText, isInProgress, progressOf, RELOAD_DELAY_MS } from '@/utils/audiobooks'
-import AudioCoverTile from '@/components/audio/AudioCoverTile.vue'
+import KioskCoverTile from '@/components/kiosk/KioskCoverTile.vue'
+import KioskListState from '@/components/kiosk/KioskListState.vue'
 
 /**
  * One audiobook inside the audiobooks popup (openspec change
@@ -90,7 +101,7 @@ export default {
 
   mixins: [audioCommand],
 
-  components: { AudioCoverTile },
+  components: { KioskCoverTile, KioskListState },
 
   props: {
     /** The list entry; its detail is loaded on mount. */
@@ -101,7 +112,9 @@ export default {
   data: () => ({
     loaded: null,
     loading: false,
-    failed: false,
+    // what the last load threw, null when fine
+    failed: null,
+    asOf: null,
     reloadTimer: null
   }),
 
@@ -148,10 +161,13 @@ export default {
         const book = await audioService.getAudiobook(this.book.id)
         if (book) {
           this.loaded = book
+          this.asOf = new Date()
+          this.failed = null
+        } else {
+          this.failed = { kind: 'server', status: 404 }
         }
-        this.failed = !book
       } catch (err) {
-        this.failed = true
+        this.failed = err
       } finally {
         this.loading = false
       }
@@ -202,8 +218,8 @@ export default {
   width: 180px;
 
   // name and author are beside the cover
-  .audio-cover-tile-name,
-  .audio-cover-tile-author {
+  .kiosk-cover-tile-name,
+  .kiosk-cover-tile-author {
     display: none;
   }
 }

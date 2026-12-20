@@ -1,6 +1,18 @@
 <template>
   <div class="home">
     <v-container fluid class="ma-0 pa-0">
+      <KioskListState
+        class="window-contacts-list"
+        :loading="loading || asOf === null"
+        :error="error"
+        :as-of="asOf"
+        :empty="asOf !== null && filtered.length === 0"
+        :empty-text="$t('page.windowContacts.empty')"
+        :error-text="$t('page.windowContacts.loadError')"
+        :rows="4"
+        :row-height="96"
+        @retry="getUsedWindowContacts(true)"
+      >
       <span v-for="(item, i) in filtered" :key="i">
         <v-card>
           <v-card-title class="ma-1 pa-0 mb-n1">
@@ -22,6 +34,7 @@
           ></WindowContactPanel>
         </v-card>
       </span>
+      </KioskListState>
     </v-container>
   </div>
 </template>
@@ -29,6 +42,8 @@
 <script type="js">
 // @ is an alias to /src
 import WindowContactPanel from '@/components/WindowContactPanel.vue'
+import KioskListState from '@/components/kiosk/KioskListState.vue'
+import { nextError } from '@/utils/loadError'
 import { singleton as jsUtils } from '@/utils/jsUtils'
 import { singleton as appliancesService } from '@/utils/webservices/appliancesService'
 import { singleton as guiWindowContactsService } from '@/utils/webservices/guiWindowContactsService'
@@ -39,13 +54,18 @@ export default {
   name: 'WindowContacts',
 
   components: {
-    WindowContactPanel
+    WindowContactPanel,
+    KioskListState
   },
 
   data: () => ({
     interval: null,
-    filtered: {},
+    filtered: [],
     loading: true,
+    // what the last load threw, null when fine
+    error: null,
+    // time of the last successful load
+    asOf: null,
     debouncer: new Debouncer()
   }),
 
@@ -60,7 +80,15 @@ export default {
       this.loading = showLoadingProgress
       const descriptions = []
       const allPromises = []
-      const response = await guiWindowContactsService.getList()
+      let response
+      try {
+        response = await guiWindowContactsService.getList()
+      } catch (err) {
+        // the list shown stays; the state says since when
+        this.error = nextError(this.error, err)
+        this.loading = false
+        return
+      }
       response.entries.forEach(element => {
         allPromises.push(appliancesService.getById(element.applianceId).then((resp) => {
           overmindUtils.parseState(resp)
@@ -81,6 +109,8 @@ export default {
       }
       appliances.sort((a, b) => (a.floor > b.floor) ? 1 : -1)
       this.filtered = appliances
+      this.error = null
+      this.asOf = new Date()
       this.loading = false
     }
   },

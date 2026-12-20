@@ -23,7 +23,8 @@
         v-for="entry in entries"
         :key="entry.key"
         class="kiosk-settings-menu-item"
-        @click="go(entry.to)"
+        :class="`kiosk-settings-menu-item--${entry.key}`"
+        @click="go(entry)"
       >
         <v-list-item-icon>
           <v-icon>{{ entry.icon }}</v-icon>
@@ -38,12 +39,14 @@
 
 <script lang="js">
 import { token } from '@/utils/tokens'
+import { openPopup } from '@/utils/kioskPopup'
 
 /**
  * The kiosk's settings button and its menu (openspec changes
  * `kiosk-frame-and-navigation`, decision 4, and `kiosk-plan-tools`): the way
  * to the pages that are not part of everyday use, Personen and the Music
- * Assistant page among them. Shown at the right end of the page header and, on
+ * Assistant page among them. Camera management, migrations and System open
+ * as popups over the page that is open (change `kiosk-states-lists-and-popups`). Shown at the right end of the page header and, on
  * the overview, as the last element of the "Haus und Garten" row (`tile`).
  */
 export default {
@@ -61,17 +64,23 @@ export default {
     entries: [
       { key: 'menuPersonen', icon: 'face', to: '/app/kioskpersonen' },
       { key: 'menuAudio', icon: 'speaker', to: '/app/kioskaudio' },
-      { key: 'menuCameras', icon: 'videocam', to: '/app/kioskcameras' },
-      { key: 'menuMigrations', icon: 'sync_alt', to: '/app/kioskmigrations' },
+      { key: 'menuCameras', icon: 'videocam', popup: 'cameras' },
+      { key: 'menuMigrations', icon: 'sync_alt', popup: 'migrations' },
+      { key: 'menuSystem', icon: 'info', popup: 'system' },
       { key: 'menuClassic', icon: 'exit_to_app', to: '/app/switches' }
     ]
   }),
 
   methods: {
-    go (to) {
+    go (entry) {
       this.open = false
-      if (this.$route.path !== to) {
-        this.$router.push(to).catch(() => {
+      if (entry.popup) {
+        // a side function: over the page that is open (design D6)
+        openPopup(this.$router, entry.popup)
+        return
+      }
+      if (this.$route.path !== entry.to) {
+        this.$router.push(entry.to).catch(() => {
           // a second tap while the first one is still navigating
         })
       }

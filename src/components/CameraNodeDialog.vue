@@ -7,19 +7,22 @@
     @input="$emit('input', $event)"
   >
     <v-card v-if="node" class="node-detail">
-      <v-card-title class="d-flex align-center flex-wrap">
-        <span class="mr-2">{{ node.name }}</span>
+      <KioskDialogHead
+        close-class="node-detail-close"
+        :title="node.name"
+        @close="$emit('input', false)"
+      >
         <v-chip
           x-small
           outlined
           :color="node.enabled ? 'var(--c-ok-text)' : 'var(--c-warning-text)'"
         ><v-icon x-small left>{{ node.enabled ? 'check_circle' : 'warning' }}</v-icon>{{ node.enabled ? $t('page.kiosk.cameras.enabledYes') : $t('page.kiosk.cameras.enabledNo') }}</v-chip>
-      </v-card-title>
+      </KioskDialogHead>
       <v-card-text>
         <div class="node-detail-url">{{ node.frigateBaseUrl }}</div>
         <div v-if="node.streamBaseUrl" class="node-detail-stream-url">{{ node.streamBaseUrl }}</div>
 
-        <div class="mt-2 node-detail-status" :class="statusClass(node)">{{ statusText(node) }}</div>
+        <div class="mt-2 node-detail-status" :class="statusClass(node)"><v-icon x-small class="mr-1" :class="statusClass(node)" aria-hidden="true">{{ statusIcon(node) }}</v-icon>{{ statusText(node) }}</div>
         <div v-if="testResult" class="node-detail-test" :class="testResult.result === 'ok' ? 'success--text' : 'error--text'">
           {{ testText(testResult) }}
         </div>
@@ -97,6 +100,7 @@
 </template>
 
 <script lang="js">
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
 import RecordingStorageGauge from '@/components/RecordingStorageGauge.vue'
 import { cameraDisplay } from '@/mixins/cameraDisplay'
 
@@ -104,6 +108,7 @@ export default {
   name: 'cameraNodeDialog',
 
   components: {
+    KioskDialogHead,
     RecordingStorageGauge
   },
 

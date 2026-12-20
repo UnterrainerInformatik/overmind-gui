@@ -59,6 +59,7 @@
 
     <v-dialog v-model="dialogOpen" max-width="320">
       <v-card>
+        <KioskDialogHead :title="plainLabel" @close="dialogOpen = false"></KioskDialogHead>
         <v-list class="multi-state-list">
           <v-list-item
             v-for="state in config.states"
@@ -83,6 +84,7 @@
 </template>
 
 <script lang="js">
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
 import KioskPanel from '@/components/KioskPanel.vue'
 import KioskStateAvatar from '@/components/KioskStateAvatar.vue'
 import { singleton as plansService } from '@/utils/webservices/plansService'
@@ -108,6 +110,7 @@ export default {
   },
 
   components: {
+    KioskDialogHead,
     KioskPanel,
     KioskStateAvatar
   },

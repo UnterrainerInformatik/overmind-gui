@@ -63,7 +63,9 @@
 			"SHUTTERS": "Shutters",
 			"STATE_CHECKER": "State-Checker",
 			"SWITCH": "Switch",
-			"undefined": "Undefined"
+			"undefined": "Undefined",
+			"HT": "Temperature/humidity",
+			"OCCUPANCY_SENSOR": "Occupancy sensor"
 		},
 		"kiosk": {
 			"infoBar": {
@@ -108,13 +110,13 @@
 					"dry": "Dry"
 				},
 				"fans": {
-					"auto": "Auto",
-					"quiet": "Quiet",
 					"1": "1",
 					"2": "2",
 					"3": "3",
 					"4": "4",
-					"5": "5"
+					"5": "5",
+					"auto": "Auto",
+					"quiet": "Quiet"
 				},
 				"swingV": "Swing vertically",
 				"swingH": "Swing horizontally",
@@ -422,8 +424,8 @@
 				"required": "Required",
 				"save": "Save",
 				"saveError": "The action failed",
-				"statusError": "Last seen unreachable ({at})",
-				"statusOk": "Last seen reachable ({at})",
+				"statusError": "Not reachable (checked {at})",
+				"statusOk": "Reachable (checked {at})",
 				"statusUnknown": "Not checked yet",
 				"streamSettings": "Stream settings",
 				"streams": {
@@ -558,7 +560,8 @@
 					"listTitle": "Running recording jobs",
 					"listUntil": "until {end}",
 					"listRemaining": "{duration} left"
-				}
+				},
+				"statusOld": "Last checked {at}: reachable"
 			},
 			"migrations": {
 				"applianceBattery": "Battery",
@@ -609,7 +612,9 @@
 				"title": "Person Management",
 				"upload": "Upload",
 				"uploadError": "Could not upload image(s)",
-				"uploadFiles": "Additional images"
+				"uploadFiles": "Additional images",
+				"imageCount": "{count} pictures",
+				"people": "People"
 			},
 			"personen": {
 				"camera": "Camera",
@@ -747,7 +752,8 @@
 				"menuCameras": "Cameras",
 				"menuClassic": "Classic view",
 				"menuPersonen": "People",
-				"menuAudio": "Audio"
+				"menuAudio": "Audio",
+				"menuSystem": "System"
 			},
 			"section": {
 				"frequent": "Frequent",
@@ -759,10 +765,51 @@
 			"viewToggle": {
 				"active": "active",
 				"all": "all"
+			},
+			"search": "Search plans (name or number)",
+			"empty": "There are no plans.",
+			"loadError": "Plans could not be loaded",
+			"rank": "Rank {rank}",
+			"rankHint": "Stored priority {priority}",
+			"active": "active",
+			"inactive": "not active",
+			"number": "No. {id}",
+			"scheduleOn": "on {text}",
+			"scheduleOff": "off {text}",
+			"schedule": {
+				"daily": "daily {time}",
+				"everyMinute": "every minute",
+				"days": "{days} at {time}",
+				"months": "{when} in {months}",
+				"range": "{from} to {to}"
 			}
 		},
 		"system": {
-			"reload": "Reload Appliances"
+			"reload": "Reload Appliances",
+			"guiVersion": "GUI version",
+			"serverModules": "Server modules",
+			"serverAnswers": "Server answers",
+			"serverSilent": "Server does not answer",
+			"checking": "Checking the server …",
+			"lastAnswer": "last answer {time}",
+			"noAnswerSince": "no answer since {time}",
+			"liveOk": "Live connection established",
+			"liveLost": "Live connection lost",
+			"language": "Language",
+			"reloadConfirm": "All appliances are reloaded by the server. This can take up to a minute.",
+			"reloadOk": "The appliances were reloaded ({time}).",
+			"reloadFailed": "Reloading failed: {reason}",
+			"versionsError": "Server versions could not be loaded",
+			"status": "State",
+			"actions": "Actions",
+			"languages": {
+				"de": "Deutsch",
+				"en": "English"
+			},
+			"versions": "Versions",
+			"reloadHint": "Reloads all appliances from the server.",
+			"live": "Live connection",
+			"server": "Server"
 		},
 		"windowContacts": {
 			"basement": "Basement",
@@ -774,7 +821,29 @@
 			"none": "no data available",
 			"opened": "opened",
 			"tilted": "tilted",
-			"twilight": "twilight"
+			"twilight": "twilight",
+			"empty": "There are no window contacts.",
+			"loadError": "Window contacts could not be loaded"
+		},
+		"applianceList": {
+			"search": "Search devices (name, number, type, tag)",
+			"type": "Type",
+			"allTypes": "All types",
+			"noType": "Without type",
+			"offline": "not reachable",
+			"batteryLow": "battery low",
+			"disabled": "disabled",
+			"groupCount": "{count} device | {count} devices",
+			"groupOffline": "{count} not reachable",
+			"openAll": "open all",
+			"closeAll": "close all",
+			"empty": "There are no devices.",
+			"loadError": "Devices could not be loaded",
+			"states": "State"
+		},
+		"switches": {
+			"empty": "There are no switches.",
+			"loadError": "Switches could not be loaded"
 		}
 	},
 	"pageTitle": {
@@ -965,6 +1034,23 @@
 			"temperature": "Temperature:"
 		},
 		"selectCamera": "Select a camera",
-		"power": "On / off"
+		"power": "On / off",
+		"close": "Close",
+		"clearSearch": "Clear search"
+	},
+	"listState": {
+		"reason": {
+			"timeout": "The server does not answer",
+			"offline": "No connection to the server",
+			"server": "The server reports an error ({status})",
+			"serverNoStatus": "The server reports an error",
+			"unknown": "Unknown error"
+		},
+		"retry": "Try again",
+		"asOf": "As of {time}",
+		"loading": "Loading",
+		"noMatch": "No match",
+		"clearFilters": "Clear search and filters",
+		"loadError": "Could not be loaded"
 	}
 }

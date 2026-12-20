@@ -10,22 +10,22 @@ entirely inside this app, without needing to open Double Take's own admin UI.
 
 ### Requirement: Management page reachable from the Personen page
 
-The `KioskPersonen` page SHALL show a "Personen" button below its back
-button that opens the management page. The management page SHALL NOT be
-reachable from the kiosk overview page. The management page SHALL show a
-back link that returns to the `KioskPersonen` page.
+The `KioskPersonen` page SHALL show a "Personen" button in the column left of its video that opens
+the Personen management as a popup over the Personen page (capability `kiosk-popups`). The
+management SHALL NOT be reachable from the kiosk overview page. It SHALL be closed by the X of the
+popup's head, which shows the `KioskPersonen` page again with its video running.
 
 #### Scenario: Opening the management page
 - **WHEN** the user taps the "Personen" button on the `KioskPersonen` page
-- **THEN** the management page opens
+- **THEN** the Personen management opens in a popup over the Personen page
 
 #### Scenario: Not listed on the kiosk overview
 - **WHEN** a user views the kiosk overview page
-- **THEN** no tile links directly to the management page
+- **THEN** no tile links directly to the Personen management
 
 #### Scenario: Returning to the Personen page
-- **WHEN** the user taps the back link on the management page
-- **THEN** the `KioskPersonen` page opens
+- **WHEN** the user taps the X of the popup
+- **THEN** the `KioskPersonen` page is shown again
 
 ### Requirement: List of known people
 

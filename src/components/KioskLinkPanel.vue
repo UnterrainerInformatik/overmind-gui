@@ -1,28 +1,18 @@
 <template>
   <KioskPanel
-    :class="[stacked ? 'kiosk-link-panel--stacked' : 'kiosk-link-panel']"
+    class="kiosk-link-panel--stacked"
     borderColor="var(--c-border)"
     bgColor="var(--c-surface-1)"
     pa="1"
     :renderTitle="false"
-    :maxWidth="stacked ? 'none' : '220px'"
-    :minWidth="stacked ? '0' : undefined"
+    maxWidth="none"
+    minWidth="0"
     :to="route"
   >
     <template>
-      <div v-if="stacked" class="kiosk-link-panel-stack">
+      <div class="kiosk-link-panel-stack">
         <v-icon class="kiosk-link-panel-stack-icon">{{ icon }}</v-icon>
         <span class="kiosk-link-panel-stack-text">{{ text }}</span>
-      </div>
-      <div v-else class="kiosk-link-panel-row">
-        <v-avatar
-          color="disabled darken-2"
-          size="24"
-          class="mr-2"
-        >
-          <v-icon small>{{ icon }}</v-icon>
-        </v-avatar>
-        <span class="kiosk-link-panel-text">{{ text }}</span>
       </div>
     </template>
   </KioskPanel>
@@ -35,6 +25,11 @@
 <script lang="js">
 import KioskPanel from '@/components/KioskPanel.vue'
 
+/**
+ * The overview's navigation tile: icon above the label, neutral surface, as
+ * high as the action tiles, sharing the row's width with its neighbours. Link
+ * rows elsewhere are `KioskListRow`s (change `kiosk-states-lists-and-popups`).
+ */
 export default {
   name: 'KioskLinkPanel',
 
@@ -43,10 +38,7 @@ export default {
     route: {},
     // where the tile leads, as a Material icon (openspec change
     // `kiosk-frame-and-navigation`)
-    icon: { type: String, default: 'chevron_right' },
-    // the overview's navigation tile: icon above the label, neutral surface,
-    // as high as the action tiles, sharing the row's width with its neighbours
-    stacked: { type: Boolean, default: false }
+    icon: { type: String, default: 'chevron_right' }
   },
 
   components: {
@@ -69,23 +61,6 @@ export default {
 
 <style lang="scss">
 @import 'index.scss';
-
-// Lower than the tile with its icon above the text, to make room for the
-// audio bar - see styles/_kiosk.scss.
-.kiosk-link-panel {
-  height: var(--kiosk-link-tile-height);
-}
-
-.kiosk-link-panel .normal-text {
-  height: 100%;
-}
-
-.kiosk-link-panel-row {
-  display: flex;
-  align-items: center;
-  height: 100%;
-  min-width: 0;
-}
 
 // The overview's navigation tile: told apart from a switch tile by its neutral
 // surface and its accent-coloured icon above the label.
@@ -124,11 +99,5 @@ export default {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-}
-
-.kiosk-link-panel-text {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 </style>

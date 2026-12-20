@@ -1,5 +1,9 @@
 import { singleton as cameraUtils } from '@/utils/cameraUtils'
 import { singleton as dateUtils } from '@/utils/dateUtils'
+import { ageState } from '@/utils/freshness'
+
+/** A reachability check counts as current for this long (design D3). */
+export const STATUS_FRESH_MS = 24 * 60 * 60 * 1000
 
 // What the server accepts as a stream name. Frigate keys its configuration by
 // the name, so anything outside this set is refused there rather than here.
@@ -26,23 +30,43 @@ export const cameraDisplay = {
       return (err && err.serverMessage) || this.$t('page.kiosk.cameras.saveError')
     },
 
-    statusText (entry) {
+    /**
+     * The stored reachability, worded and coloured by its age (openspec change
+     * `kiosk-states-lists-and-popups`, design D3): a fresh "ok" is reachable,
+     * an old one an old check in neutral colour, a failure not reachable with
+     * its reason, none not checked yet.
+     */
+    statusAge (entry) {
       if (!entry || !entry.lastStatus) {
+        return 'unknown'
+      }
+      if (entry.lastStatus !== 'ok') {
+        return 'failed'
+      }
+      const at = entry.lastStatusAt ? new Date(entry.lastStatusAt + 'Z') : null
+      return ageState(at, new Date(), STATUS_FRESH_MS) === 'fresh' ? 'fresh' : 'old'
+    },
+
+    statusText (entry) {
+      const age = this.statusAge(entry)
+      if (age === 'unknown') {
         return this.$t('page.kiosk.cameras.statusUnknown')
       }
       const at = dateUtils.isoToShortDateTime(entry.lastStatusAt, this.$i18n.locale)
-      const key = entry.lastStatus === 'ok' ? 'statusOk' : 'statusError'
+      const key = { fresh: 'statusOk', old: 'statusOld', failed: 'statusError' }[age]
       const text = this.$t(`page.kiosk.cameras.${key}`, { at })
-      return entry.lastStatus === 'ok' || !entry.lastStatusReason
+      return age !== 'failed' || !entry.lastStatusReason
         ? text
         : `${text} - ${entry.lastStatusReason}`
     },
 
+    /** colour of the state: never the only sign, `statusIcon` goes with it */
     statusClass (entry) {
-      if (!entry || !entry.lastStatus) {
-        return 'text--disabled'
-      }
-      return entry.lastStatus === 'ok' ? 'success--text' : 'error--text'
+      return `age-${this.statusAge(entry)}`
+    },
+
+    statusIcon (entry) {
+      return { fresh: 'check_circle', old: 'history', failed: 'error', unknown: 'help_outline' }[this.statusAge(entry)]
     },
 
     testText (result) {

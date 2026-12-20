@@ -67,6 +67,13 @@ export class DoubleTakeService {
     return images
   }
 
+  /** The first reference picture of a person, for its tile; null when it has none. */
+  public async getFirstReferenceImage (name: string): Promise<DoubleTakeReferenceImage | null> {
+    const response = await this.getWithRetry(`${this.baseUrl}/api/train`, { params: { name, page: 1 } })
+    const files: any[] = (response.data && response.data.files) || []
+    return files.length ? this.toReferenceImage(name, files[0]) : null
+  }
+
   /**
    * `DELETE /api/train/remove/:name` only unregisters the image from the face-recognition
    * detector (e.g. CompreFace); the file and its `file` table row survive and it would still be

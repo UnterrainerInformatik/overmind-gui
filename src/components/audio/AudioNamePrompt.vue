@@ -1,7 +1,7 @@
 <template>
   <v-dialog :value="value" max-width="420" @input="$emit('input', $event)">
     <v-card class="audio-name-prompt">
-      <v-card-title>{{ title }}</v-card-title>
+      <KioskDialogHead :title="title" @close="$emit('input', false)"></KioskDialogHead>
       <v-card-text>
         <v-text-field
           ref="field"
@@ -24,6 +24,7 @@
 </template>
 
 <script lang="js">
+import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
 /**
  * Asks for a playlist name, for create and rename (openspec change
  * `kiosk-playlist-editor`). Emits `confirm` with the trimmed name; an empty or
@@ -31,6 +32,8 @@
  */
 export default {
   name: 'AudioNamePrompt',
+
+  components: { KioskDialogHead },
 
   props: {
     value: { type: Boolean, default: false },
