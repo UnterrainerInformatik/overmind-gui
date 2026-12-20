@@ -50,6 +50,8 @@ import Vuetify, {
   VRadioGroup,
   VSimpleTable,
   VSlider,
+  VDatePicker,
+  VTimePicker,
   VStepper,
   VStepperContent,
   VStepperHeader,
@@ -73,10 +75,12 @@ import { Ripple, Intersect, Touch, Resize, ClickOutside, Mutate, Scroll } from '
 import 'vuetify/dist/vuetify.min.css'
 import 'material-design-icons-iconfont/dist/material-design-icons.css'
 import { preset } from 'vue-cli-plugin-vuetify-preset-basil/preset'
+import de from 'vuetify/lib/locale/de'
+import en from 'vuetify/lib/locale/en'
 
 Vue.use(Vuetify, {
   components: {
-    VAlert, VApp, VAppBar, VAppBarTitle, VAppBarNavIcon, VAvatar, VBtn, VBtnToggle, VCard, VCardTitle, VCardSubtitle, VCardText, VCardActions, VChip, VColorPicker, VContainer, VDialog, VDivider, VExpansionPanels, VExpansionPanel, VExpansionPanelHeader, VExpansionPanelContent, VFileInput, VFooter, VHover, VIcon, VImg, VList, VListItem, VListItemAction, VListItemTitle, VListItemSubtitle, VListItemContent, VListItemIcon, VListGroup, VMain, VMenu, VNavigationDrawer, VRow, VTabs, VTab, VTabsItems, VTabItem, VTooltip, VCol, VProgressLinear, VProgressCircular, VRadio, VRadioGroup, VSpacer, VSheet, VSimpleTable, VSlider, VStepper, VStepperContent, VStepperHeader, VStepperStep, VSwitch, VSystemBar, VTextField, VTextarea, VToolbar, VToolbarTitle, VToolbarItems, VCheckbox, VSelect, VSnackbar
+    VAlert, VApp, VAppBar, VAppBarTitle, VAppBarNavIcon, VAvatar, VBtn, VBtnToggle, VCard, VCardTitle, VCardSubtitle, VCardText, VCardActions, VChip, VColorPicker, VContainer, VDialog, VDivider, VExpansionPanels, VExpansionPanel, VExpansionPanelHeader, VExpansionPanelContent, VFileInput, VFooter, VHover, VIcon, VImg, VList, VListItem, VListItemAction, VListItemTitle, VListItemSubtitle, VListItemContent, VListItemIcon, VListGroup, VMain, VMenu, VNavigationDrawer, VRow, VTabs, VTab, VTabsItems, VTabItem, VTooltip, VCol, VProgressLinear, VProgressCircular, VRadio, VRadioGroup, VSpacer, VSheet, VSimpleTable, VSlider, VDatePicker, VTimePicker, VStepper, VStepperContent, VStepperHeader, VStepperStep, VSwitch, VSystemBar, VTextField, VTextarea, VToolbar, VToolbarTitle, VToolbarItems, VCheckbox, VSelect, VSnackbar
   },
   directives: { Ripple, Intersect, Touch, Resize, ClickOutside, Mutate, Scroll }
 })
@@ -88,6 +92,12 @@ export default new Vuetify({
     iconfont: 'md'
   },
   rtl: false,
+  // Built-in texts (pickers, "no data", pagination) in the GUI language;
+  // `setLanguage` in src/locales/language.ts switches `current`.
+  lang: {
+    locales: { de, en },
+    current: 'de'
+  },
   theme: {
     dark: true,
     themes: {

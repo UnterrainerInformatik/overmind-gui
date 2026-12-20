@@ -11,6 +11,7 @@
         "
         fab
         small
+        :aria-label="$t('control.togglePlan')"
         @click="togglePlan(item.id)"
         ><v-icon>power_settings_new</v-icon></v-btn
       >
@@ -33,7 +34,7 @@
                 class="ma-0 pa-0 text-subtitle-2"
                 align="center"
                 justify="center"
-                >Priorität</v-col
+                >{{ $t('control.priority') }}</v-col
               >
             </v-row>
             <v-row class="ma-0 pa-0">

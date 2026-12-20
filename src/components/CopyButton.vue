@@ -1,5 +1,5 @@
 <template>
-  <v-btn :color="color" @click.stop.prevent="copyToClipboard()" fab x-small>
+  <v-btn :color="color" :aria-label="$t('control.copy')" @click.stop.prevent="copyToClipboard()" fab x-small>
     <v-icon>content_copy</v-icon>
   </v-btn>
 </template>

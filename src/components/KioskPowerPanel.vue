@@ -1,6 +1,5 @@
 <template>
   <KioskPanel
-    class="noFocus"
     borderColor="secondary"
     :renderTitle="false"
     bgColor="black"
@@ -28,7 +27,7 @@
                     <v-card v-if="app">
                       <v-row class="ma-0 pa-0">
                         <v-col class="ma-0 pa-0">
-                          <v-progress-linear
+                          <v-progress-linear :aria-label="app.power"
                             v-ripple="true"
                             striped
                             :reverse="app.directional && app.bar.reverse"
@@ -63,7 +62,7 @@
                     </v-card>
                     <v-card v-if="app && app.isBattery">
                       <div class="progress-container">
-                        <v-progress-linear
+                        <v-progress-linear aria-hidden="true"
                           v-for="i in 6"
                           :key="i"
                           striped
@@ -181,7 +180,7 @@ export default {
           id: a.id,
           name: this.nameById.get(a.id) || String(a.id),
           powerRaw: raw,
-          power: overmindUtils.formatPower(raw, true)
+          power: overmindUtils.formatPower(raw, true, this.$i18n.locale)
         })
       }
       list.sort((x, y) => {
@@ -232,7 +231,7 @@ export default {
             directional: isDirectional(d),
             bar: powerBar(null, 0, d),
             isBattery: d.batteryAppliances !== undefined && d.batteryAppliances !== null,
-            power: overmindUtils.formatPower(0),
+            power: overmindUtils.formatPower(0, false, this.$i18n.locale),
             percent: null,
             color: d.color ? d.color : 'green',
             gradient: d.gradient,
@@ -290,11 +289,11 @@ export default {
       cell.sampleCount = agg.sampleCount
       const value = agg.sampleCount === 0 ? 0 : (agg.value == null ? 0 : agg.value)
       if (cell.directional) {
-        cell.power = overmindUtils.formatPower(Math.abs(value))
+        cell.power = overmindUtils.formatPower(Math.abs(value), false, this.$i18n.locale)
         cell.bar = powerBar(value, agg.sampleCount, cell.d)
         return
       }
-      cell.power = overmindUtils.formatPower(value)
+      cell.power = overmindUtils.formatPower(value, false, this.$i18n.locale)
       if (agg.sampleCount === 0) {
         cell.percent = null
       } else {

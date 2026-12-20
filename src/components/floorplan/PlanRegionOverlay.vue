@@ -17,7 +17,12 @@
       :width="g.rect.w - 2 * inset"
       :height="g.rect.h - 2 * inset"
       :rx="mode === 'full' ? 10 : 0"
+      role="button"
+      tabindex="0"
+      :aria-label="$t(g.key)"
       @click.stop="tap(g.id)"
+      @keydown.enter.prevent.stop="tap(g.id)"
+      @keydown.space.prevent.stop="tap(g.id)"
     ></rect>
     <rect
       v-for="f in floors"
@@ -29,7 +34,12 @@
       :width="f.site.w + 2 * pad"
       :height="f.site.h + 2 * pad"
       :rx="mode === 'full' ? 8 : 0"
+      role="button"
+      tabindex="0"
+      :aria-label="$t(f.key)"
       @click.stop="tap(f.id)"
+      @keydown.enter.prevent.stop="tap(f.id)"
+      @keydown.space.prevent.stop="tap(f.id)"
     ></rect>
   </svg>
 </template>

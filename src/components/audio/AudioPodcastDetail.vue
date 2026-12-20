@@ -1,7 +1,7 @@
 <template>
   <div class="audio-podcast-detail">
     <div class="text-overline">{{ $t('page.kiosk.audio.books.episodes') }}</div>
-    <v-progress-linear v-if="loading && !loaded" indeterminate class="audio-podcast-loading"></v-progress-linear>
+    <v-progress-linear :aria-label="$t('control.loading')" v-if="loading && !loaded" indeterminate class="audio-podcast-loading"></v-progress-linear>
     <div v-else-if="failed && !loaded" class="audio-books-message audio-podcast-failed">{{ $t('page.kiosk.audio.loadFailed') }}</div>
     <div v-else-if="episodes.length === 0" class="audio-books-message audio-podcast-empty">{{ $t('page.kiosk.audio.books.empty') }}</div>
     <div v-else class="audio-podcast-episodes">
@@ -21,7 +21,7 @@
               <span v-if="episode.fullyPlayed"> · {{ $t('page.kiosk.audio.books.played') }}</span>
               <span v-else-if="isInProgress(episode) && episode.duration"> · {{ $t('page.kiosk.audio.books.remaining', { time: clockText(episode.duration - episode.resumePosition) }) }}</span>
             </span>
-            <v-progress-linear
+            <v-progress-linear :aria-label="$t('control.progress')"
               v-if="isInProgress(episode)"
               class="audio-podcast-episode-progress mt-1"
               :color="$vuetify.theme.dark ? '#fff' : 'primary'"

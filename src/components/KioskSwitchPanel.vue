@@ -4,7 +4,6 @@
     pa="1"
     :compact="compact"
     @click="triggerEvent(item.applianceId, item.sensorPath, item.eventPath)"
-    class="noFocus"
     :borderColorRaw="active && item.colorActive ? item.colorActive : null"
     :bgColorRaw="active && item.colorActiveBg ? item.colorActiveBg : null"
   >
@@ -88,8 +87,4 @@ export default {
 
 <style lang="scss">
 @import 'index.scss';
-
-.noFocus:focus::before {
-  opacity: 0 !important;
-}
 </style>

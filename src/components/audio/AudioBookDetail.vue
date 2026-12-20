@@ -17,7 +17,7 @@
           <span v-if="shown.fullyPlayed" class="audio-book-detail-played"> · {{ $t('page.kiosk.audio.books.played') }}</span>
           <span v-else-if="started && shown.duration" class="audio-book-detail-remaining"> · {{ $t('page.kiosk.audio.books.remaining', { time: durationText(shown.duration - shown.resumePosition) }) }}</span>
         </div>
-        <v-progress-linear
+        <v-progress-linear :aria-label="$t('control.progress')"
           v-if="started"
           class="audio-book-detail-progress mt-2"
           :value="Math.round(progress * 100)"
@@ -50,7 +50,7 @@
     </div>
 
     <div class="text-overline mt-4">{{ $t('page.kiosk.audio.books.chapters') }}</div>
-    <v-progress-linear v-if="loading && !loaded" indeterminate class="audio-book-detail-loading"></v-progress-linear>
+    <v-progress-linear :aria-label="$t('control.loading')" v-if="loading && !loaded" indeterminate class="audio-book-detail-loading"></v-progress-linear>
     <div v-else-if="failed && !loaded" class="audio-books-message audio-book-detail-failed">{{ $t('page.kiosk.audio.loadFailed') }}</div>
     <div v-else class="audio-book-chapters">
       <button

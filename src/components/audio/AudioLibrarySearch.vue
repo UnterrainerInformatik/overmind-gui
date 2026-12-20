@@ -31,7 +31,7 @@
         <v-icon left small>person</v-icon>{{ artist }}
       </v-chip>
     </div>
-    <v-progress-linear class="audio-search-loading" :active="loading" indeterminate height="4"></v-progress-linear>
+    <v-progress-linear :aria-label="$t('control.loading')" class="audio-search-loading" :active="loading" indeterminate height="4"></v-progress-linear>
 
     <div ref="scroll" class="audio-search-scroll">
       <div v-if="!artist && !album && trimmed.length < 2" class="pa-4 audio-editor-message audio-search-hint">{{ $t('page.kiosk.audio.editor.searchHint') }}</div>

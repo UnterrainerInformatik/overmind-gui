@@ -16,7 +16,7 @@
           ></RecordingStorageGauge>
         </v-card>
 
-        <div class="archive-filters d-flex flex-wrap align-center mb-4">
+        <div class="archive-filters control-filters d-flex flex-wrap align-center mb-4">
           <v-select
             v-if="cameras.length > 1"
             v-model="cameraFilter"
@@ -51,31 +51,17 @@
             class="archive-filter-kind mr-4 mb-2"
           ></v-select>
 
-          <div class="archive-filter-date d-flex align-center mr-4 mb-2">
-            <span class="archive-date-label mr-2">{{ $t('page.kiosk.personenArchiv.filterFrom') }}</span>
-            <input
-              type="datetime-local"
-              v-model="fromLocal"
-              class="archive-date-input"
-              :style="{ colorScheme: $vuetify.theme.dark ? 'dark' : 'light' }"
-            />
-            <v-btn icon x-small class="ml-1" @click="fromLocal = ''">
-              <v-icon small>clear</v-icon>
-            </v-btn>
-          </div>
+          <DateTimeField
+            v-model="fromLocal"
+            :label="$t('page.kiosk.personenArchiv.filterFrom')"
+            class="archive-filter-date mr-4 mb-2"
+          ></DateTimeField>
 
-          <div class="archive-filter-date d-flex align-center mb-2">
-            <span class="archive-date-label mr-2">{{ $t('page.kiosk.personenArchiv.filterTo') }}</span>
-            <input
-              type="datetime-local"
-              v-model="toLocal"
-              class="archive-date-input"
-              :style="{ colorScheme: $vuetify.theme.dark ? 'dark' : 'light' }"
-            />
-            <v-btn icon x-small class="ml-1" @click="toLocal = ''">
-              <v-icon small>clear</v-icon>
-            </v-btn>
-          </div>
+          <DateTimeField
+            v-model="toLocal"
+            :label="$t('page.kiosk.personenArchiv.filterTo')"
+            class="archive-filter-date mr-4 mb-2"
+          ></DateTimeField>
 
           <div class="archive-filter-quick d-flex align-center flex-wrap mb-2">
             <span class="archive-date-label mr-2">{{ $t('page.kiosk.personenArchiv.quickRangeLabel') }}</span>
@@ -197,6 +183,7 @@ import EventsTimeline from '@/components/EventsTimeline.vue'
 import EventTile from '@/components/EventTile.vue'
 import EventMediaDialog from '@/components/EventMediaDialog.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import DateTimeField from '@/components/DateTimeField.vue'
 import RecordingStorageGauge from '@/components/RecordingStorageGauge.vue'
 import { singleton as archiveService } from '@/utils/webservices/archiveService'
 import { singleton as camerasService } from '@/utils/webservices/camerasService'
@@ -255,6 +242,7 @@ export default {
   name: 'kioskPersonenArchiv',
 
   components: {
+    DateTimeField,
     KioskLinkPanel,
     EventsTimeline,
     EventTile,
@@ -931,15 +919,6 @@ export default {
   opacity: 0.8;
 }
 
-.archive-date-input {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 4px;
-  color: inherit;
-  padding: 4px 8px;
-  font-size: 14px;
-}
-
 .archive-entry-state {
   display: flex;
   align-items: center;
@@ -951,9 +930,5 @@ export default {
 .archive-entry-state--failed {
   color: var(--v-error-base, #ff5252);
   opacity: 1;
-}
-
-.noFocus:focus::before {
-  opacity: 0 !important;
 }
 </style>

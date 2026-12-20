@@ -1,6 +1,6 @@
 <template>
   <KioskPanel
-    :class="['noFocus', stacked ? 'kiosk-link-panel--stacked' : 'kiosk-link-panel']"
+    :class="[stacked ? 'kiosk-link-panel--stacked' : 'kiosk-link-panel']"
     borderColor="disabled"
     bgColor="disabled darken-4"
     pa="1"
@@ -69,10 +69,6 @@ export default {
 
 <style lang="scss">
 @import 'index.scss';
-
-.noFocus:focus::before {
-  opacity: 0 !important;
-}
 
 // Lower than the tile with its icon above the text, to make room for the
 // audio bar - see styles/_kiosk.scss.

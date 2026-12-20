@@ -127,6 +127,7 @@
       <v-card class="kiosk-audio-player-volume-menu pa-2">
         <v-slider
           class="kiosk-audio-player-volume-slider"
+          :aria-label="$t('control.volume')"
           vertical
           :value="shownVolume"
           :color="volumeColors.color"

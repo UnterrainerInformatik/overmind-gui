@@ -1,7 +1,7 @@
 <template>
   <v-card
     outlined
-    class="events-card noFocus"
+    class="events-card"
     :class="{ 'events-card--highlighted': highlighted }"
     @click="$emit('select', entry)"
   >
@@ -135,9 +135,5 @@ export default {
 .events-card-zones {
   font-size: 12px;
   opacity: 0.8;
-}
-
-.noFocus:focus::before {
-  opacity: 0 !important;
 }
 </style>

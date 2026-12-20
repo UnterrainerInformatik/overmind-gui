@@ -3,6 +3,7 @@
     <span v-if="showTime" :class="['audio-seek-time', timeClass]">{{ timeText(shownPosition - start) }}</span>
     <v-slider
       :class="['audio-seek-slider', sliderClass]"
+      :aria-label="$t('control.seek')"
       :value="shownPosition - start"
       :max="Math.max(1, end - start)"
       :disabled="!seekable"

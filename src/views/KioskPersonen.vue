@@ -20,7 +20,7 @@
           route="/app/kioskpersonenarchiv"
         ></KioskLinkPanel>
 
-        <v-card v-if="cameras.length > 1" outlined class="ma-1 pa-2 personen-camera-switch">
+        <v-card v-if="cameras.length > 1" outlined class="ma-1 pa-2 personen-camera-switch control-filters">
           <v-select
             v-model="selectedCameraId"
             :items="cameraItems"
@@ -223,10 +223,6 @@ export default {
 
 <style lang="scss">
 @import 'index.scss';
-
-.noFocus:focus::before {
-  opacity: 0 !important;
-}
 
 .personen-camera-switch {
   max-width: 220px;

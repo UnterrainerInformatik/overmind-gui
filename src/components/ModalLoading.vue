@@ -5,7 +5,7 @@
         <v-card primary align="center">
           <v-card-title></v-card-title>
           <v-card-text>
-            <v-progress-linear
+            <v-progress-linear :aria-label="$t('control.loading')"
               color="secondary"
               indeterminate
             ></v-progress-linear>

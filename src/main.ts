@@ -6,6 +6,7 @@ import router from './router'
 
 import VueI18n from 'vue-i18n'
 import messages from '@/locales/i18n'
+import { bindLanguage, setLanguage, storedLanguage } from '@/locales/language'
 
 import vuetify from '@/plugins/vuetify'
 import store from '@/store'
@@ -25,9 +26,12 @@ Vue.config.ignoredElements = [/^go2rtc-/]
 Vue.use(VueGoogleCharts)
 Vue.use(VueI18n)
 const i18n = new VueI18n({
-  locale: 'en',
+  locale: 'de',
   messages
 })
+// Language of i18n, Vuetify and `<html lang>` before the first paint.
+bindLanguage(i18n, vuetify)
+setLanguage(storedLanguage(), false)
 Vue.use(VueAxios, axios)
 
 function sessionStorageOrNull (): Storage | null {

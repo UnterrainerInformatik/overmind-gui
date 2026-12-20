@@ -10,7 +10,7 @@
     <span class="audio-list-row-text">
       <span class="audio-list-row-name">{{ name }}</span>
       <span v-if="caption" class="audio-list-row-caption text-caption">{{ caption }}</span>
-      <v-progress-linear
+      <v-progress-linear :aria-label="$t('control.progress')"
         v-if="progress > 0 && !played"
         class="audio-list-row-progress"
         :color="$vuetify.theme.dark ? '#fff' : 'primary'"

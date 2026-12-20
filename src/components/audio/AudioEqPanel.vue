@@ -8,10 +8,10 @@
         <v-icon>close</v-icon>
       </v-btn>
     </div>
-    <v-progress-linear v-if="reading && eq" indeterminate height="2" class="audio-eq-panel-refresh"></v-progress-linear>
+    <v-progress-linear :aria-label="$t('control.loading')" v-if="reading && eq" indeterminate height="2" class="audio-eq-panel-refresh"></v-progress-linear>
 
     <div v-if="reading && !eq" class="audio-eq-panel-state audio-eq-panel-loading">
-      <v-progress-circular indeterminate></v-progress-circular>
+      <v-progress-circular :aria-label="$t('control.loading')" indeterminate></v-progress-circular>
     </div>
 
     <div v-else-if="error !== null && !eq" class="audio-eq-panel-state audio-eq-panel-error">
@@ -36,6 +36,7 @@
           <span class="audio-eq-band-gain">{{ formatGain(shownGain(band)) }}</span>
           <v-slider
             class="audio-eq-band-slider"
+            :aria-label="$t('control.eqBand', { frequency: frequencyLabel(band.frequency) })"
             vertical
             :value="shownGain(band)"
             :min="band.min"
@@ -205,10 +206,11 @@ export default {
       return eqBandKey(band.frequency)
     },
     frequencyLabel (frequency) {
-      return eqFrequencyLabel(frequency)
+      return eqFrequencyLabel(frequency, this.$i18n.locale)
     },
     formatGain (gain) {
-      return gain > 0 ? `+${gain}` : `${gain}`
+      const text = Number(gain).toLocaleString(this.$i18n.locale, { maximumFractionDigits: 1, useGrouping: false })
+      return gain > 0 ? `+${text}` : text
     },
     /** Under the finger, else waiting, else being sent, else the server's (design D6). */
     shownGain (band) {

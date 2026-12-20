@@ -33,9 +33,7 @@
                 min-height="70px"
                 max-height="70px"
                 :color="
-                  overmindUtils.getTempColorFor(
-                    overmindUtils.formatNumber(tempOutside, 1, true)
-                  )
+                  overmindUtils.getTempColorFor(tempOutside)
                 "
               >
                 <v-card-text>
@@ -50,7 +48,7 @@
                         class="ma-0 mt-1 mx-auto pa-0 black--text"
                         style="font-size: 20px !important"
                       >
-                        {{ fmt(tempOutside, 1, '°') }}
+                        {{ fmtTemperature(tempOutside, '°') }}
                       </v-col>
                     </v-row>
                   </div>
@@ -71,7 +69,7 @@
                           tempOutside,
                           weather.wind,
                           weather.humidity
-                        ).toFixed(1)
+                        )
                       )
                     "
                   >
@@ -97,13 +95,12 @@
                                 style="font-size: 20px !important"
                               >
                                 {{
-                                  fmt(
+                                  fmtTemperature(
                                     calculateFeltTemperature(
                                       tempOutside,
                                       weather.wind,
                                       weather.humidity
                                     ),
-                                    1,
                                     weather.temperatureUnit
                                   )
                                 }}
@@ -119,14 +116,10 @@
                               >
                                 {{
                                   calculateTemperatureDescription(
-                                    overmindUtils.formatNumber(
-                                      calculateFeltTemperature(
-                                        tempOutside,
-                                        weather.wind,
-                                        weather.humidity
-                                      ),
-                                      1,
-                                      true
+                                    calculateFeltTemperature(
+                                      tempOutside,
+                                      weather.wind,
+                                      weather.humidity
                                     )
                                   )
                                 }}
@@ -151,9 +144,7 @@
                 min-height="70px"
                 max-height="70px"
                 :color="
-                  overmindUtils.getTempColorFor(
-                    overmindUtils.formatNumber(tempInside, 1, true)
-                  )
+                  overmindUtils.getTempColorFor(tempInside)
                 "
               >
                 <v-card-text>
@@ -168,7 +159,7 @@
                         class="ma-0 mt-1 mx-auto pa-0 black--text"
                         style="font-size: 20px !important"
                       >
-                        {{ fmt(tempInside, 1, '°') }}
+                        {{ fmtTemperature(tempInside, '°') }}
                       </v-col>
                     </v-row>
                   </div>
@@ -286,7 +277,15 @@ export default {
       if (typeof n !== 'number' || !isFinite(n)) {
         return '–'
       }
-      return overmindUtils.formatNumber(n, precision, true) + (unit || '')
+      return overmindUtils.formatNumber(n, precision, true, this.$i18n.locale) + (unit || '')
+    },
+    // Temperatures always with one decimal.
+    fmtTemperature (value, unit) {
+      const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value
+      if (typeof n !== 'number' || !isFinite(n)) {
+        return '–'
+      }
+      return overmindUtils.formatClimateTemperature(n, this.$i18n.locale) + (unit || '')
     },
     parseDate (date, time) {
       return new Date(date.substring(0, 4) + '-' + date.substring(4, 6) + '-' + date.substring(6, 8) + ' ' + time + ':00.000')
@@ -310,8 +309,8 @@ export default {
       try {
         const app = await appliancesService.getById(178)
         const state = JSON.parse(app.state)
-        this.tempOutside = parseFloat(state.tempOutside).toFixed(1).replace(/\.0$/, '')
-        this.tempInside = parseFloat(state.tempInsideCurrent).toFixed(1).replace(/\.0$/, '')
+        this.tempOutside = parseFloat(state.tempOutside)
+        this.tempInside = parseFloat(state.tempInsideCurrent)
       } catch (e) {
         console.error('KioskZamgPanel: failed to read appliance 178 temps', e)
       }

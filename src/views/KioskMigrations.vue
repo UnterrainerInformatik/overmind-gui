@@ -41,7 +41,14 @@
                 <th class="text-left migrations-col">
                   <div class="d-flex align-center">
                     <span>{{ $t('page.kiosk.migrations.error') }}</span>
-                    <v-btn icon x-small class="ml-2" :disabled="entry.errorCount === 0" @click="retryAllErrors(entry)">
+                    <v-btn
+                      icon
+                      x-small
+                      class="ml-2 my-3"
+                      :aria-label="$t('page.kiosk.migrations.retryAllErrors')"
+                      :disabled="entry.errorCount === 0"
+                      @click="retryAllErrors(entry)"
+                    >
                       <v-icon small>refresh</v-icon>
                     </v-btn>
                   </div>
@@ -125,7 +132,7 @@
         <v-card-text>
           <div class="migrations-appliance-info mb-2">
             <div v-if="applianceLoading" class="d-flex align-center">
-              <v-progress-circular indeterminate size="16" width="2" class="mr-2"></v-progress-circular>
+              <v-progress-circular :aria-label="$t('control.loading')" indeterminate size="16" width="2" class="mr-2"></v-progress-circular>
               {{ $t('page.kiosk.migrations.applianceLoading') }}
             </div>
             <!-- the theme's error colour (#7d3939) is a background colour here,
@@ -648,9 +655,5 @@ export default {
   .migrations-chip.clickable-node.v-chip:hover::before {
     opacity: 0.12;
   }
-}
-
-.noFocus:focus::before {
-  opacity: 0 !important;
 }
 </style>

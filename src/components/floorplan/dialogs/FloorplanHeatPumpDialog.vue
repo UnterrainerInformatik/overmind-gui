@@ -51,6 +51,7 @@
           fab
           small
           class="heat-pump-room-minus"
+          :aria-label="$t('control.temperatureDown')"
           :disabled="controlsDisabled || !canStep('roomTemperature', -1)"
           @click="step('roomTemperature', -1)"
         >
@@ -71,6 +72,7 @@
           fab
           small
           class="heat-pump-room-plus"
+          :aria-label="$t('control.temperatureUp')"
           :disabled="controlsDisabled || !canStep('roomTemperature', 1)"
           @click="step('roomTemperature', 1)"
         >
@@ -102,6 +104,7 @@
         fab
         x-small
         class="heat-pump-vent-minus"
+        :aria-label="$t('control.ventilationTemperatureDown')"
         :disabled="controlsDisabled || !canStep('ventilationTemperature', -1)"
         @click="step('ventilationTemperature', -1)"
       >
@@ -118,6 +121,7 @@
         fab
         x-small
         class="heat-pump-vent-plus"
+        :aria-label="$t('control.ventilationTemperatureUp')"
         :disabled="controlsDisabled || !canStep('ventilationTemperature', 1)"
         @click="step('ventilationTemperature', 1)"
       >

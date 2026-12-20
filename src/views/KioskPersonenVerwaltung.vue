@@ -5,7 +5,13 @@
         <v-card outlined class="pa-4 mb-4">
           <div class="text-h6 mb-2 d-flex align-center">
             {{ $t('page.kiosk.personenVerwaltung.createTitle') }}
-            <v-btn icon small class="ml-1" @click="imageTipsDialog = true">
+            <v-btn
+              icon
+              small
+              class="ml-2"
+              :aria-label="$t('page.kiosk.personenVerwaltung.imageTipsTitle')"
+              @click="imageTipsDialog = true"
+            >
               <v-icon small>info_outline</v-icon>
             </v-btn>
           </div>
@@ -59,7 +65,12 @@
               <v-list-item-title>{{ person.name }}</v-list-item-title>
             </v-list-item-content>
             <v-list-item-action>
-              <v-btn icon @click.stop="requestDeletePerson(person.name)">
+              <v-btn
+                icon
+                class="control-destructive"
+                :aria-label="$t('page.kiosk.personenVerwaltung.deletePerson')"
+                @click.stop="requestDeletePerson(person.name)"
+              >
                 <v-icon color="error">delete</v-icon>
               </v-btn>
             </v-list-item-action>
@@ -88,6 +99,8 @@
                   <v-spacer></v-spacer>
                   <v-btn
                     icon
+                    class="control-destructive"
+                    :aria-label="$t('page.kiosk.personenVerwaltung.removeImage')"
                     :loading="removingImageId === image.id"
                     @click="requestRemoveImage(image)"
                   >

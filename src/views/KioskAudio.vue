@@ -2,7 +2,7 @@
   <div class="kiosk-audio">
     <div class="kiosk-audio-bar">
       <KioskPanel
-        class="noFocus kiosk-link-panel kiosk-audio-playlists"
+        class="kiosk-link-panel kiosk-audio-playlists"
         borderColor="disabled"
         bgColor="disabled darken-4"
         pa="1"
@@ -21,6 +21,7 @@
     <iframe
       v-if="src"
       class="kiosk-audio-frame"
+      :title="$t('control.musicAssistant')"
       :src="src"
       allow="autoplay; fullscreen"
     ></iframe>
@@ -117,9 +118,5 @@ export default {
 
 .kiosk-audio-notice {
   flex: 1 1 auto;
-}
-
-.noFocus:focus::before {
-  opacity: 0 !important;
 }
 </style>

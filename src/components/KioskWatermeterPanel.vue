@@ -50,6 +50,7 @@
 import KioskPanel from '@/components/KioskPanel.vue'
 import { singleton as appliancesService } from '@/utils/webservices/appliancesService'
 import { Debouncer } from '@/utils/debouncer'
+import { singleton as overmindUtils } from '@/utils/overmindUtils'
 
 export default {
   name: 'KioskWatermeterPanel',
@@ -85,7 +86,7 @@ export default {
       return Math.floor(cm)
     },
     getLiters (cm) {
-      return ((cm * 1000) % 1000).toFixed(1)
+      return overmindUtils.formatNumber((cm * 1000) % 1000, 1, false, this.$i18n.locale)
     }
   },
 

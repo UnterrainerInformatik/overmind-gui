@@ -2,7 +2,7 @@
   <!-- Dense: one thin two-segment bar and one line, for a list row. -->
   <div v-if="dense" class="storage-gauge storage-gauge--dense">
     <div v-if="!allUnknown" class="storage-gauge-dense-bars d-flex">
-      <v-progress-linear
+      <v-progress-linear aria-hidden="true"
         v-if="fill !== null"
         class="storage-gauge-ring-bar"
         :value="fillPercentBar"
@@ -10,7 +10,7 @@
         height="6"
         rounded
       ></v-progress-linear>
-      <v-progress-linear
+      <v-progress-linear aria-hidden="true"
         v-if="!archive && diskFree !== null"
         class="storage-gauge-disk-bar"
         :class="colourClass"
@@ -52,7 +52,7 @@
         <template v-else>
           <!-- Neutral whatever the level: a full ring is what a ring buffer
                is for, not an alarm. -->
-          <v-progress-linear
+          <v-progress-linear aria-hidden="true"
             v-if="fill !== null"
             class="storage-gauge-ring-bar"
             :value="fillPercentBar"
@@ -74,7 +74,7 @@
           <div class="storage-gauge-disk-text text--disabled">{{ $t('page.kiosk.cameras.storageGauge.diskUnknown') }}</div>
         </template>
         <template v-else>
-          <v-progress-linear
+          <v-progress-linear aria-hidden="true"
             class="storage-gauge-disk-bar"
             :class="colourClass"
             :value="diskUsedPercent"

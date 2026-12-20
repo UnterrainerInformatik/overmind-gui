@@ -6,6 +6,8 @@
       height="42"
       :color="(isOn ? 'on ' : 'off ') + ' darken-1'"
       :disabled="commandPending || disabled"
+      :aria-label="$t('control.power')"
+      :aria-pressed="isOn ? 'true' : 'false'"
     >
       <v-icon>power_settings_new</v-icon>
     </v-btn>

@@ -16,7 +16,7 @@
             >
               <v-card
                 :class="
-                  'fill-height elevation-0 ma-0 px-3 py-1 noFocus ' +
+                  'fill-height elevation-0 ma-0 px-3 py-1 ' +
                   (item.warn ? item.color : 'disabled darken-4')
                 "
                 ><v-row class="ma-0 pa-0"
@@ -168,8 +168,5 @@ export default {
   font-size: 10px !important;
   font-weight: normal;
   line-height: 10px;
-}
-.noFocus:focus::before {
-  opacity: 0 !important;
 }
 </style>

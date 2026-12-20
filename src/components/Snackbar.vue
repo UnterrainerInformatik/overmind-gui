@@ -46,7 +46,7 @@
         {{ getSnackbarCurrent.message }}
       </blockquote>
       <template v-slot:action="{ attrs }">
-        <v-btn icon fab v-bind="attrs" @click="twoWaySnackbarVisible = false">
+        <v-btn icon fab v-bind="attrs" :aria-label="$t('control.closeMessage')" @click="twoWaySnackbarVisible = false">
           <v-icon>cancel</v-icon>
         </v-btn>
       </template>

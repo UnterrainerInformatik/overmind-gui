@@ -2,8 +2,8 @@
   <div v-if="app && item">
     <v-card>
       <v-tabs background-color="primary" fixed-tabs v-model="tab">
-        <v-tab> Farbe </v-tab>
-        <v-tab> Weiß </v-tab>
+        <v-tab>{{ $t('control.colour') }}</v-tab>
+        <v-tab>{{ $t('control.white') }}</v-tab>
       </v-tabs>
     </v-card>
     <br />

@@ -4,7 +4,6 @@
     pa="1"
     :compact="compact"
     @click="togglePlan"
-    class="noFocus"
     :borderColorRaw="active && item.colorActive ? item.colorActive : null"
     :bgColorRaw="active && item.colorActiveBg ? item.colorActiveBg : null"
     :maxWidth="item.maxWidth"
@@ -108,10 +107,6 @@ export default {
 
 <style lang="scss">
 @import 'index.scss';
-
-.noFocus:focus::before {
-  opacity: 0 !important;
-}
 
 .plan-panel-content {
   display: flex;

@@ -22,6 +22,7 @@
         </span>
         <v-slider
           class="audio-balance-speaker-volume"
+          :aria-label="$t('control.volumeOf', { name: speaker.name })"
           :value="shownOf(speaker) !== null ? shownOf(speaker) : 0"
           :disabled="!usable(speaker)"
           :color="volumeColor"

@@ -37,7 +37,7 @@
           </div>
           <div class="audio-queue-queue-list">
             <div v-if="loadingQueue && queue.length === 0" class="pa-4">
-              <v-progress-linear indeterminate></v-progress-linear>
+              <v-progress-linear :aria-label="$t('control.loading')" indeterminate></v-progress-linear>
             </div>
             <div v-else-if="queueFailed" class="pa-4 audio-queue-message">{{ $t('page.kiosk.audio.loadFailed') }}</div>
             <div v-else-if="queue.length === 0" class="pa-4 audio-queue-message audio-queue-empty">{{ $t('page.kiosk.audio.queueEmpty') }}</div>

@@ -43,7 +43,7 @@
             <v-btn
               icon
               small
-              class="stream-remove-btn"
+              class="stream-remove-btn control-destructive"
               :title="$t('page.kiosk.cameras.streams.removeStream')"
               @click="removeStream(stream)"
             >
@@ -262,6 +262,7 @@
           persistent-hint
           thumb-label
           class="motion-threshold"
+          :aria-label="$t('page.kiosk.cameras.streams.motionThreshold')"
         ></v-slider>
 
         <v-alert v-if="saveError" dense outlined type="error" class="mt-4 mb-0 stream-save-error">

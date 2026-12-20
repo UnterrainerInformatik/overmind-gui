@@ -13,12 +13,17 @@
           <v-tooltip top :open-delay="openDelay" :disabled="!tooltips">
             <template v-slot:activator="{ on, attrs }">
               <v-avatar class="ml-n4" :color="getColorFor(item)" size="42">
-                <v-icon v-bind="attrs" v-on="on">{{
+                <v-icon
+                  v-bind="attrs"
+                  role="img"
+                  :aria-label="$t('page.appliances.' + item.type)"
+                  v-on="on"
+                >{{
                   overmindUtils.getIconFor(item)
                 }}</v-icon>
               </v-avatar></template
             >
-            <div v-html="$t('page.appliances.' + item.type)"></div>
+            {{ $t('page.appliances.' + item.type) }}
           </v-tooltip>
           <v-container fluid class="ma-0 pa-0">
             <v-row class="ma-0 pa-0 align-center">
@@ -78,6 +83,7 @@
                     small
                     v-if="item.config && item.config.address"
                     class="mr-4 warning"
+                    :aria-label="$t('control.openWebPage')"
                     @click.stop="
                       overmindUtils.openInNewTab(item.config.address)
                     "
@@ -90,6 +96,7 @@
                     v-if="item.config && item.config.address"
                     :disabled="disabled"
                     :class="`mr-4 ${color}`"
+                    :aria-label="$t('control.initialize')"
                     @click.stop="initializeAppliance(item)"
                   >
                     <v-icon>update</v-icon>
@@ -99,6 +106,7 @@
                     small
                     v-if="item.config && item.config.address"
                     class="error"
+                    :aria-label="$t('control.reboot')"
                     @click.stop="appliancesService.reboot(item.id)"
                   >
                     <v-icon>restart_alt</v-icon>

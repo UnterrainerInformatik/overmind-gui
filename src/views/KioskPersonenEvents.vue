@@ -6,7 +6,7 @@
         class="events-content"
         :class="{ 'events-content--with-timeline': showTimeline }"
       >
-        <div class="events-filters d-flex flex-wrap align-center mb-4">
+        <div class="events-filters control-filters d-flex flex-wrap align-center mb-4">
           <v-select
             v-if="cameras.length > 1"
             v-model="cameraFilter"
@@ -31,31 +31,17 @@
             class="events-filter-name mr-4 mb-2"
           ></v-select>
 
-          <div class="events-filter-date d-flex align-center mr-4 mb-2">
-            <span class="events-date-label mr-2">{{ $t('page.kiosk.personenEvents.filterFrom') }}</span>
-            <input
-              type="datetime-local"
-              v-model="fromLocal"
-              class="events-date-input"
-              :style="{ colorScheme: $vuetify.theme.dark ? 'dark' : 'light' }"
-            />
-            <v-btn icon x-small class="ml-1" @click="fromLocal = ''">
-              <v-icon small>clear</v-icon>
-            </v-btn>
-          </div>
+          <DateTimeField
+            v-model="fromLocal"
+            :label="$t('page.kiosk.personenEvents.filterFrom')"
+            class="events-filter-date mr-4 mb-2"
+          ></DateTimeField>
 
-          <div class="events-filter-date d-flex align-center mb-2">
-            <span class="events-date-label mr-2">{{ $t('page.kiosk.personenEvents.filterTo') }}</span>
-            <input
-              type="datetime-local"
-              v-model="toLocal"
-              class="events-date-input"
-              :style="{ colorScheme: $vuetify.theme.dark ? 'dark' : 'light' }"
-            />
-            <v-btn icon x-small class="ml-1" @click="toLocal = ''">
-              <v-icon small>clear</v-icon>
-            </v-btn>
-          </div>
+          <DateTimeField
+            v-model="toLocal"
+            :label="$t('page.kiosk.personenEvents.filterTo')"
+            class="events-filter-date mr-4 mb-2"
+          ></DateTimeField>
 
           <div class="events-filter-quick d-flex align-center flex-wrap mb-2">
             <span class="events-date-label mr-2">{{ $t('page.kiosk.personenEvents.quickRangeLabel') }}</span>
@@ -207,6 +193,7 @@ import EventsTimeline from '@/components/EventsTimeline.vue'
 import EventTile from '@/components/EventTile.vue'
 import EventMediaDialog from '@/components/EventMediaDialog.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import DateTimeField from '@/components/DateTimeField.vue'
 import { singleton as frigateService } from '@/utils/webservices/frigateService'
 import { singleton as archiveService } from '@/utils/webservices/archiveService'
 import { singleton as camerasService } from '@/utils/webservices/camerasService'
@@ -271,6 +258,7 @@ export default {
   name: 'kioskPersonenEvents',
 
   components: {
+    DateTimeField,
     KioskLinkPanel,
     EventsTimeline,
     EventTile,
@@ -1184,15 +1172,6 @@ export default {
   opacity: 0.8;
 }
 
-.events-date-input {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 4px;
-  color: inherit;
-  padding: 4px 8px;
-  font-size: 14px;
-}
-
 .events-archive-state {
   display: flex;
   align-items: center;
@@ -1209,9 +1188,5 @@ export default {
 .events-archive-origin {
   font-size: 12px;
   opacity: 0.8;
-}
-
-.noFocus:focus::before {
-  opacity: 0 !important;
 }
 </style>

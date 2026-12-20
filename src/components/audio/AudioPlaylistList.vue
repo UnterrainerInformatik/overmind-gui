@@ -26,7 +26,7 @@
       @change="$emit('update:showReadOnly', !!$event)"
     ></v-switch>
 
-    <v-progress-linear v-if="loading" indeterminate class="audio-playlist-loading"></v-progress-linear>
+    <v-progress-linear :aria-label="$t('control.loading')" v-if="loading" indeterminate class="audio-playlist-loading"></v-progress-linear>
     <div v-if="failed" class="pa-4 audio-editor-message audio-playlist-failed">
       <div>{{ $t('page.kiosk.audio.editor.loadFailed') }}</div>
       <v-btn text color="primary" class="audio-playlist-retry mt-2" @click="$emit('retry')">{{ $t('page.kiosk.audio.editor.retry') }}</v-btn>

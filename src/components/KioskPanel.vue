@@ -11,7 +11,7 @@
     v-on="$listeners"
   >
     <v-card
-      :class="'fill-height elevation-0 ma-0 noFocus ' + getBgColor(enabled)"
+      :class="'fill-height elevation-0 ma-0 ' + getBgColor(enabled)"
       :style="bgColorRaw ? { backgroundColor: bgColorRaw + ' !important' } : {}"
     >
       <v-card-text
@@ -112,10 +112,6 @@ export default {
 .normal-text {
   font-size: 18px !important;
   line-height: 18px !important;
-}
-
-.noFocus:focus::before {
-  opacity: 0 !important;
 }
 
 // Fixed height so every tile of a row matches; a text longer than three lines

@@ -63,12 +63,12 @@
               @click="pickQuick(quick.hours)"
             >{{ $t(`page.kiosk.cameras.recordingJob.quick.${quick.key}`) }}</v-btn>
           </div>
-          <input
+          <DateTimeField
             v-model="endLocal"
-            type="datetime-local"
+            :label="$t('page.kiosk.cameras.recordingJob.endLabel')"
+            :clearable="false"
             class="recording-job-end-input"
-            :style="{ colorScheme: $vuetify.theme.dark ? 'dark' : 'light' }"
-          />
+          ></DateTimeField>
           <div v-if="endProblem" class="recording-job-end-problem warning--text text-caption mt-1">
             {{ endProblem }}
           </div>
@@ -146,6 +146,7 @@
 
 <script lang="js">
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import DateTimeField from '@/components/DateTimeField.vue'
 import { durationText } from '@/mixins/durationText'
 import { singleton as cameraUtils } from '@/utils/cameraUtils'
 import { singleton as dateUtils } from '@/utils/dateUtils'
@@ -181,6 +182,7 @@ export default {
   mixins: [durationText],
 
   components: {
+    DateTimeField,
     ConfirmDialog
   },
 
@@ -369,16 +371,6 @@ export default {
 
 .recording-job-fact .recording-job-label {
   min-width: 120px;
-}
-
-.recording-job-end-input {
-  background: transparent;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  color: inherit;
-  padding: 4px 8px;
-  font-size: 14px;
-  max-width: 100%;
 }
 
 /* the consequence text belongs to its label, not to the radio's single line */

@@ -63,6 +63,7 @@
           v-if="white !== undefined"
           v-model="white"
           class="mySlider"
+          :aria-label="$t('control.white')"
           :style="cssVars"
           color="on"
           :thumb-color="getThumbColor(white)"

@@ -8,7 +8,7 @@
             :items="availableVideoDevices"
             item-text="shortenedLabel"
             item-value="deviceId"
-            label="Select a camera"
+            :label="$t('control.selectCamera')"
             @change="changeStream"
           ></v-select>
         </v-col>
@@ -18,7 +18,7 @@
           {{ streamError }}
         </v-alert>
 
-        <v-progress-circular
+        <v-progress-circular :aria-label="$t('control.loading')"
           v-if="isLoading"
           indeterminate
           color="primary"
@@ -186,8 +186,4 @@ export default {
 
 <style lang="scss">
 @import 'index.scss';
-
-.noFocus:focus::before {
-  opacity: 0 !important;
-}
 </style>

@@ -32,7 +32,7 @@
       </v-btn>
       <v-btn
         icon
-        class="audio-tracks-action audio-tracks-delete"
+        class="audio-tracks-action audio-tracks-delete control-destructive"
         :disabled="busy"
         :aria-label="$t('page.kiosk.audio.editor.delete')"
         @click="$emit('delete')"
@@ -40,7 +40,7 @@
         <v-icon>delete</v-icon>
       </v-btn>
     </div>
-    <v-progress-linear
+    <v-progress-linear :aria-label="$t('control.loading')"
       class="audio-tracks-busy"
       :active="busy || loading"
       indeterminate
@@ -104,7 +104,7 @@
           <v-btn
             v-if="playlist.editable"
             icon
-            class="audio-editor-icon audio-track-remove"
+            class="audio-editor-icon audio-track-remove control-destructive"
             :disabled="busy"
             :aria-label="$t('page.kiosk.audio.editor.remove')"
             @click="$emit('remove', index)"

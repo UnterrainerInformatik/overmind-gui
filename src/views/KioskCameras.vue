@@ -113,7 +113,7 @@
               </v-list-item-subtitle>
             </v-list-item-content>
 
-            <v-list-item-action class="cameras-actions">
+            <v-list-item-action class="cameras-actions control-row">
               <v-btn
                 icon
                 :loading="testingCameraId === camera.id"
@@ -141,7 +141,12 @@
               <v-btn icon :title="$t('page.kiosk.cameras.edit')" @click.stop="openEditCamera(camera)">
                 <v-icon>edit</v-icon>
               </v-btn>
-              <v-btn icon :title="$t('page.kiosk.cameras.delete')" @click.stop="requestDeleteCamera(camera)">
+              <v-btn
+                icon
+                class="control-destructive"
+                :title="$t('page.kiosk.cameras.delete')"
+                @click.stop="requestDeleteCamera(camera)"
+              >
                 <v-icon color="error">delete</v-icon>
               </v-btn>
             </v-list-item-action>
@@ -207,7 +212,7 @@
               </v-list-item-subtitle>
             </v-list-item-content>
 
-            <v-list-item-action class="cameras-actions">
+            <v-list-item-action class="cameras-actions control-row">
               <v-btn
                 icon
                 :loading="testingNodeId === node.id"
@@ -219,7 +224,12 @@
               <v-btn icon :title="$t('page.kiosk.cameras.edit')" @click.stop="openEditNode(node)">
                 <v-icon>edit</v-icon>
               </v-btn>
-              <v-btn icon :title="$t('page.kiosk.cameras.delete')" @click.stop="requestDeleteNode(node)">
+              <v-btn
+                icon
+                class="control-destructive"
+                :title="$t('page.kiosk.cameras.delete')"
+                @click.stop="requestDeleteNode(node)"
+              >
                 <v-icon color="error">delete</v-icon>
               </v-btn>
             </v-list-item-action>

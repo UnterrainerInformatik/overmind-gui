@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card :color="isLoading ? 'grey darken-3' : 'transparent'" :width="width" :height="height">
-      <v-progress-circular
+      <v-progress-circular :aria-label="$t('control.loading')"
         :style="'top: 50%; left: 50%; transform: translate(-50%, -50%);'"
         v-if="isLoading"
         indeterminate

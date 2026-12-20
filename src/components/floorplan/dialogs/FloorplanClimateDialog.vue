@@ -24,6 +24,7 @@
         fab
         small
         class="climate-minus"
+        :aria-label="$t('control.temperatureDown')"
         :disabled="offline || !canLower"
         @click="stepTemperature(-1)"
       >
@@ -42,6 +43,7 @@
         fab
         small
         class="climate-plus"
+        :aria-label="$t('control.temperatureUp')"
         :disabled="offline || !canRaise"
         @click="stepTemperature(1)"
       >

@@ -581,6 +581,7 @@
 				"noErrorMessages": "No error messages available",
 				"pending": "Pending",
 				"retry": "Retry",
+				"retryAllErrors": "Retry all failed",
 				"title": "Migrations",
 				"yes": "Yes"
 			},
@@ -822,11 +823,11 @@
 	"tooltip": {
 		"mnu": {
 			"dark": "Switch between light- and dark-theme",
-			"help": "Turn display of the<br />help-tooltips on/off",
+			"help": "Turn the help tooltips on or off",
 			"kiosk": "Open kiosk-mode",
 			"logout": "",
 			"menu": "Choose your page",
-			"preferences": ""
+			"preferences": "Settings"
 		},
 		"pageTitle": {
 			"about": "Information about our company and this program",
@@ -922,5 +923,46 @@
 			"empty": "empty",
 			"streams": "Streams"
 		}
+	},
+	"control": {
+		"apply": "Apply",
+		"battery": "Battery {level} %",
+		"brightness": "Brightness",
+		"cancel": "Cancel",
+		"clearNamed": "Clear {name}",
+		"closeMessage": "Close message",
+		"colour": "Colour",
+		"colourTemperature": "Colour temperature",
+		"configuration": "Configuration",
+		"copy": "Copy",
+		"eqBand": "Equaliser {frequency}",
+		"initialize": "Initialise appliance",
+		"loading": "Loading",
+		"musicAssistant": "Music Assistant",
+		"openWebPage": "Open the appliance's web page",
+		"priority": "Priority",
+		"progress": "Progress",
+		"reboot": "Restart appliance",
+		"seek": "Playback position",
+		"state": "State",
+		"switchModes": "Switch modes",
+		"temperatureDown": "Lower temperature",
+		"temperatureUp": "Raise temperature",
+		"togglePlan": "Switch plan on or off",
+		"ventilationTemperatureDown": "Lower ventilation temperature",
+		"ventilationTemperatureUp": "Raise ventilation temperature",
+		"volume": "Volume",
+		"volumeOf": "Volume {name}",
+		"white": "White",
+		"info": {
+			"address": "Address:",
+			"id": "ID:",
+			"lastEdge": "Last on/off:",
+			"lastOnline": "Last online:",
+			"lastSetup": "Last setup:",
+			"temperature": "Temperature:"
+		},
+		"selectCamera": "Select a camera",
+		"power": "On / off"
 	}
 }

@@ -7,6 +7,7 @@
     :height="size"
     v-if="level != undefined && level != null"
     :class="'ma-0 pa-0 mr-1 ' + overmindUtils.getBatteryColor(Math.round(level))"
+    :aria-label="$t('control.battery', { level })"
     @click="() => {}"
     v-bind="$attrs"
     v-on="$listeners"

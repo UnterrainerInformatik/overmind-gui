@@ -13,6 +13,9 @@
       <KioskArmingCountdown v-if="kioskMode"></KioskArmingCountdown>
       <ConnectionRecovery></ConnectionRecovery>
       <KioskPageHeader v-if="showPageHeader"></KioskPageHeader>
+      <!-- The overview has no page header: its heading is for assistive
+           technology only. -->
+      <h1 v-if="kioskMode && !showPageHeader" class="d-sr-only">{{ pageTitle || 'Overmind' }}</h1>
 
       <v-navigation-drawer
         v-if="!kioskMode"
@@ -37,6 +40,7 @@
         color="primary"
       >
         <v-app-bar-nav-icon
+          :aria-label="$t('tooltip.mnu.menu')"
           @click="toggleDrawerVisible"
           class="hidden-md-and-up"
         >
@@ -54,18 +58,26 @@
         ></v-toolbar-title>
 
         <v-spacer></v-spacer>
-        <h3 class="nav-drawer-white">
+        <!-- The page's one first-level heading on the classic pages; kiosk
+             pages have it in the page header. -->
+        <h1 class="nav-drawer-white app-bar-title">
           {{ pageTitle }}
-        </h3>
+        </h1>
         <v-spacer></v-spacer>
 
         <v-tooltip top :open-delay="openDelay" :disabled="!tooltips">
           <template v-slot:activator="{ on, attrs }">
-            <v-btn icon v-bind="attrs" v-on="on" to="/app/kioskoverview">
+            <v-btn
+              icon
+              v-bind="attrs"
+              v-on="on"
+              to="/app/kioskoverview"
+              :aria-label="$t('tooltip.mnu.kiosk')"
+            >
               <v-icon color="white">exit_to_app</v-icon>
             </v-btn>
           </template>
-          <div v-html="$t('tooltip.mnu.kiosk')"></div>
+          {{ $t('tooltip.mnu.kiosk') }}
         </v-tooltip>
 
         <AppBarMenu></AppBarMenu>
@@ -101,6 +113,7 @@ import KioskPageHeader from '@/components/KioskPageHeader.vue'
 import ConnectionRecovery from '@/components/ConnectionRecovery.vue'
 import { SseClient } from '@/utils/sseClient'
 import { pageTitleKey } from '@/utils/planTools'
+import { setLanguage, storedLanguage } from '@/locales/language'
 
 export default {
   name: 'Main',
@@ -214,14 +227,7 @@ export default {
       console.log(this.floorplan)
     }
 
-    const lang = localStorage.getItem('languageKey')
-    if (lang) {
-      console.log('Loaded languageKey: ' + lang)
-      this.$i18n.locale = lang
-    } else {
-      console.log('Setting languageKey default')
-      this.$i18n.locale = 'de'
-    }
+    setLanguage(storedLanguage(), false)
 
     const theme = localStorage.getItem('darkTheme')
     if (theme) {
@@ -281,6 +287,10 @@ export default {
 
 <style lang="scss">
 @import 'styles/kiosk.scss';
+// Hit areas, focus ring and reduced motion for every control. Global on
+// purpose: `styles/index.scss` is imported into scoped component styles and
+// must stay free of rendering rules.
+@import 'styles/controls.scss';
 </style>
 
 <style lang="scss" scoped>
@@ -304,5 +314,12 @@ export default {
 
 .nav-drawer-white {
   color: white;
+}
+
+// Drawn as the former h3.
+.app-bar-title {
+  font-size: 1.17em;
+  font-weight: bold;
+  margin: 0;
 }
 </style>

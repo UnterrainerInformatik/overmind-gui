@@ -16,7 +16,7 @@
       </v-card-title>
 
       <v-card-text>
-        <v-progress-linear v-if="loading && stations.length === 0" indeterminate></v-progress-linear>
+        <v-progress-linear :aria-label="$t('control.loading')" v-if="loading && stations.length === 0" indeterminate></v-progress-linear>
         <div v-else-if="failed" class="audio-radio-message">{{ $t('page.kiosk.audio.loadFailed') }}</div>
         <div v-else-if="stations.length === 0" class="audio-radio-message audio-radio-empty">{{ $t('page.kiosk.audio.noStations') }}</div>
         <div v-else class="audio-radio-grid" :class="{ 'audio-radio-grid--xs': $vuetify.breakpoint.xsOnly }">

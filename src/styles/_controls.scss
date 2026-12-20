@@ -1,0 +1,172 @@
+// Shared rules for single controls (openspec change
+// `accessible-controls-and-locale`): hit area, distance of destructive
+// actions, keyboard focus ring and reduced motion. Emitted once, globally,
+// from App.vue; do not import it into scoped component styles.
+
+$control-target: 44px;
+
+// Drawn sizes of Vuetify 2's icon and fab buttons below the target.
+$control-icon-sizes: (x-small: 20px, small: 28px, default: 36px);
+$control-fab-sizes: (x-small: 32px, small: 40px);
+
+// A centred, invisible box at least 44x44 px, by insets rather than size and
+// transform. Vuetify styles `::after` of its buttons without ever giving it
+// content: elevated buttons put a shadow on it, button toggles hide it. Both
+// are undone here, or the shadow would be drawn around the hit area.
+@mixin control-hit-area {
+  content: '';
+  display: block;
+  position: absolute;
+  box-shadow: none;
+  background: none;
+  top: calc(50% - 22px);
+  bottom: calc(50% - 22px);
+  left: #{'min(0px, calc(50% - 22px))'};
+  right: #{'min(0px, calc(50% - 22px))'};
+}
+
+// --- Hit area ---------------------------------------------------------------
+//
+// A button keeps its drawn size; a centred, invisible `::after` makes the
+// area that reacts to a tap at least 44x44 px. Vuetify uses `::before` for
+// its state overlay and leaves `::after` free.
+.v-application {
+  @each $size, $px in $control-icon-sizes {
+    .v-btn.v-btn--icon.v-size--#{$size}::after {
+      @include control-hit-area;
+    }
+  }
+
+  @each $size, $px in $control-fab-sizes {
+    .v-btn.v-btn--fab.v-size--#{$size}::after {
+      @include control-hit-area;
+    }
+  }
+
+  // Text buttons below 44 px (x-small 20, small 28, default 36): 44 px high
+  // (and at least 44 px wide) to the touch, drawn as before so dialogs and
+  // rows keep their layout.
+  .v-btn:not(.v-btn--icon):not(.v-btn--fab).v-size--default::after,
+  .v-btn:not(.v-btn--icon):not(.v-btn--fab).v-size--small::after,
+  .v-btn:not(.v-btn--icon):not(.v-btn--fab).v-size--x-small::after {
+    @include control-hit-area;
+  }
+
+  // A row of small icon buttons side by side (`control-row` on their
+  // container): the gap grows until their hit areas no longer overlap. Opt-in
+  // per row, because some icon buttons are drawn larger than their size class
+  // (the audio parts) and need no gap.
+  @each $size, $px in $control-icon-sizes {
+    .control-row > .v-btn.v-btn--icon.v-size--#{$size} + .v-btn.v-btn--icon {
+      margin-left: $control-target - $px;
+    }
+  }
+
+  // A row of filter fields (`control-filters` on its container): dense
+  // outlined fields 44 px high instead of 40, the clear icon 44 px to the
+  // touch. The icon keeps its drawn size; Vuetify uses its `::after` for the
+  // focus overlay, so the area grows by padding.
+  .control-filters {
+    .v-text-field--outlined.v-input--dense > .v-input__control > .v-input__slot {
+      min-height: $control-target !important;
+    }
+
+    .v-text-field--outlined.v-input--dense .v-label:not(.v-label--active) {
+      top: 12px;
+    }
+
+    .v-input__icon--clear .v-icon {
+      padding: 10px;
+      margin: -10px;
+    }
+  }
+
+  // A control that deletes something: 8 px between its hit area and the one
+  // of its neighbour, on top of the overhang of both hit areas. It is the
+  // last action of its row, so the margin is on its left.
+  .control-destructive {
+    margin-left: 8px !important;
+  }
+
+  @each $size, $px in $control-icon-sizes {
+    .v-btn.v-btn--icon.v-size--#{$size}.control-destructive {
+      margin-left: $control-target - $px + 8px !important;
+    }
+  }
+}
+
+// --- Keyboard focus ---------------------------------------------------------
+//
+// One ring for everything that can take the focus. `:focus-visible` follows
+// the browser's heuristic: shown after keyboard use, not after a tap or a
+// click. Vuetify's grey `:focus::before` overlay is hidden, so a tap leaves no
+// veil on a tile (this replaces the former per-component `.noFocus` rules).
+$control-focus-selectors: '.v-btn, .v-card--link, .v-card[tabindex], .v-sheet[tabindex], .v-list-item, .v-chip, a, [role="button"], [role="link"], [role="tab"], [role="switch"], svg [tabindex]';
+
+.v-application {
+  #{$control-focus-selectors} {
+    &:focus-visible {
+      outline: 2px solid var(--control-focus-ring);
+      outline-offset: 2px;
+    }
+
+    &:not(.v-btn--active):not(.v-list-item--active):not(.v-chip--active):focus::before {
+      opacity: 0 !important;
+    }
+  }
+
+  // Every other focusable element gets the ring too: the plain buttons of the
+  // newer kiosk parts keep their own focus background and get the ring in
+  // addition. Their `::before` is theirs and stays untouched.
+  button,
+  [tabindex]:not([tabindex="-1"]),
+  summary {
+    &:focus-visible {
+      outline: 2px solid var(--control-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  .v-expansion-panel-header:focus-visible {
+    outline-offset: -3px;
+  }
+
+  // Tiles fill their grid cell, which often clips: the ring is drawn inside.
+  .v-card--link,
+  .v-card[tabindex],
+  .v-sheet[tabindex],
+  .v-list-item {
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+
+  // At least 3:1 against the surface around the control.
+  &.theme--dark {
+    --control-focus-ring: #90caf9;
+  }
+
+  &.theme--light {
+    --control-focus-ring: #1565c0;
+  }
+}
+
+// --- Reduced motion ---------------------------------------------------------
+//
+// One blanket rule: no animation and no animated transition while the device
+// asks for reduced motion. The duration is tiny instead of none, so code that
+// waits for `transitionend` or `animationend` still gets the event. The
+// specific rules elsewhere (solid colour instead of pulse, standing info bar
+// text) stay: they decide what is shown instead of the motion.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

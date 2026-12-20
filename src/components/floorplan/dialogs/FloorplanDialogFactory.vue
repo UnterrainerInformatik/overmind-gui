@@ -21,26 +21,26 @@
             <v-expansion-panel-content class="ma-0 mt-4 pa-0">
               <v-row>
                 <v-col class="ma-0 mr-1 pa-0">
-                  <v-text-field readonly dense outlined hide-details="true" class="ma-0 my-2 pa-0" label="ID:" :value="app.id"></v-text-field>
+                  <v-text-field readonly dense outlined hide-details="true" class="ma-0 my-2 pa-0" :label="$t('control.info.id')" :value="app.id"></v-text-field>
                 </v-col>
                 <v-col class="ma-0 pa-0">
-                  <v-text-field readonly dense outlined hide-details="true" class="ma-0 my-2 pa-0" label="Adresse:" :value="getIp(app)"></v-text-field>
+                  <v-text-field readonly dense outlined hide-details="true" class="ma-0 my-2 pa-0" :label="$t('control.info.address')" :value="getIp(app)"></v-text-field>
                 </v-col>
               </v-row>
               <v-row>
                 <v-col class="ma-0 mr-1 pa-0">
-                  <v-text-field readonly dense outlined hide-details="true" class="ma-0 my-2 pa-0" label="Letztes Mal online:" :value="dateUtils.isoToShortDateLongTime(app.lastTimeOnline, $i18n.locale)"></v-text-field>
+                  <v-text-field readonly dense outlined hide-details="true" class="ma-0 my-2 pa-0" :label="$t('control.info.lastOnline')" :value="dateUtils.isoToShortDateLongTime(app.lastTimeOnline, $i18n.locale)"></v-text-field>
                 </v-col>
                 <v-col class="ma-0 pa-0">
-                  <v-text-field readonly dense outlined hide-details="true" class="ma-0 my-2 pa-0" label="Letztes Setup:" :value="dateUtils.isoToShortDateLongTime(app.lastTimeSetup, $i18n.locale)"></v-text-field>
+                  <v-text-field readonly dense outlined hide-details="true" class="ma-0 my-2 pa-0" :label="$t('control.info.lastSetup')" :value="dateUtils.isoToShortDateLongTime(app.lastTimeSetup, $i18n.locale)"></v-text-field>
                 </v-col>
               </v-row>
               <v-row>
                 <v-col class="ma-0 mr-1 pa-0">
-                  <v-text-field v-if="getTemperature(app)" readonly dense outlined hide-details="true" class="ma-0 my-2 pa-0" label="Temperatur:" :value="getTemperature(app)"></v-text-field>
+                  <v-text-field v-if="getTemperature(app)" readonly dense outlined hide-details="true" class="ma-0 my-2 pa-0" :label="$t('control.info.temperature')" :value="getTemperature(app)"></v-text-field>
                 </v-col>
                 <v-col class="ma-0 pa-0">
-                  <v-text-field v-if="getLastEdge(app)" readonly dense outlined hide-details="true" class="ma-0 my-2 pa-0" label="Letztes Mal An/Aus:" :value="getLastEdge(app)"></v-text-field>
+                  <v-text-field v-if="getLastEdge(app)" readonly dense outlined hide-details="true" class="ma-0 my-2 pa-0" :label="$t('control.info.lastEdge')" :value="getLastEdge(app)"></v-text-field>
                 </v-col>
               </v-row>
             </v-expansion-panel-content>
@@ -49,12 +49,13 @@
         <v-expansion-panels accordion hover class="ma-0 pa-0" v-model="showConfig" v-if="app.config && showAdditionalInfo === 0">
           <v-expansion-panel class="ma-0 pa-0">
             <v-expansion-panel-header class="ma-0 primary">
-                Konfiguration
+                {{ $t('control.configuration') }}
             </v-expansion-panel-header>
             <v-expansion-panel-content class="ma-0 mt-2 pa-0">
               <v-textarea
                 disabled
                 :rows="configRows"
+                :aria-label="$t('control.configuration')"
                 type="text"
                 outlined
                 dense
@@ -67,12 +68,13 @@
         <v-expansion-panels accordion hover class="ma-0 pa-0" v-model="showState" v-if="app.state && showAdditionalInfo === 0">
           <v-expansion-panel class="ma-0 pa-0">
             <v-expansion-panel-header class="ma-0 primary">
-                Zustand
+                {{ $t('control.state') }}
             </v-expansion-panel-header>
             <v-expansion-panel-content class="ma-0 mt-2 pa-0">
               <v-textarea
                 disabled
                 :rows="stateRows"
+                :aria-label="$t('control.state')"
                 type="text"
                 outlined
                 dense
@@ -89,6 +91,7 @@
 </template>
 
 <script lang="js">
+import { singleton as overmindUtils } from '@/utils/overmindUtils'
 import { singleton as dateUtils } from '@/utils/dateUtils'
 import { singleton as appliancesService } from '@/utils/webservices/appliancesService'
 import FloorplanPlugDialog from '@/components/floorplan/dialogs/FloorplanPlugDialog.vue'
@@ -163,7 +166,7 @@ export default {
     },
     getTemperature (app) {
       if (app && app.state && app.state.temperatures && app.state.temperatures[0] !== undefined && app.state.temperatures[0].temperature !== undefined) {
-        return app.state.temperatures[0].temperature + ' °C'
+        return overmindUtils.formatClimateTemperature(app.state.temperatures[0].temperature, this.$i18n.locale) + ' °C'
       }
       return null
     },

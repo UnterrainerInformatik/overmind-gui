@@ -7,7 +7,7 @@ As soon as an item is turned into a change (a directory exists under
 keep it as a done marker. OpenSpec is the record from that point on; this file
 stays short and only ever lists work that is still un-proposed.
 
-## UI/UX-Durchsicht 2026-12-20: fünf offene Proposals
+## UI/UX-Durchsicht 2026-12-20: drei offene Proposals
 
 Ergebnis eines Durchgangs durch alle 18 Seiten im Headless-Chrome in Tablet- (1280x800), Handy-
 (390x844) und Desktop-Größe (1920x1080), je Seite mit einem axe-core-Lauf, dazu eine Durchsicht des
@@ -18,8 +18,11 @@ Navigation) ist der Change `kiosk-frame-and-navigation`; Verweise auf „A.n“ 
 Proposal H (PV-Übersicht: Richtung von Netz und Batterie) ist der Change
 `kiosk-power-panel-direction`. Proposal G (Lageplan mit Regionen und Minimap) ist der Change
 `site-plan-regions-minimap`; Verweise auf „G.n“ unten meinen ihn. Proposal F (ein Plan mit
-Werkzeugleiste, Audio als Werkzeug) ist der Change `kiosk-plan-tools`; sein Rest steht unten als
-F2. Empfohlene Reihenfolge der übrigen: C, B, D, E, F2. Die Entscheidungen
+Werkzeugleiste, Audio als Werkzeug) ist der Change `kiosk-plan-tools`. Die übrigen Punkte (B, C,
+D, E und der Rest von F als F2) sind zu vier größeren Proposals zusammengelegt, in der empfohlenen
+Reihenfolge 1 bis 4; bei jedem steht, aus welchen Punkten es besteht. Proposal 1 (Bedienelemente:
+Touch, Namen, Fokus und Sprache; aus C.1, C.2, C.5, C.7, C.8, C.9, D.6, D.7 und E.7) ist der Change
+`accessible-controls-and-locale`. Unten stehen 2 bis 4. Die Entscheidungen
 des Benutzers vom 2026-12-20 sind eingearbeitet; offene Punkte gibt es keine mehr.
 
 Die Audio-Leiste und ihre Popups (Audio-Plan mit allen sieben Werkzeugen, Warteschlange, Radio,
@@ -50,95 +53,45 @@ ist er nicht zu sehen. Er bleibt, wie er ist.
 - **Mock:** `ai/mocks/kiosk-mock.html`, ein antippbarer Prototyp in 1024x600. Er war
   die Vorlage für G und F; Geräte im Garten, Klimawerte und Audio-Zonen darin sind Beispiele.
 
-### B. Handy und kleine Bildschirme
+### 2. Design-Tokens und Lesbarkeit
 
-1. **Grundrisse am Handy.** Bei 390 px liegen alle drei Geschoße nebeneinander, jedes etwa 120 px
-   breit; Symbole und Wertkarten überlappen und sind weder lesbar noch treffbar. Gelöst durch G
-   (am Handy ein Geschoß je Unterkarte).
-2. **Übersicht am Handy.** Die Status-Panels behalten ihre festen Breiten und lassen die halbe
-   Breite leer; die Seite ist 888 px höher als der Bildschirm, bevor der erste Schalter kommt.
-   Panels die Breite füllen lassen (zweispaltiges Raster für die kleinen) und die Schalter nach
-   oben holen oder den Statusblock einklappbar machen.
-3. **`KioskPersonen` am Handy.** Die Navigationsspalte nimmt 40 % der Breite, das Video bekommt den
-   Rest. Auf schmalen Bildschirmen die Navigation als Zeile über oder unter das Video legen.
-4. **Klassische Listen am Handy.** In `Appliances` und `WindowContacts` liegt die Batterie-Anzeige
-   über dem Zeitstempel, Namen brechen dreizeilig mit hängendem Einzug um. Unter `sm` ein
-   zweizeiliges Zeilenlayout (Name / Zustand + Zeit).
-5. **Viewport-Einheiten und Safe Areas.** `100vh` steht an 10 Stellen (`App.vue`,
-   `EventsTimeline`, `EventMediaDialog`, `KioskMigrations`, `KioskAudioBar`); in mobilen Browsern
-   ist das höher als der sichtbare Bereich, und auf `KioskContact` war die Audio-Leiste in
-   Handy-Größe unten abgeschnitten. Auf `100dvh` mit `100vh` als Rückfall umstellen,
-   `viewport-fit=cover` setzen und `env(safe-area-inset-*)` in die fixen Teile aufnehmen
-   (Infoleiste, Audio-Leiste, Zahnrad, Zurück-Knopf).
-6. **12 px horizontaler Überlauf** auf allen Grundriss-Seiten in Tablet- und Desktop-Größe
-   (`scrollWidth` > Viewport). Das Element finden und beheben.
-7. **Installierbar.** Es gibt kein Web-App-Manifest und kein `theme-color`; mit beidem öffnet die
-   GUI auf Tablet und Handy vom Startbildschirm aus im Vollbild.
-
-### C. Barrierefreiheit und Touch-Grundlagen (WCAG 2.2 AA)
-
-1. **Touch-Ziele.** Icon-Knöpfe sind 36x36 (Aktionen in `KioskCameras`, Löschen direkt neben
-   Bearbeiten), 28x28 (Zahnrad, Knöpfe in Zeilen) und 20x20 (Wiederholen in `KioskMigrations`); die
-   Event-Filter sind 40 px hoch. WCAG 2.5.8 verlangt 24 px, die Plattform-Richtlinien 44-48 px.
-   44 px als Hausminimum festlegen, mit mindestens 8 px Abstand zwischen einer zerstörenden und
-   einer harmlosen Aktion.
-2. **Zugängliche Namen.** 99 reine Icon-`v-btn` stehen 36 `aria-label` im Code gegenüber; axe
-   meldet unbenannte Knöpfe auf jeder klassischen Seite (64 auf Plans, 17 auf WindowContacts),
-   unbenannte Links, Schieberegler (`AudioSeekSlider`, Lautstärke), Fortschrittsbalken (17 auf der
-   Übersicht), die zwei `datetime-local`-Felder des Event-Filters und den Music-Assistant-iframe
-   (kein `title`).
-3. **Kontrast.** axe zählt 264 Verstöße auf Appliances, 32 auf WindowContacts, 14 auf KioskCameras,
-   5 auf der Übersicht. Typisch: graue Beschriftung auf der dunkelblauen `off`-Kachel (3,7:1),
-   dunkelgrünes „Zuletzt erreichbar“ auf Dunkelgrau, umrandete Chips, die wie deaktiviert
-   aussehen, dunkelrotes Löschen-Symbol. Text auf 4,5:1 heben, Symbole und Ränder auf 3:1.
-4. **Schriftgröße.** 9-11 px Text steht auf den Grundrissen (bis zu 38 Beschriftungen auf
-   `KioskContact`), in den Zeitstempeln der klassischen Listen und bei den IDs auf Plans. 12 px als
-   Untergrenze, 14 px für alles, was am Wand-Tablet auf Armlänge lesbar sein muss.
-5. **Tastaturfokus.** `.noFocus` entfernt die Fokusmarkierung der Kiosk-Kacheln, eine
-   `:focus-visible`-Regel gibt es nirgends. Kiosk läuft auch am PC: einen sichtbaren Fokusring
-   einführen.
-6. **Zustand nicht nur über Farbe.** Ein/Aus ist Gelb gegen Blau, die Raumflächen im Klimaplan sind
-   grün/türkis/orange ohne Legende, und Rot steht sowohl für einen Alarm als auch für das normale
-   Strom-Symbol auf `KioskContact`. Form, Symbol oder Text dazunehmen und Rot den Alarmen
-   vorbehalten.
-7. **Tooltips tragen Bedeutung.** Viele Icon-Knöpfe werden nur durch einen Hover-Tooltip erklärt
-   (17 davon über `v-html`), der bei Touch nie erscheint. Der Name gehört an das Bedienelement
-   (siehe 2); `v-html` durch reinen Text ersetzen.
-8. **`lang` und Überschriften.** `<html lang="en">` bleibt `en`, obwohl die GUI deutsch läuft; aus
-   der i18n-Locale setzen. Keine Seite hat eine `h1`; der gemeinsame Seitenkopf aus A.2/A.3 löst
-   das.
-9. **Reduzierte Bewegung.** Die Puls-Animationen und die Laufschrift der Infoleiste beachten
-   `prefers-reduced-motion`; die übrigen Animationen und Übergänge (Flip-Card, gestreifte
-   Leistungsbalken) prüfen.
-
-### D. Design-Tokens und einheitliches Erscheinungsbild
+Aus D.1 bis D.5, C.3, C.4 und C.6. Kontrast, Schriftgröße und die Bedeutung der Farben werden
+zusammen mit den Tokens gelöst, damit keine Farbe und keine Größe zweimal angefasst wird.
 
 1. **Farb-Tokens.** 259 Farbliterale mit 108 verschiedenen Hex-Werten in den Komponenten, insgesamt
    12 CSS-Variablen. Einen semantischen Satz festlegen (Flächenstufen, Textstufen, ein, aus,
    ok/Warnung/Fehler/Info, offline) als CSS-Variablen aus dem Vuetify-Theme und die Literale
    schrittweise ersetzen.
 2. **Schriftskala.** Etwa 15 verschiedene `font-size`-Werte zwischen 9 und 28 px, je Komponente
-   gesetzt. Auf eine Skala mit 5-6 Stufen verringern (Untergrenze siehe C.4).
+   gesetzt. Auf eine Skala mit 5-6 Stufen verringern (Untergrenze siehe 7).
 3. **Abstände, Radien, Schatten.** Kiosk-Kacheln, klassische Zeilen, Chips und Dialoge haben je
    eigene Radien und Innenabstände; einen Satz wählen. 103 `!important` und 74 Inline-`style=""`
    zeigen, wo die Komponenten gegen Vuetify arbeiten; das meiste verschwindet mit den Tokens.
 4. **z-index-Skala.** Die Werte 2, 5, 10, 20, 25, 30, 1000, 2000 und 2001 sind über die Dateien
    verstreut. Die Ebenen (Inhalt, fixe Teile, Leiste, Dialog, Alarm) an einer Stelle benennen.
 5. **Theme-Farben.** `off: #000065` ist auf dem fast schwarzen Hintergrund kaum als Kachel zu
-   erkennen; `primary`/`secondary` sind zwei Grautöne. Die dunkle Palette gemeinsam mit C.3
+   erkennen; `primary`/`secondary` sind zwei Grautöne. Die dunkle Palette gemeinsam mit 6
    überarbeiten. Entscheiden, ob das helle Theme unterstützt wird; wenn nicht, den Schalter
    entfernen.
-6. **Begriffe und Sprache.** `page.kiosk.toggleDetails` ist zwischen den Dateien vertauscht (de-AT
-   sagt „Show details“, en-US sagt „Details anzeigen“), der deutsche Kiosk zeigt also Englisch.
-   41 weitere Texte sind in beiden Dateien gleich; „Events“, „Nodes“ und „Archiv“ stehen in der
-   deutschen GUI nebeneinander. Den Tausch beheben, die 41 durchgehen und je Sache einen Begriff
-   festlegen.
-7. **Datum und Zahlen.** Die Filter von Events und Archiv nutzen das `datetime-local`-Feld des
-   Browsers, das auf einem englisch eingestellten Gerät `mm/dd/yyyy, hh:mm AM` zeigt, neben
-   `20.12.2026` überall sonst. Durchgehend ein Format (und einen Picker) nach Locale verwenden;
-   ebenso bei Dezimalkomma und -punkt (`23,8 °C` und `23.75 °C` stehen beide auf `KioskContact`).
+6. **Kontrast.** axe zählt 264 Verstöße auf Appliances, 32 auf WindowContacts, 14 auf KioskCameras,
+   5 auf der Übersicht. Typisch: graue Beschriftung auf der dunkelblauen `off`-Kachel (3,7:1),
+   dunkelgrünes „Zuletzt erreichbar“ auf Dunkelgrau, umrandete Chips, die wie deaktiviert
+   aussehen, dunkelrotes Löschen-Symbol. Text auf 4,5:1 heben, Symbole und Ränder auf 3:1.
+7. **Schriftgröße.** 9-11 px Text steht auf den Grundrissen (bis zu 38 Beschriftungen auf
+   `KioskContact`), in den Zeitstempeln der klassischen Listen und bei den IDs auf Plans. 12 px als
+   Untergrenze, 14 px für alles, was am Wand-Tablet auf Armlänge lesbar sein muss.
+8. **Zustand nicht nur über Farbe.** Ein/Aus ist Gelb gegen Blau, die Raumflächen im Klimaplan sind
+   grün/türkis/orange ohne Legende, und Rot steht sowohl für einen Alarm als auch für das normale
+   Strom-Symbol auf `KioskContact`. Form, Symbol oder Text dazunehmen und Rot den Alarmen
+   vorbehalten.
 
-### E. Rückmeldung, Zustände und die klassischen Verwaltungsseiten
+### 3. Zustände, Listen und gemeinsame Kiosk-Bausteine
+
+Aus E.1 bis E.6 und F2. Die gemeinsamen Bausteine aus den Audio-Teilen (6) sind die Grundlage
+für die Listen (4, 5) und die Popups (7); die System-Seite (8) geht im Popup-Umbau auf.
+Zu F2: der Plan mit Werkzeugleiste, Audio als Werkzeug, die Stream-Zeile und der gemeinsame
+Werkzeugknopf sind der Change `kiosk-plan-tools`; Audio und Personen bleiben Seiten und werden
+über das Einstellungs-Menü geöffnet (Entscheidung vom 2026-12-20).
 
 1. **Laden.** `ModalLoading` sperrt die ganze App; Listen und Kacheln erscheinen sonst leer und
    füllen sich später. Skelett- oder Platzhalter-Kacheln an Ort und Stelle verwenden und die Seite
@@ -146,31 +99,46 @@ ist er nicht zu sehen. Er bleibt, wie er ist.
 2. **Fehler und leere Zustände.** „Ereignisse konnten nicht geladen werden“ nennt keinen Grund und
    hat keinen Knopf zum Wiederholen; leere Listen zeigen nichts. Jeder Liste die drei Zustände
    geben: leer / Fehler mit Wiederholen / veraltet („Stand 08:50“ wie beim Wetter-Panel).
-3. **Geräteliste.** 193 Zeilen, rund 10 000 px Scrollweg, keine Suche, kein Filter, keine
+3. **Veraltetes als gut dargestellt.** `KioskCameras` schreibt „Zuletzt erreichbar (04.09.2026)“ in
+   Grün bei Kameras mit „aktiv“. Farbe und Wortlaut sollen dem Alter des Werts folgen.
+4. **Geräteliste.** 193 Zeilen, rund 10 000 px Scrollweg, keine Suche, kein Filter, keine
    Gruppierung. Suchfeld, Filter nach Typ und Zustand (offline, Batterie schwach) und Gruppierung
    nach Raum oder Typ ergänzen; eine virtuelle Liste erwägen.
-4. **Pläne-Liste.** Zeigt rohe Prioritäten (`999999`, `2000000`) und rohe Cron-Ausdrücke
+5. **Pläne-Liste.** Zeigt rohe Prioritäten (`999999`, `2000000`) und rohe Cron-Ausdrücke
    (`0 11 * * *`), IDs in 9 px. Die Priorität als Rang oder Bezeichnung zeigen, den Cron als Satz
    („täglich 11:00“), und auch hier eine Suche ergänzen.
-5. **System-Seite.** Ein Knopf auf einer leeren Seite. Entweder mit Migrationen und Kameras in eine
-   Einstellungs-/Admin-Seite zusammenlegen (siehe A.5) oder ergänzen, was dorthin gehört (Version,
-   Server-Zustand, Verbindungszustand, Sprache).
-6. **Veraltetes als gut dargestellt.** `KioskCameras` schreibt „Zuletzt erreichbar (04.09.2026)“ in
-   Grün bei Kameras mit „aktiv“. Farbe und Wortlaut sollen dem Alter des Werts folgen.
-7. **Zerstörende Aktionen.** Löschen von den Alltagsaktionen der Zeile trennen (Überlaufmenü oder
-   klarer Abstand, siehe C.1) und im Snackbar ein Rückgängig anbieten, wo das Backend es erlaubt.
-
-### F2. Nebenfunktionen als Popup und gemeinsame Kiosk-Bausteine
-
-Rest von Proposal F. Der Plan mit Werkzeugleiste, Audio als Werkzeug, die Stream-Zeile und der
-gemeinsame Werkzeugknopf sind der Change `kiosk-plan-tools`. F.6 (Music-Assistant-Seite entfernen)
-ist gestrichen: vom Benutzer am 2026-12-20 entschieden, dass Audio und Personen bleiben und über
-das Einstellungs-Menü geöffnet werden (ebenfalls in `kiosk-plan-tools`).
-
-1. **Popup über der Seite statt Seitenwechsel.** Nebenfunktionen (Kamera-Verwaltung, Migrationen,
+6. **Gemeinsame Bausteine aus den Audio-Teilen.** Listenzeile (`AudioListRow`), Kachel mit Bild
+   (`AudioCoverTile`) und Dialogkopf mit X zu allgemeinen Kiosk-Bausteinen machen und auf den
+   älteren Seiten statt `KioskLinkPanel` und den Einzellösungen verwenden.
+7. **Popup über der Seite statt Seitenwechsel.** Nebenfunktionen (Kamera-Verwaltung, Migrationen,
    Personen-Verwaltung) als Popup mit X über der Seite öffnen, wie Warteschlange, Radio und
    Hörbücher. Damit entfallen dort die Punkte A.2 bis A.4; A gilt dann nur noch für die Seiten,
    die Seiten bleiben.
-2. **Gemeinsame Bausteine aus den Audio-Teilen.** Listenzeile (`AudioListRow`), Kachel mit Bild
-   (`AudioCoverTile`) und Dialogkopf mit X zu allgemeinen Kiosk-Bausteinen machen und auf den
-   älteren Seiten statt `KioskLinkPanel` und den Einzellösungen verwenden.
+8. **System-Seite.** Ein Knopf auf einer leeren Seite. Entweder mit Migrationen und Kameras in eine
+   Einstellungs-/Admin-Seite zusammenlegen (siehe A.5) oder ergänzen, was dorthin gehört (Version,
+   Server-Zustand, Verbindungszustand, Sprache).
+
+### 4. Handy und kleine Bildschirme
+
+Aus B.2 bis B.7 (B.1, Grundrisse am Handy, ist durch G gelöst). Zuletzt, weil das Handy
+Notfallbedienung ist und 3 die Listen und Seiten umbaut, die hier ein schmales Layout bekommen.
+
+1. **Übersicht am Handy.** Die Status-Panels behalten ihre festen Breiten und lassen die halbe
+   Breite leer; die Seite ist 888 px höher als der Bildschirm, bevor der erste Schalter kommt.
+   Panels die Breite füllen lassen (zweispaltiges Raster für die kleinen) und die Schalter nach
+   oben holen oder den Statusblock einklappbar machen.
+2. **`KioskPersonen` am Handy.** Die Navigationsspalte nimmt 40 % der Breite, das Video bekommt den
+   Rest. Auf schmalen Bildschirmen die Navigation als Zeile über oder unter das Video legen.
+3. **Klassische Listen am Handy.** In `Appliances` und `WindowContacts` liegt die Batterie-Anzeige
+   über dem Zeitstempel, Namen brechen dreizeilig mit hängendem Einzug um. Unter `sm` ein
+   zweizeiliges Zeilenlayout (Name / Zustand + Zeit).
+4. **Viewport-Einheiten und Safe Areas.** `100vh` steht an 10 Stellen (`App.vue`,
+   `EventsTimeline`, `EventMediaDialog`, `KioskMigrations`, `KioskAudioBar`); in mobilen Browsern
+   ist das höher als der sichtbare Bereich, und auf `KioskContact` war die Audio-Leiste in
+   Handy-Größe unten abgeschnitten. Auf `100dvh` mit `100vh` als Rückfall umstellen,
+   `viewport-fit=cover` setzen und `env(safe-area-inset-*)` in die fixen Teile aufnehmen
+   (Infoleiste, Audio-Leiste, Zahnrad, Zurück-Knopf).
+5. **12 px horizontaler Überlauf** auf allen Grundriss-Seiten in Tablet- und Desktop-Größe
+   (`scrollWidth` > Viewport). Das Element finden und beheben.
+6. **Installierbar.** Es gibt kein Web-App-Manifest und kein `theme-color`; mit beidem öffnet die
+   GUI auf Tablet und Handy vom Startbildschirm aus im Vollbild.

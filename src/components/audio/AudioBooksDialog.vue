@@ -67,7 +67,7 @@
         ></AudioPodcastDetail>
 
         <template v-else>
-          <v-progress-linear v-if="current.loading && !current.loaded" indeterminate class="audio-books-loading"></v-progress-linear>
+          <v-progress-linear :aria-label="$t('control.loading')" v-if="current.loading && !current.loaded" indeterminate class="audio-books-loading"></v-progress-linear>
           <div v-else-if="current.notAvailable" class="audio-books-message audio-books-not-available">{{ $t('page.kiosk.audio.books.notAvailable') }}</div>
           <div v-else-if="current.failed && !current.loaded" class="audio-books-message audio-books-failed">{{ $t('page.kiosk.audio.loadFailed') }}</div>
           <template v-else-if="current.loaded">

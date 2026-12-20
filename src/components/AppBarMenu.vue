@@ -17,15 +17,17 @@
         <template v-slot:activator="{ on: tooltip }">
           <v-btn
             icon
+            class="ml-2"
             v-bind="attrs"
             v-on="{ ...tooltip, ...menu }"
             active-class="v-btn--active"
             :class="$route.path.startsWith('/settings/') ? 'v-btn--active' : ''"
+            :aria-label="$t('tooltip.mnu.preferences')"
           >
             <v-icon color="white">settings</v-icon>
           </v-btn>
         </template>
-        <div v-html="$t('tooltip.mnu.preferences')"></div>
+        {{ $t('tooltip.mnu.preferences') }}
       </v-tooltip>
     </template>
 
@@ -69,24 +71,24 @@
         <template v-slot:activator="{ on, attrs }">
           <v-list-item v-bind="attrs" v-on="on">
             <v-list-item-action>
-              <v-switch v-model="twoWayTooltips" color="secondary"></v-switch>
+              <v-switch v-model="twoWayTooltips" color="secondary" :aria-label="$t('mnu.help')"></v-switch>
             </v-list-item-action>
             <v-list-item-title>{{ $t('mnu.help') }}</v-list-item-title>
           </v-list-item>
         </template>
-        <div v-html="$t('tooltip.mnu.help')"></div>
+        {{ $t('tooltip.mnu.help') }}
       </v-tooltip>
 
       <v-tooltip top :open-delay="openDelay" :disabled="!tooltips">
         <template v-slot:activator="{ on, attrs }">
           <v-list-item v-bind="attrs" v-on="on">
             <v-list-item-action>
-              <v-switch v-model="dark" color="secondary"></v-switch>
+              <v-switch v-model="dark" color="secondary" :aria-label="$t('mnu.dark')"></v-switch>
             </v-list-item-action>
             <v-list-item-title>{{ $t('mnu.dark') }}</v-list-item-title>
           </v-list-item>
         </template>
-        <div v-html="$t('tooltip.mnu.dark')"></div>
+        {{ $t('tooltip.mnu.dark') }}
       </v-tooltip>
 
       <v-tooltip top :open-delay="openDelay" :disabled="!tooltips">
@@ -104,7 +106,7 @@
             <v-list-item-title>{{ $t('pageTitle.about') }}</v-list-item-title>
           </v-list-item>
         </template>
-        <div v-html="$t('tooltip.pageTitle.about')"></div>
+        {{ $t('tooltip.pageTitle.about') }}
       </v-tooltip>
     </v-list>
   </v-menu>
@@ -112,6 +114,7 @@
 
 <script lang="js">
 import { mapGetters } from 'vuex'
+import { setLanguage } from '@/locales/language'
 
 export default {
   name: 'AppBarMenu',
@@ -149,9 +152,7 @@ export default {
 
   methods: {
     saveLanguageKey (lang) {
-      this.$i18n.locale = lang
-      localStorage.setItem('languageKey', lang)
-      console.log('Saved languageKey: ' + lang)
+      setLanguage(lang)
     }
   }
 }

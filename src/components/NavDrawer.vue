@@ -28,7 +28,7 @@
                 </v-list-item-content>
               </v-list-item>
             </template>
-            <div v-html="$t('tooltip.' + item.key)"></div>
+            {{ $t('tooltip.' + item.key) }}
           </v-tooltip>
         </div>
 
@@ -62,7 +62,7 @@
                 </v-list-item-content>
               </v-list-item>
             </template>
-            <div v-html="$t('tooltip.' + subItem.key)"></div>
+            {{ $t('tooltip.' + subItem.key) }}
           </v-tooltip>
         </div>
       </v-list>

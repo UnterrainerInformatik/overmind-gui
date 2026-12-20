@@ -19,12 +19,11 @@ export function eqReachable (room: AudioRoom): boolean {
   return room.eq === 'bands' || room.eq === 'crossover'
 }
 
-/** `31.5`, `80`, `1.25k`, `16k`. */
-export function eqFrequencyLabel (frequency: number): string {
-  if (frequency < 1000) {
-    return `${frequency}`
-  }
-  return `${parseFloat((frequency / 1000).toFixed(2))}k`
+/** `31.5`, `80`, `1.25k`, `16k`; with the decimal separator of `locale`. */
+export function eqFrequencyLabel (frequency: number, locale = 'en'): string {
+  const short = frequency < 1000 ? frequency : frequency / 1000
+  const text = short.toLocaleString(locale, { maximumFractionDigits: 2, useGrouping: false })
+  return frequency < 1000 ? text : `${text}k`
 }
 
 /** The key of a band in a `PUT` body: `"31.5"`, `"16000"`. */

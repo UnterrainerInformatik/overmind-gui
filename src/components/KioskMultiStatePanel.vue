@@ -34,7 +34,6 @@
       pa="1"
       :compact="compact"
       @click="openDialog"
-      class="noFocus"
       :borderColorRaw="activeState && activeState.colorSelectedIcon ? activeState.colorSelectedIcon : null"
     >
       <template v-slot:title>
@@ -257,10 +256,6 @@ export default {
 
 <style lang="scss">
 @import 'index.scss';
-
-.noFocus:focus::before {
-  opacity: 0 !important;
-}
 
 .multi-state-panel-wrapper {
   position: relative;

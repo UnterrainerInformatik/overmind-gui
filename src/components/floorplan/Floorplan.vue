@@ -10,7 +10,6 @@
     <div :class="layoutClass">
     <div ref="planBox" :class="['plan-box', 'plan-box--' + view.id]" :style="boxStyle">
       <canvas
-        class="noFocus"
         ref="canvas"
         :width="boxWidth"
         :height="boxHeight"
@@ -72,7 +71,7 @@
             v-if="(!isError(area) || !appFor(area.appId)) && isHT(area)"
             :color="getBatteryLevelColor(area.appId)"
             v-on:click="areaClicked($event, area, true)"
-            class="noFocus plan-card"
+            class="plan-card"
             :style="
               (clickableIcons
                 ? 'cursor: pointer !important; '
@@ -130,7 +129,7 @@
             v-if="!isError(area) && isClimate(area)"
             :color="overmindUtils.getClimateColor(appFor(area.appId))"
             v-on:click="areaClicked($event, area, true)"
-            class="noFocus plan-card climate-card"
+            class="plan-card climate-card"
             :style="
               (clickableIcons
                 ? 'cursor: pointer !important; '
@@ -165,7 +164,7 @@
             v-if="isHeatPump(area)"
             :color="heatPumpColorOf(area)"
             v-on:click="areaClicked($event, area, true)"
-            :class="['noFocus plan-card heat-pump-card', { 'heat-pump-alarm': !!heatPumpAlarmOf(area) }]"
+            :class="['plan-card heat-pump-card', { 'heat-pump-alarm': !!heatPumpAlarmOf(area) }]"
             :data-alarm="heatPumpAlarmOf(area) || ''"
             :style="
               (clickableIcons
@@ -206,7 +205,7 @@
             :color="isOn(area) ? undefined : 'teal darken-2'"
             v-on:click="areaClicked($event, area, true)"
             :class="[
-              'noFocus plan-card flood-card',
+              'plan-card flood-card',
               { 'kiosk-water-pulse': isOn(area) }
             ]"
             :style="
@@ -244,7 +243,6 @@
                 : '')
             "
             v-on:click="areaClicked($event, area, true)"
-            class="noFocus"
             :style="
               (clickableIcons &&
               (allowQuickAction(area) ||
@@ -270,7 +268,6 @@
             v-if="isError(area) && appFor(area.appId) && !isHeatPump(area)"
             :size="avatarBaseSize * scale"
             color="red"
-            class="noFocus"
             v-on:click="areaClicked($event, area, true)"
             :style="
               (clickableIcons
@@ -297,7 +294,6 @@
       <img
         :width="sheetWidth"
         :height="sheetHeight"
-        class="noFocus"
         :src="viewImage"
         :srcset="viewSrcset"
         :style="imageStyle"
@@ -357,7 +353,6 @@
       ></PlanRegionOverlay>
       <map name="image-map" v-if="loaded">
         <area
-          class="noFocus"
           :style="clickableMap ? '' : 'cursor: default !important; '"
           v-for="(area, i) in getAreasWithCoords()"
           :key="i"
@@ -1243,14 +1238,16 @@ export default {
       if (app === undefined) {
         return undefined
       }
-      return overmindUtils.getTemperature(app)
+      const t = overmindUtils.getTemperature(app)
+      return t === undefined ? undefined : overmindUtils.formatClimateTemperature(t, this.$i18n.locale)
     },
     getHumidityOf (area) {
       const app = this.appFor(area.appId)
       if (app === undefined) {
         return undefined
       }
-      return overmindUtils.getHumidity(app)
+      const h = overmindUtils.getHumidity(app)
+      return h === undefined ? undefined : overmindUtils.formatNumber(h, 1, true, this.$i18n.locale)
     },
     allowQuickAction (area) {
       const app = this.appFor(area.appId)
@@ -1284,7 +1281,7 @@ export default {
       return this.isOn(area) && this.getPowerOf(area, area.index) !== undefined
     },
     formatPower (p) {
-      return overmindUtils.formatPower(p)
+      return overmindUtils.formatPower(p, false, this.$i18n.locale)
     },
     getPowerOf (area) {
       const app = this.appFor(area.appId)
@@ -1999,10 +1996,6 @@ export default {
 
 <style lang="scss">
 @import '../index.scss';
-
-.noFocus:focus::before {
-  opacity: 0 !important;
-}
 
 .small {
   font-size: 11px;

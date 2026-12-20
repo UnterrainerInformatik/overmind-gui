@@ -6,6 +6,7 @@
       <v-slider
         v-if="brightness !== undefined"
         class="mb-4"
+        :aria-label="$t('control.brightness')"
         v-model="brightness"
         :color="
           (app.state.relays[0].state === 'ON' ? 'on ' : 'off ') + ' darken-1'
@@ -24,6 +25,7 @@
       <v-slider
         v-if="temp !== undefined"
         class="mb-4"
+        :aria-label="$t('control.colourTemperature')"
         v-model="temp"
         :color="
           (app.state.relays[0].state === 'ON' ? 'on ' : 'off ') + ' darken-1'

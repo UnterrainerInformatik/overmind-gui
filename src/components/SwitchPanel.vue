@@ -12,6 +12,7 @@
             v-on="on"
             fab
             small
+            :aria-label="$t('control.switchModes')"
             ><v-icon>toggle_off</v-icon></v-btn
           >
         </template>
@@ -30,6 +31,7 @@
                 :class="'ma-0 pa-0 ml-n2 mr-3 warning' + themeClass()"
                 fab
                 small
+                :aria-label="mode.description"
                 @click="triggerEvent(item.id, mode.sensorPath, mode.eventPath)"
               >
                 <v-icon>touch_app</v-icon>

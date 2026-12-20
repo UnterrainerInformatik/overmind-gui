@@ -31,7 +31,7 @@
         ></v-img>
         <div v-if="media.hasClip">
           <div v-if="clipLoading" class="d-flex justify-center pa-4">
-            <v-progress-circular indeterminate color="grey"></v-progress-circular>
+            <v-progress-circular :aria-label="$t('control.loading')" indeterminate color="grey"></v-progress-circular>
           </div>
           <v-card v-if="clipError" outlined color="error" class="pa-4">
             {{ $t('component.events.clipError') }}

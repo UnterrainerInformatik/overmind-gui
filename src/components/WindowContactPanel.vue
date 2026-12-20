@@ -83,7 +83,8 @@
                     contact.appliance.config &&
                     contact.appliance.config.address
                   "
-                  class="ma-0 pa-0 warning"
+                  class="my-0 mr-0 ml-2 pa-0 warning"
+                  :aria-label="$t('control.openWebPage')"
                   @click="
                     overmindUtils.openInNewTab(contact.appliance.config.address)
                   "
@@ -95,17 +96,11 @@
           </v-container>
         </v-toolbar>
       </template>
-      <div
-        v-html="
-          $t(
-            'page.windowContacts.' +
-              overmindUtils.getOpenStateFor(contact.appliance)
-          ) + ' - ' + $t(
-            'page.windowContacts.' +
-              overmindUtils.getLuminosityLevelFor(contact.appliance)
-          )
-        "
-      ></div>
+      {{
+        $t('page.windowContacts.' + overmindUtils.getOpenStateFor(contact.appliance)) +
+          ' - ' +
+          $t('page.windowContacts.' + overmindUtils.getLuminosityLevelFor(contact.appliance))
+      }}
     </v-tooltip>
   </v-card>
 </template>

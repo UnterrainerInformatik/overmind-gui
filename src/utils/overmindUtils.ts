@@ -3,6 +3,7 @@ import { singleton as jsUtils } from '@/utils/jsUtils'
 import { isFlooded } from '@/utils/floodState'
 import { isApplianceOffline } from '@/utils/applianceOffline'
 import { contactState } from '@/utils/contactState'
+import { formatNumber, formatPower, formatTemperature } from '@/utils/numberFormat'
 
 export type ApplianceType =
   | 'PLUG'
@@ -157,10 +158,9 @@ class OvermindUtils {
     ]
   }
 
-  public formatNumber (number, precision = 2, omitZero = false) {
-    const n = Number.parseFloat(number)
-    const formatted = omitZero && Number.isInteger(n) ? n : parseFloat(n.toFixed(precision))
-    return formatted
+  // See src/utils/numberFormat.ts.
+  public formatNumber (number, precision = 2, omitZero = false, locale = 'de'): string {
+    return formatNumber(number, precision, omitZero, locale)
   }
 
   public colorArrayToRgba (c) {
@@ -426,12 +426,9 @@ class OvermindUtils {
   }
 
   // One decimal in the given locale ("22,0" in de-AT), or "–" while unknown.
+  // A temperature: always one decimal, in the GUI language.
   public formatClimateTemperature (value, locale) {
-    const n = Number.parseFloat(value)
-    if (value === undefined || value === null || !Number.isFinite(n)) {
-      return '–'
-    }
-    return n.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    return formatTemperature(value, locale)
   }
 
   // Battery level in whole percent ("97"), or "–" while unknown.
@@ -491,24 +488,8 @@ class OvermindUtils {
     return negate ? -r : r
   }
 
-  public formatPower (value: number, cap: boolean): string {
-    if (value < 0) {
-      return '-' + this.formatPower(-value, cap)
-    }
-
-    if (value < 1) {
-      return cap ? '1 W' : '0 W'
-    }
-
-    const units = ['W', 'kW', 'MW', 'GW', 'TW']
-    let power = 0
-    while (value >= 1000 && power < units.length - 1) {
-      value /= 1000
-      power++
-    }
-
-    const formattedValue = value % 1 === 0 || value.toFixed(0).length > 1 ? value.toFixed(0) : value.toFixed(2).replace(/\.?0+$/, '')
-    return `${formattedValue} ${units[power]}`
+  public formatPower (value: number, cap = false, locale = 'de'): string {
+    return formatPower(value, cap, locale)
   }
 
   public opened (contact) {
