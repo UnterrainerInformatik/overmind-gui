@@ -1,24 +1,21 @@
 <template>
   <div class="home">
     <v-container fluid class="ma-0 pa-0 d-flex">
-      <div class="d-flex flex-column">
+      <div ref="navColumn" class="d-flex flex-column">
         <KioskLinkPanel
-          ref="backButton"
-          :text="$t('page.kiosk.linkBack')"
-          route="/app/kioskoverview"
-        ></KioskLinkPanel>
-
-        <KioskLinkPanel
+          icon="manage_accounts"
           :text="$t('page.kiosk.linkPersonenVerwaltung')"
           route="/app/kioskpersonenverwaltung"
         ></KioskLinkPanel>
 
         <KioskLinkPanel
+          icon="event_note"
           :text="$t('page.kiosk.linkPersonenEvents')"
           route="/app/kioskpersonenevents"
         ></KioskLinkPanel>
 
         <KioskLinkPanel
+          icon="inventory_2"
           :text="$t('page.kiosk.linkPersonenArchiv')"
           route="/app/kioskpersonenarchiv"
         ></KioskLinkPanel>
@@ -48,6 +45,7 @@
       <v-card v-else-if="!camerasLoading && cameras.length === 0" outlined class="ma-1 pa-4 personen-state">
         <div class="mb-2">{{ $t('page.kiosk.personen.noCamera') }}</div>
         <KioskLinkPanel
+          icon="videocam"
           :text="$t('page.kiosk.linkCameras')"
           route="/app/kioskcameras"
         ></KioskLinkPanel>
@@ -68,7 +66,6 @@
 
 <script type="js">
 // @ is an alias to /src
-import { mapActions } from 'vuex'
 import KioskVideoStreamPanel from '@/components/KioskVideoStreamPanel.vue'
 import KioskLinkPanel from '@/components/KioskLinkPanel.vue'
 import { singleton as frigateService } from '@/utils/webservices/frigateService'
@@ -126,25 +123,20 @@ export default {
   },
 
   methods: {
-    getBackButtonWidth () {
-      const el = this.$refs.backButton && this.$refs.backButton.$el
-      if (!el) {
-        return 0
-      }
-      const style = window.getComputedStyle(el)
-      const marginLeft = parseFloat(style.marginLeft) || 0
-      const marginRight = parseFloat(style.marginRight) || 0
-      return el.getBoundingClientRect().width + marginLeft + marginRight
+    getNavColumnWidth () {
+      const el = this.$refs.navColumn
+      return el ? el.getBoundingClientRect().width : 0
     },
 
     updateVideoSize () {
       const margin = 32
       const aspect = 16 / 9
-      const backButtonWidth = this.getBackButtonWidth()
-      let width = window.innerWidth - margin - backButtonWidth
+      const navColumnWidth = this.getNavColumnWidth()
+      let width = window.innerWidth - margin - navColumnWidth
       let height = width / aspect
-      // The kiosk info bar takes its height off the top of the viewport.
-      const maxHeight = window.innerHeight - this.$vuetify.application.bar - margin
+      // The kiosk info bar and the page header take their height off the top
+      // of the viewport.
+      const maxHeight = window.innerHeight - this.$vuetify.application.bar - this.$vuetify.application.top - margin
       if (height > maxHeight) {
         height = maxHeight
         width = height * aspect
@@ -208,15 +200,10 @@ export default {
         // Detection source unreachable: keep the video playing without boxes
         // rather than erroring.
       }
-    },
-
-    ...mapActions('gui', {
-      kioskMode: 'kioskMode'
-    })
+    }
   },
 
   async mounted () {
-    this.kioskMode(true)
     this.$nextTick(() => this.updateVideoSize())
     window.addEventListener('resize', this.updateVideoSize)
     await this.loadCameras()

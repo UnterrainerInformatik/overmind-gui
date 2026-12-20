@@ -2,8 +2,6 @@
   <div class="home">
     <v-container fluid class="ma-0 pa-0 d-flex flex-wrap align-start">
       <v-container fluid class="cameras-content">
-        <div class="text-h5 mb-2">{{ $t('page.kiosk.cameras.title') }}</div>
-
         <v-btn color="primary" class="mb-4" @click="openAssistant(null)">
           {{ $t('page.kiosk.cameras.addCamera') }}
         </v-btn>
@@ -234,12 +232,6 @@
       </v-container>
     </v-container>
 
-    <KioskLinkPanel
-      class="cameras-back-btn"
-      :text="$t('page.kiosk.linkBack')"
-      route="/app/kioskoverview"
-    ></KioskLinkPanel>
-
     <v-dialog v-model="cameraDialog" max-width="560" :fullscreen="$vuetify.breakpoint.xsOnly" scrollable>
       <v-card>
         <v-card-title>{{ $t('page.kiosk.cameras.editCameraTitle') }}</v-card-title>
@@ -456,8 +448,6 @@
 </template>
 
 <script type="js">
-import { mapActions } from 'vuex'
-import KioskLinkPanel from '@/components/KioskLinkPanel.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import CameraSetupAssistant from '@/components/CameraSetupAssistant.vue'
 import CameraStreamSettings from '@/components/CameraStreamSettings.vue'
@@ -531,7 +521,6 @@ export default {
   mixins: [cameraDisplay, durationText],
 
   components: {
-    KioskLinkPanel,
     ConfirmDialog,
     CameraSetupAssistant,
     CameraStreamSettings,
@@ -1022,17 +1011,10 @@ export default {
         this.nodeDetailNode = this.nodes.find(candidate => candidate.id === this.nodeDetailNode.id) || null
         this.nodeDetailDialog = !!this.nodeDetailNode
       }
-    },
-
-    ...mapActions('gui', {
-      kioskMode: 'kioskMode'
-    })
+    }
   },
 
   mounted () {
-    // Reached straight from the kiosk overview like KioskLights, so this view
-    // turns kiosk mode on itself, unlike the pages one hop further in.
-    this.kioskMode(true)
     // Only the stored last-known status is read here. Testing is an explicit
     // per-row action, so opening the page never waits on an unreachable node.
     this.loadNodes()
@@ -1050,16 +1032,7 @@ export default {
 
 .cameras-content {
   max-width: none;
-  /* the back button is fixed over the bottom left corner: keep the list clear
-     of it, same padding convention as personen-verwaltung-content */
-  padding: 8px 8px 100px 8px;
-}
-
-.cameras-back-btn {
-  position: fixed;
-  left: 8px;
-  bottom: calc(var(--kiosk-bottom-inset, 0px) + 8px);
-  z-index: 20;
+  padding: 8px;
 }
 
 /* A row carries more than a title and one subtitle - the source URL, the stored

@@ -1,0 +1,118 @@
+<template>
+  <v-menu
+    v-model="open"
+    offset-y
+    left
+    :z-index="1500"
+    content-class="kiosk-settings-menu"
+  >
+    <template v-slot:activator="{ on, attrs }">
+      <button
+        type="button"
+        :class="['kiosk-settings-btn', { 'kiosk-settings-btn--tile': tile }]"
+        :aria-label="$t('page.kiosk.frame.settings')"
+        :title="$t('page.kiosk.frame.settings')"
+        v-bind="attrs"
+        v-on="on"
+      >
+        <v-icon>settings</v-icon>
+      </button>
+    </template>
+    <v-list>
+      <v-list-item
+        v-for="entry in entries"
+        :key="entry.key"
+        class="kiosk-settings-menu-item"
+        @click="go(entry.to)"
+      >
+        <v-list-item-icon>
+          <v-icon>{{ entry.icon }}</v-icon>
+        </v-list-item-icon>
+        <v-list-item-content>
+          <v-list-item-title>{{ $t('page.kiosk.frame.' + entry.key) }}</v-list-item-title>
+        </v-list-item-content>
+      </v-list-item>
+    </v-list>
+  </v-menu>
+</template>
+
+<script lang="js">
+/**
+ * The kiosk's settings button and its menu (openspec change
+ * `kiosk-frame-and-navigation`, decision 4): the way to the pages that are
+ * not part of everyday use. Shown at the right end of the page header and, on
+ * the overview, as the last element of the "Haus und Garten" row (`tile`).
+ */
+export default {
+  name: 'KioskSettingsMenu',
+
+  props: {
+    // The overview's variant: as high as the tiles of its row.
+    tile: { type: Boolean, default: false }
+  },
+
+  data: () => ({
+    open: false,
+    entries: [
+      { key: 'menuMigrations', icon: 'sync_alt', to: '/app/kioskmigrations' },
+      { key: 'menuCameras', icon: 'videocam', to: '/app/kioskcameras' },
+      { key: 'menuClassic', icon: 'exit_to_app', to: '/app/switches' }
+    ]
+  }),
+
+  methods: {
+    go (to) {
+      this.open = false
+      if (this.$route.path !== to) {
+        this.$router.push(to).catch(() => {
+          // a second tap while the first one is still navigating
+        })
+      }
+    }
+  }
+}
+</script>
+
+<style lang="scss">
+.kiosk-settings-btn {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.87);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  &:active {
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .v-icon {
+    color: inherit;
+  }
+}
+
+// On the overview: a tile of the "Haus und Garten" row.
+.kiosk-settings-btn--tile {
+  width: 56px;
+  height: var(--kiosk-action-tile-height);
+  margin: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: #1e1e1e;
+
+  .v-icon {
+    font-size: 28px;
+  }
+}
+
+.kiosk-settings-menu .v-list-item.kiosk-settings-menu-item {
+  min-height: 48px;
+}
+</style>

@@ -2,7 +2,7 @@
   <div id="main">
     <v-app
       :class="{ 'sse-disconnected': !sseConnected, 'kiosk-audio-bar-shown': showAudioBar }"
-      :style="{ '--kiosk-top-inset': $vuetify.application.bar + 'px' }"
+      :style="{ '--kiosk-top-inset': $vuetify.application.bar + 'px', '--kiosk-header-height': (showPageHeader ? 48 : 0) + 'px' }"
     >
       <!-- The info bar is always there in kiosk mode, so --kiosk-top-inset is
            its constant height there. The components below it put messages in it. -->
@@ -12,6 +12,7 @@
       <KioskIntrusionAlarm v-if="kioskMode"></KioskIntrusionAlarm>
       <KioskArmingCountdown v-if="kioskMode"></KioskArmingCountdown>
       <ConnectionRecovery></ConnectionRecovery>
+      <KioskPageHeader v-if="showPageHeader"></KioskPageHeader>
 
       <v-navigation-drawer
         v-if="!kioskMode"
@@ -78,22 +79,6 @@
         </v-container>
       </v-main>
 
-      <v-tooltip top :open-delay="openDelay" :disabled="!tooltips" v-if="kioskMode">
-        <template v-slot:activator="{ on, attrs }">
-          <v-btn
-            icon
-            small
-            v-bind="attrs"
-            v-on="on"
-            to="/app/kioskmigrations"
-            class="kiosk-migrations-btn"
-          >
-            <v-icon>settings</v-icon>
-          </v-btn>
-        </template>
-        <div v-html="$t('tooltip.mnu.migrations')"></div>
-      </v-tooltip>
-
       <KioskAudioBar v-if="showAudioBar"></KioskAudioBar>
     </v-app>
     <input type="hidden" id="hiddenCopyField" />
@@ -112,6 +97,7 @@ import KioskFloodAlarm from '@/components/KioskFloodAlarm.vue'
 import KioskInfoBar from '@/components/KioskInfoBar.vue'
 import KioskIntrusionAlarm from '@/components/KioskIntrusionAlarm.vue'
 import KioskWindowAlerts from '@/components/KioskWindowAlerts.vue'
+import KioskPageHeader from '@/components/KioskPageHeader.vue'
 import ConnectionRecovery from '@/components/ConnectionRecovery.vue'
 import { SseClient } from '@/utils/sseClient'
 
@@ -129,6 +115,7 @@ export default {
     KioskInfoBar,
     KioskIntrusionAlarm,
     KioskWindowAlerts,
+    KioskPageHeader,
     ConnectionRecovery
   },
 
@@ -155,6 +142,22 @@ export default {
         this.localeBackingField = value
       }
     },
+    // The frame follows the page alone: every kiosk route carries
+    // `meta.kiosk` (openspec change `kiosk-frame-and-navigation`), so a reload
+    // or a direct link gets the same frame as a tap.
+    kioskMode () {
+      return !!(this.$route.meta && this.$route.meta.kiosk === true)
+    },
+    // The page header with back button, title and settings menu; the overview
+    // has none.
+    showPageHeader () {
+      return this.kioskMode && this.$route.name !== 'kioskOverview'
+    },
+    documentTitle () {
+      const key = 'pageTitle.' + this.$route.name
+      const title = this.$route.name && this.$te(key) ? this.$t(key) : ''
+      return title ? title + ' – Overmind' : 'Overmind'
+    },
     // Every kiosk page carries the audio bar, except the audio page, which
     // shows the full Music Assistant UI instead (openspec change
     // `kiosk-audio-bar`).
@@ -172,13 +175,19 @@ export default {
     ...mapGetters({
       lastMdAndUp: 'lastMdAndUp'
     }),
-    ...mapGetters('gui', {
-      kioskMode: 'kioskMode'
-    }),
     ...mapGetters('gui/tooltips', {
       tooltips: 'tooltips',
       openDelay: 'openDelay'
     })
+  },
+
+  watch: {
+    documentTitle: {
+      immediate: true,
+      handler (value) {
+        document.title = value
+      }
+    }
   },
 
   methods: {
@@ -290,14 +299,5 @@ export default {
 
 .nav-drawer-white {
   color: white;
-}
-
-.kiosk-migrations-btn {
-  position: fixed;
-  right: 8px;
-  bottom: calc(var(--kiosk-bottom-inset, 0px) + 8px);
-  z-index: 20;
-  background-color: transparent !important;
-  box-shadow: none !important;
 }
 </style>

@@ -14,11 +14,6 @@
         </v-col>
       </v-row>
       <v-row>
-        <KioskLinkPanel
-          :text="$t('page.kiosk.linkBack')"
-          route="/app/kioskoverview"
-        ></KioskLinkPanel>
-
         <v-alert v-if="streamError" type="error" dense class="ma-1">
           {{ streamError }}
         </v-alert>
@@ -75,15 +70,9 @@
 
 <script type="js">
 // @ is an alias to /src
-import { mapActions } from 'vuex'
-import KioskLinkPanel from '@/components/KioskLinkPanel.vue'
 
 export default {
   name: 'kioskCamera',
-
-  components: {
-    KioskLinkPanel
-  },
 
   data: () => ({
     interval: null,
@@ -179,14 +168,10 @@ export default {
     },
     downloadImage () {
       this.$refs.downloadPhoto.click()
-    },
-    ...mapActions('gui', {
-      kioskMode: 'kioskMode'
-    })
+    }
   },
 
   mounted () {
-    this.kioskMode(true)
     this.update()
     this.interval = setInterval(() => this.update(), 1000)
   },

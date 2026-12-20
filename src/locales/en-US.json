@@ -340,7 +340,6 @@
 				}
 			},
 			"linkAudio": "Audio",
-			"linkBack": "back",
 			"linkBatteries": "Batteries",
 			"linkCamera": "Camera",
 			"linkCameras": "Cameras",
@@ -750,6 +749,17 @@
 				"tempDesc9": "scorching hot",
 				"temperature": "Temperature",
 				"wind": "Wind"
+			},
+			"frame": {
+				"back": "back",
+				"settings": "Settings",
+				"menuMigrations": "Migrations",
+				"menuCameras": "Cameras",
+				"menuClassic": "Classic view"
+			},
+			"section": {
+				"frequent": "Frequent",
+				"house": "House and garden"
 			}
 		},
 		"plans": {
@@ -777,15 +787,20 @@
 	"pageTitle": {
 		"about": "About",
 		"appliances": "Devices",
-		"kioskContact": "",
-		"kioskLights": "",
-		"kioskMigrations": "",
-		"kioskMovement": "",
-		"kioskOverview": "",
-		"kioskPersonenEvents": "",
-		"kioskPersonenVerwaltung": "",
-		"kioskPlugs": "",
-		"kioskPresence": "",
+		"kioskAudio": "Audio",
+		"kioskCamera": "Camera",
+		"kioskCameras": "Cameras",
+		"kioskContact": "Windows / Air",
+		"kioskLights": "Lights",
+		"kioskMigrations": "Migrations",
+		"kioskMovement": "Detectors",
+		"kioskOverview": "Overview",
+		"kioskPersonen": "Persons",
+		"kioskPersonenArchiv": "Archive",
+		"kioskPersonenEvents": "Events",
+		"kioskPersonenVerwaltung": "Manage persons",
+		"kioskPlugs": "Plugs",
+		"kioskPresence": "Presence",
 		"logout": "Logout",
 		"plans": "Plans",
 		"preferences": "Preferences",
@@ -815,7 +830,6 @@
 			"kiosk": "Open kiosk-mode",
 			"logout": "",
 			"menu": "Choose your page",
-			"migrations": "Migrations overview",
 			"preferences": ""
 		},
 		"pageTitle": {

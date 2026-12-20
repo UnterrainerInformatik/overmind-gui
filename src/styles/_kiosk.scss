@@ -32,6 +32,14 @@
   height: calc(100% - var(--kiosk-top-inset, 0px));
 }
 
+// Below the info bar, every kiosk page except the overview has the page header
+// (KioskPageHeader.vue, a Vuetify app bar, openspec change
+// `kiosk-frame-and-navigation`). `v-main` moves down by itself;
+// `--kiosk-header-height` (set in App.vue: 48 px with the header, 0 px on the
+// overview and outside the kiosk) is what everything sized from the viewport
+// height takes off in addition to `--kiosk-top-inset`. Dialogs stay below the
+// info bar only, so they cover the header.
+
 // Water alarm: the wet sensor's card on the floor plan. The alarm in the info
 // bar uses the bar's own `--error` pulse below.
 @keyframes kiosk-water-pulse {

@@ -27,6 +27,7 @@
         <span class="kiosk-info-bar-confirm-label">{{ $t('page.kiosk.infoBar.confirm') }}</span>
       </button>
     </template>
+    <span v-else class="kiosk-info-bar-clock">{{ clock }}</span>
   </v-system-bar>
 </template>
 
@@ -41,7 +42,7 @@ const SCROLL_GAP_PX = 64
 /**
  * The permanent top bar of the kiosk pages (openspec change `kiosk-info-bar`).
  * Shows the message `currentMessage()` picks from the registry in
- * `@/utils/kioskInfoBar`, or nothing (an empty bar) while there is none. Knows
+ * `@/utils/kioskInfoBar`, or date and time while there is none. Knows
  * nothing about where messages come from: producers such as
  * `KioskFloodAlarm.vue` put them into the registry.
  *
@@ -58,7 +59,9 @@ export default {
 
   data: () => ({
     /** Width of one copy of the text while it has to scroll, otherwise 0. */
-    scrollWidth: 0
+    scrollWidth: 0,
+    /** The idle bar's clock, moved on by an interval. */
+    now: new Date()
   }),
 
   computed: {
@@ -67,6 +70,25 @@ export default {
     },
     waiting () {
       return waitingCount()
+    },
+    // e.g. "So 20.12. 09:35": short weekday, day and month, hours and minutes,
+    // in the app's language (openspec change `kiosk-frame-and-navigation`)
+    clock () {
+      const locale = this.$i18n.locale === 'de' ? 'de-AT' : this.$i18n.locale
+      let weekday
+      let date
+      let time
+      try {
+        weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(this.now).replace(/\.$/, '')
+        date = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' }).format(this.now)
+        time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: false }).format(this.now)
+      } catch (e) {
+        return ''
+      }
+      if (!date.endsWith('.') && /^\d+\.\d+$/.test(date)) {
+        date += '.'
+      }
+      return `${weekday} ${date} ${time}`
     },
     severity () {
       return this.message ? this.message.severity : 'idle'
@@ -140,6 +162,7 @@ export default {
 
   created () {
     this.resizeObserver = null
+    this.clockInterval = null
   },
 
   mounted () {
@@ -150,9 +173,16 @@ export default {
       document.fonts.ready.then(() => this.measure())
     }
     this.observe()
+    this.clockInterval = setInterval(() => {
+      this.now = new Date()
+    }, 5000)
   },
 
   beforeDestroy () {
+    if (this.clockInterval) {
+      clearInterval(this.clockInterval)
+      this.clockInterval = null
+    }
     if (this.resizeObserver) {
       this.resizeObserver.disconnect()
       this.resizeObserver = null
@@ -180,6 +210,13 @@ export default {
     color: inherit;
     flex: 0 0 auto;
   }
+}
+
+// The idle bar: date and time at the left end, in the secondary text colour.
+.kiosk-info-bar-clock {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+  white-space: nowrap;
 }
 
 // A text that fits: icon and text as one group in the middle of the room left

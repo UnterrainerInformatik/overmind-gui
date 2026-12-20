@@ -1,0 +1,86 @@
+{
+  "_note": "Read from the live server on 2026-12-20 before removing 'Kinderzimmer kuscheln' (openspec change kiosk-frame-and-navigation, tasks 7.1/7.2). Switch 12 (Schalter Spielezimmer) switch1 on.click -> appliance 20 (Manipulate Plan) via mapping 6 -> toggle plans 59, 61, 62.",
+  "plans": [
+    {
+      "id": 59,
+      "createdOn": "2020-05-05T18:03:56",
+      "editedOn": "2026-12-15T05:35:00.368435",
+      "name": "Rollos Spielezimmer - runter (kuscheln)",
+      "applianceId": 7,
+      "enabled": false,
+      "actionOn": "{\"actorPath\":\"shutters\",\"commands\":[{\"name\":\"down\",\"params\":[]}]}",
+      "priority": 11000
+    },
+    {
+      "id": 61,
+      "createdOn": "2020-05-05T18:03:56",
+      "editedOn": "2026-12-15T05:35:00.368969",
+      "name": "Dimmer Spielezimmer - gedimmt",
+      "applianceId": 43,
+      "enabled": false,
+      "actionOn": "{\"actorPath\":\"light\",\"commands\":[{\"name\":\"brightness\",\"params\":[0.0]}]}",
+      "priority": 11000
+    },
+    {
+      "id": 62,
+      "createdOn": "2020-05-05T18:03:56",
+      "editedOn": "2026-12-15T05:35:00.3694",
+      "name": "Licht Spielezimmer - an",
+      "applianceId": 43,
+      "enabled": false,
+      "actionOn": "{\"actorPath\":\"light\",\"commands\":[{\"name\":\"on\",\"params\":[]}]}",
+      "priority": 11000
+    }
+  ],
+  "applianceToMappings": [
+    {
+      "id": 2,
+      "createdOn": "2020-05-05T18:03:56",
+      "editedOn": "2020-05-05T18:03:56",
+      "sensorApplianceId": 12,
+      "sensorPath": "switch1",
+      "actorApplianceId": 20,
+      "actorPath": "actor",
+      "mappingId": 6,
+      "priority": 10000
+    }
+  ],
+  "mappingEntries": [
+    {
+      "id": 24,
+      "createdOn": "2020-05-05T18:03:56",
+      "editedOn": "2020-05-05T18:03:56",
+      "mappingId": 6,
+      "eventPath": "on.click",
+      "commandJson": "{\"name\":\"toggle\",\"params\":[[59,61,62]]}",
+      "priority": 10000
+    }
+  ],
+  "sensorAppliance": {
+    "id": 12,
+    "createdOn": "2020-05-05T18:03:56",
+    "editedOn": "2020-05-05T18:03:56",
+    "name": "Schalter Spielezimmer",
+    "type": "SWITCH",
+    "enabled": true,
+    "config": "{\"mac\":\"feefed6b\",\"udpType\":\"enocean\",\"switch1\":{\"name\":\"1\"},\"switch2\":{\"name\":\"2\"}}",
+    "classFqn": "info.unterrainer.server.overmindserver.vendors.enocean.twoswitch.Enocean2SwitchAppliance",
+    "pingable": false,
+    "batteryDriven": false,
+    "tags": ",Erdgeschoss,Spielezimmer,",
+    "switchable": "FALSE"
+  },
+  "actorAppliance": {
+    "id": 20,
+    "createdOn": "2020-05-05T18:03:56",
+    "editedOn": "2020-05-05T18:03:56",
+    "name": "Manipulate Plan",
+    "type": "PLAN_MANIPULATOR",
+    "enabled": true,
+    "classFqn": "info.unterrainer.server.overmindserver.vendors.system.plans.PlansAppliance",
+    "pingable": false,
+    "batteryDriven": false,
+    "tags": ",Plan,",
+    "switchable": "FALSE"
+  }
+}

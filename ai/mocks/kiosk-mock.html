@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Overmind Kiosk – Stand, Plan und Mock</title>
+<link rel="stylesheet" href="../../node_modules/material-design-icons-iconfont/dist/material-design-icons.css">
+<style>
+  :root {
+    --bg: #121212; --surface: #1e1e1e; --surface2: #2a2a2a; --line: #3a3a3a;
+    --text: rgba(255,255,255,.92); --text2: rgba(255,255,255,.66);
+    --on: #c8b400; --on-bg: #4a4300; --off: #3f51b5; --off-bg: #14183c;
+    --accent: #4fc3f7; --warn: #ffb300; --ok: #2e7d32; --err: #d50000;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #050505; color: var(--text); font: 14px/1.3 Roboto, "Segoe UI", Arial, sans-serif; }
+  h2 { font-size: 18px; margin: 28px 0 4px; } h2:first-of-type { margin-top: 0; }
+  p.note { margin: 0 0 10px; color: var(--text2); max-width: 1024px; }
+  .mi { font-family: 'Material Icons'; font-style: normal; font-size: 24px; line-height: 1; display: inline-block; vertical-align: middle; }
+  .screen { width: 1024px; height: 600px; position: relative; background: var(--bg); overflow: hidden; outline: 1px solid #444; }
+
+  /* fixed chrome: never moves, never changes height */
+  .status { position: absolute; left: 0; right: 0; top: 0; height: 32px; background: #2b2b2b; display: flex; align-items: center; padding: 0 12px; font-size: 14px; color: var(--text2); }
+  .status .msg { flex: 1; text-align: center; color: var(--text); }
+  .status .mi { font-size: 18px; margin-right: 6px; }
+  .status.warn { background: var(--warn); color: rgba(0,0,0,.87); } .status.warn .msg { color: rgba(0,0,0,.87); font-weight: 500; }
+  .audio { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: #232323; border-top: 2px solid #2c3aa8; display: flex; align-items: center; padding: 0 8px; gap: 4px; }
+  .audio .target { width: 72px; text-align: center; font-size: 11px; color: var(--text2); }
+  .audio .title { width: 190px; } .audio .title b { display: block; font-weight: 500; font-size: 15px; } .audio .title span { font-size: 12px; color: var(--text2); }
+  .audio .ab { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 8px; }
+  .audio .ab.act { background: #1d4a63; color: var(--accent); }
+  .audio .seek { flex: 1; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text2); padding: 0 8px; }
+  .audio .seek i { flex: 1; height: 4px; background: #555; border-radius: 2px; position: relative; }
+  .audio .seek i::after { content: ''; position: absolute; left: 22%; top: -6px; width: 16px; height: 16px; border-radius: 50%; background: #9e9e9e; }
+  .content { position: absolute; left: 0; right: 0; top: 32px; bottom: 60px; padding: 8px; }
+
+  /* start page */
+  .panels { display: grid; grid-template-columns: 120px 200px 130px 1fr 96px; gap: 8px; height: 92px; }
+  .panel { background: #000; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 13px; color: var(--text2); overflow: hidden; }
+  .panel b { color: var(--text); font-weight: 500; }
+  .clock { text-align: center; } .clock .t { font-size: 26px; color: var(--text); }
+  .wx { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; text-align: center; padding: 6px; }
+  .wx div { padding: 6px 0; font-size: 18px; color: #000; } .wx .a { background: #90a4ae; } .wx .b { background: #b0bec5; } .wx .c { background: #00a000; }
+  .wx small { grid-column: 1 / 4; color: var(--text2); font-size: 12px; padding-top: 4px; }
+  .waste div { display: flex; justify-content: space-between; border: 1px solid #b33; border-radius: 4px; padding: 1px 6px; margin-bottom: 3px; }
+  /* PV-Übersicht: bleibt wie heute (KioskPowerPanel) - Balken zeigen Leistung relativ zum Maximum, Batterie mit Ladestand */
+  .power { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; align-content: center; }
+  .power div.bar { --c: 255,152,0; background: linear-gradient(90deg, rgba(var(--c),.55) var(--p,0%), rgba(var(--c),.14) var(--p,0%)); border-radius: 3px; padding: 6px; display: flex; justify-content: space-between; align-items: center; color: var(--text); position: relative; }
+  .power div.bar.g { --c: 76,217,100; } .power .mi { font-size: 18px; }
+  .power div.bar.neg { background: linear-gradient(270deg, rgba(var(--c),.55) var(--p,0%), rgba(var(--c),.14) var(--p,0%)); }
+  .power .soc { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+  .power .soc i { background: #333; border-radius: 1px; } .power .soc i.on { background: #4cd964; }
+  .sect { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); margin: 8px 0 4px; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; }
+  .tile { background: var(--off-bg); border: 1px solid #2a3170; border-radius: 8px; height: 68px; display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 16px; }
+  .tile .av { width: 36px; height: 36px; border-radius: 50%; background: #1a237e; display: grid; place-items: center; flex: none; }
+  .tile.on { background: var(--on-bg); border-color: #7a6f00; } .tile.on .av { background: #8a7c00; }
+  .seg { background: #0b0b0b; border: 1px solid var(--line); border-radius: 8px; height: 68px; padding: 4px 6px 6px; }
+  .seg .lab { font-size: 12px; color: var(--text2); height: 16px; }
+  .seg .opts { display: flex; gap: 4px; height: 40px; }
+  .seg .opts div { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 6px; background: var(--off-bg); border: 1px solid #2a3170; font-size: 15px; }
+  .seg .opts div.sel { background: var(--on-bg); border-color: var(--on); color: #fff; font-weight: 500; }
+  .seg .opts .mi { font-size: 20px; }
+  .s2 { grid-column: span 2; } .s3 { grid-column: span 3; } .s4 { grid-column: span 4; }
+  .nav { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+  .nav div { height: 56px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; gap: 2px; }
+  .nav .mi { font-size: 22px; color: var(--accent); }
+  .nav .badge { color: var(--on); font-size: 12px; }
+
+  /* plan pages */
+  .tools { display: flex; align-items: center; gap: 4px; height: 48px; }
+  .tb { height: 48px; min-width: 48px; padding: 0 12px; display: flex; align-items: center; gap: 6px; border-radius: 6px; background: var(--surface); font-size: 14px; font-weight: 500; }
+  .tb.act { background: #3d8bd9; color: #fff; }
+  .tb.go { margin-left: auto; background: #5a1f1f; border: 1px solid #a33; }
+  .mini { width: 96px; height: 48px; border-radius: 6px; background: #0b0b0b; border: 1px solid var(--accent); position: relative; flex: none; }
+  .mini svg { width: 100%; height: 100%; display: block; }
+  .planwrap { position: relative; margin-top: 22px; width: 1008px; height: 366px; }
+  .planwrap img { width: 1008px; height: 366px; display: block; opacity: .55; }
+  .floor { position: absolute; top: -19px; font-size: 13px; color: var(--text2); letter-spacing: .06em; text-transform: uppercase; }
+  .lamp { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--off); display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(0,0,0,.5); }
+  .lamp .mi { font-size: 22px; }
+  .lamp.on { background: var(--on); color: #000; box-shadow: 0 0 14px 4px rgba(200,180,0,.55); }
+  .lamp.on::after { content: attr(data-w); position: absolute; top: 46px; font-size: 12px; color: var(--on); white-space: nowrap; background: rgba(0,0,0,.6); padding: 0 4px; border-radius: 3px; }
+  .lamp.offl { background: #555; color: #999; }
+  .foot { position: absolute; left: 8px; right: 8px; bottom: 6px; display: flex; gap: 16px; font-size: 13px; color: var(--text2); align-items: center; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; }
+  .site { position: absolute; left: 8px; top: 64px; }
+  .regions { position: absolute; right: 8px; top: 64px; width: 448px; display: flex; flex-direction: column; gap: 8px; }
+  .rg { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; height: 84px; }
+  .rg b { font-size: 15px; font-weight: 500; display: block; } .rg span { font-size: 13px; color: var(--text2); display: block; }
+  .rg.cur { border-color: var(--accent); } .rg .st { color: var(--on); } .rg .al { color: #ff8a80; }
+  h1 { font-size: 24px; margin: 0 0 4px; } a { color: var(--accent); text-decoration: none; }
+  .plan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 1024px; margin: 12px 0 8px; }
+  .plan > div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .plan h3 { margin: 0 0 6px; font-size: 15px; } .plan h3:not(:first-child) { margin-top: 14px; }
+  .plan ul, .plan ol { margin: 0; padding-left: 18px; color: var(--text2); } .plan li { margin: 4px 0; } .plan li b { color: var(--text); }
+  .plan code { font-size: 12px; color: var(--text); }
+  .mini { width: 60px; }
+  .status.alarm { background: var(--err); color: #fff; } .status.alarm .msg { color: #fff; font-weight: 500; }
+  @keyframes pulse { 50% { fill-opacity: .05; stroke-opacity: .45; } }
+  .pulse { animation: pulse 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+  .crop { position: absolute; left: 8px; top: 64px; height: 400px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #000; }
+  .crop img { position: absolute; max-width: none; opacity: .8; }
+  .devs { position: absolute; top: 64px; right: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; }
+  .devs .sect { grid-column: 1 / -1; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); }
+  .dev { height: 56px; border-radius: 8px; background: var(--off-bg); border: 1px solid #2a2f6b; display: flex; align-items: center; gap: 8px; padding: 0 10px; }
+  .dev.on { background: var(--on-bg); border-color: var(--on); } .dev b { display: block; font-weight: 500; } .dev small { color: var(--text2); }
+  .rg { height: 76px !important; }
+  .toc { margin: 6px 0 0; } h3.sh { font-size: 14px; font-weight: 500; color: var(--text2); margin: 16px 0 6px; }
+  [data-act], .audio .target, #start ~ * .nav > div { cursor: pointer; } .tb.dim { opacity: .38; }
+  .kc { position: absolute; transform: translate(-50%, -50%); background: rgba(0,0,0,.78); border: 1px solid #555; border-radius: 6px; padding: 3px 7px; font-size: 14px; font-weight: 500; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+  .kc small { color: var(--text2); font-weight: 400; font-size: 12px; } .kc .mi { font-size: 18px; }
+  .kc.win { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 50%; border-color: #43a047; color: #81c784; }
+  .kc.win.open { background: #ff9100; border-color: #ff9100; color: #000; box-shadow: 0 0 12px 3px rgba(255,145,0,.5); }
+  .kc.win.alarm { background: #ff1744; border-color: #ff1744; color: #fff; animation: glow 1s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 0 10px rgba(255,23,68,.35); } }
+  .kc.ac { min-height: 44px; padding: 0 10px; border-color: #607d8b; } .kc.ac.on { background: #0d3a4d; border-color: var(--accent); color: var(--accent); }
+  .sdot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; box-shadow: 0 0 0 1px #000; }
+  .hbox { position: absolute; border: 2px solid var(--accent); border-radius: 6px; background: rgba(79,195,247,.06); }
+  .hbox span { position: absolute; right: 4px; bottom: 4px; font-size: 12px; background: rgba(0,0,0,.8); color: var(--accent); padding: 1px 6px; border-radius: 3px; }
+  .wa { color: #ffab40 !important; } .rg.alr { border-color: #ff1744; }
+  @keyframes zin { from { opacity: 0; transform: scale(.97); } } .z { animation: zin .16s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .z, .kc.win.alarm { animation: none; } }
+  .apop { position: absolute; inset: 0; background: var(--bg); padding: 8px; z-index: 5; }
+  .room { position: absolute; border-radius: 4px; border: 2px solid #777; background: rgba(120,120,120,.18); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .room b { font-weight: 500; } .room small { color: var(--text2); }
+  .room.main { border-color: #5c6bc0; background: rgba(63,81,181,.45); } .room.radio { border-color: var(--on); background: rgba(200,180,0,.35); }
+  .strip { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 138px; display: flex; gap: 8px; }
+  .scard { width: 250px; background: var(--surface); border-radius: 8px; border-left: 6px solid #5c6bc0; padding: 8px 12px; display: flex; flex-direction: column; }
+  .scard.radio { border-left-color: var(--on); } .scard b { font-size: 15px; font-weight: 500; } .scard small { color: var(--text2); }
+  .scard div { margin-top: auto; display: flex; gap: 22px; } .scard div .mi { font-size: 28px; }
+  .room.small { border-width: 1px; pointer-events: none; }
+  .tb.s { padding: 0 9px; }
+  .schip { height: 30px; padding: 0 10px; border-radius: 15px; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid #5c6bc0; display: flex; align-items: center; gap: 6px; max-width: 470px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text2); }
+  .schip.radio { border-left-color: var(--on); } .schip b { color: var(--text); font-weight: 500; } .schip.sel { box-shadow: 0 0 0 2px var(--accent); }
+  .dev.main { background: rgba(63,81,181,.45); border-color: #5c6bc0; }
+  .pvl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 1024px; margin-top: 8px; }
+  .pvl .power { display: block; } .pvl .bar { height: 34px; } .pvl p { margin: 6px 0 0; font-size: 13px; color: var(--text2); }
+  .hint { flex: 1; color: var(--text2); font-size: 13px; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>Overmind Kiosk – Stand, Plan und Mock</h1>
+<p class="note">Stand 2026-12-20. Alle Bildschirme in 1024x600 (Tablet) und <b>antippbar</b>: Werkzeug wechseln, über die Minimap die Karte wechseln, Lichter schalten, auf Audio umschalten. Nichts davon ist gebaut oder committet. Alle Punkte sind entschieden; als Nächstes kommt der erste OpenSpec-Change (A). Die Lampen im Haus stehen an ihren echten Plätzen; alles im Garten, alle Klimawerte und die Audio-Räume sind Beispiele.</p>
+<p class="toc"><a href="#proto">Prototyp</a> · <a href="#licht">Licht: 5 Karten</a> · <a href="#klima">Klima: 5 Karten</a> · <a href="#audio">Audio: 5 Karten</a> · <a href="#alarm">Alarm</a> · <a href="#startp">Startseite</a></p>
+<div class="plan">
+  <div><h3>Festgelegt: Rahmen</h3><ul>
+    <li>Tablet 1024x600 zuerst, dann PC; Handy ist Notfallbedienung.</li>
+    <li>Statuszeile oben und Audio-Leiste unten sind immer da, gleich hoch.</li>
+    <li>Die häufigen Bedienfälle bleiben ein Tippen auf der Startseite.</li>
+    <li>Die Seite „Audio“ (Music Assistant) entfällt; die Audio-Leiste bleibt.</li>
+    <li><b>PV-Übersicht wird umgebaut:</b> Einspeisung und Ladung grün von links nach rechts, Netzbezug und Entladung orange von rechts nach links, über die ganze Kachel. Alle Werte bleiben.</li>
+  </ul></div>
+  <div><h3>Festgelegt: Plan</h3><ul>
+    <li><b>Ein Plan mit Werkzeugleiste</b> statt fünf Seiten.</li>
+    <li><b>Audio ist ein Werkzeug</b> dieses Plans, fürs ganze Grundstück; die Leiste schaltet auf die Audio-Werkzeuge um, der Pfeil führt zurück. Streams als Zeile unter der Karte.</li>
+    <li>Überblick = Gesamtkarte, Erdgeschoß an seinem Platz, Keller und 1. Stock als Einsätze.</li>
+    <li>Vier Regionen: Haus, <b>Garten oben, Garten unten</b>, Pool-Garten.</li>
+    <li>Haus: drei Geschoße nebeneinander; bestehende Positionen bleiben gültig.</li>
+    <li><b>Haus im Garten-Ausschnitt nur als Anzeige</b>, Tippen öffnet das Haus.</li>
+    <li>Geräteliste neben dem Garten-Ausschnitt (so im Mock, nicht eigens bestätigt).</li>
+    <li>Mini-Minimap als Zurück-Knopf, <b>eigene Fassung ohne Schrift</b>; letzte Region je Gerät gemerkt.</li>
+    <li><b>„Region aus“</b> im Werkzeug Licht.</li>
+    <li>Alarm: das Geschoß pulsiert.</li>
+  </ul></div>
+  <div><h3>Nächste Schritte</h3><ol>
+    <li>OpenSpec-Änderungen in der Reihenfolge A, H, G, F, C, B, D, E. <b>A</b> ist umgesetzt (Change <code>kiosk-frame-and-navigation</code>, 2026-12-20); die nächste ist <b>H</b>.</li>
+    <li>Je Änderung: umsetzen, prüfen, archivieren, dann committen und pushen.</li>
+  </ol>
+  <h3>Die acht Proposals</h3><ul class="tight">
+    <li><b>A</b> ein Rahmen und eine Navigation für alle Kiosk-Seiten</li>
+    <li><b>H</b> PV-Übersicht: Richtung von Netz und Batterie</li>
+    <li><b>G</b> Gesamtkarte, Regionen, Minimap</li>
+    <li><b>F</b> Planseiten an die Audio-Bedienung angleichen, Audio als Werkzeug</li>
+    <li><b>C</b> Barrierefreiheit und Touch-Grundlagen</li>
+    <li><b>B</b> Handy und kleine Bildschirme</li>
+    <li><b>D</b> Design-Tokens, einheitliches Erscheinungsbild</li>
+    <li><b>E</b> Rückmeldung, Zustände, Verwaltungsseiten</li>
+  </ul>
+  <p style="color:var(--text2);margin:10px 0 0">Einzelheiten: <code>ai/open-proposals.md</code>. Vor H am lebenden System das Vorzeichen der Batterieleistung prüfen.</p></div>
+</div>
+<h2 id="proto">Prototyp zum Antippen</h2>
+<p class="note">Ein Bildschirm, alles hängt zusammen. <b>Karte wechseln:</b> das kleine Kartenbild links oben antippen – eine andere Region wechselt direkt dorthin, die aktuelle führt zum Überblick; im Überblick eine Region oder ein Geschoß antippen. <b>Werkzeug wechseln:</b> „Licht“ oder „Fenster / Klima“; die Karte bleibt dabei stehen. <b>Audio:</b> Knopf „Audio“ oder links in der Audio-Leiste schaltet die Werkzeugleiste um, der Pfeil führt zurück. Das Haus-Symbol führt zur Startseite. Grau gestellte Werkzeuge sind im Mock nicht ausgeführt.</p>
+<div class="screen" data-o='{"tool":"licht","view":"haus"}'></div>
+
+<h2 id="licht">Licht: alle fünf Karten</h2>
+<p class="note">Dieselben Bildschirme wie im Prototyp, jeder in einem festen Zustand (und trotzdem antippbar). Im Überblick ist jedes Licht ein Punkt an seinem Platz: die Positionen im Haus werden je Geschoß aus dem heutigen Plan umgerechnet. Im Garten-Ausschnitt ist das Haus nur Anzeige, ein Tippen öffnet es.</p>
+<h3 class="sh">Licht · Überblick</h3>
+<div class="screen" data-o='{"tool":"licht","view":"map"}'></div>
+<h3 class="sh">Licht · Haus</h3>
+<div class="screen" data-o='{"tool":"licht","view":"haus"}'></div>
+<h3 class="sh">Licht · Garten oben</h3>
+<div class="screen" data-o='{"tool":"licht","view":"go"}'></div>
+<h3 class="sh">Licht · Garten unten</h3>
+<div class="screen" data-o='{"tool":"licht","view":"gu"}'></div>
+<h3 class="sh">Licht · Pool-Garten</h3>
+<div class="screen" data-o='{"tool":"licht","view":"pool"}'></div>
+
+<h2 id="klima">Fenster / Klima: alle fünf Karten</h2>
+<p class="note">Gleiche Karten, anderes Werkzeug: Temperatur und Feuchte je Raum, Fensterkontakte (orange = offen), Klimageräte und Wärmepumpe (antippen schaltet). Im Überblick sind nur Zustände zu sehen: offene Fenster groß und orange, laufende Geräte blau; die Temperatur steht in der Regionenliste. Die Statuszeile zeigt die Warnung, ohne etwas zu verschieben.</p>
+<h3 class="sh">Klima · Überblick</h3>
+<div class="screen" data-o='{"tool":"klima","view":"map"}'></div>
+<h3 class="sh">Klima · Haus</h3>
+<div class="screen" data-o='{"tool":"klima","view":"haus"}'></div>
+<h3 class="sh">Klima · Garten oben</h3>
+<div class="screen" data-o='{"tool":"klima","view":"go"}'></div>
+<h3 class="sh">Klima · Garten unten</h3>
+<div class="screen" data-o='{"tool":"klima","view":"gu"}'></div>
+<h3 class="sh">Klima · Pool-Garten</h3>
+<div class="screen" data-o='{"tool":"klima","view":"pool"}'></div>
+
+<h2 id="audio">Audio: alle fünf Karten</h2>
+<p class="note">Audio ist kein eigenes Popup mehr, sondern ein Werkzeug des Plans – auf jeder Karte, auch im Garten. „Audio“ (oder das Ziel links in der Audio-Leiste) ersetzt die Werkzeugleiste durch die Audio-Werkzeuge wie heute: Übersicht, Gruppe, Lautstärke, Licht, Stumm, Balance, EQ; der Pfeil führt zurück zum vorigen Werkzeug. Blau = Hauptgruppe, Gelb = eigener Stream, Grau = aus. Die Streams stehen als Zeile unter der Karte; Tippen wählt, was die Audio-Leiste steuert. Im Mock wirken „Gruppe“ (Raum antippen) und „Lautstärke“ (Anzeige). Draußen sind Hütte, Pool und Pergola geplant, die Terrasse gehört zum Haus; das kommt alles erst später dazu.</p>
+<h3 class="sh">Audio · Überblick</h3>
+<div class="screen" data-o='{"tool":"audio","view":"map"}'></div>
+<h3 class="sh">Audio · Haus</h3>
+<div class="screen" data-o='{"tool":"audio","view":"haus"}'></div>
+<h3 class="sh">Audio · Garten oben</h3>
+<div class="screen" data-o='{"tool":"audio","view":"go"}'></div>
+<h3 class="sh">Audio · Garten unten</h3>
+<div class="screen" data-o='{"tool":"audio","view":"gu"}'></div>
+<h3 class="sh">Audio · Pool-Garten</h3>
+<div class="screen" data-o='{"tool":"audio","view":"pool"}'></div>
+
+<h2 id="alarm">Alarm auf der Minimap</h2>
+<p class="note">Die Statuszeile wird rot, bleibt aber gleich hoch. Das betroffene Geschoß pulsiert langsam (einmal pro Sekunde), ohne Animation steht ein fester roter Rahmen; in der Mini-Minimap der Detailpläne pulsiert es ebenfalls. Tippen aufs Geschoß öffnet das Haus mit dem Werkzeug „Melder“.</p>
+<div class="screen" data-o='{"tool":"melder","view":"map","alarm":true}'></div>
+
+<h2 id="startp">Startseite: häufige Bedienfälle, ein Tippen</h2>
+<p class="note">Statuszeile oben und Audio-Leiste unten sind fest; der Inhalt hat immer 1024x508 px. Mehrfachschalter zeigen alle Zustände nebeneinander: „Alle weg“ ist ein Tippen statt Kachel + Menü. Die PV-Übersicht ist hier nur angedeutet; Netz und Batterie zeigen Richtung und Farbe, siehe unter dem Bildschirm.</p>
+<div class="screen" id="start">
+  <div class="status"><span>So 20.12.</span><span class="msg">Alles in Ordnung</span><span>außen 6,4 °C</span></div>
+  <div class="content">
+    <div class="panels">
+      <div class="panel clock"><div>SONNTAG</div><div class="t">09:35</div><div>20.12.</div></div>
+      <div class="panel wx"><div class="a">6,4°</div><div class="b">4,5°</div><div class="c">23,8°</div><small>0 % · 0 mm · 9 km/h · ☀ 07:49–16:10</small></div>
+      <div class="panel waste"><div><span>Restmüll</span><b>04.01.</b></div><div><span>Plastik</span><b>18.01.</b></div><div><span>Papier</span><b>05.01.</b></div></div>
+      <div class="panel power">
+        <div class="bar neg" style="--p:25%"><i class="mi">bolt</i>1,24 kW</div><div class="bar g" style="--p:1%"><i class="mi">solar_power</i>73 W</div><div class="bar neg" style="--p:9%"><i class="mi">battery_charging_full</i>480 W<span class="soc"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div><div class="bar" style="--p:10%"><i class="mi">local_laundry_service</i>239 W</div>
+        <div class="bar" style="--p:8%"><i class="mi">kitchen</i>120 W</div><div class="bar" style="--p:48%"><i class="mi">fireplace</i>958 W</div><div class="bar" style="--p:23%"><i class="mi">lan</i>229 W</div><div class="bar" style="--p:12%"><i class="mi">lightbulb</i>233 W</div>
+      </div>
+      <div class="panel" style="text-align:center"><i class="mi" style="color:#ef5350">water_drop</i><br><b>319 m³</b><br>868,8 l</div>
+    </div>
+
+    <div class="sect">Häufig</div>
+    <div class="grid">
+      <div class="seg s4"><div class="lab">Alle</div><div class="opts"><div class="sel"><i class="mi">home</i>daheim</div><div><i class="mi">bedtime</i>schlafen</div><div><i class="mi">logout</i>weg</div></div></div>
+      <div class="tile s2"><span class="av"><i class="mi">vertical_align_bottom</i></span><span>Rollos EG<br>runter</span></div>
+      <div class="tile s2"><span class="av"><i class="mi">tv</i></span><span>TV</span></div>
+      <div class="seg s4"><div class="lab">Rollos 1. Stock</div><div class="opts"><div>auto</div><div class="sel"><i class="mi">keyboard_double_arrow_up</i>rauf</div><div>runter</div></div></div>
+      <div class="seg s4"><div class="lab">Rollos Elternschlafzimmer</div><div class="opts"><div class="sel">auto</div><div><i class="mi">airline_seat_flat</i>Nickerchen</div><div>rauf</div></div></div>
+      <div class="tile s2"><span class="av"><i class="mi">flight_takeoff</i></span><span>Urlaub</span></div>
+      <div class="tile s2"><span class="av"><i class="mi">favorite</i></span><span>Kinderzimmer<br>kuscheln</span></div>
+      <div class="tile s2"><span class="av"><i class="mi">delete</i></span><span>Biomüll auf</span></div>
+      <div class="tile s2"><span class="av"><i class="mi">door_sliding</i></span><span>Terrassentüre auf</span></div>
+    </div>
+
+    <div class="sect">Haus und Garten</div>
+    <div class="nav">
+      <div><i class="mi">map</i>Überblick</div>
+      <div><i class="mi">lightbulb</i>Licht <span class="badge">5 an</span></div>
+      <div><i class="mi">power</i>Steckdosen</div>
+      <div><i class="mi">sensor_window</i>Fenster / Klima</div>
+      <div><i class="mi">sensors</i>Melder</div>
+      <div><i class="mi">person_pin_circle</i>Präsenz</div>
+      <div><i class="mi">videocam</i>Kamera</div>
+      <div><i class="mi">wb_sunny</i>Sunblocker</div>
+    </div>
+  </div>
+  <div class="audio">
+    <div class="target"><i class="mi" style="font-size:18px;color:#5c6bc0">speaker_group</i><br>Hauptgruppe</div>
+    <div class="title"><b>Risin' High</b><span>H-Blockx</span></div>
+    <div class="ab"><i class="mi">skip_previous</i></div><div class="ab"><i class="mi">replay_10</i></div><div class="ab"><i class="mi">play_arrow</i></div><div class="ab"><i class="mi">forward_10</i></div><div class="ab"><i class="mi">skip_next</i></div><div class="ab act"><i class="mi">shuffle</i></div>
+    <div class="seek">0:57<i></i></div>
+    <div class="ab"><i class="mi">volume_up</i></div><div class="ab"><i class="mi">radio</i></div><div class="ab"><i class="mi">menu_book</i></div>
+  </div>
+</div>
+<h3 class="sh">PV-Übersicht: Richtung und Farbe</h3>
+<div class="pvl">
+  <div><div class="power"><div class="bar neg" style="--p:25%"><i class="mi">bolt</i>1,24 kW</div></div><p><b>Netzbezug:</b> orange, von rechts nach links.</p></div>
+  <div><div class="power"><div class="bar g" style="--p:42%"><i class="mi">bolt</i>2,10 kW</div></div><p><b>Einspeisung:</b> grün, von links nach rechts.</p></div>
+  <div><div class="power"><div class="bar neg" style="--p:9%"><i class="mi">battery_charging_full</i>480 W<span class="soc"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div></div><p><b>Batterie entlädt:</b> orange, von rechts nach links.</p></div>
+  <div><div class="power"><div class="bar g" style="--p:33%"><i class="mi">battery_charging_full</i>1,80 kW<span class="soc"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div></div><p><b>Batterie lädt:</b> grün, von links nach rechts. Die Striche darunter sind der Ladestand.</p></div>
+</div>
+
+<script>
+// ---------- data. House positions are the real lamp positions read off the live page;
+// everything in the gardens, all climate values and the audio rooms are invented examples.
+var LAMPS_RAW = [[88,115,17],[200,115],[181,178],[282,115],[185,267,81],
+  [417,92],[466,92],[503,80],[632,74],[599,115],[432,147],[525,147],[440,185,8],[627,185],[447,247,31],[580,239,127],[632,223],[463,348],[596,348],
+  [743,130],[898,123,0,1],[943,115],[845,236],[743,255],[843,276,0,1],[937,255]]
+// the house's outer edge per floor: p = measured in plan.png (1276x464), g = in gesamtplan.png (1276x1037), computed from the generator
+var FL = [
+  { name: 'Keller', p: [0,41,426,375], g: [600.6,647.7,300.0,263.6] },
+  { name: 'Erdgeschoß', p: [458,1,392,345], g: [71.7,401.4,234.8,201.4] },
+  { name: '1. Stock', p: [852,45,424,375], g: [945.1,647.7,304.6,268.4] }]
+var V = {
+  haus: { name: 'Haus', sub: 'Keller, Erdgeschoß, 1. Stock nebeneinander' },
+  go: { name: 'Garten oben', sub: 'Biohort, Rampe, Brunnen, Wärmepumpe', r: [0,260,551,360] },
+  gu: { name: 'Garten unten', sub: 'Terrasse, Einfahrt, Hochbeete', r: [0,600,551,437] },
+  pool: { name: 'Pool-Garten', sub: 'Pool, Hütte, Pergola, Schuppen', r: [551,0,725,475] } }
+var ORDER = ['haus','go','gu','pool']
+var TOOLS = [['licht','lightbulb','Licht'],['steck','power','Steckdosen'],['klima','sensor_window','Fenster / Klima'],['melder','sensors','Melder'],['praes','person_pin_circle','Präsenz']]
+var E = []
+LAMPS_RAW.forEach(function (l, i) { E.push({ layer: 'licht', type: 'lamp', sheet: 'haus', x: (l[0]-12)/991*1276, y: (l[1]-37)/360*464, on: !!l[2], w: l[2] || 12, dead: !!l[3], name: 'Licht ' + (i+1) }) })
+function S (layer, type, x, y, name, o) { var e = { layer: layer, type: type, sheet: 'site', x: x, y: y, name: name }; for (var k in o) e[k] = o[k]; E.push(e) }
+function H (layer, type, x, y, name, o) { var e = { layer: layer, type: type, sheet: 'haus', x: x, y: y, name: name }; for (var k in o) e[k] = o[k]; E.push(e) }
+S('licht','lamp',240,300,'Biohort',{w:9}); S('licht','lamp',455,283,'Rampe',{w:14}); S('licht','lamp',467,377,'Brunnen',{w:6}); S('licht','lamp',37,292,'Sandkiste',{w:9})
+S('licht','lamp',190,650,'Terrasse',{w:24,on:true}); S('licht','lamp',220,980,'Einfahrt',{w:30}); S('licht','lamp',22,965,'Tor',{w:9}); S('licht','lamp',40,760,'Weg links',{w:9}); S('licht','lamp',498,850,'Hochbeete',{w:6}); S('licht','lamp',500,975,'Zwetschke',{w:12})
+S('licht','lamp',975,80,'Pergola',{w:21,on:true}); S('licht','lamp',985,290,'Hütte',{w:17,on:true}); S('licht','lamp',690,300,'Pool',{w:40}); S('licht','lamp',1195,405,'Geräteschuppen',{w:9}); S('licht','lamp',820,265,'Liegeplatz',{w:6}); S('licht','lamp',648,128,'Pooltechnik',{w:9}); S('licht','lamp',997,395,'Trampolin',{w:12})
+H('klima','ht',215,330,'Keller',{t:'17,2',h:58}); H('klima','ht',85,150,'Technik',{t:'19,0',h:52}); H('klima','ht',655,260,'Wohnen',{t:'22,1',h:41}); H('klima','ht',775,110,'Gästezimmer',{t:'20,4',h:44})
+H('klima','ht',935,190,'Kinderzimmer 1',{t:'21,0',h:43}); H('klima','ht',945,335,'Kinderzimmer 2',{t:'20,6',h:45}); H('klima','ht',1190,150,'Bad',{t:'23,0',h:55}); H('klima','ht',1195,335,'Schlafzimmer',{t:'18,9',h:47})
+H('klima','win',843,265,'Fenster Küche',{open:true}); H('klima','win',655,342,'Terrassentür',{}); H('klima','win',845,100,'Fenster Gästezimmer',{}); H('klima','win',860,160,'Fenster Kinderzimmer 1',{}); H('klima','win',860,310,'Fenster Kinderzimmer 2',{})
+H('klima','win',1268,150,'Fenster Bad',{}); H('klima','win',1268,320,'Fenster Schlafzimmer',{}); H('klima','win',8,100,'Fenster Technik',{}); H('klima','win',8,330,'Fenster Keller',{})
+H('klima','ac',940,110,'Klima Kinderzimmer 1',{on:true,cur:'21,0',set:21}); H('klima','ac',950,270,'Klima Kinderzimmer 2',{cur:'20,6',set:21}); H('klima','ac',1195,265,'Klima Schlafzimmer',{cur:'18,9',set:19}); H('klima','ac',560,215,'Klima Wohnen',{cur:'22,1',set:22})
+S('klima','hp',137,372,'Wärmepumpe',{on:true,cur:'32',set:35,ic:'whatshot'}); S('klima','ht',330,330,'Außen Nord',{t:'6,4',h:81})
+S('klima','ht',300,800,'Außen Süd',{t:'7,1',h:78})
+S('klima','ht',690,300,'Pool Wasser',{t:'4,2'}); S('klima','ht',985,270,'Hütte',{t:'9,8',h:61}); S('klima','win',935,287,'Tür Hütte',{}); S('klima','win',1035,205,'Fenster Hütte',{})
+H('melder','flood',85,190,'Wassermelder Technik',{alarm:true}); H('melder','flood',340,150,'Wassermelder Keller',{}); H('melder','flood',583,70,'Wassermelder WC',{}); H('melder','flood',1190,110,'Wassermelder Bad',{})
+var ROOMS = [ { name: 'Keller', sheet: 'haus', r: [8,232,415,178], g: 'main', vol: 45 }, { name: 'Wohnen / Küche', sheet: 'haus', r: [478,180,362,155], g: 'main', vol: 30 }, { name: 'Bad', sheet: 'haus', r: [1125,62,143,160], g: 'radio', vol: 25 }, { name: 'Schlafzimmer', sheet: 'haus', r: [1125,235,143,175], g: null, vol: 20 }, { name: 'Kinderzimmer', sheet: 'haus', r: [862,62,150,165], g: null, vol: 20 },
+  { name: 'Terrasse', sheet: 'haus', r: [501,348,307,112], g: 'main', vol: 35 }, { name: 'Pool', sheet: 'site', r: [600,165,180,255], g: null, vol: 40 }, { name: 'Pergola', sheet: 'site', r: [912,2,160,92], g: null, vol: 30 }, { name: 'Gartenhütte', sheet: 'site', r: [940,215,155,120], g: null, vol: 25 } ]
+var TN = { licht: 'Licht', klima: 'Fenster / Klima', melder: 'Melder', audio: 'Audio' }
+var ATOOLS = [['overview','dashboard','Übersicht'],['group','speaker_group','Gruppe'],['volume','equalizer','Lautstärke'],['light','lightbulb','Licht'],['mute','volume_off','Stumm'],['balance','tune','Balance'],['eq','graphic_eq','EQ']]
+
+// ---------- geometry: the only place where sheets are converted
+function floorOf (x) { return x < 442 ? 0 : x < 851 ? 1 : 2 }
+function toSite (e) { if (e.sheet === 'site') return [e.x, e.y]; var f = FL[floorOf(e.x)]; return [f.g[0] + (e.x - f.p[0]) * f.g[2] / f.p[2], f.g[1] + (e.y - f.p[1]) * f.g[3] / f.p[3]] }
+function inRect (p, r) { return p[0] >= r[0] && p[0] <= r[0] + r[2] && p[1] >= r[1] && p[1] <= r[1] + r[3] }
+function regionOf (e) { if (e.sheet === 'haus') return 'haus'; for (var i = 1; i < ORDER.length; i++) if (inRect([e.x, e.y], V[ORDER[i]].r)) return ORDER[i]; return null }
+E.forEach(function (e, i) { e.i = i; e.region = regionOf(e) })
+function siteRect (m) { if (m.sheet === 'site') return m.r; var f = FL[floorOf(m.r[0])], kx = f.g[2] / f.p[2], ky = f.g[3] / f.p[3]; return [f.g[0] + (m.r[0] - f.p[0]) * kx, f.g[1] + (m.r[1] - f.p[1]) * ky, m.r[2] * kx, m.r[3] * ky] }
+ROOMS.forEach(function (m, i) { m.i = i; m.region = regionOf({ sheet: m.sheet, x: m.r[0] + m.r[2] / 2, y: m.r[1] + m.r[3] / 2 }) })
+function rooms (region) { return ROOMS.filter(function (m) { return !region || m.region === region }) }
+function gname (m) { return m.g === 'main' ? 'Hauptgruppe' : m.g === 'radio' ? 'eigener Stream' : 'aus' }
+function els (layer, region) { return E.filter(function (e) { return e.layer === layer && (!region || e.region === region) }) }
+function summary (tool, region, alarm) {
+  if (tool === 'audio') { var pl = rooms(region).filter(function (m) { return m.g }); return pl.length ? { t: pl.length + (pl.length === 1 ? ' Raum spielt' : ' Räume spielen'), c: 'st', n: pl.length } : { t: 'still', c: '', n: 0 } }
+  var l = els(tool, region)
+  if (tool === 'licht') { var on = l.filter(function (e) { return e.on }); return on.length ? { t: on.length + ' an · ' + on.reduce(function (a, e) { return a + e.w }, 0) + ' W', c: 'st', n: on.length } : { t: 'alles aus', c: '', n: 0 } }
+  if (tool === 'klima') { var o = l.filter(function (e) { return e.type === 'win' && e.open }).length; var t = l.filter(function (e) { return e.type === 'ht' })[0]; return { t: (t ? t.t + ' °C · ' : '') + (o ? o + ' Fenster offen' : 'alles zu'), c: o ? 'wa' : '', n: o } }
+  if (tool === 'melder') { var a = alarm ? l.filter(function (e) { return e.alarm }) : []; return a.length ? { t: a[0].name + ': Wasser', c: 'al', n: 1 } : { t: l.length ? 'alles ruhig' : 'keine Melder', c: '', n: 0 } }
+  return { t: '', c: '', n: 0 }
+}
+function dotColor (e, alarm) {
+  if (e.type === 'lamp') return e.dead ? ['#777', 9] : e.on ? ['#ffd600', 13] : ['#3f51b5', 10]
+  if (e.type === 'win') return e.open ? ['#ff9100', 14] : ['#43a047', 8]
+  if (e.type === 'ac' || e.type === 'hp') return e.on ? ['#4fc3f7', 12] : ['#607d8b', 8]
+  if (e.type === 'flood') return e.alarm && alarm ? ['#ff1744', 16] : ['#43a047', 8]
+  return null
+}
+
+// ---------- pieces
+function control (e, x, y, alarm) {
+  var pos = 'style="left:' + x + ';top:' + y + '"', act = ' data-act="toggle:' + e.i + '"'
+  if (e.type === 'lamp') return '<div class="lamp' + (e.dead ? ' offl' : e.on ? ' on' : '') + '" ' + (e.on ? 'data-w="' + e.w + ' W" ' : '') + pos + act + ' title="' + e.name + '"><i class="mi">lightbulb</i></div>'
+  if (e.type === 'ht') return '<div class="kc ht" ' + pos + ' title="' + e.name + '">' + e.t + '°' + (e.h ? '<small>' + e.h + ' %</small>' : '') + '</div>'
+  if (e.type === 'win') return '<div class="kc win' + (e.open ? ' open' : '') + '" ' + pos + ' title="' + e.name + '"><i class="mi">sensor_window</i></div>'
+  if (e.type === 'ac' || e.type === 'hp') return '<div class="kc ac' + (e.on ? ' on' : '') + '" ' + pos + act + ' title="' + e.name + '"><i class="mi">' + (e.ic || 'ac_unit') + '</i>' + e.cur + '<small>→ ' + e.set + '</small></div>'
+  if (e.type === 'flood') return '<div class="kc win' + (e.alarm && alarm ? ' alarm' : '') + '" ' + pos + ' title="' + e.name + '"><i class="mi">water_drop</i></div>'
+  return ''
+}
+function roomBox (m, st, style, small) {
+  var sub = st.atool === 'volume' ? '<small><i class="mi" style="font-size:14px">volume_up</i> ' + m.vol + ' %</small>' : '<small>' + gname(m) + '</small>'
+  return '<div class="room ' + (m.g || 'none') + (small ? ' small' : '') + '"' + (small ? '' : ' data-act="room:' + m.i + '"') + ' title="' + m.name + '" style="' + style + '">' + (small ? '' : '<b>' + m.name + '</b>' + sub) + '</div>'
+}
+function roomTile (m) { return '<div class="dev' + (m.g === 'main' ? ' main' : m.g ? ' on' : '') + '" data-act="room:' + m.i + '"><i class="mi">speaker</i><span><b>' + m.name + '</b><small>' + gname(m) + ' · ' + m.vol + ' %</small></span></div>' }
+function streams (st) {
+  return [['main', 'Hauptgruppe', 'Risin\' High · H-Blockx'], ['radio', 'Radio', 'FM4']].map(function (s) {
+    var n = ROOMS.filter(function (m) { return m.g === s[0] }).map(function (m) { return m.name })
+    return n.length || s[0] === 'main' ? '<span class="schip ' + s[0] + (st.target === s[0] ? ' sel' : '') + '" data-act="target:' + s[0] + '"><b>' + s[1] + '</b>' + s[2] + ' — ' + (n.join(', ') || 'kein Raum') + '</span>' : ''
+  }).join('')
+}
+function audioBar (st) { return st.target === 'radio' ? AUDIO.replace('Hauptgruppe', 'Bad').replace("Risin' High", 'FM4').replace('H-Blockx', 'Radio').replace('#5c6bc0', '#c8b400').replace('play_arrow', 'pause') : AUDIO }
+function devTile (e) {
+  var st, on = false, ic = 'lightbulb'
+  if (e.type === 'lamp') { on = e.on; st = e.on ? 'an · ' + e.w + ' W' : 'aus' }
+  if (e.type === 'ht') { ic = 'thermostat'; st = e.t + ' °C' + (e.h ? ' · ' + e.h + ' %' : '') }
+  if (e.type === 'win') { ic = 'sensor_window'; on = e.open; st = e.open ? 'offen' : 'zu' }
+  if (e.type === 'ac' || e.type === 'hp') { ic = e.ic || 'ac_unit'; on = e.on; st = (e.on ? 'an · ' : 'aus · ') + e.cur + ' → ' + e.set + ' °C' }
+  return '<div class="dev' + (on ? ' on' : '') + '"' + (e.type === 'lamp' || e.type === 'ac' ? ' data-act="toggle:' + e.i + '"' : '') + '><i class="mi">' + ic + '</i><span><b>' + e.name + '</b><small>' + st + '</small></span></div>'
+}
+function mini (cur, alarm) {
+  var h = '<div class="mini" title="Minimap: andere Region antippen wechselt, die aktuelle führt zum Überblick"><svg viewBox="0 0 1276 1037"><image href="minimap.png" width="1276" height="1037"/>'
+  function r (v, q, i) { var c = v === cur; var al = alarm && v === 'haus' && i === 0; return '<rect data-act="view:' + (c ? 'map' : v) + '" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" ' + (al ? 'class="pulse" fill="#ff1744" fill-opacity=".5" stroke="#ff1744"' : c ? 'fill="#4fc3f7" fill-opacity=".35" stroke="#4fc3f7"' : 'fill="#fff" fill-opacity=".001" stroke="none"') + ' stroke-width="22"/>' }
+  ;['go','gu','pool'].forEach(function (v) { h += r(v, V[v].r) })
+  FL.forEach(function (f, i) { h += r('haus', f.g, i) })
+  return h + '</svg></div>'
+}
+function toolbar (st) {
+  var h = '<div class="tools"><div class="tb" data-act="view:start" title="Startseite"><i class="mi">home</i></div>'
+  if (st.view !== 'map') h += mini(st.view, st.alarm)
+  if (st.tool === 'audio') { // the tool bar switches to the audio tools; the arrow leads back
+    h += '<div class="tb s" data-act="aback" title="Zurück zu ' + (st.from === 'start' ? 'Startseite' : TN[st.prev]) + '"><i class="mi">arrow_back</i><i class="mi">speaker_group</i></div>'
+    ATOOLS.forEach(function (t) { h += '<div class="tb s' + (t[0] === st.atool ? ' act' : '') + '" data-act="atool:' + t[0] + '"><i class="mi">' + t[1] + '</i>' + t[2] + '</div>' })
+    return h + '</div>'
+  }
+  TOOLS.forEach(function (t) { var ok = t[0] === 'licht' || t[0] === 'klima' || (t[0] === 'melder' && st.alarm); h += '<div class="tb' + (t[0] === st.tool ? ' act' : '') + (ok ? '' : ' dim') + '"' + (ok ? ' data-act="tool:' + t[0] + '"' : '') + '><i class="mi">' + t[1] + '</i>' + t[2] + '</div>' })
+  h += '<div class="tb" data-act="audio"><i class="mi">speaker_group</i>Audio</div>'
+  if (st.tool === 'licht' && st.view !== 'map') { var n = summary('licht', st.view).n; h += '<div class="tb go' + (n ? '' : ' dim') + '" data-act="alloff"><i class="mi">power_settings_new</i>' + V[st.view].name + ' aus' + (n ? ' (' + n + ')' : '') + '</div>' }
+  return h + '</div>'
+}
+function foot (st) {
+  var s = summary(st.tool, st.view, st.alarm), l = els(st.tool, st.view), t
+  if (st.tool === 'audio') t = streams(st)
+  else if (st.tool === 'licht') t = '<span><i class="dot" style="background:var(--on)"></i>an: ' + s.n + '</span><span><i class="dot" style="background:var(--off)"></i>aus: ' + l.filter(function (e) { return !e.on && !e.dead }).length + '</span>' + (l.some(function (e) { return e.dead }) ? '<span><i class="dot" style="background:#555"></i>nicht erreichbar: ' + l.filter(function (e) { return e.dead }).length + '</span>' : '')
+  else t = '<span class="' + s.c + '">' + s.t + '</span>'
+  return '<div class="foot">' + t + '<span style="margin-left:auto">Region: ' + V[st.view].name + '</span></div>'
+}
+function viewHaus (st) {
+  var h = '<div class="planwrap z"><img src="../../src/assets/plan.png" alt=""><span class="floor" style="left:8px">Keller</span><span class="floor" style="left:366px">Erdgeschoß</span><span class="floor" style="left:672px">1. Stock</span>'
+  if (st.tool === 'audio') rooms('haus').forEach(function (m) { h += roomBox(m, st, 'left:' + (m.r[0] / 12.76) + '%;top:' + (m.r[1] / 4.64) + '%;width:' + (m.r[2] / 12.76) + '%;height:' + (m.r[3] / 4.64) + '%') })
+  else els(st.tool, 'haus').forEach(function (e) { h += control(e, (e.x / 1276 * 100) + '%', (e.y / 464 * 100) + '%', st.alarm) })
+  return h + '</div>' + foot(st)
+}
+function viewCrop (st) {
+  var r = V[st.view].r, sc = 400 / r[3], cw = Math.round(r[2] * sc), au = st.tool === 'audio'
+  function box (q) { return 'left:' + Math.round((q[0] - r[0]) * sc) + 'px;top:' + Math.round((q[1] - r[1]) * sc) + 'px;width:' + Math.round(q[2] * sc) + 'px;height:' + Math.round(q[3] * sc) + 'px' }
+  var h = '<div class="crop z" style="width:' + cw + 'px"><img src="gesamtplan@2x.png" alt="" style="width:' + Math.round(1276 * sc) + 'px;left:' + (-Math.round(r[0] * sc)) + 'px;top:' + (-Math.round(r[1] * sc)) + 'px">'
+  // the house inside a garden crop: state only, as on the minimap; a tap opens the house
+  var g = FL[1].g
+  if (g[1] + g[3] > r[1] + 40 && g[1] < r[1] + r[3] - 40 && g[0] < r[0] + r[2]) {
+    if (st.tool === 'audio') rooms('haus').forEach(function (m) { var q = siteRect(m); if (inRect([q[0] + q[2] / 2, q[1] + q[3] / 2], r)) h += roomBox(m, st, box(q), true) })
+    E.forEach(function (e) { if (e.layer !== st.tool || e.sheet !== 'haus') return; var p = toSite(e); var c = dotColor(e, st.alarm); if (c && inRect(p, r)) h += '<i class="sdot" style="left:' + ((p[0] - r[0]) * sc) + 'px;top:' + ((p[1] - r[1]) * sc) + 'px;background:' + c[0] + '"></i>' })
+    h += '<div class="hbox" data-act="view:haus" style="left:' + ((g[0] - r[0]) * sc - 6) + 'px;top:' + ((g[1] - r[1]) * sc - 6) + 'px;width:' + (g[2] * sc + 12) + 'px;height:' + (g[3] * sc + 12) + 'px"><span>Haus öffnen</span></div>'
+  }
+  var l = au ? rooms(st.view) : els(st.tool, st.view)
+  l.forEach(function (e) { h += au ? roomBox(e, st, box(e.r)) : control(e, Math.round((e.x - r[0]) * sc) + 'px', Math.round((e.y - r[1]) * sc) + 'px', st.alarm) })
+  h += '</div><div class="devs" style="left:' + (cw + 20) + 'px"><div class="sect">' + V[st.view].name + ' · ' + TN[st.tool] + '</div>' + (l.length ? l.map(au ? roomTile : devTile).join('') : '<div class="sect" style="text-transform:none">Nichts in dieser Region.</div>') + '</div>'
+  return h + foot(st)
+}
+function viewMap (st) {
+  var h = '<svg class="site z" width="536" height="436" viewBox="0 0 1276 1037" font-family="Roboto, Arial" font-size="30"><image href="gesamtplan.png" width="1276" height="1037"/>'
+  ;['go','gu','pool'].forEach(function (v) { var r = V[v].r; h += '<rect data-act="view:' + v + '" x="' + (r[0] + 3) + '" y="' + (r[1] + 3) + '" width="' + (r[2] - 6) + '" height="' + (r[3] - 6) + '" rx="10" fill="#fff" fill-opacity=".02" stroke="#9e9e9e" stroke-width="3" stroke-dasharray="14 9"/>' })
+  FL.forEach(function (f, i) { var g = f.g, al = st.alarm && i === 0; h += '<rect data-act="view:haus" ' + (al ? 'class="pulse" fill="#ff1744" fill-opacity=".3" stroke="#ff1744" stroke-width="9"' : 'fill="#4fc3f7" fill-opacity=".08" stroke="#4fc3f7" stroke-width="5"') + ' x="' + (g[0] - 6) + '" y="' + (g[1] - 6) + '" width="' + (g[2] + 12) + '" height="' + (g[3] + 12) + '" rx="8"/>' })
+  h += '<g stroke="#000" stroke-width="2" pointer-events="none">'
+  els(st.tool).forEach(function (e) { var c = dotColor(e, st.alarm); if (!c) return; var p = toSite(e); h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + c[1] + '" fill="' + c[0] + '"/>' })
+  if (st.tool === 'audio') ROOMS.forEach(function (m) { var q = siteRect(m); h += '<rect x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" rx="6" fill="' + (m.g === 'main' ? '#3f51b5' : m.g === 'radio' ? '#c8b400' : '#9e9e9e') + '" fill-opacity="' + (m.g ? .75 : .22) + '"/>' })
+  h += '</g>'
+  var col = { st: '#ffd600', wa: '#ffab40', al: '#ff8a80', '': '#9fa8da' }
+  function lab (x, y, w, v) { var s = summary(st.tool, v, st.alarm); return '<g pointer-events="none"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="46" rx="8" fill="#0b0b0b" fill-opacity=".85"/><text x="' + (x + 14) + '" y="' + (y + 33) + '" fill="#fff">' + V[v].name + ' · <tspan fill="' + col[s.c] + '">' + s.t + '</tspan></text></g>' }
+  h += lab(20, 208, 520, 'go') + lab(20, 986, 520, 'gu') + lab(640, 414, 560, 'pool') + lab(590, 940, 670, 'haus') + '</svg><div class="regions">'
+  ORDER.forEach(function (v) { var s = summary(st.tool, v, st.alarm); h += '<div class="rg' + (st.last === v ? ' cur' : '') + (s.c === 'al' ? ' alr' : '') + '" data-act="view:' + v + '"><b>' + V[v].name + '</b><span>' + V[v].sub + '</span><span class="' + s.c + '">' + s.t + '</span></div>' })
+  return h + '<div class="rg" style="height:auto !important;font-size:12px;color:var(--text2)">Zuletzt benutzt: <b style="display:inline;font-size:12px">' + V[st.last].name + '</b> — damit startet die Planseite.</div></div>'
+}
+// ---------- one screen = one instance with its own tool / view; the devices are shared
+var INST = []
+function render (st) {
+  var status = st.alarm ? '<div class="status alarm"><i class="mi">water_damage</i><span class="msg">Wasser im Keller: Wassermelder Technik seit 10:41</span></div>'
+    : els('klima').some(function (e) { return e.open }) ? '<div class="status warn"><i class="mi">sensor_window</i><span class="msg">Fenster Küche offen seit 25 min · außen 6,4 °C</span></div>'
+    : '<div class="status"><span>So 20.12.</span><span class="msg">Alles in Ordnung</span><span>außen 6,4 °C</span></div>'
+  var body = st.view === 'start' ? START : toolbar(st) + (st.view === 'map' ? viewMap(st) : st.view === 'haus' ? viewHaus(st) : viewCrop(st))
+  st.el.innerHTML = status + '<div class="content">' + body + '</div>' + audioBar(st)
+}
+function act (st, a) {
+  var k = a.split(':')[0], v = a.split(':')[1]
+  if (k === 'view') { st.view = v; if (V[v]) st.last = v }
+  if (k === 'tool') { st.tool = v }
+  if (k === 'audio' && st.tool !== 'audio') { st.prev = st.tool; st.from = st.view; st.tool = 'audio'; if (st.view === 'start') st.view = st.last }
+  if (k === 'aback') { st.tool = st.prev; if (st.from === 'start') st.view = 'start' }
+  if (k === 'target') st.target = v
+  if (k === 'atool') st.atool = v
+  if (k === 'room') { if (st.atool === 'group') { var r = ROOMS[+v]; r.g = r.g === 'main' ? null : 'main' } }
+  if (k === 'toggle') { var e = E[+v]; if (e.type === 'lamp' && !e.dead) e.on = !e.on; if (e.type === 'ac') e.on = !e.on }
+  if (k === 'alloff') els('licht', st.view).forEach(function (e) { e.on = false })
+  INST.forEach(render)
+}
+function mount (el, o) {
+  var st = { el: el, tool: o.tool || 'licht', view: o.view || 'haus', last: V[o.view] ? o.view : 'haus', prev: 'licht', from: o.view || 'haus', target: 'main', atool: 'group', alarm: !!o.alarm }
+  INST.push(st)
+  el.addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-act]')
+    if (t) return act(st, t.getAttribute('data-act'))
+    if (ev.target.closest('.audio .target')) return act(st, 'audio')
+    var n = ev.target.closest('.nav > div')
+    if (n) { var x = n.textContent; if (x.indexOf('Überblick') === 0) act(st, 'view:map'); else if (x.indexOf('Licht') === 0) { st.tool = 'licht'; act(st, 'view:' + st.last) } else if (x.indexOf('Fenster') === 0) { st.tool = 'klima'; act(st, 'view:' + st.last) } }
+  })
+  render(st)
+}
+var s1 = document.getElementById('start'), START = s1.querySelector('.content').innerHTML, AUDIO = s1.querySelector('.audio').outerHTML
+document.querySelectorAll('.screen[data-o]').forEach(function (el) { mount(el, JSON.parse(el.getAttribute('data-o'))) })
+if (location.search === '?test') { // self-test: tap everything once in the prototype, record errors
+  var log = [], p = INST[0]
+  try { ['view:map','view:go','view:haus','tool:klima','view:gu','view:pool','view:map','tool:licht','alloff','audio','atool:volume','atool:group','room:3','view:pool','room:6','view:go','view:map','target:radio','aback','view:start','audio','aback','view:haus'].forEach(function (a) { act(p, a); log.push(a + '=' + p.el.querySelectorAll('[data-act]').length) }) } catch (e) { log.push('ERR ' + e.message) }
+  log.push('end=' + p.view + '/' + p.tool)
+  document.title = 'TEST ' + log.join(' ')
+}
+</script>
+</body>
+</html>

@@ -7,18 +7,21 @@ Gives operators a kiosk-reachable view of every fleet-wide backend "migration" (
 
 ### Requirement: Gear button reachable from any kiosk view
 
-While kiosk mode is active, the system SHALL render a small, icon-only, frameless button fixed to the bottom-right corner of the screen, regardless of which kiosk view is currently displayed. Tapping it SHALL navigate to the Migrations Overview page. The button SHALL NOT be rendered when kiosk mode is inactive.
+On every kiosk page the Migrations Overview SHALL be reachable through the kiosk settings button
+(see `kiosk-frame`, "Settings button and menu"): the settings menu SHALL have an entry
+"Migrationen" that opens the Migrations Overview page. There SHALL be no separate button for the
+migrations, and outside the kiosk frame no such entry.
 
 #### Scenario: Button present on any kiosk view
-- **WHEN** kiosk mode is active, on any kiosk view (overview, lights, plugs, movement, contact, camera, video, …)
-- **THEN** the gear button is visible in the bottom-right corner
+- **WHEN** the settings menu is opened on any kiosk view (overview, lights, plugs, movement, contact, camera, video, …)
+- **THEN** it holds the entry "Migrationen"
 
 #### Scenario: Button absent outside kiosk mode
-- **WHEN** kiosk mode is not active
-- **THEN** the gear button is not rendered
+- **WHEN** a classic page is open
+- **THEN** no settings button and no migrations entry are rendered
 
 #### Scenario: Tapping the button opens the overview
-- **WHEN** the operator taps the gear button
+- **WHEN** the operator taps "Migrationen" in the settings menu
 - **THEN** the Migrations Overview page opens
 
 ### Requirement: Overview lists every active migration
@@ -141,7 +144,7 @@ When a migration's node list (pending, done, or error) is taller than the space 
 
 ### Requirement: Overview fills the kiosk screen with equal columns
 
-On the kiosk tablet's screen (1024x600), the Migrations Overview SHALL use the full available width, and the expanded migration's pending, done and error columns SHALL be equally wide regardless of how much content each holds. The expanded panel SHALL fit within the screen height without page-level scrolling, with its node lists sized to the height remaining below the page title, the collapsed panel headers, and the expanded panel's own header and column headings. The fixed back button SHALL NOT permanently obscure any node row: the column it overlaps SHALL allow its last entries to be scrolled clear of it.
+On the kiosk tablet's screen (1024x600), the Migrations Overview SHALL use the full available width, and the expanded migration's pending, done and error columns SHALL be equally wide regardless of how much content each holds. The expanded panel SHALL fit within the screen height without page-level scrolling, with its node lists sized to the height remaining below the page header, the collapsed panel headers, and the expanded panel's own header and column headings. No back control SHALL lie over the node columns: the way back is the page header's back button, and all three columns SHALL end at the same height.
 
 #### Scenario: Single migration entry on the kiosk tablet
 - **GIVEN** the backend reports one active migration
@@ -154,8 +157,8 @@ On the kiosk tablet's screen (1024x600), the Migrations Overview SHALL use the f
 - **THEN** the three columns keep the same width as before
 
 #### Scenario: Back button does not hide node rows
-- **WHEN** the column overlapped by the fixed back button holds more nodes than fit above it
-- **THEN** the operator can scroll that column so its last node rows appear clear of the button
+- **WHEN** a column holds more nodes than fit
+- **THEN** the operator can scroll to its last node row, and no button covers any part of the column
 
 ### Requirement: Bulk retry action sits in the error column heading
 

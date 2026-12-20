@@ -63,10 +63,25 @@ recovery.configure({
   }
 })
 
-new Vue({
+// The frame (kiosk or classic) follows the route's `meta.kiosk`, so the app is
+// mounted once the first route is resolved: before that `$route` is the empty
+// start route and the classic frame would flash up on a kiosk page (openspec
+// change `kiosk-frame-and-navigation`). The instance is created right away,
+// because creating it is what starts the router's first navigation. If the
+// first page's chunk fails, `router.onError` has already handed it to
+// connection recovery; the app is mounted anyway so a recovery hint can show.
+const app = new Vue({
   vuetify,
   i18n,
   store,
   router,
   render: h => h(App)
-}).$mount('#app')
+})
+let mounted = false
+function mount (): void {
+  if (!mounted) {
+    mounted = true
+    app.$mount('#app')
+  }
+}
+router.onReady(mount, mount)

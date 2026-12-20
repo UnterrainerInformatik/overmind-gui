@@ -327,68 +327,44 @@
           </KioskWatermeterPanel>
         </v-col>
       </v-row>
-      <v-row class="ma-0 pa-0" cols="12">
-        <v-col class="ma-0 pa-0 d-flex flex-wrap" cols="12">
-          <KioskMultiStatePanel compact :config="allStateMulti"></KioskMultiStatePanel>
-          <KioskSwitchPanel compact :item="shuttersGroundFloor"></KioskSwitchPanel>
-          <KioskMultiStatePanel compact :config="shuttersFirstFloorMulti"></KioskMultiStatePanel>
-          <KioskSwitchPanel compact :item="tv"></KioskSwitchPanel>
-          <KioskSwitchPanel compact :item="vacation"></KioskSwitchPanel>
-          <KioskSwitchPanel compact :item="snuggling"></KioskSwitchPanel>
-          <KioskSwitchPanel compact :item="bioTrash"></KioskSwitchPanel>
-          <KioskSwitchPanel compact :item="patioOpened"></KioskSwitchPanel>
-          <KioskMultiStatePanel compact :config="shuttersParentsBedroomMulti"></KioskMultiStatePanel>
-          <KioskPlanPanel compact :item="sunblocker"></KioskPlanPanel>
-        </v-col>
-      </v-row>
-      <v-row class="ma-0 pa-0" cols="12">
-        <v-col class="ma-0 pa-0 d-flex flex-wrap" cols="12">
+      <!-- Below the status panels: two sections (openspec change
+           `kiosk-frame-and-navigation`, decision 5). -->
+      <section class="kiosk-overview-section">
+        <h2 class="kiosk-overview-heading">{{ $t('page.kiosk.section.frequent') }}</h2>
+        <div class="kiosk-overview-grid">
+          <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="allStateMulti"></KioskMultiStatePanel>
+          <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="shuttersGroundFloor"></KioskSwitchPanel>
+          <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="tv"></KioskSwitchPanel>
+          <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="shuttersFirstFloorMulti"></KioskMultiStatePanel>
+          <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="shuttersParentsBedroomMulti"></KioskMultiStatePanel>
+          <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="vacation"></KioskSwitchPanel>
+          <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="bioTrash"></KioskSwitchPanel>
+          <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="patioOpened"></KioskSwitchPanel>
+        </div>
+      </section>
+      <section class="kiosk-overview-section">
+        <h2 class="kiosk-overview-heading">{{ $t('page.kiosk.section.house') }}</h2>
+        <div class="kiosk-overview-nav">
           <KioskLinkPanel
-            :text="$t('page.kiosk.linkLights')"
-            route="/app/kiosklights"
+            v-for="tile in navTiles"
+            :key="tile.route"
+            stacked
+            :icon="tile.icon"
+            :text="$t(tile.text)"
+            :route="tile.route"
           ></KioskLinkPanel>
-          <KioskLinkPanel
-            :text="$t('page.kiosk.linkPlugs')"
-            route="/app/kioskplugs"
-          ></KioskLinkPanel>
-          <KioskLinkPanel
-            :text="$t('page.kiosk.linkContact')"
-            route="/app/kioskcontact"
-          ></KioskLinkPanel>
-          <KioskLinkPanel
-            :text="$t('page.kiosk.linkMovement')"
-            route="/app/kioskmovement"
-          ></KioskLinkPanel>
-          <KioskLinkPanel
-            :text="$t('page.kiosk.linkPresence')"
-            route="/app/kioskpresence"
-          ></KioskLinkPanel>
-          <KioskLinkPanel
-            :text="$t('page.kiosk.linkCamera')"
-            route="/app/kioskcamera"
-          ></KioskLinkPanel>
-          <KioskLinkPanel
-            :text="$t('page.kiosk.linkPersonen')"
-            route="/app/kioskpersonen"
-          ></KioskLinkPanel>
-          <KioskLinkPanel
-            :text="$t('page.kiosk.linkCameras')"
-            route="/app/kioskcameras"
-          ></KioskLinkPanel>
-          <KioskLinkPanel
-            :text="$t('page.kiosk.linkAudio')"
-            route="/app/kioskaudio"
-          ></KioskLinkPanel>
-        </v-col>
-      </v-row>
+          <KioskPlanPanel compact class="kiosk-overview-sunblocker" :item="sunblocker"></KioskPlanPanel>
+          <KioskSettingsMenu tile></KioskSettingsMenu>
+        </div>
+      </section>
     </v-container>
   </div>
 </template>
 
 <script type="js">
 // @ is an alias to /src
-import { mapActions } from 'vuex'
 import KioskLinkPanel from '@/components/KioskLinkPanel.vue'
+import KioskSettingsMenu from '@/components/KioskSettingsMenu.vue'
 import KioskSwitchPanel from '@/components/KioskSwitchPanel.vue'
 import KioskMultiStatePanel from '@/components/KioskMultiStatePanel.vue'
 import KioskPlanPanel from '@/components/KioskPlanPanel.vue'
@@ -398,12 +374,27 @@ import KioskZamgPanel from '@/components/KioskZamgPanel.vue'
 import KioskPowerPanel from '@/components/KioskPowerPanel.vue'
 import KioskWatermeterPanel from '@/components/KioskWatermeterPanel.vue'
 import { singleton as plansService } from '@/utils/webservices/plansService'
+import { debugState } from '@/utils/debugMode'
+
+// The navigation row of "Haus und Garten"; `dev` marks pages still in
+// development, shown only in debug mode (`?debug=1`).
+const NAV_TILES = [
+  { text: 'page.kiosk.linkLights', route: '/app/kiosklights', icon: 'lightbulb' },
+  { text: 'page.kiosk.linkPlugs', route: '/app/kioskplugs', icon: 'power' },
+  { text: 'page.kiosk.linkContact', route: '/app/kioskcontact', icon: 'sensor_window' },
+  { text: 'page.kiosk.linkMovement', route: '/app/kioskmovement', icon: 'sensors' },
+  { text: 'page.kiosk.linkPresence', route: '/app/kioskpresence', icon: 'person_pin_circle', dev: true },
+  { text: 'page.kiosk.linkCamera', route: '/app/kioskcamera', icon: 'videocam', dev: true },
+  { text: 'page.kiosk.linkPersonen', route: '/app/kioskpersonen', icon: 'face' },
+  { text: 'page.kiosk.linkAudio', route: '/app/kioskaudio', icon: 'speaker' }
+]
 
 export default {
   name: 'kioskOverview',
 
   components: {
     KioskLinkPanel,
+    KioskSettingsMenu,
     KioskClockPanel,
     KioskZamgPanel,
     KioskPowerPanel,
@@ -419,7 +410,6 @@ export default {
     shuttersFirstFloor: {},
     shuttersFirstFloorDown: {},
     tv: {},
-    snuggling: {},
     bioTrash: {},
     patioOpened: {},
     vacation: {},
@@ -528,6 +518,9 @@ export default {
   },
 
   computed: {
+    navTiles () {
+      return NAV_TILES.filter(tile => !tile.dev || debugState.on)
+    }
   },
 
   methods: {
@@ -568,15 +561,6 @@ export default {
           return plansService.isPlanEnabled(73)
         }
       }
-      this.snuggling = {
-        applianceId: 12,
-        sensorPath: 'switch1',
-        eventPath: 'on.click',
-        description: 'Kinderzimmer kuscheln',
-        isEnabled: () => {
-          return plansService.isPlanEnabled(59)
-        }
-      }
       this.bioTrash = {
         applianceId: 73,
         sensorPath: 'switch1',
@@ -606,15 +590,10 @@ export default {
           return plansService.isPlanEnabled(102)
         }
       }
-    },
-
-    ...mapActions('gui', {
-      kioskMode: 'kioskMode'
-    })
+    }
   },
 
   mounted () {
-    this.kioskMode(true)
     this.reload()
   }
 }
@@ -622,4 +601,70 @@ export default {
 
 <style lang="scss">
 @import 'index.scss';
+
+.kiosk-overview-section {
+  margin-top: 4px;
+}
+
+.kiosk-overview-heading {
+  margin: 0 4px;
+  height: 18px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+// Twelve columns; the tiles' own 4px margins make the 8px gaps.
+.kiosk-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+
+  > * {
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+}
+
+.kiosk-overview-span-4 {
+  grid-column: span 4;
+}
+
+.kiosk-overview-span-2 {
+  grid-column: span 2;
+}
+
+// Navigation tiles share the width equally, then Sunblocker, then settings.
+.kiosk-overview-nav {
+  display: flex;
+  align-items: stretch;
+
+  > .kiosk-overview-sunblocker {
+    flex: 0 1 280px;
+    min-width: 200px !important;
+  }
+}
+
+// Narrow screens (phone, emergency use; its own layout is proposal B): fewer
+// columns, and the "Haus und Garten" row wraps instead of squeezing its tiles.
+@media (max-width: 759px) {
+  .kiosk-overview-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .kiosk-overview-nav {
+    flex-wrap: wrap;
+
+    > .kiosk-link-panel--stacked {
+      flex: 1 1 72px;
+      min-width: 72px !important;
+    }
+
+    > .kiosk-overview-sunblocker {
+      flex: 1 1 200px;
+    }
+  }
+}
 </style>

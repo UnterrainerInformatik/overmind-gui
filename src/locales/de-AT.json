@@ -340,7 +340,6 @@
 				}
 			},
 			"linkAudio": "Audio",
-			"linkBack": "zurück",
 			"linkBatteries": "Batterien",
 			"linkCamera": "Kamera",
 			"linkCameras": "Kameras",
@@ -750,6 +749,17 @@
 				"tempDesc9": "glühend heiß",
 				"temperature": "Temperatur",
 				"wind": "Wind"
+			},
+			"frame": {
+				"back": "zurück",
+				"settings": "Einstellungen",
+				"menuMigrations": "Migrationen",
+				"menuCameras": "Kameras",
+				"menuClassic": "Klassische Ansicht"
+			},
+			"section": {
+				"frequent": "Häufig",
+				"house": "Haus und Garten"
 			}
 		},
 		"plans": {
@@ -777,15 +787,20 @@
 	"pageTitle": {
 		"about": "Über uns",
 		"appliances": "Geräte",
-		"kioskContact": "",
-		"kioskLights": "",
-		"kioskMigrations": "",
-		"kioskMovement": "",
-		"kioskOverview": "",
-		"kioskPersonenEvents": "",
-		"kioskPersonenVerwaltung": "",
-		"kioskPlugs": "",
-		"kioskPresence": "",
+		"kioskAudio": "Audio",
+		"kioskCamera": "Kamera",
+		"kioskCameras": "Kameras",
+		"kioskContact": "Fenster / Klima",
+		"kioskLights": "Licht",
+		"kioskMigrations": "Migrationen",
+		"kioskMovement": "Melder",
+		"kioskOverview": "Übersicht",
+		"kioskPersonen": "Personen",
+		"kioskPersonenArchiv": "Archiv",
+		"kioskPersonenEvents": "Events",
+		"kioskPersonenVerwaltung": "Personen verwalten",
+		"kioskPlugs": "Steckdosen",
+		"kioskPresence": "Präsenz",
 		"logout": "Abmelden",
 		"plans": "Pläne",
 		"preferences": "Einstellungen",
@@ -815,7 +830,6 @@
 			"kiosk": "Kiosk Modus öffnen",
 			"logout": "Abmelden oder Benutzer wechseln",
 			"menu": "Seite wählen",
-			"migrations": "Migrationsübersicht öffnen",
 			"preferences": "Verschiedene Einstellungen"
 		},
 		"pageTitle": {

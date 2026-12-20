@@ -2,8 +2,6 @@
   <div class="home">
     <v-container fluid class="ma-0 pa-0 d-flex flex-wrap align-start">
       <v-container fluid class="personen-verwaltung-content">
-        <div class="text-h5 mb-2">{{ $t('page.kiosk.personenVerwaltung.title') }}</div>
-
         <v-card outlined class="pa-4 mb-4">
           <div class="text-h6 mb-2 d-flex align-center">
             {{ $t('page.kiosk.personenVerwaltung.createTitle') }}
@@ -131,12 +129,6 @@
       </v-container>
     </v-container>
 
-    <KioskLinkPanel
-      class="personen-verwaltung-back-btn"
-      :text="$t('page.kiosk.linkBack')"
-      route="/app/kioskpersonen"
-    ></KioskLinkPanel>
-
     <ConfirmDialog
       ref="confirmDialog"
       :confirmText="$t('page.kiosk.personenVerwaltung.confirm')"
@@ -157,7 +149,6 @@
 </template>
 
 <script type="js">
-import KioskLinkPanel from '@/components/KioskLinkPanel.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { singleton as doubleTakeService } from '@/utils/webservices/doubleTakeService'
 
@@ -165,7 +156,6 @@ export default {
   name: 'kioskPersonenVerwaltung',
 
   components: {
-    KioskLinkPanel,
     ConfirmDialog
   },
 
@@ -306,10 +296,6 @@ export default {
   },
 
   mounted () {
-    // Kiosk mode is already sticky by the time a user reaches this page via
-    // the "Personen" button on KioskPersonen, so unlike the primary kiosk
-    // dashboards this view does not call kioskMode(true) itself (same
-    // rationale as KioskMigrations.vue).
     this.loadPeople()
   }
 }
@@ -320,14 +306,7 @@ export default {
 
 .personen-verwaltung-content {
   max-width: none;
-  padding: 8px 8px 100px 8px;
-}
-
-.personen-verwaltung-back-btn {
-  position: fixed;
-  left: 8px;
-  bottom: calc(var(--kiosk-bottom-inset, 0px) + 8px);
-  z-index: 20;
+  padding: 8px;
 }
 
 .image-tips-text {

@@ -6,8 +6,6 @@
         class="events-content"
         :class="{ 'events-content--with-timeline': showTimeline }"
       >
-        <div class="text-h5 mb-2">{{ $t('page.kiosk.personenEvents.title') }}</div>
-
         <div class="events-filters d-flex flex-wrap align-center mb-4">
           <v-select
             v-if="cameras.length > 1"
@@ -81,6 +79,7 @@
         <v-card v-else-if="!camerasLoading && cameras.length === 0" outlined class="pa-4 mb-4">
           <div class="mb-2">{{ $t('page.kiosk.personenEvents.noCamera') }}</div>
           <KioskLinkPanel
+            icon="videocam"
             :text="$t('page.kiosk.linkCameras')"
             route="/app/kioskcameras"
           ></KioskLinkPanel>
@@ -136,12 +135,6 @@
       :label="$t('page.kiosk.personenEvents.timelineLabel')"
       @activate="revealEvent"
     ></EventsTimeline>
-
-    <KioskLinkPanel
-      class="events-back-btn"
-      :text="$t('page.kiosk.linkBack')"
-      route="/app/kioskpersonen"
-    ></KioskLinkPanel>
 
     <EventMediaDialog
       v-model="detailDialog"
@@ -271,7 +264,7 @@ const localFromDate = date =>
  */
 const TIMELINE_MIN_WIDTH = 420
 
-// how far below the viewport top a tile reached from the timeline is parked
+// how far below the page header a tile reached from the timeline is parked
 const REVEAL_MARGIN = 16
 
 export default {
@@ -583,11 +576,14 @@ export default {
       if (!tile || !scroller) {
         return
       }
+      // the fixed kiosk chrome: info bar and page header above, audio bar below
+      const top = this.$vuetify.application.bar + this.$vuetify.application.top + REVEAL_MARGIN
+      const bottomInset = parseFloat(getComputedStyle(this.$el).getPropertyValue('--kiosk-bottom-inset')) || 0
       const rect = tile.getBoundingClientRect()
-      if (rect.top >= REVEAL_MARGIN && rect.bottom <= window.innerHeight) {
+      if (rect.top >= top && rect.bottom <= window.innerHeight - bottomInset) {
         return
       }
-      scroller.scrollTop += rect.top - REVEAL_MARGIN
+      scroller.scrollTop += rect.top - top
     },
 
     dateOf (event) {
@@ -1152,10 +1148,6 @@ export default {
   },
 
   mounted () {
-    // Kiosk mode is already sticky by the time a user reaches this page via
-    // the "Events" button on KioskPersonen, so unlike the primary kiosk
-    // dashboards this view does not call kioskMode(true) itself (same
-    // rationale as KioskPersonenVerwaltung.vue / KioskMigrations.vue).
     this.loadPeople()
     this.loadCameras().then(() => this.loadEvents(true))
     // Frigate has no push channel this app can reach (see design.md), so the
@@ -1179,9 +1171,7 @@ export default {
 
 .events-content {
   max-width: none;
-  /* the back button is fixed over the bottom left corner: keep the grid
-     clear of it, same padding convention as personen-verwaltung-content */
-  padding: 8px 8px 100px 8px;
+  padding: 8px;
 }
 
 .events-filter-camera,
@@ -1219,13 +1209,6 @@ export default {
 .events-archive-origin {
   font-size: 12px;
   opacity: 0.8;
-}
-
-.events-back-btn {
-  position: fixed;
-  left: 8px;
-  bottom: calc(var(--kiosk-bottom-inset, 0px) + 8px);
-  z-index: 20;
 }
 
 .noFocus:focus::before {

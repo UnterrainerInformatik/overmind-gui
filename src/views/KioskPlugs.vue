@@ -44,12 +44,8 @@
         ]"
       >
       </Floorplan>
-      <KioskLinkPanel
-        :text="$t('page.kiosk.linkBack')"
-        route="/app/kioskoverview"
-      ></KioskLinkPanel>
       <v-divider></v-divider>
-      <KioskTogglePanel :text="$t('page.kiosk.toggleDetails')" @handle-change="handleToggleDetailsChange">
+      <KioskTogglePanel compact :text="$t('page.kiosk.toggleDetails')" @handle-change="handleToggleDetailsChange">
       </KioskTogglePanel>
     </v-container>
   </div>
@@ -57,8 +53,6 @@
 
 <script type="js">
 // @ is an alias to /src
-import { mapActions } from 'vuex'
-import KioskLinkPanel from '@/components/KioskLinkPanel.vue'
 import KioskTogglePanel from '@/components/KioskTogglePanel.vue'
 import Floorplan from '@/components/floorplan/Floorplan.vue'
 
@@ -66,7 +60,6 @@ export default {
   name: 'kioskPlugs',
 
   components: {
-    KioskLinkPanel,
     KioskTogglePanel,
     Floorplan
   },
@@ -161,14 +154,7 @@ export default {
   methods: {
     handleToggleDetailsChange (value) {
       this.displayEnhancedDialog = value
-    },
-    ...mapActions('gui', {
-      kioskMode: 'kioskMode'
-    })
-  },
-
-  mounted () {
-    this.kioskMode(true)
+    }
   }
 }
 </script>

@@ -21,25 +21,18 @@
         ]"
       >
       </Floorplan>
-      <KioskLinkPanel
-        :text="$t('page.kiosk.linkBack')"
-        route="/app/kioskoverview"
-      ></KioskLinkPanel>
     </v-container>
   </div>
 </template>
 
 <script type="js">
 // @ is an alias to /src
-import { mapActions } from 'vuex'
-import KioskLinkPanel from '@/components/KioskLinkPanel.vue'
 import Floorplan from '@/components/floorplan/Floorplan.vue'
 
 export default {
   name: 'kioskContact',
 
   components: {
-    KioskLinkPanel,
     Floorplan
   },
 
@@ -52,16 +45,6 @@ export default {
   },
 
   computed: {
-  },
-
-  methods: {
-    ...mapActions('gui', {
-      kioskMode: 'kioskMode'
-    })
-  },
-
-  mounted () {
-    this.kioskMode(true)
   }
 }
 </script>

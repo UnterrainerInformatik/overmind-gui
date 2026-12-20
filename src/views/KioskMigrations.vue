@@ -2,8 +2,6 @@
   <div class="home">
     <v-container fluid class="ma-0 pa-0 d-flex flex-wrap align-start">
       <v-container fluid class="migrations-list">
-        <div class="text-h5 mb-2">{{ $t('page.kiosk.migrations.title') }}</div>
-
         <v-card v-if="fetchError" outlined color="error" class="pa-4">
           <v-icon left color="white">warning</v-icon>
           {{ $t('page.kiosk.migrations.fetchError') }}
@@ -121,12 +119,6 @@
       </v-container>
     </v-container>
 
-    <KioskLinkPanel
-      class="migrations-back-btn"
-      :text="$t('page.kiosk.linkBack')"
-      route="/app/kioskoverview"
-    ></KioskLinkPanel>
-
     <v-dialog v-model="nodeDialog" max-width="500">
       <v-card v-if="selectedNode" outlined>
         <v-card-title>{{ selectedNode.node.name }}</v-card-title>
@@ -207,7 +199,6 @@
 
 <script type="js">
 // @ is an alias to /src
-import KioskLinkPanel from '@/components/KioskLinkPanel.vue'
 import { singleton as migrationsService } from '@/utils/webservices/migrationsService'
 import { singleton as appliancesService } from '@/utils/webservices/appliancesService'
 import { singleton as dateUtils } from '@/utils/dateUtils'
@@ -216,10 +207,6 @@ import { Debouncer } from '@/utils/debouncer'
 
 export default {
   name: 'kioskMigrations',
-
-  components: {
-    KioskLinkPanel
-  },
 
   data: () => ({
     interval: null,
@@ -263,15 +250,14 @@ export default {
       }
     },
     // Height budget for the expanded panel's node lists: the viewport minus
-    // the page title block, one 48px header per entry, the table head and the
-    // strip the fixed back button covers (see .migrations-list padding).
-    // Computed from entries.length instead of guessed in pure CSS so the
-    // collapsed headers are accounted for; calibrated on 1024x600, and the
-    // audio bar's height comes off where it is shown. The floor
+    // info bar, page header and audio bar, one 48px header per entry, the
+    // table head and the paddings around the panel stack. Computed from
+    // entries.length instead of guessed in pure CSS so the collapsed headers
+    // are accounted for; calibrated on 1024x600. The floor
     // keeps the list readable if enough migrations run at once to eat the
     // whole budget - the page scrolls then, which beats an unreadable list.
     nodeListStyle () {
-      return { maxHeight: `max(120px, calc(100vh - var(--kiosk-bottom-inset, 0px) - var(--kiosk-top-inset, 0px) - ${204 + this.entries.length * 48}px))` }
+      return { maxHeight: `max(120px, calc(100vh - var(--kiosk-bottom-inset, 0px) - var(--kiosk-top-inset, 0px) - var(--kiosk-header-height, 0px) - ${72 + this.entries.length * 48}px))` }
     },
     // The time a done node was migrated. It does not exist in today's
     // backend - it arrives with the companion change
@@ -525,9 +511,6 @@ export default {
   },
 
   mounted () {
-    // Kiosk mode is already sticky by the time an operator reaches this page
-    // via the gear button, so unlike the primary kiosk dashboards this view
-    // does not call kioskMode(true) itself (see design.md, Decision 2).
     this.debouncer.debounce(async () => this.getStatus(true))
     this.interval = setInterval(() => this.debouncer.debounce(async () => this.getStatus(false)), 5000)
   },
@@ -545,10 +528,7 @@ export default {
 
 .migrations-list {
   max-width: none;
-  /* the back button is fixed over the bottom left corner (82px tall, 8px up):
-     keep the panel stack clear of it so the last collapsed header stays
-     readable and tappable while another panel is expanded */
-  padding: 8px 8px 100px 8px;
+  padding: 8px;
 }
 
 .migrations-col {
@@ -586,13 +566,6 @@ export default {
 
 .migrations-header-count .v-icon {
   margin-right: 4px;
-}
-
-.migrations-back-btn {
-  position: fixed;
-  left: 8px;
-  bottom: calc(var(--kiosk-bottom-inset, 0px) + 8px);
-  z-index: 20;
 }
 
 .clickable-node {

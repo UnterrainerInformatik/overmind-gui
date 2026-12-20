@@ -321,24 +321,15 @@ export default {
    while the strip is shown. */
 $events-timeline-width: 56px;
 
-/* What the fixed corner button below the strip takes out of it: its own 28px
-   plus the 8px it sits off the edge, plus 4px of clearance. */
-$events-timeline-foot: 40px;
-
 .events-timeline {
   position: fixed;
-  top: var(--kiosk-top-inset, 0px);
+  top: calc(var(--kiosk-top-inset, 0px) + var(--kiosk-header-height, 0px));
   right: 0;
   width: $events-timeline-width;
-  /* Not the full 100vh: App.vue parks .kiosk-migrations-btn in the bottom
-     right corner at the same z-index, and a 28px button 8px off the edge
-     covers the bottom 36px of this column. That used to cost nothing - the
-     strip's foot was bare rail - but it now holds the label naming where the
-     axis starts, and a mark landing at axisStart was never clickable there
-     either. The axis stops above the button instead of running under it; the
-     timeline measures its own height, so the graduation follows. The audio
-     bar, where shown, comes off the bottom as well (styles/_kiosk.scss). */
-  height: calc(100vh - #{$events-timeline-foot} - var(--kiosk-bottom-inset, 0px) - var(--kiosk-top-inset, 0px));
+  /* Between the page header and the audio bar (styles/_kiosk.scss). Nothing
+     sits in a corner of it any more since the settings button moved into the
+     page header (openspec change `kiosk-frame-and-navigation`). */
+  height: calc(100vh - var(--kiosk-bottom-inset, 0px) - var(--kiosk-top-inset, 0px) - var(--kiosk-header-height, 0px));
   z-index: 20;
   /* `fixed` is also what makes this the containing block every absolutely
      positioned part below - the rail, the scale, the marks - is measured

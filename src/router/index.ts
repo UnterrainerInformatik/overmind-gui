@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import VueRouter, { Route, RouteConfig } from 'vue-router'
 import { singleton as recovery } from '@/utils/connectionRecovery'
+import { applyDebugQuery } from '@/utils/debugMode'
 
 Vue.use(VueRouter)
 
@@ -12,7 +13,8 @@ const routes: Array<RouteConfig> = [
   {
     path: '/app/kioskoverview',
     name: 'kioskOverview',
-    component: () => import('../views/KioskOverview.vue')
+    component: () => import('../views/KioskOverview.vue'),
+    meta: { kiosk: true }
   },
   {
     path: '/app/test',
@@ -22,67 +24,80 @@ const routes: Array<RouteConfig> = [
   {
     path: '/app/kiosklights',
     name: 'kioskLights',
-    component: () => import('../views/KioskLights.vue')
+    component: () => import('../views/KioskLights.vue'),
+    meta: { kiosk: true }
   },
   {
     path: '/app/kioskplugs',
     name: 'kioskPlugs',
-    component: () => import('../views/KioskPlugs.vue')
+    component: () => import('../views/KioskPlugs.vue'),
+    meta: { kiosk: true }
   },
   {
     path: '/app/kioskmovement',
     name: 'kioskMovement',
-    component: () => import('../views/KioskMovement.vue')
+    component: () => import('../views/KioskMovement.vue'),
+    meta: { kiosk: true }
   },
   {
     path: '/app/kioskpresence',
     name: 'kioskPresence',
-    component: () => import('../views/KioskPresence.vue')
+    component: () => import('../views/KioskPresence.vue'),
+    meta: { kiosk: true }
   },
   {
     path: '/app/kioskcontact',
     name: 'kioskContact',
-    component: () => import('../views/KioskContact.vue')
+    component: () => import('../views/KioskContact.vue'),
+    meta: { kiosk: true }
   },
   {
     path: '/app/kioskcamera',
     name: 'kioskCamera',
-    component: () => import('../views/KioskCamera.vue')
+    component: () => import('../views/KioskCamera.vue'),
+    meta: { kiosk: true }
   },
   {
     path: '/app/kioskcameras',
     name: 'kioskCameras',
-    component: () => import('../views/KioskCameras.vue')
+    component: () => import('../views/KioskCameras.vue'),
+    meta: { kiosk: true }
   },
   {
     path: '/app/kioskaudio',
     name: 'kioskAudio',
-    component: () => import('../views/KioskAudio.vue')
+    component: () => import('../views/KioskAudio.vue'),
+    meta: { kiosk: true }
   },
   {
     path: '/app/kioskpersonen',
     name: 'kioskPersonen',
-    component: () => import('../views/KioskPersonen.vue')
+    component: () => import('../views/KioskPersonen.vue'),
+    meta: { kiosk: true }
   },
   {
     path: '/app/kioskpersonenverwaltung',
     name: 'kioskPersonenVerwaltung',
-    component: () => import('../views/KioskPersonenVerwaltung.vue')
+    component: () => import('../views/KioskPersonenVerwaltung.vue'),
+    meta: { kiosk: true, back: 'kioskPersonen' }
   },
   {
     path: '/app/kioskpersonenevents',
     name: 'kioskPersonenEvents',
-    component: () => import('../views/KioskPersonenEvents.vue')
+    component: () => import('../views/KioskPersonenEvents.vue'),
+    meta: { kiosk: true, back: 'kioskPersonen' }
   },
   {
     path: '/app/kioskpersonenarchiv',
     name: 'kioskPersonenArchiv',
-    component: () => import('../views/KioskPersonenArchiv.vue')
+    component: () => import('../views/KioskPersonenArchiv.vue'),
+    meta: { kiosk: true, back: 'kioskPersonen' }
   },
   {
     path: '/app/kioskmigrations',
     name: 'kioskMigrations',
-    component: () => import('../views/KioskMigrations.vue')
+    component: () => import('../views/KioskMigrations.vue'),
+    meta: { kiosk: true }
   },
   {
     path: '/app/plans',
@@ -140,6 +155,8 @@ let pendingTarget: Route | null = null
 
 router.beforeEach((to, from, next) => {
   pendingTarget = to
+  // `?debug=1` / `?debug=0` on any page switches the debug mode of this device.
+  applyDebugQuery(to.query)
   next()
 })
 
