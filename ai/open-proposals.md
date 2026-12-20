@@ -7,7 +7,7 @@ As soon as an item is turned into a change (a directory exists under
 keep it as a done marker. OpenSpec is the record from that point on; this file
 stays short and only ever lists work that is still un-proposed.
 
-## UI/UX-Durchsicht 2026-12-20: sieben offene Proposals
+## UI/UX-Durchsicht 2026-12-20: sechs offene Proposals
 
 Ergebnis eines Durchgangs durch alle 18 Seiten im Headless-Chrome in Tablet- (1280x800), Handy-
 (390x844) und Desktop-Größe (1920x1080), je Seite mit einem axe-core-Lauf, dazu eine Durchsicht des
@@ -15,7 +15,8 @@ Codes. Maßstab: WCAG 2.2 AA, die Touch-Vorgaben von Material 3 und Apple HIG un
 Dashboard-Heuristiken. Jeder der Punkte unten ist ein OpenSpec-Change; die Unterpunkte sind
 sein Umfang und können beim Anlegen des Change gekürzt werden. Proposal A (Kiosk-Rahmen und
 Navigation) ist der Change `kiosk-frame-and-navigation`; Verweise auf „A.n“ unten meinen ihn.
-Empfohlene Reihenfolge der übrigen: H (klein, unabhängig), G, F, C, B, D, E. Die Entscheidungen
+Proposal H (PV-Übersicht: Richtung von Netz und Batterie) ist der Change
+`kiosk-power-panel-direction`. Empfohlene Reihenfolge der übrigen: G, F, C, B, D, E. Die Entscheidungen
 des Benutzers vom 2026-12-20 sind eingearbeitet; offene Punkte gibt es keine mehr.
 
 Die Audio-Leiste und ihre Popups (Audio-Plan mit allen sieben Werkzeugen, Warteschlange, Radio,
@@ -41,11 +42,11 @@ ist er nicht zu sehen. Er bleibt, wie er ist.
 - **Die PV-Übersicht (`KioskPowerPanel`) behält alle Werte.** Sie zeigt auf einen Blick sehr viel:
   Ladestand der Batterie, Bezug aus dem Netz, PV-Leistung und die großen Verbraucher. Kein Proposal
   vereinfacht sie, verkleinert sie oder nimmt ihr Werte. Umgebaut wird nur die Richtungsanzeige von
-  Netz und Batterie (Proposal H).
+  Netz und Batterie (Change `kiosk-power-panel-direction`).
 - **Gesamtkarte:** liegt vor, Generator und Bilder in
   `/mnt/data/nextcloud/projects/grundstuecksplan/` (siehe G.12).
 - **Mock:** `ai/mocks/kiosk-mock.html`, ein antippbarer Prototyp in 1024x600 (siehe G.13). Er ist
-  die Vorlage für G, F und H; Geräte im Garten, Klimawerte und Audio-Zonen darin sind Beispiele.
+  die Vorlage für G und F; Geräte im Garten, Klimawerte und Audio-Zonen darin sind Beispiele.
 
 ### B. Handy und kleine Bildschirme
 
@@ -256,18 +257,3 @@ Bildschirm passt das nicht mehr in bedienbarer Größe.
     Prototyp, je fünf Karten für Licht, Fenster/Klima und Audio, der Alarm, die Startseite mit der
     PV-Übersicht. Prüfen: Headless-Chrome mit `--allow-file-access-from-files`; `?test` tippt den
     Prototyp durch und schreibt das Ergebnis in den Seitentitel.
-
-### H. PV-Übersicht: Richtung von Netz und Batterie
-
-Vom Benutzer am 2026-12-20 entschieden. Heute (`KioskPowerPanel`, Daten in `KioskOverview.vue`)
-teilen sich Kacheln mit `isNegativeEnabled` in zwei Hälften mit der Null in der Mitte: Netzbezug
-wächst nach rechts (orange bis rot), Einspeisung nach links (grün); bei der Batterie ist der
-positive Wert grün nach rechts, der negative gelb nach links.
-
-1. **Ein Balken über die ganze Kachelbreite.** Einspeisung und Ladung: grün, wächst von links nach
-   rechts. Netzbezug und Entladung: orange, wächst von rechts nach links.
-2. **Vorzeichen prüfen.** Vor dem Umbau am lebenden System feststellen, welches Vorzeichen
-   `batteryPower` (Appliance 177) beim Laden hat und welches die Summe von Appliance 145 beim
-   Bezug; das war ohne Login nicht prüfbar.
-3. **Alles andere bleibt:** Werte, Symbole, Maxima, Ladestand-Striche, Detailansicht auf der
-   Rückseite, die übrigen Kacheln.

@@ -27,25 +27,22 @@
                   <v-col>
                     <v-card v-if="app">
                       <v-row class="ma-0 pa-0">
-                        <v-col
-                          class="ma-0 pa-0"
-                          v-if="app && app.isNegativeEnabled"
-                        >
+                        <v-col class="ma-0 pa-0">
                           <v-progress-linear
-                            :reverse="true"
                             v-ripple="true"
                             striped
+                            :reverse="app.directional && app.bar.reverse"
                             :height="app.isBattery ? 28 : 32"
                             :class="
                               'ma-0 text-center' +
                               (app.isBattery ? ' rounded-b-0' : ' mb-1')
                             "
-                            :color="getNegativeColor(app)"
+                            :color="app.directional ? app.bar.color : getColor(app)"
                             :value="
-                              app.percent
-                                ? app.percent < 0
-                                  ? -app.percent
-                                  : undefined
+                              app.directional
+                                ? app.bar.percent
+                                : app.percent && app.percent >= 0
+                                ? app.percent
                                 : undefined
                             "
                             @click.stop="frontClicked(i, j)"
@@ -58,44 +55,7 @@
                               >
                                 <v-icon>{{ icon }}</v-icon>
                               </v-col>
-                              <v-col v-if="app.percent < 0">{{
-                                app.power
-                              }}</v-col>
-                            </v-row>
-                          </v-progress-linear>
-                        </v-col>
-                        <v-col class="ma-0 pa-0">
-                          <v-progress-linear
-                            v-ripple="true"
-                            striped
-                            :height="app.isBattery ? 28 : 32"
-                            :class="
-                              'ma-0 text-center' +
-                              (app.isBattery ? ' rounded-b-0' : ' mb-1')
-                            "
-                            :color="getColor(app)"
-                            :value="
-                              app.percent
-                                ? app.percent >= 0
-                                  ? app.percent
-                                  : undefined
-                                : undefined
-                            "
-                            @click.stop="frontClicked(i, j)"
-                          >
-                            <v-row>
-                              <v-col
-                                cols="1"
-                                v-for="(icon, g) in app.icons"
-                                :key="g"
-                              >
-                                <v-icon v-if="!app.isNegativeEnabled">{{
-                                  icon
-                                }}</v-icon>
-                              </v-col>
-                              <v-col v-if="app.percent >= 0">{{
-                                app.power
-                              }}</v-col>
+                              <v-col>{{ app.power }}</v-col>
                             </v-row>
                           </v-progress-linear>
                         </v-col>
@@ -160,6 +120,7 @@ import { singleton as appliancesService } from '@/utils/webservices/appliancesSe
 import { singleton as overmindUtils } from '@/utils/overmindUtils'
 import { singleton as jsUtils } from '@/utils/jsUtils'
 import { SseClient } from '@/utils/sseClient'
+import { powerBar, isDirectional } from '@/utils/powerBar'
 
 function buildPerAppliance (appliances) {
   if (!appliances) {
@@ -257,15 +218,6 @@ export default {
       const p = app.percent / 100
       return overmindUtils.lerpColorArrayToRgba(from, to, p)
     },
-    getNegativeColor (app) {
-      if (!app.negativeGradient || app.percent == null || app.percent === undefined) {
-        return app.negativeColor + ' darken-3'
-      }
-      const from = app.negativeGradient.from
-      const to = app.negativeGradient.to
-      const p = app.percent / 100
-      return overmindUtils.lerpColorArrayToRgba(from, to, p)
-    },
     initCells () {
       const grid = []
       for (let rowIndex = 0; rowIndex < this.data.length; rowIndex++) {
@@ -277,14 +229,13 @@ export default {
             appIndex,
             d,
             icons: d.icons,
-            isNegativeEnabled: d.isNegativeEnabled,
+            directional: isDirectional(d),
+            bar: powerBar(null, 0, d),
             isBattery: d.batteryAppliances !== undefined && d.batteryAppliances !== null,
             power: overmindUtils.formatPower(0),
             percent: null,
             color: d.color ? d.color : 'green',
             gradient: d.gradient,
-            negativeColor: d.negativeColor ? d.negativeColor : 'orange',
-            negativeGradient: d.negativeGradient,
             max: d.max,
             negativeMax: d.negativeMax,
             batteryMax: d.batteryMax,
@@ -338,14 +289,16 @@ export default {
       const agg = payload.aggregate
       cell.sampleCount = agg.sampleCount
       const value = agg.sampleCount === 0 ? 0 : (agg.value == null ? 0 : agg.value)
+      if (cell.directional) {
+        cell.power = overmindUtils.formatPower(Math.abs(value))
+        cell.bar = powerBar(value, agg.sampleCount, cell.d)
+        return
+      }
       cell.power = overmindUtils.formatPower(value)
       if (agg.sampleCount === 0) {
         cell.percent = null
       } else {
-        let max = cell.d.max
-        if (cell.d.isNegativeEnabled && value < 0) {
-          max = cell.d.negativeMax
-        }
+        const max = cell.d.max
         cell.percent = max ? (100 / max * value) : null
       }
     },
