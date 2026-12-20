@@ -4,7 +4,7 @@ import { LiveApplianceList } from '@/utils/liveApplianceList'
 import { setMessage, clearMessage, PRIORITY_ALARM } from '@/utils/kioskInfoBar'
 
 const MESSAGE_ID = 'flood'
-const DETECTORS_ROUTE = '/app/kioskmovement'
+const DETECTORS_ROUTE = '/app/kioskplan/detectors'
 
 /**
  * The water alarm of all kiosk pages (openspec change

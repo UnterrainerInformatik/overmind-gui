@@ -17,8 +17,9 @@ sein Umfang und können beim Anlegen des Change gekürzt werden. Proposal A (Kio
 Navigation) ist der Change `kiosk-frame-and-navigation`; Verweise auf „A.n“ unten meinen ihn.
 Proposal H (PV-Übersicht: Richtung von Netz und Batterie) ist der Change
 `kiosk-power-panel-direction`. Proposal G (Lageplan mit Regionen und Minimap) ist der Change
-`site-plan-regions-minimap`; Verweise auf „G.n“ unten meinen ihn. Empfohlene Reihenfolge der
-übrigen: F, C, B, D, E. Die Entscheidungen
+`site-plan-regions-minimap`; Verweise auf „G.n“ unten meinen ihn. Proposal F (ein Plan mit
+Werkzeugleiste, Audio als Werkzeug) ist der Change `kiosk-plan-tools`; sein Rest steht unten als
+F2. Empfohlene Reihenfolge der übrigen: C, B, D, E, F2. Die Entscheidungen
 des Benutzers vom 2026-12-20 sind eingearbeitet; offene Punkte gibt es keine mehr.
 
 Die Audio-Leiste und ihre Popups (Audio-Plan mit allen sieben Werkzeugen, Warteschlange, Radio,
@@ -39,15 +40,14 @@ ist er nicht zu sehen. Er bleibt, wie er ist.
   dürfen die Audio-Leiste verdecken.
 - **Die häufigen Bedienfälle bleiben ein Tippen auf der Startseite**, nie in einem Untermenü:
   heimkommen / gehen / schlafen umschalten, Rollos Erdgeschoß runter, TV, Rollos 1. Stock rauf,
-  Rollos Elternschlafzimmer auf Nickerchen und zurück. Die Schaltkacheln der Übersicht bleiben;
-  F betrifft die Planseiten und Nebenfunktionen, nicht diese Kacheln.
+  Rollos Elternschlafzimmer auf Nickerchen und zurück. Die Schaltkacheln der Übersicht bleiben.
 - **Die PV-Übersicht (`KioskPowerPanel`) behält alle Werte.** Sie zeigt auf einen Blick sehr viel:
   Ladestand der Batterie, Bezug aus dem Netz, PV-Leistung und die großen Verbraucher. Kein Proposal
   vereinfacht sie, verkleinert sie oder nimmt ihr Werte. Umgebaut wird nur die Richtungsanzeige von
   Netz und Batterie (Change `kiosk-power-panel-direction`).
 - **Gesamtkarte:** liegt vor, Generator und Bilder in
   `/mnt/data/nextcloud/projects/grundstuecksplan/` (siehe Change `site-plan-regions-minimap`).
-- **Mock:** `ai/mocks/kiosk-mock.html`, ein antippbarer Prototyp in 1024x600. Er ist
+- **Mock:** `ai/mocks/kiosk-mock.html`, ein antippbarer Prototyp in 1024x600. Er war
   die Vorlage für G und F; Geräte im Garten, Klimawerte und Audio-Zonen darin sind Beispiele.
 
 ### B. Handy und kleine Bildschirme
@@ -160,43 +160,17 @@ ist er nicht zu sehen. Er bleibt, wie er ist.
 7. **Zerstörende Aktionen.** Löschen von den Alltagsaktionen der Zeile trennen (Überlaufmenü oder
    klarer Abstand, siehe C.1) und im Snackbar ein Rückgängig anbieten, wo das Backend es erlaubt.
 
-### F. Kiosk-Seiten an die Audio-Bedienung angleichen
+### F2. Nebenfunktionen als Popup und gemeinsame Kiosk-Bausteine
 
-Vom Benutzer entschieden (2026-12-20): Die Leute kommen mit der Audio-Bedienung gut zurecht. Sie
-ist das Vorbild; die älteren Kiosk-Seiten gleichen sich ihr an, nicht umgekehrt. Die ältere
-Bedienung: je Thema eine Seite, erreichbar über eine Kachel der Übersicht und verlassen über die
-„zurück“-Kachel; große umrandete Kacheln; ein Tippen wirkt sofort; Gelb heißt ein, Blau heißt aus.
-Die Audio-Bedienung: eine feste Leiste, Popups über der offenen Seite, ein Plan mit beschrifteter
-Werkzeugleiste, Listen und Karten, Schließen mit X.
+Rest von Proposal F. Der Plan mit Werkzeugleiste, Audio als Werkzeug, die Stream-Zeile und der
+gemeinsame Werkzeugknopf sind der Change `kiosk-plan-tools`. F.6 (Music-Assistant-Seite entfernen)
+ist gestrichen: vom Benutzer am 2026-12-20 entschieden, dass Audio und Personen bleiben und über
+das Einstellungs-Menü geöffnet werden (ebenfalls in `kiosk-plan-tools`).
 
-1. **Ein Plan mit Werkzeugleiste statt fünf Seiten.** Licht, Steckdosen, Fenster/Klima, Melder und
-   Präsenz sind heute fünf Seiten mit demselben Grundriss; der Wechsel kostet „zurück“ + Kachel.
-   Wie im Audio-Plan (`AudioPlanDialog`, `AudioPlanMap`) eine beschriftete Werkzeugleiste über
-   einem Plan, das Werkzeug wählt die Ebene. Ein Tippen. Das zuletzt gewählte Werkzeug je Gerät
-   merken. Vom Benutzer am 2026-12-20 entschieden: Audio wird ein Werkzeug desselben Plans und
-   gilt für das ganze Grundstück (Überblick, Haus, alle Gärten); die Werkzeugleiste schaltet dabei
-   auf die sieben Audio-Werkzeuge um, ein Pfeil führt zurück zum vorigen Werkzeug. Das eigene
-   Popup entfällt. Die Stream-Karten werden zu einer Zeile unter der Karte; Tippen wählt das Ziel
-   der Audio-Leiste. Das Ziel links in der Audio-Leiste öffnet den Plan im Werkzeug Audio.
-   Audio-Zonen außerhalb des Hauses kommen erst später dazu (geplant: Hütte, Pool, Pergola im
-   Pool-Garten; die Terrasse gehört zum Haus); bis dahin zeigen die Gärten im Werkzeug Audio nichts.
-2. **Popup über der Seite statt Seitenwechsel.** Nebenfunktionen (Kamera-Verwaltung, Migrationen,
-   Personen-Verwaltung, „Show details“) als Popup mit X über der Seite öffnen, wie Warteschlange,
-   Radio und Hörbücher. Damit entfallen dort „zurück“-Kachel und die Punkte A.2 bis A.4; A gilt
-   dann nur noch für die Seiten, die Seiten bleiben.
-3. **Gemeinsame Bausteine aus den Audio-Teilen.** Werkzeugknopf (Symbol + Beschriftung),
-   Listenzeile (`AudioListRow`), Kachel mit Bild (`AudioCoverTile`), Karte mit Farbstreifen
-   (`AudioStreamCard`) und Dialogkopf mit X zu allgemeinen Kiosk-Bausteinen machen und auf den
+1. **Popup über der Seite statt Seitenwechsel.** Nebenfunktionen (Kamera-Verwaltung, Migrationen,
+   Personen-Verwaltung) als Popup mit X über der Seite öffnen, wie Warteschlange, Radio und
+   Hörbücher. Damit entfallen dort die Punkte A.2 bis A.4; A gilt dann nur noch für die Seiten,
+   die Seiten bleiben.
+2. **Gemeinsame Bausteine aus den Audio-Teilen.** Listenzeile (`AudioListRow`), Kachel mit Bild
+   (`AudioCoverTile`) und Dialogkopf mit X zu allgemeinen Kiosk-Bausteinen machen und auf den
    älteren Seiten statt `KioskLinkPanel` und den Einzellösungen verwenden.
-4. **Eine Farbbedeutung im Plan.** Im Audio-Plan heißt Blau „gehört zur Hauptgruppe“ und Gelb
-   „Stream von Zimmer Stefan“; auf den Plänen für Licht und Steckdosen heißt Blau aus und Gelb ein.
-   Sobald beides Werkzeuge eines Plans sind (Punkt 1), eine gemeinsame Regel festlegen, zusammen
-   mit D.1.
-5. **Was an den Audio-Teilen selbst bleibt.** Die Transportknöpfe der Stream-Karten sind 28x28 px
-   (12 davon im Audio-Plan), die Werkzeugknöpfe am Handy 40x48 ohne Beschriftung (Maße aus C.1).
-   Am Handy laufen die Stream-Karten als eine Zeile rechts aus dem Bild, ohne Hinweis auf weitere
-   Karten.
-6. **Die Music-Assistant-Seite entfällt (vom Benutzer bestätigt).** `KioskAudio` (der iframe), die Route `kioskAudio` und
-   die Kachel „Audio“ der Übersicht entfernen; Der
-   Playlist-Editor bleibt über die Warteschlange erreichbar. Damit läuft die Audio-Leiste auf
-   jeder Kiosk-Seite.

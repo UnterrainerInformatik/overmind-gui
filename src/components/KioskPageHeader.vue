@@ -14,16 +14,19 @@
     >
       <v-icon>arrow_back</v-icon>
     </button>
-    <h1 class="kiosk-page-header-title">{{ title }}</h1>
-    <template v-if="showPlanNav">
-      <PlanMinimap
-        :current="plan.view"
-        :narrow="plan.narrow"
-        :alarmTargets="plan.alarmTargets"
-        @select="selectView"
-      ></PlanMinimap>
-      <span v-if="!plan.narrow" class="kiosk-page-header-region">{{ regionName }}</span>
-    </template>
+    <!-- on the plan page the tool bar stands in its place; the active tool's
+         name stays the main heading for assistive technology -->
+    <h1 :class="['kiosk-page-header-title', { 'kiosk-page-header-title--hidden': isPlanPage }]">{{ title }}</h1>
+    <PlanMinimap
+      v-if="showPlanNav"
+      :current="plan.view"
+      :narrow="plan.narrow"
+      :alarmTargets="plan.alarmTargets"
+      :label="regionName"
+      @select="selectView"
+    ></PlanMinimap>
+    <PlanToolBar v-if="isPlanPage && !plan.narrow"></PlanToolBar>
+    <span v-else-if="isPlanPage" class="kiosk-page-header-fill"></span>
     <button
       v-if="isPlanPage && plan.regionAction"
       type="button"
@@ -40,6 +43,8 @@
 <script lang="js">
 import KioskSettingsMenu from '@/components/KioskSettingsMenu.vue'
 import PlanMinimap from '@/components/floorplan/PlanMinimap.vue'
+import PlanToolBar from '@/components/floorplan/PlanToolBar.vue'
+import { pageTitleKey } from '@/utils/planTools'
 import { planView, setView, runRegionAction } from '@/utils/planView'
 import { regionById, floorById } from '@/utils/planGeometry'
 
@@ -51,16 +56,19 @@ import { regionById, floorById } from '@/utils/planGeometry'
  * route (`meta.back`, else the overview): after a reload or a direct link
  * there is no history to go back to.
  *
- * On a plan page (`meta.plan`) it also shows the minimap, the name of the
- * region shown and the page's region action (openspec change
- * `site-plan-regions-minimap`), read from the `planView` store.
+ * On the plan page (`meta.plan`) it shows the minimap, the plan's tool bar in
+ * place of the visible title and the region action (openspec changes
+ * `site-plan-regions-minimap` and `kiosk-plan-tools`), read from the
+ * `planView` store. The region's name is the minimap's accessible
+ * description and stands in the plan's status row.
  */
 export default {
   name: 'KioskPageHeader',
 
   components: {
     KioskSettingsMenu,
-    PlanMinimap
+    PlanMinimap,
+    PlanToolBar
   },
 
   data: () => ({
@@ -69,8 +77,8 @@ export default {
 
   computed: {
     title () {
-      const key = 'pageTitle.' + this.$route.name
-      return this.$te(key) ? this.$t(key) : ''
+      const key = pageTitleKey(this.$route)
+      return key && this.$te(key) ? this.$t(key) : ''
     },
     isPlanPage () {
       return !!(this.$route.meta && this.$route.meta.plan)
@@ -145,14 +153,22 @@ export default {
   }
 }
 
-.kiosk-page-header-region {
-  flex: 0 1 auto;
-  min-width: 0;
-  font-size: 15px;
-  color: rgba(255, 255, 255, 0.7);
-  white-space: nowrap;
+.kiosk-page-header-fill {
+  flex: 1 1 auto;
+}
+
+// out of sight, still the page's main heading
+.kiosk-page-header-title.kiosk-page-header-title--hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
-  text-overflow: ellipsis;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  flex: none;
 }
 
 .kiosk-page-header-region-off {

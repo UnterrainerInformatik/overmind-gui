@@ -3,8 +3,11 @@
     class="plan-minimap"
     role="group"
     :aria-label="$t('plan.minimap')"
+    :aria-describedby="label ? descriptionId : undefined"
     :title="$t('plan.minimap')"
   >
+    <!-- the region shown, as the minimap's description (change `kiosk-plan-tools`) -->
+    <span v-if="label" :id="descriptionId" class="plan-minimap-description">{{ label }}</span>
     <img
       class="plan-minimap-image"
       :src="image1x"
@@ -42,7 +45,15 @@ export default {
   props: {
     current: { type: String, default: null },
     narrow: { type: Boolean, default: false },
-    alarmTargets: { type: Array, default: () => [] }
+    alarmTargets: { type: Array, default: () => [] },
+    // name of the region shown
+    label: { type: String, default: '' }
+  },
+
+  computed: {
+    descriptionId () {
+      return `plan-minimap-description-${this._uid}`
+    }
   },
 
   data: () => ({
@@ -53,6 +64,15 @@ export default {
 </script>
 
 <style lang="scss">
+.plan-minimap-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
 .plan-minimap {
   position: relative;
   flex: 0 0 auto;

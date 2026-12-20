@@ -2,6 +2,8 @@ import Vue from 'vue'
 import VueRouter, { Route, RouteConfig } from 'vue-router'
 import { singleton as recovery } from '@/utils/connectionRecovery'
 import { applyDebugQuery } from '@/utils/debugMode'
+import { isKnownTool } from '@/utils/planTools'
+import { rememberedTool, setView, isKnownView } from '@/utils/planView'
 
 Vue.use(VueRouter)
 
@@ -22,35 +24,20 @@ const routes: Array<RouteConfig> = [
     component: () => import('../views/Test.vue')
   },
   {
-    path: '/app/kiosklights',
-    name: 'kioskLights',
-    component: () => import('../views/KioskLights.vue'),
+    // One plan page; the tool is part of the address (openspec change
+    // `kiosk-plan-tools`, design D1). A missing or unknown tool is replaced by
+    // the remembered one in the guard below.
+    path: '/app/kioskplan/:tool?',
+    name: 'kioskPlan',
+    component: () => import('../views/KioskPlan.vue'),
     meta: { kiosk: true, plan: true }
   },
-  {
-    path: '/app/kioskplugs',
-    name: 'kioskPlugs',
-    component: () => import('../views/KioskPlugs.vue'),
-    meta: { kiosk: true, plan: true }
-  },
-  {
-    path: '/app/kioskmovement',
-    name: 'kioskMovement',
-    component: () => import('../views/KioskMovement.vue'),
-    meta: { kiosk: true, plan: true }
-  },
-  {
-    path: '/app/kioskpresence',
-    name: 'kioskPresence',
-    component: () => import('../views/KioskPresence.vue'),
-    meta: { kiosk: true, plan: true }
-  },
-  {
-    path: '/app/kioskcontact',
-    name: 'kioskContact',
-    component: () => import('../views/KioskContact.vue'),
-    meta: { kiosk: true, plan: true }
-  },
+  // the addresses of the former plan pages
+  { path: '/app/kiosklights', redirect: '/app/kioskplan/lights' },
+  { path: '/app/kioskplugs', redirect: '/app/kioskplan/plugs' },
+  { path: '/app/kioskcontact', redirect: '/app/kioskplan/climate' },
+  { path: '/app/kioskmovement', redirect: '/app/kioskplan/detectors' },
+  { path: '/app/kioskpresence', redirect: '/app/kioskplan/presence' },
   {
     path: '/app/kioskcamera',
     name: 'kioskCamera',
@@ -157,6 +144,22 @@ router.beforeEach((to, from, next) => {
   pendingTarget = to
   // `?debug=1` / `?debug=0` on any page switches the debug mode of this device.
   applyDebugQuery(to.query)
+  if (to.name === 'kioskPlan') {
+    // `?view=overview` (the overview's tile "Überblick") opens that view.
+    const view = to.query.view
+    if (view !== undefined) {
+      if (isKnownView(view)) {
+        setView(view as string)
+      }
+    }
+    const tool = to.params.tool
+    if (view !== undefined || !isKnownTool(tool)) {
+      const query = { ...to.query }
+      delete query.view
+      next({ name: 'kioskPlan', params: { tool: isKnownTool(tool) ? tool : rememberedTool() }, query, hash: to.hash, replace: true })
+      return
+    }
+  }
   next()
 })
 

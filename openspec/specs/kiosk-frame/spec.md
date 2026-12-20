@@ -12,7 +12,7 @@ opened.
 
 Whether the app shows the kiosk frame (info bar, alarm messages, audio bar, no drawer and no app
 bar) or the classic frame (drawer and app bar) SHALL depend only on the page that is open, not on
-the pages opened before it. Every kiosk page (overview, lights, plugs, contact, movement, presence,
+the pages opened before it. Every kiosk page (overview, plan with each of its tools,
 camera, cameras, audio, Personen, Personen management, events, archive, migrations) SHALL show the
 kiosk frame; every other page SHALL show the classic frame. The classic frame SHALL NOT be visible
 at any moment while a kiosk page loads.
@@ -37,7 +37,9 @@ at any moment while a kiosk page loads.
 
 Every kiosk page except the overview SHALL show a page header directly below the info bar: 48 px
 high, over the full width, fixed while the page scrolls. It SHALL hold, from the left, a back
-button and the page's title as the page's main heading. The back button SHALL be at least 48 px
+button and the page's title as the page's main heading. On the plan page the header SHALL hold the
+minimap and the tool bar in place of the visible title (see `kiosk-plan-tools`); the active
+tool's name SHALL still be the page's main heading for assistive technology. The back button SHALL be at least 48 px
 wide and 44 px high, show an arrow and have the accessible name "zurück". It SHALL open the page
 one level up: the Personen page from Personen management, events and archive; the overview from
 every other page. The header's place SHALL be reserved: page content SHALL start below it, and no
@@ -45,9 +47,13 @@ page SHALL show a back control of its own in or over its content. The header's h
 change with a message in the info bar. The overview SHALL have no page header.
 
 #### Scenario: Header on a floor plan page
-- **WHEN** the lights page is open at 1024 × 600 px
-- **THEN** the header shows the back button and "Licht" below the info bar
-- **AND** the floor plan starts below the header and no "zurück" tile is shown
+- **WHEN** the plan page is open with the tool Licht at 1024 × 600 px
+- **THEN** the header shows the back button, the minimap and the tools below the info bar, and the main heading is "Licht"
+- **AND** the plan starts below the header and no "zurück" tile is shown
+
+#### Scenario: Header on another page
+- **WHEN** the cameras page is open
+- **THEN** the header shows the back button and "Kameras"
 
 #### Scenario: Back from a sub page
 - **WHEN** the user taps the back button on the archive page
@@ -70,23 +76,27 @@ change with a message in the info bar. The overview SHALL have no page header.
 - **THEN** the header and the page content do not move
 
 #### Scenario: Pages still fit the tablet
-- **WHEN** the lights, plugs, contact, movement or presence page is open at 1024 × 600 px
-- **THEN** the whole floor plan and the page's tiles are visible between header and audio bar without scrolling
+- **WHEN** the plan page is open with any tool at 1024 × 600 px
+- **THEN** the whole plan and its status row are visible between header and audio bar without scrolling
 
 ### Requirement: Page title per page
 
 Every kiosk page SHALL have a title in the app's language that tells it apart from the others:
-"Licht", "Steckdosen", "Fenster / Klima", "Melder", "Präsenz", "Kamera", "Kameras", "Audio",
-"Personen", "Personen verwalten", "Events", "Archiv", "Migrationen" and, for the overview,
+the plan page the name of its active tool ("Licht", "Steckdosen", "Fenster / Klima", "Melder",
+"Präsenz", "Audio"), the other pages "Kamera", "Kameras", "Audio", "Personen", "Personen verwalten", "Events", "Archiv", "Migrationen" and, for the overview,
 "Übersicht". On every page of the app, kiosk or classic, the document title SHALL be the page's
 title followed by " – Overmind", and SHALL follow a change of page and of language.
 
 #### Scenario: Title of a floor plan page
-- **WHEN** the presence page is open
-- **THEN** the header shows "Präsenz" and the document title is "Präsenz – Overmind"
+- **WHEN** the plan page is open with the tool Präsenz
+- **THEN** the main heading is "Präsenz" and the document title is "Präsenz – Overmind"
+
+#### Scenario: Change of tool
+- **WHEN** the user changes from the tool Licht to the tool Melder
+- **THEN** the document title changes to "Melder – Overmind"
 
 #### Scenario: Change of page
-- **WHEN** the user goes from the lights page to the overview
+- **WHEN** the user goes from the plan page to the overview
 - **THEN** the document title changes to "Übersicht – Overmind"
 
 #### Scenario: Classic page
@@ -98,14 +108,23 @@ title followed by " – Overmind", and SHALL follow a change of page and of lang
 Every kiosk page SHALL show one settings button with a gear icon, at least 44 × 44 px, with the
 accessible name "Einstellungen": at the right end of the page header, and on the overview at the
 end of the "Haus und Garten" row. It SHALL NOT float over page content. Tapping it SHALL open a
-menu with the entries "Migrationen" (the migrations overview), "Kameras" (the camera management
-page) and "Klassische Ansicht" (the classic start page), each at least 48 px high with an icon and
+menu with the entries "Personen" (the Personen page), "Audio" (the audio page with Music
+Assistant), "Kameras" (the camera management page), "Migrationen" (the migrations overview) and
+"Klassische Ansicht" (the classic start page), in this order, each at least 48 px high with an icon and
 a text. Tapping an entry SHALL open its page; tapping outside SHALL close the menu without
 anything else happening. Outside the kiosk frame there SHALL be no settings button.
 
 #### Scenario: Menu from a sub page
-- **WHEN** the user taps the settings button in the header of the lights page
-- **THEN** a menu with "Migrationen", "Kameras" and "Klassische Ansicht" opens
+- **WHEN** the user taps the settings button in the header of the plan page
+- **THEN** a menu with "Personen", "Audio", "Kameras", "Migrationen" and "Klassische Ansicht" opens
+
+#### Scenario: Open the Personen page
+- **WHEN** the user taps "Personen" in the menu
+- **THEN** the Personen page opens
+
+#### Scenario: Open the audio page
+- **WHEN** the user taps "Audio" in the menu
+- **THEN** the audio page with Music Assistant opens
 
 #### Scenario: Open the migrations overview
 - **WHEN** the user taps "Migrationen" in the menu
@@ -126,7 +145,7 @@ anything else happening. Outside the kiosk frame there SHALL be no settings butt
 ### Requirement: Debug mode
 
 The app SHALL have a debug mode per device that shows what is still in development; today these
-are the overview's navigation tiles "Präsenz" and "Kamera". It SHALL be switched by the address
+are the overview's navigation tiles "Präsenz" and "Kamera" and the plan's tool "Präsenz". It SHALL be switched by the address
 only: opening any page with `?debug=1` SHALL turn it on, with `?debug=0` SHALL turn it off. The
 choice SHALL be remembered on the device and SHALL survive a reload, a restart of the browser and
 a reload by connection recovery, until it is switched the other way. Without a remembered choice
@@ -151,4 +170,4 @@ SHALL stay reachable by their address in either mode.
 
 #### Scenario: Page by address
 - **WHEN** the debug mode is off and `/app/kioskpresence` is opened by its address
-- **THEN** the presence page is shown
+- **THEN** the plan page is shown with the tool Präsenz

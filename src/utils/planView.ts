@@ -30,10 +30,29 @@ export interface PlanViewStore {
   alarmTargets: string[];
   /** The lights page's "<region> aus (n)", null when not offered. */
   regionAction: PlanRegionAction | null;
+  /** The "Details" toggle of the tool bar (openspec change `kiosk-plan-tools`). */
+  details: boolean;
+  /** The active audio tool while the plan shows the tool Audio. */
+  audioTool: string;
+  /** Where the Audio tool's back arrow leads; in memory only (design D7). */
+  audioReturn: PlanAudioReturn | null;
+}
+
+/** A device tool when Audio was chosen in the tool bar, a page's address when from the audio bar. */
+export interface PlanAudioReturn {
+  tool?: string;
+  route?: string;
+  /** Route name of that page, for the back arrow's accessible name. */
+  name?: string;
 }
 
 export const STORAGE_KEY = 'overmind.plan.view'
+export const TOOL_STORAGE_KEY = 'overmind.plan.tool'
+export const DEFAULT_TOOL = 'lights'
 export const NARROW_WIDTH = 600
+
+// The device tools that may be remembered; Audio never is.
+const REMEMBERED_TOOLS = ['lights', 'plugs', 'climate', 'detectors', 'presence']
 
 const GARDEN_IDS = REGIONS.filter((r) => r.sheet === 'site').map((r) => r.id as string)
 const FLOOR_IDS = FLOORS.map((f) => f.id as string)
@@ -90,7 +109,10 @@ export const planView: PlanViewStore = Vue.observable({
   last: initial === 'overview' ? 'house' : initial,
   narrow: false,
   alarmTargets: [],
-  regionAction: null
+  regionAction: null,
+  details: false,
+  audioTool: 'overview',
+  audioReturn: null
 })
 
 function store (id: string): void {
@@ -135,4 +157,56 @@ export function runRegionAction (): void {
   if (regionActionHandler) {
     regionActionHandler()
   }
+}
+
+/** The last device tool of this device, Licht without one (openspec change `kiosk-plan-tools`). */
+export function rememberedTool (): string {
+  try {
+    const stored = window.localStorage.getItem(TOOL_STORAGE_KEY)
+    return stored && REMEMBERED_TOOLS.includes(stored) ? stored : DEFAULT_TOOL
+  } catch (e) {
+    return DEFAULT_TOOL
+  }
+}
+
+/** Remember a device tool; Audio and unknown ids are ignored. */
+export function rememberTool (id: string): void {
+  if (!REMEMBERED_TOOLS.includes(id)) {
+    return
+  }
+  try {
+    window.localStorage.setItem(TOOL_STORAGE_KEY, id)
+  } catch (e) {
+    // private mode or full storage: the tool is just not remembered
+  }
+}
+
+/**
+ * Prepare the way into the Audio tool (design D7) and give the location to
+ * push: from the tool bar the view stays and the arrow leads back to the tool;
+ * from another page the house is shown and the arrow leads back to that page.
+ */
+export function openAudioTool (from: PlanAudioReturn): { name: string; params: { tool: string } } {
+  planView.audioReturn = from
+  planView.audioTool = 'overview'
+  if (!from.tool) {
+    setView('house')
+  }
+  return { name: 'kioskPlan', params: { tool: 'audio' } }
+}
+
+/** The location the Audio tool's back arrow leads to: where it came from, else the remembered tool. */
+export function audioReturnLocation (): { path: string } | { name: string; params: { tool: string } } {
+  const from = planView.audioReturn
+  if (from && from.route) {
+    return { path: from.route }
+  }
+  return { name: 'kioskPlan', params: { tool: from && from.tool ? from.tool : rememberedTool() } }
+}
+
+/** Leave the Audio tool: the location to push; the way back is forgotten. */
+export function leaveAudioTool (): { path: string } | { name: string; params: { tool: string } } {
+  const location = audioReturnLocation()
+  planView.audioReturn = null
+  return location
 }

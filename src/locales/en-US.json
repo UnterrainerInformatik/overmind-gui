@@ -283,7 +283,6 @@
 					"nextChapter": "Next chapter"
 				},
 				"plan": {
-					"title": "Audio in the house",
 					"tools": {
 						"overview": "Overview",
 						"mute": "Mute",
@@ -312,7 +311,6 @@
 						"serverOverwrites": "Changes made in the speakers' own web UI are overwritten by the server.",
 						"unreachable": "The EQ cannot be reached right now."
 					},
-					"startFromBar": "Start a selection from the bar",
 					"selected": "Selected",
 					"noPlan": "Plan not available - all rooms as a list"
 				},
@@ -339,19 +337,12 @@
 					"episodeCount": "1 episode | {n} episodes"
 				}
 			},
-			"linkAudio": "Audio",
 			"linkBatteries": "Batteries",
 			"linkCamera": "Camera",
 			"linkCameras": "Cameras",
-			"linkContact": "Windows / Air",
-			"linkLights": "Lights",
-			"linkMovement": "Detectors",
-			"linkPersonen": "Persons",
 			"linkPersonenArchiv": "Archive",
 			"linkPersonenEvents": "Events",
 			"linkPersonenVerwaltung": "Persons",
-			"linkPlugs": "Plugs",
-			"linkPresence": "Presence",
 			"cameras": {
 				"addCamera": "Add camera",
 				"addNode": "Add node",
@@ -718,7 +709,6 @@
 			},
 			"power": "Power Consumption",
 			"solarPower": "Solar Power",
-			"toggleDetails": "Details anzeigen",
 			"wasteBin": {
 				"organic": "Organic",
 				"paper": "Paper",
@@ -755,12 +745,15 @@
 				"settings": "Settings",
 				"menuMigrations": "Migrations",
 				"menuCameras": "Cameras",
-				"menuClassic": "Classic view"
+				"menuClassic": "Classic view",
+				"menuPersonen": "People",
+				"menuAudio": "Audio"
 			},
 			"section": {
 				"frequent": "Frequent",
 				"house": "House and garden"
-			}
+			},
+			"linkOverview": "Overview"
 		},
 		"plans": {
 			"viewToggle": {
@@ -790,17 +783,20 @@
 		"kioskAudio": "Audio",
 		"kioskCamera": "Camera",
 		"kioskCameras": "Cameras",
-		"kioskContact": "Windows / Air",
-		"kioskLights": "Lights",
 		"kioskMigrations": "Migrations",
-		"kioskMovement": "Detectors",
 		"kioskOverview": "Overview",
 		"kioskPersonen": "Persons",
 		"kioskPersonenArchiv": "Archive",
 		"kioskPersonenEvents": "Events",
 		"kioskPersonenVerwaltung": "Manage persons",
-		"kioskPlugs": "Plugs",
-		"kioskPresence": "Presence",
+		"kioskPlan": {
+			"lights": "Lights",
+			"plugs": "Plugs",
+			"climate": "Windows / Air",
+			"detectors": "Detectors",
+			"presence": "Presence",
+			"audio": "Audio"
+		},
 		"logout": "Logout",
 		"plans": "Plans",
 		"preferences": "Preferences",
@@ -893,6 +889,38 @@
 				"some": "{n} occupied",
 				"none": "nobody there"
 			}
+		},
+		"tool": {
+			"lights": "Lights",
+			"plugs": "Plugs",
+			"climate": "Windows / Air",
+			"detectors": "Detectors",
+			"presence": "Presence",
+			"audio": "Audio"
+		},
+		"details": "Details",
+		"detailsLabel": "Show details",
+		"tools": "Tools",
+		"audioTools": "Audio tools",
+		"audioBack": "Back to {target}",
+		"noAudioZones": "No audio zones in this region.",
+		"audioState": {
+			"none": "silent",
+			"one": "1 room playing",
+			"some": "{n} rooms playing"
+		},
+		"status": {
+			"on": "on",
+			"off": "off",
+			"error": "not reachable",
+			"open": "open",
+			"tilted": "tilted",
+			"running": "air on",
+			"triggered": "triggered",
+			"calm": "calm",
+			"occupied": "occupied",
+			"empty": "empty",
+			"streams": "Streams"
 		}
 	}
 }

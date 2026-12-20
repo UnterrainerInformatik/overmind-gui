@@ -359,18 +359,16 @@ import KioskPowerPanel from '@/components/KioskPowerPanel.vue'
 import KioskWatermeterPanel from '@/components/KioskWatermeterPanel.vue'
 import { singleton as plansService } from '@/utils/webservices/plansService'
 import { debugState } from '@/utils/debugMode'
+import { PLAN_TOOLS } from '@/utils/planTools'
 
-// The navigation row of "Haus und Garten"; `dev` marks pages still in
+// The navigation row of "Haus und Garten" (openspec change `kiosk-plan-tools`):
+// "Überblick" opens the plan's site overview in the remembered tool, the tool
+// tiles open the plan in their tool. `dev` marks what is still in
 // development, shown only in debug mode (`?debug=1`).
 const NAV_TILES = [
-  { text: 'page.kiosk.linkLights', route: '/app/kiosklights', icon: 'lightbulb' },
-  { text: 'page.kiosk.linkPlugs', route: '/app/kioskplugs', icon: 'power' },
-  { text: 'page.kiosk.linkContact', route: '/app/kioskcontact', icon: 'sensor_window' },
-  { text: 'page.kiosk.linkMovement', route: '/app/kioskmovement', icon: 'sensors' },
-  { text: 'page.kiosk.linkPresence', route: '/app/kioskpresence', icon: 'person_pin_circle', dev: true },
-  { text: 'page.kiosk.linkCamera', route: '/app/kioskcamera', icon: 'videocam', dev: true },
-  { text: 'page.kiosk.linkPersonen', route: '/app/kioskpersonen', icon: 'face' },
-  { text: 'page.kiosk.linkAudio', route: '/app/kioskaudio', icon: 'speaker' }
+  { text: 'page.kiosk.linkOverview', route: '/app/kioskplan?view=overview', icon: 'map' },
+  ...PLAN_TOOLS.filter(t => t.id !== 'audio').map(t => ({ text: t.key, route: '/app/kioskplan/' + t.id, icon: t.icon, dev: t.debugOnly })),
+  { text: 'page.kiosk.linkCamera', route: '/app/kioskcamera', icon: 'videocam', dev: true }
 ]
 
 export default {

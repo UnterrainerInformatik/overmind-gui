@@ -5,7 +5,7 @@ import { setMessage, clearMessage, PRIORITY_HIGH } from '@/utils/kioskInfoBar'
 import { contactKey, hasUnconfirmed, openContacts, stillConfirmed } from '@/utils/windowAlerts'
 
 const AWAY_MESSAGE_ID = 'openWindows'
-const CONTACTS_ROUTE = '/app/kioskcontact'
+const CONTACTS_ROUTE = '/app/kioskplan/climate'
 const CONFIRMED_KEY = 'kioskWindowsConfirmed'
 // The vibration warnings of an earlier version (openspec change `kiosk-intrusion-alarm` removed them).
 const OLD_VIBRATIONS_KEY = 'kioskVibrations'

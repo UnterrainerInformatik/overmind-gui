@@ -18,35 +18,6 @@ The presence-sensor visualisation SHALL be implemented by extending `src/compone
 - **WHEN** `KioskPresence.vue` is rendered
 - **THEN** it contains no tab/segment control for selecting floors
 
-### Requirement: KioskPresence view mirrors KioskLights structure
-
-`src/views/KioskPresence.vue` SHALL be a structural 1:1 clone of `src/views/KioskLights.vue`: same `<v-container>` wrapper, same `<Floorplan>` instantiation pattern with colour props, same `KioskLinkPanel` back-link to `/app/kioskoverview`, same `KioskTogglePanel` controlling `displayEnhancedDialog`, and the same `mounted()` call to `kioskMode(true)`.
-
-#### Scenario: Filter prop
-
-- **WHEN** `KioskPresence.vue` instantiates `<Floorplan>`
-- **THEN** it passes `:applianceTypeFilter="['OCCUPANCY_SENSOR']"`
-- **AND** does not pass a `classFqnFilter`
-
-#### Scenario: Layout parity with Lights
-
-- **WHEN** `KioskPresence.vue` is compared structurally to `KioskLights.vue`
-- **THEN** the template tree (root `<div class="home">`, `<v-container>`, child component order) matches; only the `applianceTypeFilter`, the `icon` prop, and the i18n title differ
-
-### Requirement: Routing and navigation
-
-A new lazy-loaded route `/app/kioskpresence` named `kioskPresence` SHALL be added to `src/router/index.ts`, and the navigation drawer SHALL link to it.
-
-#### Scenario: Route is registered
-
-- **WHEN** the user navigates to `/app/kioskpresence`
-- **THEN** the router renders `KioskPresence.vue`
-
-#### Scenario: Drawer entry exists
-
-- **WHEN** the navigation drawer is opened
-- **THEN** an entry labelled with `page.kiosk.presence.title` links to `/app/kioskpresence`
-
 ### Requirement: Live target points rendered by Floorplan
 
 For every appliance whose `usageType === 'OCCUPANCY_SENSOR'` is placed on the active floor, `Floorplan.vue` SHALL render one absolutely-positioned point overlay per entry in `state.presences[0].objects[]`, transformed from sensor-local metres into plan pixels using the appliance's `iconPos` and the per-appliance `{ yawDeg, pxPerMeter }` from `src/lib/presence/sensorOrientation.ts`.
@@ -142,4 +113,3 @@ The view and the presence overlay MUST NOT issue any write operations against `O
 
 - **WHEN** the user interacts with the view (clicks, taps, opens dialogs)
 - **THEN** no `POST /execute` request is sent to any `OCCUPANCY_SENSOR` appliance
-

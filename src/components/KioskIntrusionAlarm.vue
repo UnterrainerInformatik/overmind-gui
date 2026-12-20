@@ -4,7 +4,7 @@ import { KNOWN_KINDS } from '@/utils/intrusionAlarm'
 import { acquire, release, confirm, intrusionAlarmStore } from '@/utils/intrusionAlarmState'
 
 const MESSAGE_ID = 'intrusion'
-const DETECTORS_ROUTE = '/app/kioskmovement'
+const DETECTORS_ROUTE = '/app/kioskplan/detectors'
 // Where the device kept its own entries before the server owned the alarm;
 // removed once on mount so old entries do not linger.
 const OLD_STORAGE_KEY = 'kioskIntrusion'

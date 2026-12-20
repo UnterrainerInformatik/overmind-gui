@@ -305,6 +305,32 @@
         usemap="#image-map"
         rel="preload"
       />
+      <!-- a tool's own layer over the house plan or a floor, in the box's
+           size, with the house plan's rectangle shown (change `kiosk-plan-tools`, D6) -->
+      <div
+        v-if="houseLayer"
+        class="plan-house-layer"
+        :style="`width: ${boxWidth}px; height: ${boxHeight}px`"
+      >
+        <slot name="house-layer" :width="boxWidth" :height="boxHeight" :rect="view.rect" :view="view"></slot>
+      </div>
+      <!-- areas of the house shown on the site map, display only -->
+      <svg
+        v-if="displayPolygons.length"
+        class="plan-display-areas"
+        :width="boxWidth"
+        :height="boxHeight"
+      >
+        <polygon
+          v-for="p in displayPolygons"
+          :key="p.key"
+          :points="p.points"
+          :fill="p.color"
+          :fill-opacity="p.opacity"
+          :stroke="p.color"
+          stroke-width="1"
+        ></polygon>
+      </svg>
       <!-- dots: every element of the page in the site overview, the house's
            elements inside a garden cut-out; state only, taps go through -->
       <i
@@ -388,8 +414,24 @@
           <small>{{ tileText(area) }}</small>
         </span>
       </button>
-      <div v-if="tileAreas.length === 0" class="plan-devices-empty">{{ $t('plan.empty') }}</div>
+      <div v-if="tileAreas.length === 0" class="plan-devices-empty">{{ $t(planKind === 'audio' ? 'plan.noAudioZones' : 'plan.empty') }}</div>
     </div>
+    </div>
+    <!-- below the plan in every view: the tool's status row, or what the tool
+         puts there instead (change `kiosk-plan-tools`, D8/D9) -->
+    <div v-if="planEnabled" ref="statusSlot" class="plan-status-slot" :style="view.id === 'house' ? `max-width: ${boxWidth}px` : undefined">
+      <slot name="status" :view="view" :viewKey="viewKey">
+        <div class="plan-status">
+          <span
+            v-for="item in statusItems"
+            :key="item.id"
+            :class="['plan-status-item', 'plan-status-item--' + item.id]"
+          >
+            <i class="plan-status-dot" :style="{ background: item.color }"></i>{{ item.text }}: {{ item.count }}
+          </span>
+          <span class="plan-status-region">{{ $t(viewKey) }}</span>
+        </div>
+      </slot>
     </div>
   </span>
 </template>
@@ -438,6 +480,12 @@ const REGION_LIST_PX = 440
 // Margin around a floor's rectangle of the house plan on a narrow screen.
 const FLOOR_MARGIN_PX = 8
 const ZOOM_MS = 200
+// The Material colours of the climate cards, for the status row's dot.
+const CLIMATE_CARD_HEX = {
+  'orange darken-2': '#f57c00',
+  'blue darken-1': '#1e88e5',
+  'teal darken-1': '#00897b'
+}
 
 const DEBUG_TRANSPORTS = false
 const DEBUG_PRESENCE = true
@@ -473,10 +521,21 @@ export default {
     colorError: {},
     colorGrey: {},
     colorTransparent: {},
-    /** Which page this is, for the state texts: lights, plugs, contact, movement, presence. */
+    /**
+     * Which tool this is, for the state texts: lights, plugs, contact,
+     * movement, presence, or audio, which loads no appliances of its own and
+     * brings its own layer (openspec change `kiosk-plan-tools`, D6).
+     */
     planKind: { type: String, default: 'lights' },
     /** Offer "<region> aus (n)" in the page header for gardens and single floors. */
-    regionOff: { type: Boolean, default: false }
+    regionOff: { type: Boolean, default: false },
+    /**
+     * Areas on the house plan drawn in the site overview and in the garden
+     * cut-outs, display only: `{ key, polygons: [[x, y, x, y, ...]], color }`.
+     */
+    displayAreas: { type: Array, default: () => [] },
+    /** A region's row text and number of active elements, in place of the state count: `(regionId) => { text, active }`. */
+    regionSummary: { type: Function, default: null }
   },
 
   data: () => ({
@@ -513,7 +572,11 @@ export default {
     intrusion: intrusionAlarmStore,
     intrusionAcquired: false,
     measuredWidth: 1000,
-    availHeight: 460
+    availHeight: 460,
+    // the status slot's height, kept free below the site overview and the gardens
+    statusHeight: 36,
+    // the zoom of a change of view; not on mount
+    zoomReady: false
   }),
 
   computed: {
@@ -569,14 +632,16 @@ export default {
         return { w: width, h: v.rect.h * width / v.rect.w }
       }
       const narrow = this.plan.narrow
+      // the status row below the plan takes its share of the height
+      const height = this.availHeight - (this.planEnabled ? this.statusHeight : 0)
       if (v.mode === 'dots') {
         return narrow
           ? fitInto(v.rect, width, Infinity)
-          : fitInto(v.rect, Math.max(100, width - REGION_LIST_PX), Math.max(100, this.availHeight - 8))
+          : fitInto(v.rect, Math.max(100, width - REGION_LIST_PX), Math.max(100, height - 8))
       }
       return narrow
         ? fitInto(v.rect, width, Infinity)
-        : fitInto(v.rect, Math.max(100, width - DEVICE_COLUMN_PX), Math.max(100, this.availHeight))
+        : fitInto(v.rect, Math.max(100, width - DEVICE_COLUMN_PX), Math.max(100, height))
     },
     boxWidth () {
       return this.viewSize.w
@@ -624,6 +689,84 @@ export default {
         return undefined
       }
       return `position: absolute; left: ${-this.transform.offsetX * this.scale}px; top: ${-this.transform.offsetY * this.scale}px; max-width: none; z-index: -1`
+    },
+    /** The house plan or one floor: where a tool's own layer is drawn. */
+    houseLayer () {
+      return !!this.$scopedSlots['house-layer'] && this.view.sheet === 'house' && this.view.mode === 'control'
+    },
+    /** `displayAreas` on the site map, in screen pixels of the box. */
+    displayPolygons () {
+      if (this.view.sheet !== 'site' || !this.displayAreas.length) {
+        return []
+      }
+      const out = []
+      for (const area of this.displayAreas) {
+        area.polygons.forEach((coords, i) => {
+          const points = []
+          for (let k = 0; k + 1 < coords.length; k += 2) {
+            const q = toSheet([coords[k], coords[k + 1]], 'house', 'site')
+            if (q) {
+              points.push(this.sx(q[0]).toFixed(1) + ',' + this.sy(q[1]).toFixed(1))
+            }
+          }
+          if (points.length >= 3) {
+            out.push({ key: area.key + '-' + i, points: points.join(' '), color: area.color, opacity: area.opacity !== undefined ? area.opacity : 0.75 })
+          }
+        })
+      }
+      return out
+    },
+    /** The elements summed up in the status row: those of the view shown, all of them in the site overview. */
+    statusAreas () {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const seq = this.updateSeq
+      const v = this.view
+      const areas = v.mode === 'dots'
+        ? this.stateAreas
+        : this.visibleAreas.filter((a) => a.appId && !a.secondary)
+      return areas.filter((a) => this.appFor(a.appId))
+    },
+    /**
+     * The status row as the legend of the tool's colours (design D9): per
+     * state a dot in the colour the map uses for it, the word and the count.
+     */
+    statusItems () {
+      const areas = this.statusAreas
+      const count = (fn) => areas.filter(fn).length
+      const errors = count((a) => this.elementState(a) === 'error')
+      const theme = this.$vuetify.theme.currentTheme
+      const items = []
+      const add = (id, color, n, always) => {
+        if (always || n > 0) {
+          items.push({ id, color, count: n, text: this.$t('plan.status.' + id) })
+        }
+      }
+      switch (this.planKind) {
+        case 'lights':
+        case 'plugs':
+          add('on', theme.on, count((a) => this.elementState(a) === 'on'), true)
+          add('off', theme.off, count((a) => this.elementState(a) === 'off'), true)
+          break
+        case 'contact': {
+          const isContact = (a) => this.appFor(a.appId).type === 'CONTACT_SENSOR'
+          add('open', this.colorOn, count((a) => isContact(a) && this.elementState(a) === 'on'), true)
+          add('tilted', this.colorMiddle, count((a) => isContact(a) && this.elementState(a) === 'middle'), false)
+          // the climate cards' colour: by mode, one colour for mixed modes
+          const running = areas.filter((a) => this.isClimate(a) && this.elementState(a) === 'on')
+          const colors = [...new Set(running.map((a) => CLIMATE_CARD_HEX[overmindUtils.getClimateColor(this.appFor(a.appId))] || CLIMATE_CARD_HEX['teal darken-1']))]
+          add('running', colors.length === 1 ? colors[0] : CLIMATE_CARD_HEX['teal darken-1'], running.length, false)
+          break
+        }
+        case 'movement':
+          add('triggered', this.colorOn, count((a) => this.elementState(a) === 'on'), true)
+          break
+        case 'presence':
+          add('occupied', this.colorOn, count((a) => this.elementState(a) === 'on'), true)
+          break
+      }
+      // drawn red with a bolt on the map
+      add('error', '#f44336', errors, false)
+      return items
     },
     viewIcons () {
       return this.view.sheet === 'house' && this.view.mode === 'control' ? this.icons : []
@@ -685,7 +828,7 @@ export default {
           active,
           alarm,
           last: this.plan.last === r.id || (r.id === 'house' && !!floorById(this.plan.last)),
-          text: this.summaryText(areas.length, active, errors)
+          ...(this.regionSummary ? this.regionSummary(r.id) : { active, text: this.summaryText(areas.length, active, errors) })
         }
       })
     },
@@ -744,6 +887,7 @@ export default {
     // once Vue applied it, and zoom in.
     viewId () {
       this.$nextTick(() => {
+        this.measureStatus()
         this.reCompose()
         this.paint()
         this.zoomIn()
@@ -815,6 +959,10 @@ export default {
         return
       }
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return
+      }
+      // a newly mounted plan (a change of tool) appears without the zoom
+      if (!this.zoomReady) {
         return
       }
       box.animate([
@@ -949,6 +1097,14 @@ export default {
         return null
       }
       return 'dialog-' + area.appId + (area.index ? ('-' + area.index) : '')
+    },
+    /** Height of what stands below the plan; the site views keep room for it. */
+    measureStatus () {
+      const el = this.$refs.statusSlot
+      const h = el ? el.getBoundingClientRect().height : 0
+      if (Math.abs(h - this.statusHeight) > 0.5) {
+        this.statusHeight = h
+      }
     },
     reCompose () {
       if (!this.$refs.backgroundMeasurement) {
@@ -1590,9 +1746,27 @@ export default {
       acquireIntrusion()
       this.intrusionAcquired = true
     }
+    this.measureStatus()
+    if (this.$refs.statusSlot && typeof ResizeObserver !== 'undefined') {
+      this.statusObserver = new ResizeObserver(() => this.measureStatus())
+      this.statusObserver.observe(this.$refs.statusSlot)
+    }
     this.reCompose()
+    if (this.planKind === 'audio') {
+      // the Audio tool draws its own layer and loads no appliances (design D6);
+      // measured once more when the bars are laid out, as after a load
+      this.loading = false
+      this.loaded = true
+      this.zoomReady = true
+      this.remeasureTimer = setTimeout(() => {
+        this.remeasureTimer = null
+        this.reCompose()
+      }, 300)
+      return
+    }
     await this.getAppliances(true)
     this.reCompose()
+    this.zoomReady = true
 
     const seen = new Set()
     const perAppliance = []
@@ -1783,6 +1957,24 @@ export default {
       console.debug('[Floorplan beforeDestroy]', { sseHandleId: this.sseHandle ? this.sseHandle.id : null })
     }
     this.stopActivityIndicator()
+    if (this.remeasureTimer) {
+      clearTimeout(this.remeasureTimer)
+      this.remeasureTimer = null
+    }
+    if (this.statusObserver) {
+      this.statusObserver.disconnect()
+      this.statusObserver = null
+    }
+    // a change of tool closes an open detail dialog (change `kiosk-plan-tools`)
+    for (const key of Object.keys(this.$refs)) {
+      if (key.startsWith('dialog-')) {
+        const refs = this.$refs[key]
+        const dialog = Array.isArray(refs) ? refs[0] : refs
+        if (dialog && dialog.dialogOpen) {
+          dialog.dialogOpen = false
+        }
+      }
+    }
     if (this.intrusionAcquired) {
       releaseIntrusion()
       this.intrusionAcquired = false
@@ -2117,6 +2309,60 @@ export default {
     background: #5a1f1f;
     border-color: #ff1744;
   }
+}
+
+.plan-house-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+}
+
+.plan-display-areas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+.plan-status-slot {
+  width: 100%;
+}
+
+// the status row: the legend of the tool's colours, one line of 36 px (design D9)
+.plan-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 36px;
+  padding: 0 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.87);
+}
+
+.plan-status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-status-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.plan-status-region {
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .sse-activity-indicator {

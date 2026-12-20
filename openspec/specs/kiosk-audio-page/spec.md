@@ -7,15 +7,6 @@ without a login prompt, with a constant way back to the kiosk overview.
 
 ## Requirements
 
-### Requirement: Audio tile on the kiosk overview
-
-The kiosk overview SHALL show an "Audio" link tile (German: "Audio") in its link row that navigates
-to the kiosk audio page.
-
-#### Scenario: Open the audio page from the overview
-- **WHEN** the user taps the "Audio" tile on the kiosk overview
-- **THEN** the app navigates to `/app/kioskaudio`
-
 ### Requirement: Embedded Music Assistant UI
 
 The kiosk audio page SHALL show the Music Assistant web UI from the configured Music Assistant URL,
@@ -82,3 +73,16 @@ audio page and the embedded Music Assistant UI as they were.
 #### Scenario: Back to Music Assistant
 - **WHEN** the user navigated to an album inside Music Assistant, opens the playlist editor and closes it again
 - **THEN** the embedded Music Assistant UI still shows that album
+
+### Requirement: Audio page in the settings menu
+
+The kiosk settings menu (capability `kiosk-frame`) SHALL have an entry "Audio" that opens the
+kiosk audio page. The kiosk overview SHALL show no "Audio" tile.
+
+#### Scenario: Open the audio page from the settings menu
+- **WHEN** the user opens the settings menu on any kiosk page and taps "Audio"
+- **THEN** the app navigates to `/app/kioskaudio`
+
+#### Scenario: No tile
+- **WHEN** the kiosk overview is open
+- **THEN** no navigation tile "Audio" is shown

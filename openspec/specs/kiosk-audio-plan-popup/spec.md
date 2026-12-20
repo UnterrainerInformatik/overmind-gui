@@ -8,27 +8,6 @@ glance and changed with one tap or one drag.
 
 ## Requirements
 
-### Requirement: Full-screen popup sized for the kiosk tablets
-
-Tapping the audio bar's target selector SHALL open the audio plan popup over the whole viewport.
-From top to bottom it SHALL show a tool bar (the seven tools and a close control), the floor plan
-at the full popup width, and a strip of stream cards filling the remaining height. At 1020 × 590
-px all three SHALL be visible without vertical scrolling. The popup SHALL close only through its
-close control or the device's back action; a tap elsewhere, including on an error message, SHALL
-NOT close it. Each time the popup opens, the Overview tool SHALL be active.
-
-#### Scenario: Kiosk tablet
-- **WHEN** the popup is opened at 1020 × 590 px
-- **THEN** the tool bar, the whole floor plan and the stream strip are visible without scrolling
-
-#### Scenario: Error message does not close it
-- **WHEN** an error message is shown while the popup is open and the user taps the message
-- **THEN** the popup stays open
-
-#### Scenario: Reopened on Overview
-- **WHEN** the user closes the popup with the Volume tool active and opens it again
-- **THEN** the Overview tool is active
-
 ### Requirement: Rooms are the areas of their lights
 
 Each audio room SHALL be drawn on the floor plan as the areas of the lights configured for it in
@@ -37,7 +16,7 @@ appliance contributes that channel's area, and an appliance group contributes it
 when it has none, the areas of its members. A room SHALL be tappable anywhere on its areas; a
 room whose areas are smaller than 44 × 44 px on screen SHALL accept taps within 22 px of its
 centre as well, as long as that does not cover another room's areas. A room without any area on
-the plan SHALL be shown as a labelled chip beside the plan and SHALL behave like a room on the
+the plan SHALL be shown as a labelled room chip in a row below the map and SHALL behave like a room on the
 plan for every tool. The room's name SHALL be shown on its area in the Overview tool where it
 fits, and in a short label next to the finger while the room is pressed.
 
@@ -51,18 +30,18 @@ fits, and in a short label next to the finger while the room is pressed.
 
 #### Scenario: Room without area
 - **WHEN** a room's configured lights have no plan area, or the server sends no lights for it
-- **THEN** the room appears as a chip beside the plan and every tool works on the chip
+- **THEN** the room appears as a room chip below the map and every tool works on the chip
 
 ### Requirement: Rooms are filled in the colour of their stream
 
 Every room SHALL be filled in the colour of the stream it plays: the main group's colour while it
 is grouped or pinned, its own colour while it is solo. A room whose speaker is unavailable SHALL
 be drawn grey and dimmed and SHALL NOT send any request, whatever the tool. Changes in the audio
-state SHALL be reflected without reopening the popup.
+state SHALL be reflected while the Audio tool is shown.
 
 #### Scenario: Room leaves the group
 - **WHEN** the state reports the grouped room "Bad" as solo
-- **THEN** "Bad" changes from the main group's colour to its own colour while the popup is open
+- **THEN** "Bad" changes from the main group's colour to its own colour while the Audio tool is shown
 
 #### Scenario: Speaker offline
 - **WHEN** the speaker of "Terrasse" is reported unavailable and the user taps it with any tool
@@ -90,26 +69,26 @@ apart, a muted room SHALL be drawn as manually muted.
 
 ### Requirement: The active tool decides what a room does
 
-The tool bar SHALL offer Overview, Group, Volume, Light, Mute, Balance and EQ, in that order,
-exactly one active at a time and marked clearly. Tapping a room SHALL do what the active tool
-does; switching tools SHALL send nothing. The tool bar SHALL fit without horizontal scrolling at
-every popup width from 360 px up.
+The audio tool bar SHALL offer Overview, Group, Volume, Light, Mute, Balance and EQ, in that order
+after the back arrow, exactly one active at a time and marked clearly. Tapping a room SHALL do
+what the active audio tool does; switching audio tools SHALL send nothing. The audio tools SHALL
+fit without horizontal scrolling at every width from 360 px up.
 
 #### Scenario: Overview highlights the stream
-- **WHEN** the Overview tool is active and the user taps the solo room "Kizi Alex"
-- **THEN** no request is sent and the stream card of "Kizi Alex" is scrolled into view and highlighted
+- **WHEN** the audio tool Overview is active and the user taps the solo room "Kizi Alex"
+- **THEN** no request is sent and the stream chip of "Kizi Alex" is scrolled into view and highlighted
 
 #### Scenario: Overview on a grouped room
-- **WHEN** the Overview tool is active and the user taps a grouped room
-- **THEN** the main group's stream card is scrolled into view and highlighted
+- **WHEN** the audio tool Overview is active and the user taps a grouped room
+- **THEN** the main group's stream chip is scrolled into view and highlighted
 
 #### Scenario: Seven tools on a phone
-- **WHEN** the popup is open at 360 px width
-- **THEN** all seven tools and the close control fit in the tool bar as icons without horizontal scrolling
+- **WHEN** the Audio tool is shown at 360 px width
+- **THEN** the back arrow and all seven audio tools fit as icons without horizontal scrolling
 
 #### Scenario: Seven tools on a tablet in portrait
-- **WHEN** the popup is open at 768 px width
-- **THEN** all seven tools and the close control fit in the tool bar without horizontal scrolling
+- **WHEN** the Audio tool is shown at 768 px width
+- **THEN** the back arrow and all seven audio tools fit without horizontal scrolling
 
 ### Requirement: Mute tool toggles the manual mute
 
@@ -181,7 +160,7 @@ movement SHALL send nothing. A room whose volume is unknown SHALL show no fill a
 With the Balance tool active, every room whose state reports `balanceSupported: true` and at
 least two speakers SHALL be marked with a balance icon; every other room SHALL be dimmed and a
 tap on it SHALL send nothing. Tapping a marked, available room SHALL open a balance panel for it
-inside the popup, without covering the tool bar or the close control. The panel SHALL show the
+over the lower part of the plan, without covering the tool bar or the audio bar. The panel SHALL show the
 room's name and, for each speaker in the server's order, the speaker's name and a slider 0..100
 at the level the state reports for it. Dragging a speaker's slider SHALL send that speaker's
 level to `PUT /audio/rooms/{roomId}/speakers/{playerId}/volume` with the live-volume rules of
@@ -189,7 +168,7 @@ level to `PUT /audio/rooms/{roomId}/speakers/{playerId}/volume` with the live-vo
 released level). A speaker reported unavailable, or with an unknown level, SHALL show a disabled
 slider. The panel SHALL follow the state while it is open and SHALL close through its own close
 control, when another tool is chosen, when another room is tapped (which opens that room's panel
-instead), when the room no longer supports a balance, and when the popup closes. A state without
+instead), when the room no longer supports a balance, and when the Audio tool is left or the view changes. A state without
 `speakers` or `balanceSupported` SHALL count as no balance support.
 
 #### Scenario: Stereo pair marked
@@ -224,8 +203,8 @@ still open its panel on a tap. Every other room, including a room whose state ha
 or an unknown value, SHALL be dimmed, and a tap on it SHALL send nothing. A group room SHALL be
 one room with one panel.
 
-Tapping a marked room SHALL open an EQ panel for it inside the popup, without covering the tool
-bar or the close control, and SHALL outline the room. On opening, the panel SHALL read the
+Tapping a marked room SHALL open an EQ panel for it over the lower part of the plan, without covering
+the tool bar or the audio bar, and SHALL outline the room. On opening, the panel SHALL read the
 room's EQ once from `GET /audio/rooms/{roomId}/eq` and SHALL show a progress indicator until the
 answer arrives. It SHALL NOT poll. It SHALL read again when an SSE `audio-eq-changed` event names
 this room and the change did not come from this panel, after an SSE reconnect, after a `400`
@@ -256,7 +235,7 @@ Answers SHALL be handled as follows: `503` SHALL show the server's reason in the
 with the reason. `400` SHALL show the reason and read again. `404` or `409` SHALL close the
 panel. The panel SHALL close through its own close control, when another tool is chosen, when
 another room is tapped (which opens that room's panel instead), when the room's `eq` changes to
-anything other than `bands`, `crossover` or `unavailable`, and when the popup closes. When the
+anything other than `bands`, `crossover` or `unavailable`, and when the Audio tool is left or the view changes. When the
 room's `eq` changes between `bands`, `crossover` and `unavailable`, an open panel SHALL read the
 EQ again.
 
@@ -312,69 +291,9 @@ EQ again.
 - **WHEN** the "Bad" EQ panel is open and the user chooses the Volume tool
 - **THEN** the panel closes
 
-### Requirement: One card per stream
-
-The stream strip SHALL show one card for the main group first, then one card for every
-available solo room, and then one card for every available web player (capability
-`kiosk-audio-bar`), each in its stream's colour. A web player's card SHALL show the web player
-icon instead of the speaker icon and the web player's name from the server. A card SHALL show
-cover, title and artist (or a "nothing playing" text), previous / play-pause / next, and a volume
-slider for the stream's volume (`PUT /audio/targets/{targetId}/volume`), live while dragged as in
-`kiosk-audio-bar`. A solo room's or web player's card for a target with nothing to play SHALL be
-narrower, with its name and a hint that a selection can be started from the bar. The card of the
-bar's current target SHALL be marked as selected. Tapping a card outside its controls SHALL
-select it as the bar's target and close the popup. When the cards do not fit the width, the strip
-SHALL scroll horizontally on its own, without the page scrolling sideways. A card SHALL appear
-and disappear with its web player while the popup is open, as the audio state changes.
-
-#### Scenario: Pick a solo stream
-- **WHEN** the user taps the card of the solo room "Atrium" outside its controls
-- **THEN** the bar controls "Atrium" and the popup closes
-
-#### Scenario: Group volume
-- **WHEN** the user drags the main group card's volume slider to 40 and releases it
-- **THEN** the last request sent is `PUT /audio/targets/{mainGroup.targetId}/volume` with `{level: 40}`
-
-#### Scenario: Pause a solo stream
-- **WHEN** the solo room "Workshop" is playing and the user taps pause on its card
-- **THEN** the GUI sends `POST /audio/targets/{targetId}/pause` for Workshop and the popup stays open
-
-#### Scenario: Web player cards after the rooms
-- **WHEN** the state has the solo rooms "Atrium" and "Workshop" and the web players "Web (Firefox on Linux)" and "Web (Chrome on Windows)"
-- **THEN** the strip shows the main group, "Atrium", "Workshop", then the two web player cards with the web player icon in the web player colour
-
-#### Scenario: Web player appears while open
-- **WHEN** the popup is open and a browser opens the MA web UI, so the server adds a web player to the state
-- **THEN** a card for that web player appears at the end of the strip
-
-#### Scenario: Web player volume
-- **WHEN** the user drags a web player card's volume slider to 30 and releases it
-- **THEN** the last request sent is `PUT /audio/targets/{targetId}/volume` with `{level: 30}` for that web player's `targetId`
-
-### Requirement: Card volume slider stands out from the card
-
-The volume slider on every stream card SHALL be clearly visible against the card in both the dark
-and the light theme: the filled part of the track and the thumb SHALL have a contrast ratio of at
-least 3:1 against the card's background, and the unfilled part of the track SHALL stay visible
-and distinguishable from the filled part. The slider's colour SHALL be the same on every card and
-SHALL NOT depend on the stream's colour. A disabled slider (disabled card or unknown volume) MAY
-stay dimmed.
-
-#### Scenario: Dark theme
-- **WHEN** the plan popup is open in the dark theme and the main group's volume is 40
-- **THEN** the filled track up to 40 and the round thumb are drawn in a light colour with at least 3:1 contrast against the card, and the rest of the track is visible as a fainter line
-
-#### Scenario: Light theme
-- **WHEN** the plan popup is open in the light theme
-- **THEN** the filled track and the thumb are drawn in a dark colour with at least 3:1 contrast against the card
-
-#### Scenario: Same colour on every card
-- **WHEN** the strip shows the main group card and a solo room card in a different stream colour
-- **THEN** both cards' volume sliders use the same colour
-
 ### Requirement: The server's state is shown, not the tap
 
-Rooms and cards SHALL show the state the server reports. While a request of a room for one tool
+Rooms and stream chips SHALL show the state the server reports. While a request of a room for one tool
 is in flight, the same tool SHALL NOT send another request for that room. When a request fails,
 the GUI SHALL show one short error message, as for the audio bar's commands, and the room SHALL
 keep showing the server's state.
@@ -389,21 +308,137 @@ keep showing the server's state.
 
 ### Requirement: Usable without the plan
 
-When the floor plan image or the light appliances cannot be loaded, the popup SHALL show every
-room as a chip instead, with all tools working on the chips and the stream strip unchanged. When
-no audio state is available, the popup SHALL show the same "audio unavailable" look as the bar,
+When the floor plan image or the light appliances cannot be loaded, the region Haus of the Audio tool SHALL
+show every room as a room chip instead, with all audio tools working on the chips and the stream
+chips unchanged. When
+no audio state is available, the Audio tool SHALL show the same "audio unavailable" look as the bar,
 with all controls disabled.
 
 #### Scenario: Appliances fail to load
 - **WHEN** loading the light appliances fails
-- **THEN** every audio room is shown as a chip and the Mute tool still mutes a room on tap
+- **THEN** every audio room is shown as a room chip and the Mute tool still mutes a room on tap
 
 ### Requirement: Web players are not on the plan
 
-Web players SHALL NOT be drawn on the floor plan, not be shown as room chips beside it, and not be
+Web players SHALL NOT be drawn on the floor plan, not be shown as room chips below it, and not be
 affected by the mute, group, light or volume tools, because they belong to no room. They SHALL be
-reachable only through their stream cards.
+reachable only through their stream chips.
 
 #### Scenario: No area for a web player
 - **WHEN** the state lists a web player
 - **THEN** the plan shows no area and no chip for it, and the Group tool cannot put it into the main group
+
+### Requirement: Audio is a tool of the plan
+
+Audio SHALL be a tool of the kiosk plan page (capability `kiosk-plan-tools`), not a popup. Choosing
+the tool Audio, or tapping the audio bar's target selector on any kiosk page, SHALL show the plan
+with the tool bar replaced by the seven audio tools, preceded by a back arrow. Chosen inside the
+plan, Audio SHALL keep the view shown; opened from another page it SHALL show the region Haus, or
+the ground floor on a narrow screen. In the region Haus the audio rooms SHALL be drawn on the three
+floors, and under the map SHALL stand the row of room chips, if any, and the row of stream chips.
+At 1024 × 600 px tool bar, the whole house plan and both rows SHALL be visible between info bar
+and audio bar without scrolling. Each time the Audio tool is entered, the audio tool Overview
+SHALL be active. An error message SHALL NOT leave the Audio tool.
+
+#### Scenario: Kiosk tablet
+- **WHEN** the Audio tool shows the region Haus at 1024 × 600 px
+- **THEN** the audio tools, the whole house plan and the stream chips are visible without scrolling, and the audio bar is below them
+
+#### Scenario: From the tool bar
+- **WHEN** the tool Licht shows the region Haus and the user taps the tool "Audio"
+- **THEN** the same plan shows the audio rooms and the tool bar shows the back arrow and the seven audio tools
+
+#### Scenario: From the audio bar
+- **WHEN** the Personen page is open and the user taps the target selector of the audio bar
+- **THEN** the plan opens in the Audio tool with the region Haus
+
+#### Scenario: Entered on Overview
+- **WHEN** the user leaves the Audio tool with the audio tool Volume active and enters it again
+- **THEN** the audio tool Overview is active
+
+#### Scenario: Error message
+- **WHEN** an error message is shown in the Audio tool and the user taps the message
+- **THEN** the Audio tool stays as it is
+
+### Requirement: Way back from the Audio tool
+
+The back arrow at the start of the audio tool bar SHALL lead to where the user came from: to the
+tool that was active when Audio was chosen inside the plan, or to the page that was open when the
+target selector was tapped. Its accessible name SHALL say where it leads. The device's back action
+SHALL do the same. After a reload, or when the Audio tool was opened by its address, the arrow
+SHALL lead to the remembered tool. The back button of the page header SHALL open the overview as
+on every tool. Tapping the target selector while the Audio tool is shown SHALL change nothing.
+
+#### Scenario: Back to the tool
+- **WHEN** the user chose Audio from the tool Fenster / Klima in the region Haus and taps the back arrow
+- **THEN** the tool Fenster / Klima shows the region Haus
+
+#### Scenario: Back to the page
+- **WHEN** the user tapped the target selector on the overview and taps the back arrow
+- **THEN** the overview opens
+
+#### Scenario: After a reload
+- **WHEN** the Audio tool is reloaded and the remembered tool is Licht
+- **THEN** the back arrow leads to the tool Licht and is named accordingly
+
+### Requirement: Audio on the site overview and in the gardens
+
+In the site overview the Audio tool SHALL draw every audio room with a plan area as a filled area
+in the colour of its stream on the ground floor or on its inset, display only; a tap SHALL open
+the region or floor below it, as for the other tools, and each row of the region list SHALL say
+how many rooms of the region play or that it is silent. In a garden region the rooms of the house
+inside the cut-out SHALL be shown in the same way under the frame "Haus öffnen". Audio rooms
+SHALL be operated only in the region Haus and on the single floors. A garden region without audio
+rooms of its own SHALL show its map, the text that the region has no audio zones, and the stream
+chips. The audio tools SHALL stay visible in every view.
+
+#### Scenario: Overview
+- **WHEN** the Audio tool shows the site overview while three rooms of the house play the main group
+- **THEN** these rooms are filled in the main group's colour at their place and the row "Haus" says that three rooms play
+
+#### Scenario: Tap in the overview
+- **WHEN** the user taps a room on the basement inset with the audio tool Mute active
+- **THEN** the region Haus opens and no request is sent
+
+#### Scenario: Garden without zones
+- **WHEN** the Audio tool shows the region Pool-Garten and no audio room lies in it
+- **THEN** the map, the text that the region has no audio zones and the stream chips are shown
+
+### Requirement: One chip per stream
+
+Under the map the Audio tool SHALL show one row of stream chips, in every view: one chip for the
+main group first, then one for every available solo room, then one for every available web
+player (capability `kiosk-audio-bar`). A chip SHALL show its stream's colour, the speaker or web
+player icon, the stream's name, what it plays as title and artist or a "nothing playing" text,
+and, for the main group, the rooms that play it. A chip SHALL be at least 44 px high and SHALL
+have no controls of its own. The chip of the bar's current target SHALL be marked as selected.
+Tapping a chip SHALL select it as the bar's target; the plan SHALL stay as it is. Playback and
+volume of a stream are operated in the audio bar. When the chips do not fit the width, the row
+SHALL scroll horizontally on its own, without the page scrolling sideways, and SHALL show at its
+cut edge that more chips follow. Chips SHALL appear and disappear with their streams while the
+tool is shown. The row is the legend of the room colours: every fill colour of a room on the map
+SHALL be the colour of one chip.
+
+#### Scenario: Pick a solo stream
+- **WHEN** the user taps the chip of the solo room "Atrium"
+- **THEN** the bar controls "Atrium", the chip is marked as selected and the plan stays in the Audio tool
+
+#### Scenario: Volume of a stream
+- **WHEN** the user taps the chip of the main group and drags the audio bar's volume slider to 40
+- **THEN** the last request sent is `PUT /audio/targets/{mainGroup.targetId}/volume` with `{level: 40}`
+
+#### Scenario: Web player chips after the rooms
+- **WHEN** the state has the solo rooms "Atrium" and "Workshop" and the web players "Web (Firefox on Linux)" and "Web (Chrome on Windows)"
+- **THEN** the row shows the main group, "Atrium", "Workshop", then the two web player chips with the web player icon in the web player colour
+
+#### Scenario: Web player appears
+- **WHEN** the Audio tool is shown and the server adds a web player to the state
+- **THEN** a chip for that web player appears at the end of the row
+
+#### Scenario: More chips than fit
+- **WHEN** six streams exist at 390 px width
+- **THEN** the row scrolls sideways, the page does not, and the cut edge shows that more chips follow
+
+#### Scenario: Legend
+- **WHEN** "Bad" is filled yellow on the map
+- **THEN** one chip is yellow and names the stream "Bad" plays

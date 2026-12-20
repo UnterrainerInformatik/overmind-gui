@@ -31,15 +31,6 @@ they are. Tiles of one row SHALL all have the same height.
 - **WHEN** the multi-state tile "Rollos 1.Stock" in state "AUTO" is shown
 - **THEN** its label is shown at the top and "AUTO", "RAUF" and "RUNTER" side by side below it, with "AUTO" marked as active
 
-### Requirement: Other kiosk pages keep their tiles
-
-The switch, multi-state and plan tiles on the other kiosk pages (lights, plugs, presence) SHALL
-keep their current size and layout, with the icon above the text.
-
-#### Scenario: Lights page unchanged
-- **WHEN** the kiosk lights page is shown
-- **THEN** its switch tiles show the icon above the text, at the height they had before this change
-
 ### Requirement: Overview in sections
 
 Below the status panels (clock, weather, waste, power, water) the kiosk overview SHALL show two
@@ -69,17 +60,19 @@ the whole overview SHALL be visible between info bar and audio bar without scrol
 
 ### Requirement: Navigation tiles show where they lead
 
-The section "Haus und Garten" SHALL show one navigation tile per page, in one row at 1024 px
-width, in this order and each with its own icon: Licht (light bulb), Steckdosen (plug), Fenster /
-Klima (window sensor), Melder (sensor), Präsenz (person on a map), Kamera (camera), Personen
-(face), Audio (speaker). The tiles "Präsenz" and "Kamera" lead to pages that are still in
+The section "Haus und Garten" SHALL show the navigation tiles in one row at 1024 px width, in this
+order and each with its own icon: Überblick (map), Licht (light bulb), Steckdosen (plug), Fenster /
+Klima (window sensor), Melder (sensor), Präsenz (person on a map), Kamera (camera). "Überblick"
+SHALL open the plan page (capability `kiosk-plan-tools`) in the site overview with the remembered
+tool. Licht, Steckdosen, Fenster / Klima, Melder and Präsenz SHALL open the plan page in their
+tool, in the remembered view. The tiles "Präsenz" and "Kamera" lead to what is still in
 development: they SHALL be shown only while the debug mode is on (see `kiosk-frame`, "Debug
 mode"). No two tiles SHALL share an icon and none SHALL show the general link icon. A navigation
 tile SHALL show its icon above its label, on a neutral dark surface with the icon in the accent
 colour, so that it differs from a switch tile by more than its border: a switch tile keeps its
 blue or yellow fill and its round icon left of the text. Every label SHALL be fully readable, on
-at most two lines. There SHALL be no "Kameras" tile; the camera management is reached through the
-settings menu.
+at most two lines. There SHALL be no tiles "Kameras", "Personen" and "Audio"; the camera
+management, the Personen page and the audio page are reached through the settings menu.
 
 #### Scenario: Own icons
 - **WHEN** the overview is open
@@ -87,12 +80,12 @@ settings menu.
 
 #### Scenario: Normal operation
 - **WHEN** the overview is open and the debug mode is off
-- **THEN** the navigation tiles are Licht, Steckdosen, Fenster / Klima, Melder, Personen and Audio
-- **AND** no tile "Präsenz" and no tile "Kamera" is shown
+- **THEN** the navigation tiles are Überblick, Licht, Steckdosen, Fenster / Klima and Melder
+- **AND** no tile "Präsenz", "Kamera", "Personen" or "Audio" is shown
 
 #### Scenario: Debug mode
 - **WHEN** the overview is open and the debug mode is on
-- **THEN** the tiles "Präsenz" and "Kamera" are shown between "Melder" and "Personen"
+- **THEN** the tiles "Präsenz" and "Kamera" are shown after "Melder"
 
 #### Scenario: One row on the tablet
 - **WHEN** the overview is open at 1024 × 600 px, with the debug mode on or off
@@ -105,4 +98,8 @@ settings menu.
 
 #### Scenario: Open a page
 - **WHEN** the user taps "Fenster / Klima"
-- **THEN** the contact page opens
+- **THEN** the plan page opens with the tool Fenster / Klima
+
+#### Scenario: Open the site overview
+- **WHEN** the user last used the tool Licht and taps "Überblick"
+- **THEN** the plan page shows the site overview with the tool Licht

@@ -2,21 +2,13 @@
   <div
     ref="map"
     class="audio-plan-map"
-    :class="[`audio-plan-map--${tool}`, { 'audio-plan-map--fallback': fallback, 'audio-plan-map--disabled': disabled }]"
+    :class="[`audio-plan-map--${tool}`, `audio-plan-map--${part}`, { 'audio-plan-map--fallback': fallback, 'audio-plan-map--disabled': disabled }]"
   >
-    <div class="audio-plan-map-canvas">
-      <img
-        v-if="!fallback"
-        class="audio-plan-map-image"
-        :src="imageSrc"
-        alt=""
-        draggable="false"
-        @error="imageFailed = true"
-      />
+    <div v-if="part === 'map'" class="audio-plan-map-canvas">
       <svg
         v-if="!fallback"
         class="audio-plan-map-svg"
-        :viewBox="`0 0 ${planWidth} ${planHeight}`"
+        :viewBox="`${rect.x} ${rect.y} ${rect.w} ${rect.h}`"
         preserveAspectRatio="none"
       >
         <defs>
@@ -123,7 +115,7 @@
         </div>
       </div>
 
-      <div v-if="chips.length" class="audio-plan-chips" :class="{ 'audio-plan-chips--all': fallback }">
+      <div v-if="fallback && chips.length" class="audio-plan-chips audio-plan-chips--all">
         <div v-if="fallback" class="audio-plan-chips-note">{{ $t('page.kiosk.audio.plan.noPlan') }}</div>
         <div
           v-for="room in chips"
@@ -143,6 +135,28 @@
           <span class="audio-plan-chip-name">{{ room.name }}</span>
           <span v-if="tool === 'volume' && levelOf(room) !== null" class="audio-plan-mark-level">{{ levelOf(room) }}</span>
         </div>
+      </div>
+    </div>
+
+    <!-- rooms without an area: a row of their own below the map (change `kiosk-plan-tools`, D8) -->
+    <div v-if="part === 'chips' && !fallback && chips.length" class="audio-plan-chips audio-plan-chips--row">
+      <div
+        v-for="room in chips"
+        :key="`chip-${room.id}`"
+        class="audio-plan-chip"
+        :class="roomClasses(room)"
+        :data-room-id="room.id"
+        :style="chipStyle(room)"
+        @pointerdown="press(room, $event)"
+      >
+        <div v-if="tool === 'volume' && levelOf(room) !== null" class="audio-plan-chip-level" :style="{ height: `${levelOf(room)}%` }"></div>
+        <div v-if="hatchesOf(room).length" class="audio-plan-chip-hatch" :class="hatchesOf(room).map(h => `audio-plan-chip-hatch--${h}`)"></div>
+        <v-icon v-if="tool === 'group' && room.pinned" x-small class="audio-plan-mark-pin">push_pin</v-icon>
+        <v-icon v-if="(tool === 'light' || tool === 'overview') && room.lightLinked" x-small class="audio-plan-mark-bulb">lightbulb</v-icon>
+        <v-icon v-if="tool === 'balance' && balanceOf(room)" x-small class="audio-plan-mark-balance">tune</v-icon>
+        <v-icon v-if="tool === 'eq' && eqOf(room)" x-small class="audio-plan-mark-balance audio-plan-mark-eq" :class="{ 'audio-plan-mark-eq--unreachable': !eqReachableOf(room) }">graphic_eq</v-icon>
+        <span class="audio-plan-chip-name">{{ room.name }}</span>
+        <span v-if="tool === 'volume' && levelOf(room) !== null" class="audio-plan-mark-level">{{ levelOf(room) }}</span>
       </div>
     </div>
 
@@ -180,8 +194,10 @@ const PANEL_OUTLINE_COLOR = '#4FC3F7'
 const CHAR_PX = 7
 
 /**
- * The audio plan popup's floor plan (openspec change `kiosk-audio-plan-popup`,
- * design D2-D5, D9): every audio room drawn as its lights' areas in the colour
+ * The rooms of the plan's Audio tool (openspec changes `kiosk-audio-plan-popup`,
+ * design D2-D5, D9, and `kiosk-plan-tools`, D6): drawn over the plan picture of
+ * `Floorplan` (`part="map"`, whole plan or one floor as `rect`), the rooms
+ * without an area as a row below it (`part="chips"`); every audio room drawn as its lights' areas in the colour
  * of its stream, mute as hatching (manual `╱`, by the lights `╲`), and the
  * room itself as the button whose meaning the active tool decides. Rooms with
  * no area, or all rooms when the plan or the appliances are missing, are chips
@@ -203,14 +219,17 @@ export default {
     tool: { type: String, default: 'overview' },
     // the room whose Balance or EQ panel is open, outlined in those tools
     panelRoomId: { type: [String, Number], default: null },
-    disabled: { type: Boolean, default: false }
+    disabled: { type: Boolean, default: false },
+    // 'map': the rooms on the plan, over the plan's own picture (the
+    // `house-layer` slot of `Floorplan`); 'chips': the rooms without an area
+    // as a row below it (change `kiosk-plan-tools`, design D6/D8)
+    part: { type: String, default: 'map' },
+    // the house plan's rectangle shown: the whole plan or one floor
+    rect: { type: Object, default: () => ({ x: 0, y: 0, w: PLAN_WIDTH, h: PLAN_HEIGHT }) }
   },
 
   data: () => ({
-    planWidth: PLAN_WIDTH,
-    planHeight: PLAN_HEIGHT,
     appliances: planAppliances,
-    imageFailed: false,
     width: 0,
     // `${tool}:${roomId}` -> true while that request is in flight
     pending: {},
@@ -222,11 +241,12 @@ export default {
     imageSrc () {
       return this.$store.state.gui.floorplan
     },
+    // screen pixels per plan pixel
     scale () {
-      return this.width > 0 ? this.width / PLAN_WIDTH : 1
+      return this.width > 0 ? this.width / this.rect.w : 1
     },
     fallback () {
-      return this.imageFailed || !this.imageSrc || this.appliances.failed
+      return !this.imageSrc || this.appliances.failed
     },
     layout () {
       if (this.fallback || !this.appliances.index) {
@@ -373,8 +393,8 @@ export default {
     },
     markStyle (geometry) {
       return {
-        left: `${geometry.centroid.x / PLAN_WIDTH * 100}%`,
-        top: `${geometry.centroid.y / PLAN_HEIGHT * 100}%`
+        left: `${(geometry.centroid.x - this.rect.x) / this.rect.w * 100}%`,
+        top: `${(geometry.centroid.y - this.rect.y) / this.rect.h * 100}%`
       }
     },
     nameFits (r) {
@@ -569,14 +589,18 @@ export default {
   }
 }
 
-// The plan keeps the image's 1276 x 464 ratio at any width.
+// Over the plan's own picture, in the size of the plan box (`Floorplan`'s
+// `house-layer` slot).
+.audio-plan-map.audio-plan-map--map {
+  height: 100%;
+}
+
 .audio-plan-map-canvas {
   position: relative;
   width: 100%;
-  padding-top: #{464 / 1276 * 100%};
+  height: 100%;
 }
 
-.audio-plan-map-image,
 .audio-plan-map-svg,
 .audio-plan-marks {
   position: absolute;
@@ -584,11 +608,6 @@ export default {
   top: 0;
   width: 100%;
   height: 100%;
-}
-
-.audio-plan-map-image {
-  display: block;
-  pointer-events: none;
 }
 
 .audio-plan-map-svg {
@@ -694,6 +713,24 @@ export default {
   align-content: flex-start;
   gap: 4px;
   pointer-events: none;
+
+  // the room chip row below the map: 36 px, scrolls sideways when full
+  &.audio-plan-chips--row {
+    position: static;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    height: 36px;
+    padding: 0 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    pointer-events: auto;
+
+    .audio-plan-chip {
+      flex: 0 0 auto;
+      height: 32px;
+    }
+  }
 
   &.audio-plan-chips--all {
     left: 6px;

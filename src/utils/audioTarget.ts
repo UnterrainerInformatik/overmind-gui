@@ -1,3 +1,4 @@
+import Vue from 'vue'
 import { AudioState, AudioPlayback, MAIN_GROUP_COLOR, WEB_PLAYER_COLOR } from '@/utils/webservices/audioService'
 
 /**
@@ -44,6 +45,18 @@ export function writeStoredTarget (value: string): void {
   } catch {
     // ignore - the choice then lasts for this page session only
   }
+}
+
+/**
+ * The device's selection, shared by the audio bar and the stream chips of the
+ * plan's Audio tool (openspec change `kiosk-plan-tools`): a chip selects what
+ * the bar controls.
+ */
+export const audioSelection: { key: string } = Vue.observable({ key: readStoredTarget() })
+
+export function selectAudioTarget (key: string): void {
+  audioSelection.key = key
+  writeStoredTarget(key)
 }
 
 /**

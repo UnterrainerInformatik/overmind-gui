@@ -38,9 +38,10 @@
 
 <script lang="js">
 /**
- * The kiosk's settings button and its menu (openspec change
- * `kiosk-frame-and-navigation`, decision 4): the way to the pages that are
- * not part of everyday use. Shown at the right end of the page header and, on
+ * The kiosk's settings button and its menu (openspec changes
+ * `kiosk-frame-and-navigation`, decision 4, and `kiosk-plan-tools`): the way
+ * to the pages that are not part of everyday use, Personen and the Music
+ * Assistant page among them. Shown at the right end of the page header and, on
  * the overview, as the last element of the "Haus und Garten" row (`tile`).
  */
 export default {
@@ -54,8 +55,10 @@ export default {
   data: () => ({
     open: false,
     entries: [
-      { key: 'menuMigrations', icon: 'sync_alt', to: '/app/kioskmigrations' },
+      { key: 'menuPersonen', icon: 'face', to: '/app/kioskpersonen' },
+      { key: 'menuAudio', icon: 'speaker', to: '/app/kioskaudio' },
       { key: 'menuCameras', icon: 'videocam', to: '/app/kioskcameras' },
+      { key: 'menuMigrations', icon: 'sync_alt', to: '/app/kioskmigrations' },
       { key: 'menuClassic', icon: 'exit_to_app', to: '/app/switches' }
     ]
   }),

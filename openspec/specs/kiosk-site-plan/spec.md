@@ -7,20 +7,24 @@ Lets the kiosk plan pages show more than the house: the garden around it and the
 
 ### Requirement: Regions on every plan page
 
-The plan pages Licht, Steckdosen, Fenster/Klima, Melder and Präsenz SHALL each show one view at a time: the site overview or one of the regions Haus, Garten oben, Garten unten, Pool-Garten. Every page SHALL offer the same regions and move between them in the same way. The region Haus SHALL show the three floors side by side with every element at the same place and with the same behaviour as before this capability existed. At 1024 x 600 px every view SHALL fit between the page header and the audio bar without scrolling.
+The plan page (capability `kiosk-plan-tools`) SHALL show one view at a time, whatever its tool: the site overview or one of the regions Haus, Garten oben, Garten unten, Pool-Garten. Every tool SHALL offer the same regions and move between them in the same way, and a change of tool SHALL keep the view. The region Haus SHALL show the three floors side by side with every element at the same place and with the same behaviour as before this capability existed. At 1024 x 600 px every view SHALL fit between the page header and the audio bar without scrolling, together with the status row.
 
 #### Scenario: House as before
-- **WHEN** the lights page is opened on a device that has not used the plan before, at 1024 x 600 px
+- **WHEN** the tool Licht is opened on a device that has not used the plan before, at 1024 x 600 px
 - **THEN** the region Haus is shown with all three floors and every light where it was before
 - **AND** a tap on a light switches it as before
 
 #### Scenario: Same regions on every page
-- **WHEN** the user opens the pages Steckdosen, Fenster/Klima, Melder and Präsenz
+- **WHEN** the user chooses the tools Steckdosen, Fenster / Klima, Melder, Präsenz and Audio
 - **THEN** each offers the site overview and the same four regions
+
+#### Scenario: View kept
+- **WHEN** the tool Licht shows the region Pool-Garten and the user chooses the tool Fenster / Klima
+- **THEN** the region Pool-Garten is still shown
 
 #### Scenario: Garden region fits the tablet
 - **WHEN** the region Pool-Garten is shown at 1024 x 600 px
-- **THEN** the whole cut-out and the device list are visible without scrolling
+- **THEN** the whole cut-out, the device list and the status row are visible without scrolling
 
 ### Requirement: Site overview
 
@@ -52,7 +56,7 @@ The site overview SHALL show the whole site map: both plots to scale, the ground
 
 ### Requirement: Minimap in the page header
 
-While a region is shown, the page header of a plan page SHALL show a minimap of the site, 60 x 48 px, with the current region marked, and the region's name beside it. The minimap SHALL use its own picture of the site map without lettering and with bold lines. A tap on another region of the minimap SHALL open that region; a tap on a floor SHALL open the house; a tap on the current region SHALL open the site overview. The minimap SHALL have an accessible name. The header's back button, title and height SHALL stay as they are. In the site overview the header SHALL show no minimap.
+While a region is shown, the page header of the plan page SHALL show, directly after the back button, a minimap of the site, 60 x 48 px, with the current region marked. The region's name SHALL be the minimap's accessible description and SHALL stand at the right end of the status row of the device tools. The minimap SHALL use its own picture of the site map without lettering and with bold lines. A tap on another region of the minimap SHALL open that region; a tap on a floor SHALL open the house; a tap on the current region SHALL open the site overview. The minimap SHALL have an accessible name. The header's back button and height SHALL stay as they are. In the site overview the header SHALL show no minimap.
 
 #### Scenario: Direct change
 - **WHEN** the region Haus is shown and the user taps the pool garden on the minimap
@@ -64,10 +68,10 @@ While a region is shown, the page header of a plan page SHALL show a minimap of 
 
 #### Scenario: Current region marked
 - **WHEN** the region Garten unten is shown
-- **THEN** the lower garden is marked on the minimap and the header says "Garten unten"
+- **THEN** the lower garden is marked on the minimap and the status row says "Garten unten"
 
 #### Scenario: Header unchanged otherwise
-- **WHEN** a plan page is shown at 1024 x 600 px
+- **WHEN** the plan page is shown at 1024 x 600 px
 - **THEN** the header is 48 px high and its back button opens the start page as before
 
 ### Requirement: Garden region
@@ -93,7 +97,7 @@ A garden region SHALL show its rectangle of the site map, as large as the space 
 
 ### Requirement: Region off
 
-On the lights page, while a garden region or a single floor is shown, the page header SHALL offer the action "<region> aus (n)", n being the number of lights of the region that are on. A tap SHALL switch off all lights of the region that are on and no other. With no light on the action SHALL NOT be offered. It SHALL NOT be offered in the region Haus with all three floors, in the site overview, or on any other page.
+With the tool Licht active, while a garden region or a single floor is shown, the page header SHALL offer the action "<region> aus (n)", n being the number of lights of the region that are on. A tap SHALL switch off all lights of the region that are on and no other. With no light on the action SHALL NOT be offered. It SHALL NOT be offered in the region Haus with all three floors, in the site overview, or with any other tool.
 
 #### Scenario: Switch a region off
 - **WHEN** the region Pool-Garten is shown with the lights "Pergola" and "Hütte" on
@@ -130,10 +134,10 @@ While an appliance with a plan position is in alarm (a flood detector reporting 
 
 ### Requirement: Last region is remembered
 
-The plan SHALL remember the last shown view per device, for all plan pages together, and open a plan page in it. Without a remembered view, or when it cannot be used, the region Haus SHALL open.
+The plan SHALL remember the last shown view per device, for all tools together, and open the plan page in it. Without a remembered view, or when it cannot be used, the region Haus SHALL open.
 
 #### Scenario: Come back
-- **WHEN** the user shows the region Pool-Garten on the lights page, goes to the start page and opens the page Fenster/Klima
+- **WHEN** the user shows the region Pool-Garten with the tool Licht, goes to the start page and opens the plan with the tool Fenster / Klima
 - **THEN** the region Pool-Garten is shown
 
 #### Scenario: Reload

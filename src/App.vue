@@ -55,7 +55,7 @@
 
         <v-spacer></v-spacer>
         <h3 class="nav-drawer-white">
-          {{ $route.name !== null ? $t('pageTitle.' + $route.name) : '' }}
+          {{ pageTitle }}
         </h3>
         <v-spacer></v-spacer>
 
@@ -100,6 +100,7 @@ import KioskWindowAlerts from '@/components/KioskWindowAlerts.vue'
 import KioskPageHeader from '@/components/KioskPageHeader.vue'
 import ConnectionRecovery from '@/components/ConnectionRecovery.vue'
 import { SseClient } from '@/utils/sseClient'
+import { pageTitleKey } from '@/utils/planTools'
 
 export default {
   name: 'Main',
@@ -153,9 +154,13 @@ export default {
     showPageHeader () {
       return this.kioskMode && this.$route.name !== 'kioskOverview'
     },
+    // On the plan page the active tool's name (openspec change `kiosk-plan-tools`).
+    pageTitle () {
+      const key = pageTitleKey(this.$route)
+      return key && this.$te(key) ? this.$t(key) : ''
+    },
     documentTitle () {
-      const key = 'pageTitle.' + this.$route.name
-      const title = this.$route.name && this.$te(key) ? this.$t(key) : ''
+      const title = this.pageTitle
       return title ? title + ' – Overmind' : 'Overmind'
     },
     // Every kiosk page carries the audio bar, except the audio page, which

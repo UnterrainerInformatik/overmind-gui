@@ -14,7 +14,7 @@
           :disabled="!available"
           v-bind="attrs"
           v-on="on"
-          @click="targetDialog = true"
+          @click="openAudioTool"
         >
           <span class="kiosk-audio-player-target-mark">
             <span class="kiosk-audio-player-dot"></span>
@@ -164,12 +164,6 @@
       <v-icon>menu_book</v-icon>
     </v-btn>
 
-    <AudioPlanDialog
-      v-model="targetDialog"
-      :state="state"
-      :selectedKey="target ? target.key : 'main'"
-      @select="selectTarget"
-    ></AudioPlanDialog>
     <AudioQueueDialog
       v-model="queueDialog"
       :target="target"
@@ -189,7 +183,8 @@
 import { mapGetters } from 'vuex'
 import { acquire, release } from '@/utils/audioState'
 import { singleton as audioService, MAIN_GROUP_COLOR } from '@/utils/webservices/audioService'
-import { readStoredTarget, writeStoredTarget, resolveTarget, selectedRoomOf } from '@/utils/audioTarget'
+import { audioSelection, selectAudioTarget, resolveTarget, selectedRoomOf } from '@/utils/audioTarget'
+import { openAudioTool } from '@/utils/planView'
 import { audioCommand } from '@/mixins/audioCommand'
 import { createLiveSender } from '@/utils/liveSender'
 import {
@@ -197,7 +192,6 @@ import {
   nextChapterTarget, previousChapterTarget
 } from '@/utils/audiobooks'
 import { volumeSliderColors } from '@/utils/audioVolumeColors'
-import AudioPlanDialog from '@/components/audio/AudioPlanDialog.vue'
 import AudioQueueDialog from '@/components/audio/AudioQueueDialog.vue'
 import AudioRadioDialog from '@/components/audio/AudioRadioDialog.vue'
 import AudioBooksDialog from '@/components/audio/AudioBooksDialog.vue'
@@ -238,7 +232,6 @@ export default {
   mixins: [audioCommand],
 
   components: {
-    AudioPlanDialog,
     AudioQueueDialog,
     AudioRadioDialog,
     AudioBooksDialog,
@@ -248,12 +241,11 @@ export default {
 
   data: () => ({
     store: null,
-    selection: 'main',
+    selectionStore: audioSelection,
     volumeDragging: false,
     volumeDrag: null,
     volumeHeld: null,
     volumeHoldTimer: null,
-    targetDialog: false,
     queueDialog: false,
     radioDialog: false,
     booksDialog: false,
@@ -270,6 +262,10 @@ export default {
     }),
     state () {
       return this.store ? this.store.state : null
+    },
+    /** 'main', 'room:<id>' or 'player:<targetId>', shared with the plan's stream chips. */
+    selection () {
+      return this.selectionStore.key
     },
     available () {
       return !!this.store && this.store.available && !!this.state
@@ -392,7 +388,6 @@ export default {
     // The bar outlives a page change (a tap on the water alarm works above an
     // open dialog), and its dialogs must not cover the page that was opened.
     '$route.path' () {
-      this.targetDialog = false
       this.queueDialog = false
       this.radioDialog = false
       this.booksDialog = false
@@ -404,8 +399,7 @@ export default {
         // from the stored choice, so it is not picked again on its own days
         // later when it happens to be solo once more.
         if (fellBack) {
-          this.selection = 'main'
-          writeStoredTarget('main')
+          selectAudioTarget('main')
         }
       }
     },
@@ -429,9 +423,21 @@ export default {
   },
 
   methods: {
-    selectTarget (key) {
-      this.selection = key
-      writeStoredTarget(key)
+    /**
+     * The target selector opens the plan in the tool Audio (openspec change
+     * `kiosk-plan-tools`, design D7); while that tool is shown it does nothing.
+     */
+    openAudioTool () {
+      const route = this.$route
+      if (route.name === 'kioskPlan' && route.params.tool === 'audio') {
+        return
+      }
+      const from = route.name === 'kioskPlan'
+        ? { tool: route.params.tool }
+        : { route: route.fullPath, name: route.name }
+      this.$router.push(openAudioTool(from)).catch(() => {
+        // a second tap while the first one is still navigating
+      })
     },
     command (name) {
       if (!this.target) {
@@ -561,7 +567,6 @@ export default {
     // not reactive: the live volume sender of the current drag target
     this.volumeSender = null
     this.volumeSenderKey = null
-    this.selection = readStoredTarget()
     this.store = acquire()
   },
 
