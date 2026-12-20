@@ -123,7 +123,8 @@ with and without a message, so a message coming or going SHALL NOT move the page
 A text that does not fit the bar SHALL run through it from right to left in an endless loop, at a
 constant speed that does not depend on the text's length and that can be read comfortably (about 15
 characters per second). It SHALL stand still briefly before it starts. Icon, counter and confirm
-button SHALL stay in place. A text that fits SHALL NOT move. With `prefers-reduced-motion` a long
+button SHALL stay in place. A text that fits SHALL NOT move and SHALL be shown centred together
+with its icon in the room left of counter and confirm button. With `prefers-reduced-motion` a long
 text SHALL end in an ellipsis instead.
 
 #### Scenario: Many open windows
@@ -132,7 +133,7 @@ text SHALL end in an ellipsis instead.
 
 #### Scenario: Short text
 - **WHEN** the text fits the bar
-- **THEN** it SHALL stand still
+- **THEN** it SHALL stand still, centred together with its icon
 
 #### Scenario: Width changes
 - **WHEN** the device is turned so that a scrolling text now fits

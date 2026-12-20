@@ -2,7 +2,7 @@
   <v-system-bar
     app
     :height="32"
-    :class="['kiosk-info-bar', 'kiosk-info-bar--' + severity, { 'kiosk-info-bar--pulse': pulse, 'kiosk-info-bar--tappable': tappable }]"
+    :class="['kiosk-info-bar', 'kiosk-info-bar--' + severity, { 'kiosk-info-bar--pulse': pulse, 'kiosk-info-bar--tappable': tappable, 'kiosk-info-bar--centered': !scrolling }]"
     :role="severity === 'error' ? 'alert' : 'status'"
     @click="onTap"
   >
@@ -45,7 +45,8 @@ const SCROLL_GAP_PX = 64
  * nothing about where messages come from: producers such as
  * `KioskFloodAlarm.vue` put them into the registry.
  *
- * A text that does not fit runs through the bar: it is drawn twice and moved by
+ * A text that fits stands still and is centred together with its icon; a text
+ * that does not fit runs through the bar: it is drawn twice and moved by
  * exactly one copy, so the loop has no jump.
  *
  * Always rendered in kiosk mode, so Vuetify's `application.bar` (and with it
@@ -178,6 +179,20 @@ export default {
     margin: 0;
     color: inherit;
     flex: 0 0 auto;
+  }
+}
+
+// A text that fits: icon and text as one group in the middle of the room left
+// of counter and confirm button. The text box shrinks to the text, so a text
+// that grows too long still fills the room and is measured as not fitting.
+.v-application .kiosk-info-bar--centered.v-system-bar {
+  > .v-icon {
+    margin-left: auto;
+  }
+
+  > .kiosk-info-bar-text {
+    flex: 0 1 auto;
+    margin-right: auto;
   }
 }
 
