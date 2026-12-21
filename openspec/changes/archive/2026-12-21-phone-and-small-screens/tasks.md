@@ -42,6 +42,6 @@
 - [x] 7.1 Run `npm run lint`, the unit tests and the production build (`npm run build`, the dev server does not type check); all pass
 - [x] 7.2 Run the suites `phone-and-small-screens`, `kiosk-audio-bar`, `kiosk-page-bottoms` and `kiosk-light-and-sound`; all green
   - `phone-and-small-screens` 95/95, `kiosk-page-bottoms` all clear. `kiosk-audio-bar` and `kiosk-light-and-sound` fail, but identically on cfec19d (before this change): the suites are stale (kiosk routes and kiosk mode changed), not the app.
-- [ ] 7.3 User: on a kiosk tablet, check overview, a plan tool and the audio bar: nothing moved, the plan's right edge is visible
+- [x] 7.3 User: on a kiosk tablet, check overview, a plan tool and the audio bar: nothing moved, the plan's right edge is visible
 - [ ] 7.4 User: on a phone in the browser, check that the audio bar is fully visible with the address bar shown, and that overview, Personen and the device list look as specified
-- [ ] 7.5 User: install the GUI to the home screen of a phone or tablet and open it: no address bar, dark system bars, nothing under the notch or gesture bar
+- [x] 7.5 User: install the GUI to the home screen of a phone or tablet and open it: no address bar, dark system bars, nothing under the notch or gesture bar
