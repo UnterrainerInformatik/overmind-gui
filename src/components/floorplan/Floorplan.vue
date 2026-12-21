@@ -419,7 +419,7 @@
     </div>
     <!-- below the plan in every view: the tool's status row, or what the tool
          puts there instead (change `kiosk-plan-tools`, D8/D9) -->
-    <div v-if="planEnabled" ref="statusSlot" class="plan-status-slot" :style="view.id === 'house' ? `max-width: ${boxWidth}px` : undefined">
+    <div v-if="planEnabled" ref="statusSlot" class="plan-status-slot" :style="view.id === 'house' ? `max-width: ${uncappedWidth}px` : undefined">
       <slot name="status" :view="view" :viewKey="viewKey">
         <div class="plan-status">
           <span
@@ -548,6 +548,9 @@ export default {
     fullImgHeight: 464,
     imgWidth: 1000,
     imgHeight: 363,
+    // the region Haus's width at the full content width, before it is capped
+    // by the height (change `fit-house-plan-and-timeline-axis`, D2)
+    uncappedWidth: 1000,
     avatarBaseSize: 46,
     readWidth: undefined,
     readHeight: undefined,
@@ -677,13 +680,18 @@ export default {
     // measured content width.
     boxStyle () {
       if (this.view.id === 'house') {
-        return 'position: relative; width: 100%'
+        // capped by the height: the plan's own width, centred (design D1)
+        return this.imgWidth < this.uncappedWidth - 0.5
+          ? `position: relative; width: ${this.imgWidth}px; margin-left: auto; margin-right: auto`
+          : 'position: relative; width: 100%'
       }
       return `position: relative; width: ${this.boxWidth}px; height: ${this.boxHeight}px; overflow: hidden; isolation: isolate; flex: none`
     },
     imageStyle () {
       if (this.view.id === 'house') {
-        return undefined
+        // a block: an inline image leaves a line's descent (7 px) below the
+        // plan, which the fit by height would not know of (design D1)
+        return 'display: block'
       }
       return `position: absolute; left: ${-this.transform.offsetX * this.scale}px; top: ${-this.transform.offsetY * this.scale}px; max-width: none; z-index: -1`
     },
@@ -1115,7 +1123,9 @@ export default {
       const h = el ? el.getBoundingClientRect().height : 0
       if (Math.abs(h - this.statusHeight) > 0.5) {
         this.statusHeight = h
+        return true
       }
+      return false
     },
     reCompose () {
       if (!this.$refs.backgroundMeasurement) {
@@ -1132,7 +1142,17 @@ export default {
       const main = document.querySelector('.v-main')
       const bottom = main ? parseFloat(window.getComputedStyle(main).paddingBottom) || 0 : 0
       this.availHeight = Math.max(100, window.innerHeight - bottom - box.top - 12)
-      const nextWidth = measured - measured / 30
+      const widthDriven = measured - measured / 30
+      this.uncappedWidth = widthDriven
+      // From 600 px on, the region Haus also fits the height together with
+      // what the tool shows below it (change `fit-house-plan-and-timeline-axis`,
+      // D1). The status slot keeps the uncapped width (D2), so its height does
+      // not depend on the cap and one pass is stable.
+      let nextWidth = widthDriven
+      if (this.planEnabled && !this.plan.narrow) {
+        const room = Math.max(100, this.availHeight - this.statusHeight)
+        nextWidth = Math.min(widthDriven, room * this.fullImgWidth / this.fullImgHeight)
+      }
       const nextHeight = this.fullImgHeight * (nextWidth / this.fullImgWidth)
       const sizeChanged = nextWidth !== this.imgWidth || nextHeight !== this.imgHeight
       if (nextWidth !== this.imgWidth) {
@@ -1776,7 +1796,12 @@ export default {
     }
     this.measureStatus()
     if (this.$refs.statusSlot && typeof ResizeObserver !== 'undefined') {
-      this.statusObserver = new ResizeObserver(() => this.measureStatus())
+      // a row appearing below the plan resizes the region Haus (design D1)
+      this.statusObserver = new ResizeObserver(() => {
+        if (this.measureStatus()) {
+          this.reCompose()
+        }
+      })
       this.statusObserver.observe(this.$refs.statusSlot)
     }
     this.reCompose()

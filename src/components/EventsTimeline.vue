@@ -154,11 +154,26 @@ export default {
 
   mounted () {
     this.measureAxis()
-    window.addEventListener('resize', this.measureAxis)
+    // The strip's length changes without a window resize: on a direct load
+    // the kiosk frame counts the info bar into the top inset only a tick
+    // later, and a bar may appear or change height at any time. So the strip
+    // itself is observed (change `fit-house-plan-and-timeline-axis`, D3).
+    if (typeof ResizeObserver !== 'undefined') {
+      this.axisObserver = new ResizeObserver(() => this.measureAxis())
+      this.axisObserver.observe(this.$el)
+    } else {
+      window.addEventListener('resize', this.measureAxis)
+      this.$nextTick(this.measureAxis)
+    }
   },
 
   beforeDestroy () {
-    window.removeEventListener('resize', this.measureAxis)
+    if (this.axisObserver) {
+      this.axisObserver.disconnect()
+      this.axisObserver = null
+    } else {
+      window.removeEventListener('resize', this.measureAxis)
+    }
   },
 
   computed: {
