@@ -38,6 +38,9 @@ colors:
   heat: "#b85400"
   cool: "#1565c0"
   neutral: "#00796b"
+  power-supply: "#4cd964"
+  power-draw: "#ff9800"
+  power-use: "#ff7800"
   filter: "#4db6ac"
   album: "#ffb74d"
   disconnected: "#1a0000"
@@ -181,6 +184,7 @@ A neutral dark palette with two saturated state fills and a strict severity scal
 ### Tertiary
 - **Severity:** ok (#2e7d32), warning (#ffb300, the only light fill, carries dark text), error (#d50000), info (#37474f); as text on surfaces ok-text (#66bb6a), warning-text (#ffb300), error-text (#ff8a80), info-text (#64b5f6).
 - **Plan data:** window open (#ff4600) and tilted (#a0a000); climate heat (#b85400), cool (#1565c0), neutral (#00796b).
+- **Energy bars:** supply (#4cd964) when the house feeds a source (grid feed-in, battery charging), draw (#ff9800) when it takes from one, use (#ff7800) for consumer groups, so a consumer is not read as drawing from the grid.
 - **Search:** filter (#4db6ac) and album (#ffb74d), each with a 14 % tint.
 
 ### Neutral

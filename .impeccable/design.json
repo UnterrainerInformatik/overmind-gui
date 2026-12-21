@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-21T18:36:24.162Z",
+  "generatedAt": "2026-12-21T18:39:31.336Z",
   "title": "Design System: Overmind GUI",
   "extensions": {
     "colorMeta": {
@@ -512,6 +512,51 @@
           "hsl(173 100% 70%)",
           "hsl(173 100% 83%)",
           "hsl(173 60% 95%)"
+        ]
+      },
+      "power-supply": {
+        "role": "tertiary",
+        "displayName": "Power Supply",
+        "canonical": "#4cd964",
+        "tonalRamp": [
+          "hsl(130 39% 15%)",
+          "hsl(130 65% 25%)",
+          "hsl(130 65% 35%)",
+          "hsl(130 65% 45%)",
+          "hsl(130 65% 58%)",
+          "hsl(130 65% 70%)",
+          "hsl(130 65% 83%)",
+          "hsl(130 39% 95%)"
+        ]
+      },
+      "power-draw": {
+        "role": "tertiary",
+        "displayName": "Power Draw",
+        "canonical": "#ff9800",
+        "tonalRamp": [
+          "hsl(36 60% 15%)",
+          "hsl(36 100% 25%)",
+          "hsl(36 100% 35%)",
+          "hsl(36 100% 45%)",
+          "hsl(36 100% 58%)",
+          "hsl(36 100% 70%)",
+          "hsl(36 100% 83%)",
+          "hsl(36 60% 95%)"
+        ]
+      },
+      "power-use": {
+        "role": "tertiary",
+        "displayName": "Power Use",
+        "canonical": "#ff7800",
+        "tonalRamp": [
+          "hsl(28 60% 15%)",
+          "hsl(28 100% 25%)",
+          "hsl(28 100% 35%)",
+          "hsl(28 100% 45%)",
+          "hsl(28 100% 58%)",
+          "hsl(28 100% 70%)",
+          "hsl(28 100% 83%)",
+          "hsl(28 60% 95%)"
         ]
       },
       "filter": {
