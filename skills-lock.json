@@ -35,6 +35,11 @@
       "source": "UnterrainerInformatik/agent-skills",
       "sourceType": "github",
       "computedHash": "2f3cfd9e9b03758c10456704374833d8b563911cca206393df286871faee3769"
+    },
+    "impeccable": {
+      "source": "pbakaus/impeccable",
+      "sourceType": "github",
+      "computedHash": "b8aa2b17eacffd2d44122e1fe104c456d1998e3a8272a8ad33329980e9b2113a"
     }
   }
 }
