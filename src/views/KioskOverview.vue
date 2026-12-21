@@ -1,331 +1,36 @@
 <template>
   <div class="home">
     <v-container fluid class="ma-0 pa-0">
-      <v-row class="ma-0 pa-0" cols="12">
-        <v-col class="ma-0 pa-0 d-flex flex-wrap" cols="12">
-          <KioskClockPanel></KioskClockPanel>
-          <KioskZamgPanel></KioskZamgPanel>
-          <KioskWasteDisposalPanel :organic="false"></KioskWasteDisposalPanel>
-          <KioskPowerPanel
-            :data="[
-              [
-                {
-                  appliances: [
-                    {
-                      id: 145,
-                      indexes: [0, 1, 2]
-                    }
-                  ],
-                  drawWhen: 'positive',
-                  max: 5000,
-                  negativeMax: 5000,
-                  icons: ['electric_bolt']
-                }
-              ],
-              [
-                {
-                  appliances: [
-                    {
-                      id: 142,
-                      indexes: [0]
-                    },
-                    {
-                      id: 177,
-                      names: ['dcPower']
-                    }
-                  ],
-                  max: 9500,
-                  gradient: {
-                    from: [120, 255, 120, 0.3],
-                    to: [0, 255, 0, 0.6]
-                  },
-                  icons: ['solar_power']
-                },
-                {
-                  appliances: [
-                    {
-                      id: 177,
-                      names: ['batteryPower']
-                    }
-                  ],
-                  batteryAppliances: [
-                    {
-                      id: 177,
-                      names: ['battery']
-                    }
-                  ],
-                  drawWhen: 'negative',
-                  max: 5500,
-                  negativeMax: 5500,
-                  batteryMax: 100,
-                  batteryGradient: {
-                    from: [255, 255, 120, 0.6],
-                    to: [255, 255, 0, 1]
-                  },
-                  icons: ['battery_charging_full']
-                }
-              ],
-              [
-                {
-                  appliances: [
-                    {
-                      id: 158,
-                      indexes: [0]
-                    },
-                    {
-                      id: 159,
-                      indexes: [0]
-                    },
-                    {
-                      id: 160,
-                      indexes: [0]
-                    }
-                  ],
-                  gradient: {
-                    from: [255, 100, 0, 0.3],
-                    to: [255, 120, 0, 1]
-                  },
-                  max: 1500,
-                  icons: ['local_laundry_service']
-                },
-                {
-                  appliances: [
-                    {
-                      id: 156,
-                      indexes: [0]
-                    },
-                    {
-                      id: 155,
-                      indexes: [0]
-                    },
-                    {
-                      id: 154,
-                      indexes: [0]
-                    }
-                  ],
-                  gradient: {
-                    from: [255, 100, 0, 0.3],
-                    to: [255, 120, 0, 1]
-                  },
-                  max: 180,
-                  icons: ['kitchen']
-                },
-                {
-                  appliances: [
-                    {
-                      id: 148,
-                      indexes: [0, 1, 2]
-                    },
-                    {
-                      id: 54,
-                      indexes: [0]
-                    },
-                    {
-                      id: 55,
-                      indexes: [0]
-                    },
-                    {
-                      id: 56,
-                      indexes: [0]
-                    },
-                    {
-                      id: 38,
-                      indexes: [0]
-                    }
-                  ],
-                  gradient: {
-                    from: [255, 100, 0, 0.3],
-                    to: [255, 120, 0, 1]
-                  },
-                  max: 4000,
-                  icons: ['microwave']
-                }
-              ],
-              [
-                {
-                  appliances: [
-                    {
-                      id: 146,
-                      indexes: [0, 1, 2]
-                    },
-                    {
-                      id: 162,
-                      indexes: [0]
-                    },
-                    {
-                      id: 164,
-                      indexes: [0]
-                    }
-                  ],
-                  gradient: {
-                    from: [255, 100, 0, 0.3],
-                    to: [255, 120, 0, 1]
-                  },
-                  max: 1500,
-                  icons: ['fireplace']
-                },
-                {
-                  appliances: [
-                    {
-                      id: 161,
-                      indexes: [0]
-                    },
-                    {
-                      id: 131,
-                      indexes: [0]
-                    },
-                    {
-                      id: 129,
-                      indexes: [0]
-                    },
-                    {
-                      id: 175,
-                      indexes: [0]
-                    },
-                    {
-                      id: 176,
-                      indexes: [0]
-                    }
-                  ],
-                  gradient: {
-                    from: [255, 100, 0, 0.3],
-                    to: [255, 120, 0, 1]
-                  },
-                  max: 400,
-                  icons: ['lan']
-                },
-                {
-                  appliances: [
-                    {
-                      id: 32,
-                      indexes: [0, 1]
-                    },
-                    {
-                      id: 33,
-                      indexes: [0, 1]
-                    },
-                    {
-                      id: 40,
-                      indexes: [0]
-                    },
-                    {
-                      id: 41,
-                      indexes: [0]
-                    },
-                    {
-                      id: 42,
-                      indexes: [0]
-                    },
-                    {
-                      id: 43,
-                      indexes: [0]
-                    },
-                    {
-                      id: 44,
-                      indexes: [0]
-                    },
-                    {
-                      id: 48,
-                      indexes: [0]
-                    },
-                    {
-                      id: 58,
-                      indexes: [0]
-                    },
-                    {
-                      id: 94,
-                      indexes: [0]
-                    },
-                    {
-                      id: 95,
-                      indexes: [0]
-                    },
-                    {
-                      id: 96,
-                      indexes: [0]
-                    },
-                    {
-                      id: 102,
-                      indexes: [0]
-                    },
-                    {
-                      id: 103,
-                      indexes: [0]
-                    },
-                    {
-                      id: 106,
-                      indexes: [0]
-                    },
-                    {
-                      id: 107,
-                      indexes: [0]
-                    },
-                    {
-                      id: 108,
-                      indexes: [0]
-                    },
-                    {
-                      id: 116,
-                      indexes: [0]
-                    },
-                    {
-                      id: 117,
-                      indexes: [0]
-                    },
-                    {
-                      id: 119,
-                      indexes: [0]
-                    },
-                    {
-                      id: 140,
-                      indexes: [0]
-                    },
-                    {
-                      id: 136,
-                      indexes: [0]
-                    },
-                    {
-                      id: 137,
-                      indexes: [0]
-                    },
-                    {
-                      id: 138,
-                      indexes: [0]
-                    },
-                    {
-                      id: 139,
-                      indexes: [0]
-                    }
-                  ],
-                  gradient: {
-                    from: [255, 100, 0, 0.3],
-                    to: [255, 120, 0, 1]
-                  },
-                  max: 650,
-                  icons: ['lightbulb']
-                }
-              ]
-            ]"
-          ></KioskPowerPanel>
-          <KioskWatermeterPanel>
-          </KioskWatermeterPanel>
-        </v-col>
-      </v-row>
-      <!-- Below the status panels: two sections (openspec change
-           `kiosk-frame-and-navigation`, decision 5). -->
-      <section class="kiosk-overview-section">
-        <h2 class="kiosk-overview-heading">{{ $t('page.kiosk.section.frequent') }}</h2>
-        <div class="kiosk-overview-grid">
-          <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="allStateMulti"></KioskMultiStatePanel>
-          <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="shuttersGroundFloor"></KioskSwitchPanel>
-          <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="tv"></KioskSwitchPanel>
-          <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="shuttersFirstFloorMulti"></KioskMultiStatePanel>
-          <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="shuttersParentsBedroomMulti"></KioskMultiStatePanel>
-          <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="vacation"></KioskSwitchPanel>
-          <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="bioTrash"></KioskSwitchPanel>
-          <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="patioOpened"></KioskSwitchPanel>
+      <!-- The status panels and "Häufig" (openspec change
+           `kiosk-frame-and-navigation`, decision 5), in the order of `parts`:
+           below 600 px "Häufig" comes first (change `phone-and-small-screens`,
+           D2). The order is the DOM's, so reading and focus order follow it. -->
+      <template v-for="part in parts">
+        <div
+          v-if="part === 'status'"
+          :key="part"
+          :class="['kiosk-overview-status', { 'kiosk-overview-status--narrow': narrow }]"
+        >
+          <KioskClockPanel class="kiosk-overview-status-small"></KioskClockPanel>
+          <KioskZamgPanel class="kiosk-overview-status-wide"></KioskZamgPanel>
+          <KioskWasteDisposalPanel class="kiosk-overview-status-small" :organic="false"></KioskWasteDisposalPanel>
+          <KioskPowerPanel class="kiosk-overview-status-wide" :data="powerData"></KioskPowerPanel>
+          <KioskWatermeterPanel class="kiosk-overview-status-small"></KioskWatermeterPanel>
         </div>
-      </section>
+        <section v-else-if="part === 'frequent'" :key="part" class="kiosk-overview-section">
+          <h2 class="kiosk-overview-heading">{{ $t('page.kiosk.section.frequent') }}</h2>
+          <div class="kiosk-overview-grid">
+            <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="allStateMulti"></KioskMultiStatePanel>
+            <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="shuttersGroundFloor"></KioskSwitchPanel>
+            <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="tv"></KioskSwitchPanel>
+            <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="shuttersFirstFloorMulti"></KioskMultiStatePanel>
+            <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="shuttersParentsBedroomMulti"></KioskMultiStatePanel>
+            <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="vacation"></KioskSwitchPanel>
+            <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="bioTrash"></KioskSwitchPanel>
+            <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="patioOpened"></KioskSwitchPanel>
+          </div>
+        </section>
+      </template>
       <section class="kiosk-overview-section">
         <h2 class="kiosk-overview-heading">{{ $t('page.kiosk.section.house') }}</h2>
         <div class="kiosk-overview-nav">
@@ -387,6 +92,306 @@ export default {
   },
 
   data: () => ({
+    // The power panel's rows: grid; PV and battery; then the consumers.
+    powerData: [
+      [
+        {
+          appliances: [
+            {
+              id: 145,
+              indexes: [0, 1, 2]
+            }
+          ],
+          drawWhen: 'positive',
+          max: 5000,
+          negativeMax: 5000,
+          icons: ['electric_bolt']
+        }
+      ],
+      [
+        {
+          appliances: [
+            {
+              id: 142,
+              indexes: [0]
+            },
+            {
+              id: 177,
+              names: ['dcPower']
+            }
+          ],
+          max: 9500,
+          gradient: {
+            from: [120, 255, 120, 0.3],
+            to: [0, 255, 0, 0.6]
+          },
+          icons: ['solar_power']
+        },
+        {
+          appliances: [
+            {
+              id: 177,
+              names: ['batteryPower']
+            }
+          ],
+          batteryAppliances: [
+            {
+              id: 177,
+              names: ['battery']
+            }
+          ],
+          drawWhen: 'negative',
+          max: 5500,
+          negativeMax: 5500,
+          batteryMax: 100,
+          batteryGradient: {
+            from: [255, 255, 120, 0.6],
+            to: [255, 255, 0, 1]
+          },
+          icons: ['battery_charging_full']
+        }
+      ],
+      [
+        {
+          appliances: [
+            {
+              id: 158,
+              indexes: [0]
+            },
+            {
+              id: 159,
+              indexes: [0]
+            },
+            {
+              id: 160,
+              indexes: [0]
+            }
+          ],
+          gradient: {
+            from: [255, 100, 0, 0.3],
+            to: [255, 120, 0, 1]
+          },
+          max: 1500,
+          icons: ['local_laundry_service']
+        },
+        {
+          appliances: [
+            {
+              id: 156,
+              indexes: [0]
+            },
+            {
+              id: 155,
+              indexes: [0]
+            },
+            {
+              id: 154,
+              indexes: [0]
+            }
+          ],
+          gradient: {
+            from: [255, 100, 0, 0.3],
+            to: [255, 120, 0, 1]
+          },
+          max: 180,
+          icons: ['kitchen']
+        },
+        {
+          appliances: [
+            {
+              id: 148,
+              indexes: [0, 1, 2]
+            },
+            {
+              id: 54,
+              indexes: [0]
+            },
+            {
+              id: 55,
+              indexes: [0]
+            },
+            {
+              id: 56,
+              indexes: [0]
+            },
+            {
+              id: 38,
+              indexes: [0]
+            }
+          ],
+          gradient: {
+            from: [255, 100, 0, 0.3],
+            to: [255, 120, 0, 1]
+          },
+          max: 4000,
+          icons: ['microwave']
+        }
+      ],
+      [
+        {
+          appliances: [
+            {
+              id: 146,
+              indexes: [0, 1, 2]
+            },
+            {
+              id: 162,
+              indexes: [0]
+            },
+            {
+              id: 164,
+              indexes: [0]
+            }
+          ],
+          gradient: {
+            from: [255, 100, 0, 0.3],
+            to: [255, 120, 0, 1]
+          },
+          max: 1500,
+          icons: ['fireplace']
+        },
+        {
+          appliances: [
+            {
+              id: 161,
+              indexes: [0]
+            },
+            {
+              id: 131,
+              indexes: [0]
+            },
+            {
+              id: 129,
+              indexes: [0]
+            },
+            {
+              id: 175,
+              indexes: [0]
+            },
+            {
+              id: 176,
+              indexes: [0]
+            }
+          ],
+          gradient: {
+            from: [255, 100, 0, 0.3],
+            to: [255, 120, 0, 1]
+          },
+          max: 400,
+          icons: ['lan']
+        },
+        {
+          appliances: [
+            {
+              id: 32,
+              indexes: [0, 1]
+            },
+            {
+              id: 33,
+              indexes: [0, 1]
+            },
+            {
+              id: 40,
+              indexes: [0]
+            },
+            {
+              id: 41,
+              indexes: [0]
+            },
+            {
+              id: 42,
+              indexes: [0]
+            },
+            {
+              id: 43,
+              indexes: [0]
+            },
+            {
+              id: 44,
+              indexes: [0]
+            },
+            {
+              id: 48,
+              indexes: [0]
+            },
+            {
+              id: 58,
+              indexes: [0]
+            },
+            {
+              id: 94,
+              indexes: [0]
+            },
+            {
+              id: 95,
+              indexes: [0]
+            },
+            {
+              id: 96,
+              indexes: [0]
+            },
+            {
+              id: 102,
+              indexes: [0]
+            },
+            {
+              id: 103,
+              indexes: [0]
+            },
+            {
+              id: 106,
+              indexes: [0]
+            },
+            {
+              id: 107,
+              indexes: [0]
+            },
+            {
+              id: 108,
+              indexes: [0]
+            },
+            {
+              id: 116,
+              indexes: [0]
+            },
+            {
+              id: 117,
+              indexes: [0]
+            },
+            {
+              id: 119,
+              indexes: [0]
+            },
+            {
+              id: 140,
+              indexes: [0]
+            },
+            {
+              id: 136,
+              indexes: [0]
+            },
+            {
+              id: 137,
+              indexes: [0]
+            },
+            {
+              id: 138,
+              indexes: [0]
+            },
+            {
+              id: 139,
+              indexes: [0]
+            }
+          ],
+          gradient: {
+            from: [255, 100, 0, 0.3],
+            to: [255, 120, 0, 1]
+          },
+          max: 650,
+          icons: ['lightbulb']
+        }
+      ]
+    ],
     shuttersGroundFloor: {},
     shuttersFirstFloor: {},
     shuttersFirstFloorDown: {},
@@ -500,6 +505,15 @@ export default {
   },
 
   computed: {
+    // narrow is below 600 px (change `phone-and-small-screens`, D1); the
+    // status block is re-mounted when the width crosses it, which restarts
+    // its panels' polling once (accepted, D2)
+    narrow () {
+      return this.$vuetify.breakpoint.xsOnly
+    },
+    parts () {
+      return this.narrow ? ['frequent', 'status'] : ['status', 'frequent']
+    },
     navTiles () {
       return NAV_TILES.filter(tile => !tile.dev || debugState.on)
     }
@@ -584,6 +598,36 @@ export default {
 <style lang="scss">
 @import 'index.scss';
 
+// The status panels: a wrapping row of fixed-width panels from 600 px on.
+.kiosk-overview-status {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+// Below 600 px (change `phone-and-small-screens`, D2): two columns that fill
+// the width; weather and power panel over both. The panels' fixed widths are
+// Vuetify's inline styles (min-width / max-width props), hence !important, as
+// for the tiles of `.kiosk-overview-grid` below.
+.kiosk-overview-status--narrow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row dense;
+
+  > * {
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+
+  > .kiosk-overview-status-wide {
+    grid-column: span 2;
+  }
+
+  .kiosk-status-inner {
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+}
+
 .kiosk-overview-section {
   margin-top: 4px;
 }
@@ -629,8 +673,8 @@ export default {
   }
 }
 
-// Narrow screens (phone, emergency use; its own layout is proposal B): fewer
-// columns, and the "Haus und Garten" row wraps instead of squeezing its tiles.
+// Narrow screens (phone, emergency use): fewer columns, and the "Haus und
+// Garten" row wraps instead of squeezing its tiles.
 @media (max-width: 759px) {
   .kiosk-overview-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));

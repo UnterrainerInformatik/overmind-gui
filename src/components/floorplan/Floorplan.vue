@@ -1,7 +1,8 @@
 <template>
-  <!-- the whole house plan keeps its 100vw box; every other view takes the
-       page's width, so the measurement below does not depend on the view -->
-  <span :style="view.id === 'house' ? undefined : 'width: 100%'">
+  <!-- every view, the whole house plan included, takes the page's content
+       width (change `phone-and-small-screens`, D7), so the measurement below
+       does not depend on the view -->
+  <span style="width: 100%">
     <v-row
       v-resize="reCompose"
       ref="backgroundMeasurement"
@@ -620,7 +621,7 @@ export default {
       if (v.id === 'house') {
         return { w: this.imgWidth, h: this.imgHeight }
       }
-      // every other view: the page's width (the house's 100vw box is gone)
+      // every other view: the page's width
       const width = this.measuredWidth
       if (v.floor) {
         return { w: width, h: v.rect.h * width / v.rect.w }
@@ -669,12 +670,14 @@ export default {
       }
       return ['plan-layout', 'plan-layout--side', { 'plan-layout--stacked': this.plan.narrow }]
     },
-    // The whole house plan keeps the box of old (full width, nothing clipped);
+    // The whole house plan's box is the page's content width (it was the
+    // viewport's, 24 px wider than the padded page and cut at the right);
     // every other view is a clipping box of its own size, with the image
-    // scaled and shifted inside it.
+    // scaled and shifted inside it. Scale, markers and areas all follow the
+    // measured content width.
     boxStyle () {
       if (this.view.id === 'house') {
-        return 'position: relative; width: 100vw'
+        return 'position: relative; width: 100%'
       }
       return `position: relative; width: ${this.boxWidth}px; height: ${this.boxHeight}px; overflow: hidden; isolation: isolate; flex: none`
     },

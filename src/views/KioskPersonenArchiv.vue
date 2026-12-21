@@ -532,7 +532,8 @@ export default {
       }
       // the fixed kiosk chrome: info bar and page header above, audio bar below
       const top = this.$vuetify.application.bar + this.$vuetify.application.top + REVEAL_MARGIN
-      const bottomInset = parseFloat(getComputedStyle(this.$el).getPropertyValue('--kiosk-bottom-inset')) || 0
+      // the audio bar's measured height, bottom safe area included (0 without it)
+      const bottomInset = this.$vuetify.application.footer
       const rect = tile.getBoundingClientRect()
       if (rect.top >= top && rect.bottom <= window.innerHeight - bottomInset) {
         return

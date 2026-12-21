@@ -11,12 +11,13 @@
       :key="i"
     >
       <template v-slot:activator="{ on, attrs }">
+        <!-- device-row: two lines below 600 px (styles/_device-row.scss) -->
         <v-toolbar
           dense
           v-bind="attrs"
           v-on="on"
           :class="
-            'ma-0 mt-1 pa-0 ' +
+            'ma-0 mt-1 pa-0 device-row ' +
             (overmindUtils.getOpenColorFor(contact.appliance)
               ? 'darken-1 ' + overmindUtils.getOpenColorFor(contact.appliance)
               : '')
@@ -41,10 +42,10 @@
             class="ml-n2"
             >{{ overmindUtils.getLuminosityIconFor(contact.appliance) }}</v-icon
           >
-          <v-container fluid class="ma-0 pa-0">
+          <v-container fluid class="ma-0 pa-0 device-row-columns">
             <v-row class="ma-0 pa-0 align-center">
               <v-col class="ma-0 pa-0">
-                <span class="ml-2 text-body-2">{{ contact.description }}</span>
+                <span class="ml-2 text-body-2 device-row-name">{{ contact.description }}</span>
               </v-col>
               <v-col cols="3" class="ma-0 pa-0">
                 <span
@@ -61,7 +62,7 @@
                   }}°C</span
                 >
               </v-col>
-              <v-col class="ma-0 pa-0 hidden-xs">
+              <v-col class="ma-0 pa-0">
                 <LastTimeOnlineDisplay
                   v-if="contact.appliance && contact.appliance.lastTimeOnline"
                   :value="contact.appliance.lastTimeOnline"
@@ -90,7 +91,7 @@
                     contact.appliance.config &&
                     contact.appliance.config.address
                   "
-                  class="my-0 mr-0 ml-2 pa-0 warning"
+                  class="my-0 mr-0 ml-2 pa-0 warning device-row-action"
                   :aria-label="$t('control.openWebPage')"
                   @click="
                     overmindUtils.openInNewTab(contact.appliance.config.address)

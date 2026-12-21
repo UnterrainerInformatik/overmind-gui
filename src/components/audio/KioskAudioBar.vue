@@ -1,5 +1,6 @@
 <template>
   <v-footer
+    ref="footer"
     app
     fixed
     padless
@@ -571,7 +572,26 @@ export default {
     this.store = acquire()
   },
 
+  mounted () {
+    // Vuetify measures the footer once, to pad v-main by its height. The bar
+    // grows by the bottom safe area (styles/tokens/_viewport.scss), which
+    // changes when a phone turns, so it is measured again whenever its
+    // height changes. The border box: the inset is padding, the content box
+    // stays 60 px.
+    if (typeof ResizeObserver !== 'undefined') {
+      this.footerObserver = new ResizeObserver(() => {
+        if (this.$refs.footer) {
+          this.$refs.footer.callUpdate()
+        }
+      })
+      this.footerObserver.observe(this.$el, { box: 'border-box' })
+    }
+  },
+
   beforeDestroy () {
+    if (this.footerObserver) {
+      this.footerObserver.disconnect()
+    }
     release()
     this.clearVolumeHold()
     this.cancelVolumeSender()
@@ -584,7 +604,11 @@ export default {
   // In CSS rather than the `height` prop: VFooter parses that prop and drops a
   // value that is not a number, so a CSS variable never reaches the element.
   // Vuetify then measures the rendered height to pad v-main by.
-  height: var(--kiosk-audio-bar-height);
+  // The bottom safe area (a gesture bar) is added below the 60 px of content,
+  // so the background fills it and the buttons sit above it; the sides keep
+  // the content clear of a landscape notch (styles/tokens/_viewport.scss).
+  height: calc(var(--kiosk-audio-bar-height) + var(--safe-bottom));
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
   display: flex;
   flex-wrap: nowrap;
   align-items: stretch;
@@ -744,7 +768,7 @@ export default {
   min-height: 0;
   // half the 18 px thumb, so the thumb at 0 still shows (Vuetify: 12 px)
   margin-bottom: 9px;
-  height: #{'min(300px, calc(100vh - var(--kiosk-audio-bar-height) - 69px))'};
+  height: #{'min(300px, calc(var(--app-height) - var(--kiosk-audio-bar-height) - var(--safe-bottom) - 69px))'};
 
   .v-slider__track-container {
     width: 3px;
@@ -791,6 +815,14 @@ export default {
     .v-icon {
       font-size: 24px;
     }
+  }
+
+  // The 44 px hit area of a 36 px button (styles/_controls.scss) reaches 4 px
+  // past each side. The audio books button is the bar's last control, so its
+  // hit area ends at the bar's edge instead of making the bar's content
+  // 4 px wider than the bar (change `phone-and-small-screens`, D7).
+  .v-btn.kiosk-audio-player-books::after {
+    right: 0;
   }
 }
 </style>

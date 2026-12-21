@@ -360,16 +360,16 @@ export default {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: var(--kiosk-audio-bar-height, 60px);
+  bottom: calc(var(--kiosk-audio-bar-height, 60px) + var(--safe-bottom, 0px));
   z-index: 5;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  max-height: calc(100vh - var(--kiosk-top-inset, 0px) - var(--kiosk-header-height, 0px) - var(--kiosk-audio-bar-height, 60px) - 8px);
+  max-height: calc(var(--app-height) - var(--kiosk-top-inset, 0px) - var(--kiosk-header-height, 0px) - var(--kiosk-audio-bar-height, 60px) - var(--safe-bottom, 0px) - 8px);
   pointer-events: none;
 
   &.plan-audio-sheet--narrow {
-    max-height: calc(100vh - var(--kiosk-top-inset, 0px) - var(--kiosk-header-height, 0px) - var(--kiosk-audio-bar-height, 60px) - 56px);
+    max-height: calc(var(--app-height) - var(--kiosk-top-inset, 0px) - var(--kiosk-header-height, 0px) - var(--kiosk-audio-bar-height, 60px) - var(--safe-bottom, 0px) - 56px);
   }
 
   .audio-balance-panel,

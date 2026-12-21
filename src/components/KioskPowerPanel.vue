@@ -83,7 +83,7 @@
         </template>
         <template slot="back">
           <v-card
-            class="ma-0 ml-n6 pa-0"
+            class="ma-0 ml-n6 pa-0 kiosk-status-inner"
             min-width="340px"
             min-height="140px"
             @click="backClicked()"

@@ -1,0 +1,27 @@
+// The visible viewport and the device's safe areas (openspec change
+// `phone-and-small-screens`, design D5/D6).
+//
+// `--app-height` is what everything sized from the viewport height uses
+// instead of `vh` units: mobile browsers make the layout viewport as high as
+// the page with the address bar hidden, so a bar fixed to the bottom of an app
+// of that height lies under the browser's own bar while that is shown. `100dvh` follows the bar;
+// a browser without it keeps the layout viewport height as before.
+//
+// `--safe-*` are the insets a notch, rounded corners or a gesture bar take
+// from the screen (they need `viewport-fit=cover` in public/index.html).
+// Every one is 0 on the kiosk tablets and in a desktop browser. The bars fixed
+// to a screen edge pad their content by them and let their background run to
+// the edge; `--kiosk-bottom-inset` (styles/_kiosk.scss) adds the bottom one.
+:root {
+  --app-height: 100vh;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --app-height: 100dvh;
+  }
+}

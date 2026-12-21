@@ -123,8 +123,10 @@ export default {
   background-color: var(--c-surface-1);
   border-bottom: 1px solid var(--c-divider);
 
+  // the background runs to the screen edges, the content stays clear of the
+  // side safe areas (styles/tokens/_viewport.scss)
   .v-toolbar__content {
-    padding: 0 4px 0 0;
+    padding: 0 calc(4px + var(--safe-right)) 0 var(--safe-left);
     gap: 8px;
   }
 }

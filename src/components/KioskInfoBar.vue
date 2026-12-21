@@ -196,7 +196,12 @@ export default {
 // laid out below the bar (styles/_kiosk.scss), so a dialog never covers it.
 .v-application .kiosk-info-bar.v-system-bar {
   z-index: var(--z-bar);
-  padding: 0 12px;
+  // The background runs under the device's safe areas, the content stays
+  // clear of them (styles/tokens/_viewport.scss); the 32 px of content stay,
+  // so the bar grows by the top inset, which App.vue adds to
+  // --kiosk-top-inset. All insets are 0 on the kiosk tablets.
+  height: calc(32px + var(--safe-top)) !important;
+  padding: var(--safe-top) calc(12px + var(--safe-right)) 0 calc(12px + var(--safe-left));
   user-select: none;
   font-size: var(--fs-16);
   font-weight: 500;

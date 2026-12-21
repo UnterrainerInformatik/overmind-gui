@@ -81,12 +81,6 @@ export default {
 </script>
 
 <style lang="scss">
-// the whole house plan's box is 100vw wide inside the padded page: no sideways
-// scrolling for its empty right edge (`clip`, so the sticky tool row still sticks)
-.kiosk-plan {
-  overflow-x: clip;
-}
-
 .kiosk-plan-tool-row.plan-tool-bar {
   position: sticky;
   top: calc(var(--kiosk-top-inset, 0px) + var(--kiosk-header-height, 0px));

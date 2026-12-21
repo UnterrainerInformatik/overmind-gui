@@ -371,11 +371,11 @@ $events-detail-inset: var(--kiosk-top-inset, 0px);
 /* fullscreen spends no height on the overlay margin, so the budget is the
    whole viewport rather than the 90vh the floating card is capped at */
 .v-dialog--fullscreen .events-detail-media {
-  max-height: calc((100vh - #{$events-detail-inset} - #{$events-detail-chrome} - 8px) / 2);
+  max-height: calc((var(--app-height) - #{$events-detail-inset} - #{$events-detail-chrome} - 8px) / 2);
 }
 
 .v-dialog--fullscreen .events-detail-media--solo {
-  max-height: calc(100vh - #{$events-detail-inset} - #{$events-detail-chrome});
+  max-height: calc(var(--app-height) - #{$events-detail-inset} - #{$events-detail-chrome});
 }
 
 .events-archive-note {

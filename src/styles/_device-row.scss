@@ -1,0 +1,72 @@
+// Rows of the device list (AppliancePanel.vue) and of the window contacts
+// list (WindowContactPanel.vue) on narrow screens (openspec change
+// `phone-and-small-screens`, D4). Emitted once, globally, from App.vue.
+//
+// Both rows are one line of Vuetify columns. Below 600 px the columns step
+// aside (`display: contents`) and their parts wrap into two lines: the name
+// over the row's width on at most two text lines, the control at its end;
+// below them state, battery, time and the rest side by side. The markup is
+// the same at every width, so nothing changes from 600 px on.
+//
+// Classes, set in the two panels:
+//   device-row          the row: an expansion header, or a v-toolbar, whose
+//                       content box is the row then
+//   device-row-columns  the Vuetify container whose columns step aside
+//   device-row-name     the name
+//   device-row-action   the row's control (open, open web page)
+@media (max-width: 599px) {
+  // a toolbar writes its height inline, on itself and on its content
+  .v-application .v-toolbar.device-row {
+    height: auto !important;
+  }
+
+  .v-application .device-row:not(.v-toolbar),
+  .v-application .v-toolbar.device-row > .v-toolbar__content {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    height: auto !important;
+    min-height: 64px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .v-application .device-row .device-row-columns,
+  .v-application .device-row .device-row-columns > .row,
+  .v-application .device-row .device-row-columns > .row > .col,
+  .v-application .device-row .device-row-columns > .row > [class*='col-'] {
+    display: contents;
+  }
+
+  // line 1: the name, then the control at the end of the line
+  .v-application .device-row .device-row-name {
+    order: -2;
+    flex: 1 1 calc(100% - 56px);
+    min-width: 0;
+    margin: 0 !important;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    line-height: 20px;
+  }
+
+  .v-application .device-row .device-row-action,
+  .v-application .device-row > .v-expansion-panel-header__icon {
+    order: -1;
+    flex: 0 0 auto;
+    margin: 0 !important;
+  }
+
+  // line 2: everything else in the order of the markup, at its own size (an
+  // expansion header grows its children) and with no offsets
+  .v-application .device-row > :not(.device-row-name):not(.device-row-action),
+  .v-application .device-row > .v-toolbar__content > :not(.device-row-name):not(.device-row-action),
+  .v-application .device-row .device-row-columns .col > :not(.device-row-name):not(.device-row-action) {
+    flex: 0 0 auto;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}

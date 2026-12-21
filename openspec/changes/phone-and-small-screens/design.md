@@ -190,3 +190,31 @@ icon installed in the meantime keeps opening the address.
 
 - Is there a logo source of 512 px or more (vector or bitmap) outside the repository? Without one
   the 512 px icons are redrawn from the 228 px favicon. This changes the icon files only.
+
+## Implementation Notes
+
+Found while building it; none changes a requirement.
+
+- **D5:** the scoped `.v-app` rule in `App.vue` (height and a border) never applied: Vuetify's root
+  carries `v-application`, not `v-app`. The app's height came from Vuetify's `min-height` on
+  `.v-application--wrap` alone; that rule is now the only one, set from `--app-height`, and the dead
+  block is gone (so is its never-drawn border).
+- **D6, bottom:** Vuetify measures the footer once, at mount. The audio bar re-registers its height
+  through a `ResizeObserver` on its border box, so `v-main` follows when the bottom inset changes
+  (a phone turning). The two JS readers of `--kiosk-bottom-inset` (`KioskPersonenEvents`,
+  `KioskPersonenArchiv`) parsed the property as a number, which a `calc()` breaks; they read
+  Vuetify's measured `application.footer` instead.
+- **D6, top:** the info bar grows by `--safe-top` and keeps 32 px of content; page header and
+  `v-main` move down by it, and `--kiosk-top-inset` includes it in kiosk mode.
+- **D6:** the settings gear is in the page header now, not fixed to the bottom; nothing but the
+  events timeline used `--kiosk-bottom-inset` in CSS.
+- **D4:** the rows keep one markup; below 600 px a shared partial (`styles/_device-row.scss`) lets
+  the Vuetify columns step aside (`display: contents`) and wraps their parts into two lines. The
+  window contacts list has no expand control; its row's control is the open-web-page button.
+- **D7:** the house plan's wrapper was a shrinking flex item whose width came from the 100vw box;
+  it takes `width: 100%` now like every other view. The house image is measured from the content
+  width, 967 px instead of 990 px at 1024 px; markers and areas follow (checked in the suite).
+- **D7:** the audio bar's 4 px came from the 44 px hit area (`::after`) of its last 36 px button;
+  that hit area ends at the bar's edge.
+- At 1024 px a 45-character device name already wrapped inside its column before this change; the
+  row stays one 48 px line, as the requirement asks.

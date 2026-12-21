@@ -2,10 +2,11 @@
   <div id="main">
     <v-app
       :class="{ 'sse-disconnected': !sseConnected, 'kiosk-audio-bar-shown': showAudioBar }"
-      :style="{ '--kiosk-top-inset': $vuetify.application.bar + 'px', '--kiosk-header-height': (showPageHeader ? 48 : 0) + 'px' }"
+      :style="{ '--kiosk-top-inset': kioskMode ? `calc(${$vuetify.application.bar}px + var(--safe-top))` : $vuetify.application.bar + 'px', '--kiosk-header-height': (showPageHeader ? 48 : 0) + 'px' }"
     >
       <!-- The info bar is always there in kiosk mode, so --kiosk-top-inset is
-           its constant height there. The components below it put messages in it. -->
+           its constant height there, plus the top safe area it grows by. The
+           components below it put messages in it. -->
       <KioskInfoBar v-if="kioskMode"></KioskInfoBar>
       <KioskFloodAlarm v-if="kioskMode"></KioskFloodAlarm>
       <KioskWindowAlerts v-if="kioskMode"></KioskWindowAlerts>
@@ -286,17 +287,19 @@ export default {
 // purpose: `styles/index.scss` is imported into scoped component styles and
 // must stay free of rendering rules.
 @import 'styles/controls.scss';
+// Two-line device rows below 600 px (AppliancePanel, WindowContactPanel).
+@import 'styles/device-row.scss';
+
+// The app is as high as the visible viewport (styles/tokens/_viewport.scss),
+// not the layout viewport height Vuetify gives the wrap, which on a phone is taller
+// than what the browser shows while its address bar is visible.
+.v-application .v-application--wrap {
+  min-height: var(--app-height);
+}
 </style>
 
 <style lang="scss" scoped>
 @import 'styles/index.scss';
-
-.v-app {
-  min-height: 100vh;
-  max-height: 100vh;
-  height: 100vh;
-  border: 1px solid var(--c-divider);
-}
 
 .sse-disconnected {
   background-color: var(--c-disconnected) !important;

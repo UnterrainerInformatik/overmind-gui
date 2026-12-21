@@ -5,8 +5,9 @@
   >
     <v-expansion-panels accordion hover class="ma-0 pa-0">
       <v-expansion-panel class="ma-0 pa-0">
+        <!-- device-row: two lines below 600 px (styles/_device-row.scss) -->
         <v-expansion-panel-header
-          class="my-0 py-0"
+          class="my-0 py-0 device-row"
           style="background-color: var(--c-surface-2)"
         >
           <v-tooltip top :open-delay="openDelay" :disabled="!tooltips">
@@ -31,10 +32,10 @@
             >
             {{ $t('page.appliances.' + item.type) }}
           </v-tooltip>
-          <v-container fluid class="ma-0 pa-0">
+          <v-container fluid class="ma-0 pa-0 device-row-columns">
             <v-row class="ma-0 pa-0 align-center">
               <v-col class="ma-0 pa-0">
-                <span class="ml-2 text-body-2"
+                <span class="ml-2 text-body-2 device-row-name"
                   >{{ item.name }} [{{ item.id }}]</span
                 >
               </v-col>
@@ -50,7 +51,7 @@
                   >{{ item.state.temperatures[0].temperature }}°C</span
                 >
               </v-col>
-              <v-col cols="2" class="ma-0 pa-0 hidden-xs text-right">
+              <v-col cols="2" class="ma-0 pa-0 text-right">
                 <LastTimeOnlineDisplay
                   v-if="item.lastTimeOnline"
                   :value="item.lastTimeOnline"

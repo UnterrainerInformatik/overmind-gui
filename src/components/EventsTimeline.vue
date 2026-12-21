@@ -148,7 +148,7 @@ export default {
   data: () => ({
     // the strip's own height in pixels, which is what decides how fine the
     // graduation may be. Measured rather than taken from the viewport: the
-    // strip is 100vh because the host says so, not because the component does.
+    // strip is as high as the viewport because the host says so, not because the component does.
     axisHeight: FALLBACK_AXIS_HEIGHT
   }),
 
@@ -324,12 +324,12 @@ $events-timeline-width: 56px;
 .events-timeline {
   position: fixed;
   top: calc(var(--kiosk-top-inset, 0px) + var(--kiosk-header-height, 0px));
-  right: 0;
+  right: var(--safe-right, 0px);
   width: $events-timeline-width;
   /* Between the page header and the audio bar (styles/_kiosk.scss). Nothing
      sits in a corner of it any more since the settings button moved into the
      page header (openspec change `kiosk-frame-and-navigation`). */
-  height: calc(100vh - var(--kiosk-bottom-inset, 0px) - var(--kiosk-top-inset, 0px) - var(--kiosk-header-height, 0px));
+  height: calc(var(--app-height) - var(--kiosk-bottom-inset, 0px) - var(--kiosk-top-inset, 0px) - var(--kiosk-header-height, 0px));
   z-index: var(--z-fixed);
   /* `fixed` is also what makes this the containing block every absolutely
      positioned part below - the rail, the scale, the marks - is measured

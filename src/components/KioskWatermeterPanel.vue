@@ -9,7 +9,7 @@
   >
     <template>
       <v-card
-        class="ma-n3 pa-0" style="background-color: var(--c-bg)"
+        class="ma-n3 pa-0 kiosk-status-inner" style="background-color: var(--c-bg)"
         min-width="80"
         max-width="80"
         height="140"

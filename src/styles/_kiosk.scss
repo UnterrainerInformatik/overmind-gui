@@ -13,11 +13,35 @@
 }
 
 // What fixed kiosk chrome has to stay clear of at the bottom edge: the audio
-// bar while App.vue shows it, nothing otherwise. Every `position: fixed` part
-// anchored to the bottom (the settings gear, the pages' back buttons, the
-// events timeline) adds this, so it sits above the bar instead of under it.
-.kiosk-audio-bar-shown {
-  --kiosk-bottom-inset: var(--kiosk-audio-bar-height);
+// bar while App.vue shows it, which itself grows by the bottom safe area, and
+// the safe area alone otherwise (styles/tokens/_viewport.scss). Every
+// `position: fixed` part anchored to the bottom (the events timeline and
+// whatever follows) adds this, so it sits above the bar instead of under it.
+.v-application {
+  --kiosk-bottom-inset: var(--safe-bottom);
+}
+
+.v-application.kiosk-audio-bar-shown {
+  --kiosk-bottom-inset: calc(var(--kiosk-audio-bar-height) + var(--safe-bottom));
+}
+
+// Page content keeps clear of the side safe areas (a phone in landscape);
+// `v-main`'s own padding is Vuetify's inline style, so the wrap inside takes
+// it. Nothing changes where the insets are 0.
+.v-application .v-main__wrap {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+// The info bar grows by the top safe area (KioskInfoBar.vue). Vuetify places
+// the page header and pads v-main by the bar's declared 32 px only, so both
+// move down by the inset here; --kiosk-top-inset (App.vue) includes it.
+.v-application .kiosk-info-bar ~ .kiosk-page-header.v-app-bar--fixed {
+  top: var(--safe-top);
+}
+
+.v-application .kiosk-info-bar ~ .v-main {
+  margin-top: var(--safe-top);
 }
 
 // The same at the top edge: `--kiosk-top-inset` is the height of the info bar

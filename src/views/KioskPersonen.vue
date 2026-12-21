@@ -1,6 +1,6 @@
 <template>
   <div class="home">
-    <v-container fluid class="ma-0 pa-0 d-flex">
+    <v-container fluid :class="['ma-0 pa-0 d-flex personen', { 'personen--narrow': narrow }]">
       <div ref="navColumn" class="d-flex flex-column personen-nav">
         <KioskListRow
           class="personen-link-row personen-manage-link"
@@ -108,6 +108,10 @@ export default {
   }),
 
   watch: {
+    // the layout changes with the breakpoint, which follows a resize late
+    narrow () {
+      this.$nextTick(() => this.updateVideoSize())
+    },
     /**
      * Switching camera drops the boxes of the previous one before the new
      * stream is even resolved: they belong to another picture, and leaving them
@@ -123,6 +127,9 @@ export default {
   },
 
   computed: {
+    narrow () {
+      return this.$vuetify.breakpoint.xsOnly
+    },
     cameraItems () {
       return this.cameras.map(camera => ({ value: camera.id, text: camera.displayName }))
     },
@@ -146,7 +153,10 @@ export default {
     updateVideoSize () {
       const margin = 32
       const aspect = 16 / 9
-      const navColumnWidth = this.getNavColumnWidth()
+      // below 600 px the links are a row above the video, which then has the
+      // whole width (change `phone-and-small-screens`, D3); the width itself,
+      // as Vuetify's breakpoint follows a resize only after a delay
+      const navColumnWidth = window.innerWidth < 600 ? 0 : this.getNavColumnWidth()
       let width = window.innerWidth - margin - navColumnWidth
       let height = width / aspect
       // The kiosk info bar and the page header take their height off the top
@@ -253,5 +263,52 @@ export default {
 .personen-state {
   align-self: flex-start;
   max-width: 520px;
+}
+
+// Below 600 px (change `phone-and-small-screens`, D3): the same three links
+// as one row above the video, icon over name and without the chevron; camera
+// selector, video and state cards follow at the content width.
+.personen--narrow {
+  flex-direction: column;
+
+  .personen-nav {
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    width: auto;
+  }
+
+  .personen-nav > .personen-link-row {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    height: 64px;
+    padding: 0 4px;
+    text-align: center;
+
+    .kiosk-list-row-text {
+      flex: 0 0 auto;
+      max-width: 100%;
+    }
+
+    .kiosk-list-row-name {
+      font-size: var(--fs-14);
+      line-height: 18px;
+    }
+
+    .kiosk-list-row-trailing {
+      display: none;
+    }
+  }
+
+  .personen-camera-switch {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .personen-state {
+    align-self: stretch;
+    max-width: 100%;
+  }
 }
 </style>

@@ -15,7 +15,7 @@
         </v-col></v-row>
       -->
       <v-card
-        class="ma-n3 pa-1" style="background-color: var(--c-bg)"
+        class="ma-n3 pa-1 kiosk-status-inner" style="background-color: var(--c-bg)"
         min-width="220"
         max-width="220"
         height="140"
