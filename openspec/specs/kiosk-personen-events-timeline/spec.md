@@ -325,3 +325,4 @@ both.
 - **THEN** the page does not scroll horizontally, the grid keeps its usable
   tile layout, and on a viewport too narrow for both the grid is shown without
   the timeline
+

@@ -198,3 +198,4 @@ off at the right, and the page SHALL NOT scroll sideways.
 #### Scenario: Phone
 - **WHEN** a floor is shown at 390 x 844 px
 - **THEN** the floor ends inside the content area and the page has no horizontal scroll
+
