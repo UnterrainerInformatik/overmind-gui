@@ -236,6 +236,7 @@
               'plan-marker',
               'plan-marker--' + getColor(area),
               {
+                'plan-marker--watts': displayWatts(area),
                 'plan-marker--passive': !allowQuickAction(area) &&
                   (appFor(area.appId) === undefined ||
                     appFor(area.appId).switchable !== 'DETAIL_ONLY' ||
@@ -896,10 +897,25 @@ export default {
     },
     scaleY () {
       return this.imgHeight / this.fullImgHeight
+    },
+    /**
+     * The room the app's bars take from v-main (header above, audio bar
+     * below). The audio bar registers after the plan is mounted, so the first
+     * measurement misses it: measure again as soon as it is there, not only
+     * after the appliances are loaded. `reCompose` takes the bars' sizes from
+     * here, not from v-main's padding, which Vuetify animates.
+     */
+    appInsets () {
+      const a = this.$vuetify.application
+      return `${a.top + a.bar}/${a.footer + a.insetFooter + a.bottom}`
     }
   },
 
   watch: {
+    appInsets () {
+      // v-main takes the new padding in the next DOM patch
+      this.$nextTick(() => this.reCompose())
+    },
     // A new view gets a canvas of a new size, which clears it: draw again
     // once Vue applied it, and zoom in.
     viewId () {
@@ -1137,11 +1153,18 @@ export default {
       if (this.planEnabled) {
         setNarrow(measured < NARROW_WIDTH)
       }
-      // the room down to the audio bar (v-main's bottom padding); bars that
-      // are not laid out yet are caught by the second measurement after loading
+      // The room down to the audio bar. v-main's padding is animated when a
+      // page changes its bars, so take the bars' final sizes from Vuetify and
+      // only the plan's place inside v-main's content from the page.
+      const a = this.$vuetify.application
       const main = document.querySelector('.v-main')
-      const bottom = main ? parseFloat(window.getComputedStyle(main).paddingBottom) || 0 : 0
-      this.availHeight = Math.max(100, window.innerHeight - bottom - box.top - 12)
+      let top = box.top
+      if (main) {
+        const contentTop = main.getBoundingClientRect().top + (parseFloat(window.getComputedStyle(main).paddingTop) || 0)
+        top = a.top + a.bar + (box.top - contentTop)
+      }
+      const bottom = a.footer + a.insetFooter + a.bottom
+      this.availHeight = Math.max(100, window.innerHeight - bottom - top - 12)
       const widthDriven = measured - measured / 30
       this.uncappedWidth = widthDriven
       // From 600 px on, the region Haus also fits the height together with
@@ -2071,6 +2094,29 @@ export default {
 .plan-watts {
   white-space: nowrap;
   color: var(--c-text-on-fill);
+}
+
+// A power value wider than its circle ("7,64 W" in a 36 px circle on the
+// tablet) is not cut off: the value becomes a pill of the marker's colour,
+// centred on the circle, as high as the circle and at least as wide.
+.v-avatar.plan-marker--watts {
+  overflow: visible;
+
+  .plan-watts {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-width: 100%;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: inherit;
+    box-shadow: inherit;
+  }
 }
 
 // Text on the plan (readable-display): values 14 px, units 12 px.
