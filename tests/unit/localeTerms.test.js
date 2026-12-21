@@ -14,6 +14,7 @@ const SAME_IN_BOTH = [
   'page.appliances.PLAN_MANIPULATOR', // Plan-Manipulator
   'page.kiosk.intrusion.other', // {name} ({time})
   'page.kiosk.climate.modes.auto', // Auto
+  'page.kiosk.energy.pv', // PV
   'page.kiosk.climate.fans.auto', // Auto
   'page.kiosk.climate.fans.1', // 1
   'page.kiosk.climate.fans.2', // 2

@@ -8,7 +8,7 @@ How the kiosk energy panel shows the direction of a power flow on its two-direct
 
 ### Requirement: A directional tile shows one bar over the whole tile width
 
-A tile of the energy panel that is configured as directional SHALL show its reading as a single bar spanning the full width of the tile. It SHALL NOT be split into two halves with zero in the middle. Its icons SHALL stay at the left edge and its value SHALL stay centred in the tile, whichever direction the flow has. The tile's height and the panel's size SHALL be the same as before this change.
+A tile of the energy panel that is configured as directional SHALL show its reading as a single bar spanning the full width of the tile. It SHALL NOT be split into two halves with zero in the middle. The bar SHALL run along the bottom edge of the tile, below the value. The tile's icon, name and value SHALL keep their places whichever direction the flow has, and the value SHALL NOT be drawn on the bar.
 
 #### Scenario: Grid tile at half of its maximum
 - **WHEN** the grid tile has a maximum of 5000 W for import and the house imports 2500 W
@@ -17,8 +17,8 @@ A tile of the energy panel that is configured as directional SHALL show its read
 
 #### Scenario: Direction flips
 - **WHEN** the reading of a directional tile changes from one direction to the other
-- **THEN** the icon and the value stay where they were
-- **AND** only the bar's colour, side and length change
+- **THEN** the icon, the name and the value stay where they were
+- **AND** only the bar's colour, side and length and the direction word (see `kiosk-energy-panel-layout`) change
 
 ### Requirement: Supplying is green from the left, drawing is orange from the right
 
@@ -87,11 +87,11 @@ A directional tile SHALL show the magnitude of its reading in the panel's usual 
 
 ### Requirement: Everything else on the panel stays
 
-The state-of-charge segments under the battery tile, the icons, the maxima, the detail view on the back face and all one-directional tiles SHALL be unchanged by the direction display, and tapping a directional tile SHALL still flip the panel to that tile's details.
+The six state-of-charge segments of the battery tile, the icons, the maxima and the detail view on the back face SHALL be unchanged by the direction display. In the battery tile the segments SHALL run along the bottom edge and the direction bar directly above them. Tapping a directional tile SHALL still flip the panel to that tile's details.
 
 #### Scenario: State of charge under the battery tile
 - **WHEN** the battery tile shows a discharge bar
-- **THEN** the six state-of-charge segments are shown under it as before
+- **THEN** the six state-of-charge segments are shown at the tile's bottom edge and the orange bar directly above them
 
 #### Scenario: Tapping a directional tile
 - **WHEN** the user taps the grid tile

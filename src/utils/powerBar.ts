@@ -7,10 +7,19 @@
 export type DrawWhen = 'positive' | 'negative'
 export type PowerDirection = 'supply' | 'draw' | 'none'
 
+// The words a cell shows for its direction (i18n keys, change
+// `overview-status-row-and-plan-bar`, D3): grid "Bezug" / "Einspeisung",
+// battery "entlädt" / "lädt".
+export interface DirectionWords {
+  draw: string;
+  supply: string;
+}
+
 export interface PowerBarConfig {
   drawWhen?: DrawWhen;
   max?: number;
   negativeMax?: number;
+  words?: DirectionWords;
 }
 
 export interface PowerBar {
@@ -18,6 +27,8 @@ export interface PowerBar {
   percent: number;
   reverse: boolean;
   color: string;
+  // the configured word of `direction`; null without a direction or words
+  word: string | null;
 }
 
 export const SUPPLY_RGB = [76, 217, 100]
@@ -35,8 +46,8 @@ export function isDirectional (config: PowerBarConfig | null | undefined): boole
 }
 
 export function powerBar (value: number | null | undefined, sampleCount: number, config: PowerBarConfig): PowerBar {
-  const empty: PowerBar = { direction: 'none', percent: 0, reverse: false, color: barColor(SUPPLY_RGB, 0) }
-  if (!sampleCount || value == null || isNaN(value) || value === 0) {
+  const empty: PowerBar = { direction: 'none', percent: 0, reverse: false, color: barColor(SUPPLY_RGB, 0), word: null }
+  if (!isDirectional(config) || !sampleCount || value == null || isNaN(value) || value === 0) {
     return empty
   }
   const max = value > 0 ? config.max : config.negativeMax
@@ -50,6 +61,7 @@ export function powerBar (value: number | null | undefined, sampleCount: number,
     direction: draws ? 'draw' : 'supply',
     percent,
     reverse: draws,
-    color: barColor(draws ? DRAW_RGB : SUPPLY_RGB, percent)
+    color: barColor(draws ? DRAW_RGB : SUPPLY_RGB, percent),
+    word: config.words ? (draws ? config.words.draw : config.words.supply) : null
   }
 }

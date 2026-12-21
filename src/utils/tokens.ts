@@ -80,6 +80,9 @@ export const COLOR_TOKENS: ColorToken[] = [
   { name: '--c-info-text', role: 'Info als Text / Icon', shownOn: SURFACES, min: 4.5 },
   { name: '--c-open', role: 'Fenster offen (Kartenfüllung)' },
   { name: '--c-tilted', role: 'Fenster gekippt (Kartenfüllung)' },
+  { name: '--c-power-supply', role: 'Energie: liefern (Einspeisung, Laden, PV)', shownOn: SURFACES, min: 3 },
+  { name: '--c-power-draw', role: 'Energie: beziehen (Netzbezug, Entladen)', shownOn: SURFACES, min: 3 },
+  { name: '--c-power-use', role: 'Energie: Verbraucher-Gruppen', shownOn: SURFACES, min: 3 },
   { name: '--c-heat', role: 'Klima heizt', textOn: ['--c-text-on-fill'] },
   { name: '--c-cool', role: 'Klima kühlt', textOn: ['--c-text-on-fill'] },
   { name: '--c-neutral', role: 'Klima neutral / Lüften', textOn: ['--c-text-on-fill'] }

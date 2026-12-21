@@ -50,8 +50,8 @@ import { SHEETS, FLOORS, GARDENS } from '@/utils/planGeometry'
 /**
  * The tappable floors and gardens over the site map, at any size (openspec
  * change `site-plan-regions-minimap`, design D6): full size in the site
- * overview, 60 x 48 in the minimap. Marks the current view, pulses the
- * targets in alarm and emits `select` with the view to open.
+ * overview, 60 x 48 or 108 x 88 px in the minimap. Marks the current view,
+ * pulses the targets in alarm and emits `select` with the view to open.
  */
 export default {
   name: 'PlanRegionOverlay',

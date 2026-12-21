@@ -133,9 +133,9 @@ Das Panel SHALL ein Touch-Ziel von mindestens 44×44 CSS-Pixeln bieten. Der Zust
 
 ### Requirement: Sunblocker reference configuration
 
-Die Kiosk-Übersicht SHALL eine Sunblocker-Instanz ausliefern: `planId: 116`, Beschriftung "SUNBLOCKER" in Versalien, türkise Aktiv-Farben (`#004d40` für Rahmen und Avatar, `rgba(0, 18, 15, 0.9)` als Füllung) und `maxWidth: '280px'`. Sunblocker ist eine Sommerfunktion (senkt die richtigen Rollos zur richtigen Zeit gegen die Sonneneinstrahlung) und kein Alltagsschalter: Das Panel MUST im Abschnitt "Haus und Garten" stehen, hinter der letzten Navigationskachel und vor dem Einstellungs-Knopf, und MUST NOT im Abschnitt "Häufig" stehen.
+Die Kiosk-Übersicht SHALL eine Sunblocker-Instanz ausliefern: `planId: 116`, Beschriftung "SUNBLOCKER" in Versalien, türkise Aktiv-Farben (`#004d40` für Rahmen und Avatar, `rgba(0, 18, 15, 0.9)` als Füllung), ohne eigene Maximalbreite. Sunblocker ist ein Schalter und steht bei den Schaltern: Das Panel MUST im Abschnitt "Häufig" stehen, als letzte Kachel direkt hinter "Terrassentüre auf", zwei von zwölf Spalten breit und so hoch wie die anderen Schaltkacheln (siehe `kiosk-overview-tiles`), und MUST NOT im Abschnitt "Haus und Garten" stehen.
 
-Im aktiven Zustand MUST das Panel unter der Beschriftung folgende Hinweiszeile zeigen: `Nicht vergessen 'Terrassentüre auf' einzuschalten, falls Du auf die Terrasse gehst...`
+Im aktiven Zustand MUST das Panel unter der Beschriftung folgende Hinweiszeile zeigen: `„Terrassentüre auf“ nicht vergessen`
 
 #### Scenario: Sunblocker inaktiv
 - **WHEN** Plan 116 nicht eingeschaltet ist
@@ -147,7 +147,7 @@ Im aktiven Zustand MUST das Panel unter der Beschriftung folgende Hinweiszeile z
 
 #### Scenario: Schalter-Reihe springt nicht
 - **WHEN** Plan 116 ein- oder ausgeschaltet wird
-- **THEN** bleibt die Höhe der Reihe "Haus und Garten" unverändert, weil der Platz der Hinweiszeile dauerhaft reserviert ist
+- **THEN** bleiben die Höhe der Kachel und die Lage ihrer Beschriftung unverändert, weil der Platz der Hinweiszeile dauerhaft reserviert ist
 
 #### Scenario: Beschriftung in Versalien
 - **WHEN** die Kiosk-Übersicht gerendert wird
@@ -155,7 +155,7 @@ Im aktiven Zustand MUST das Panel unter der Beschriftung folgende Hinweiszeile z
 
 #### Scenario: Hinweis bleibt kompakt
 - **WHEN** der aktive Sunblocker-Knopf auf dem Kiosk-Tablet (1024 × 600 px) gerendert wird
-- **THEN** wird der Hinweistext vollständig unterhalb der Beschriftung angezeigt, ohne Abschneiden
+- **THEN** wird der Hinweistext vollständig unterhalb der Beschriftung angezeigt, auf höchstens zwei Zeilen, ohne Abschneiden, und die Kachel ist so hoch wie die Kachel "Terrassentüre auf"
 
 #### Scenario: Sunblocker einschalten
 - **WHEN** Plan 116 ausgeschaltet ist und der Benutzer den Sunblocker-Knopf antippt
@@ -167,7 +167,7 @@ Im aktiven Zustand MUST das Panel unter der Beschriftung folgende Hinweiszeile z
 
 #### Scenario: Position in der Übersicht
 - **WHEN** die Kiosk-Übersicht gerendert wird
-- **THEN** steht der Sunblocker-Knopf in der Reihe "Haus und Garten" hinter der Kachel "Audio" und vor dem Einstellungs-Knopf
+- **THEN** steht der Sunblocker-Knopf im Abschnitt "Häufig" direkt hinter der Kachel "Terrassentüre auf", und die Reihe "Haus und Garten" enthält ihn nicht
 
 #### Scenario: Gleiche Farben wie URLAUB
 - **WHEN** Plan 116 und Plan 102 beide eingeschaltet sind

@@ -2,7 +2,7 @@
   <div id="main">
     <v-app
       :class="{ 'sse-disconnected': !sseConnected, 'kiosk-audio-bar-shown': showAudioBar }"
-      :style="{ '--kiosk-top-inset': kioskMode ? `calc(${$vuetify.application.bar}px + var(--safe-top))` : $vuetify.application.bar + 'px', '--kiosk-header-height': (showPageHeader ? 48 : 0) + 'px' }"
+      :style="{ '--kiosk-top-inset': kioskMode ? `calc(${$vuetify.application.bar}px + var(--safe-top))` : $vuetify.application.bar + 'px', '--kiosk-header-height': headerHeight + 'px' }"
     >
       <!-- The info bar is always there in kiosk mode, so --kiosk-top-inset is
            its constant height there, plus the top safe area it grows by. The
@@ -13,7 +13,7 @@
       <KioskIntrusionAlarm v-if="kioskMode"></KioskIntrusionAlarm>
       <KioskArmingCountdown v-if="kioskMode"></KioskArmingCountdown>
       <ConnectionRecovery></ConnectionRecovery>
-      <KioskPageHeader v-if="showPageHeader"></KioskPageHeader>
+      <KioskPageHeader v-if="showPageHeader" :height="headerHeight"></KioskPageHeader>
       <!-- The overview has no page header: its heading is for assistive
            technology only. -->
       <h1 v-if="kioskMode && !showPageHeader" class="d-sr-only">{{ pageTitle || 'Overmind' }}</h1>
@@ -115,6 +115,7 @@ import KioskPopupHost from '@/components/kiosk/KioskPopupHost.vue'
 import ConnectionRecovery from '@/components/ConnectionRecovery.vue'
 import { SseClient } from '@/utils/sseClient'
 import { pageTitleKey } from '@/utils/planTools'
+import { planView } from '@/utils/planView'
 import { setLanguage, storedLanguage } from '@/locales/language'
 
 export default {
@@ -140,6 +141,7 @@ export default {
       x: 0,
       y: 0
     },
+    plan: planView,
     localeBackingField: '',
     languageKey: 'de',
     floorplan: new Image(),
@@ -167,6 +169,18 @@ export default {
     // has none.
     showPageHeader () {
       return this.kioskMode && this.$route.name !== 'kioskOverview'
+    },
+    // The page header's height, for the app bar and `--kiosk-header-height`
+    // (change `overview-status-row-and-plan-bar`, D4): 88 px on the plan page
+    // from 600 px width on (taller minimap, tools with icon above name), 48 px
+    // on every other page with a header, 0 on the overview. Narrow by either
+    // the viewport or the plan's measured width, so header and tool row agree.
+    headerHeight () {
+      if (!this.showPageHeader) {
+        return 0
+      }
+      const plan = !!(this.$route.meta && this.$route.meta.plan)
+      return plan && !this.plan.narrow && !this.$vuetify.breakpoint.xsOnly ? 88 : 48
     },
     // On the plan page the active tool's name (openspec change `kiosk-plan-tools`).
     pageTitle () {

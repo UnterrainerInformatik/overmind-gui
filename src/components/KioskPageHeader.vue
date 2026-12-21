@@ -3,8 +3,8 @@
     app
     dense
     flat
-    :height="48"
-    class="kiosk-page-header"
+    :height="height"
+    :class="['kiosk-page-header', { 'kiosk-page-header--tall': tall }]"
   >
     <button
       type="button"
@@ -71,11 +71,20 @@ export default {
     PlanToolBar
   },
 
+  props: {
+    // 48, or 88 on the plan page from 600 px width on (App.vue)
+    height: { type: Number, default: 48 }
+  },
+
   data: () => ({
     plan: planView
   }),
 
   computed: {
+    // the plan page's high header: tall minimap, tools with icon above name
+    tall () {
+      return this.height > 48
+    },
     title () {
       const key = pageTitleKey(this.$route)
       return key && this.$te(key) ? this.$t(key) : ''
@@ -137,7 +146,9 @@ export default {
   align-items: center;
   justify-content: center;
   width: 56px;
-  height: 47px;
+  // the header's height less its bottom line
+  height: calc(100% - 1px);
+  align-self: flex-start;
   color: var(--c-text-high);
   cursor: pointer;
 
@@ -196,6 +207,52 @@ export default {
 
   &:active {
     background: var(--c-error);
+  }
+}
+
+// The plan page's high header from 600 px width on (change
+// `overview-status-row-and-plan-bar`, D4/D5): minimap 108 x 88 px, every tool
+// with its icon above its name, 72 px high and at least 64 px wide. The hidden
+// measurement row of the tool bar sits inside it, so it measures this form.
+.kiosk-page-header--tall {
+  .plan-minimap {
+    width: 108px;
+    height: 88px;
+    align-self: flex-start;
+  }
+
+  .plan-tool-bar {
+    height: 100%;
+  }
+
+  .kiosk-tool-btn {
+    flex-direction: column;
+    gap: 2px;
+    min-width: 64px;
+    height: 72px;
+    padding: 0 8px;
+
+    &.kiosk-tool-btn--icon {
+      width: 64px;
+      padding: 0;
+    }
+
+    &.kiosk-tool-btn--active::after {
+      bottom: 4px;
+    }
+  }
+
+  .kiosk-tool-btn-label {
+    line-height: 18px;
+  }
+
+  .kiosk-settings-btn {
+    width: 64px;
+    height: 72px;
+  }
+
+  .kiosk-page-header-region-off {
+    height: 44px;
   }
 }
 

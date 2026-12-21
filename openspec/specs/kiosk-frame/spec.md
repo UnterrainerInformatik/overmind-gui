@@ -35,8 +35,9 @@ classic frame SHALL NOT be visible at any moment while a kiosk page loads.
 
 ### Requirement: Page header with back button and title
 
-Every kiosk page except the overview SHALL show a page header directly below the info bar: 48 px
-high, over the full width, fixed while the page scrolls. It SHALL hold, from the left, a back
+Every kiosk page except the overview SHALL show a page header directly below the info bar, over
+the full width, fixed while the page scrolls. It SHALL be 48 px high; on the plan page it SHALL be 88 px high from a content
+width of 600 px on (see `kiosk-plan-tools`). It SHALL hold, from the left, a back
 button and the page's title as the page's main heading. On the plan page the header SHALL hold the
 minimap and the tool bar in place of the visible title (see `kiosk-plan-tools`); the active
 tool's name SHALL still be the page's main heading for assistive technology. The back button SHALL be at least 48 px
@@ -55,7 +56,11 @@ page below it.
 
 #### Scenario: Header on another page
 - **WHEN** the Personen page is open
-- **THEN** the header shows the back button and "Personen"
+- **THEN** the header shows the back button and "Personen" and is 48 px high
+
+#### Scenario: Higher header on the plan page
+- **WHEN** the user goes from the plan page to the Personen page and back at 1024 × 600 px
+- **THEN** the header is 88 px high on the plan page and 48 px high on the Personen page, and on both the content starts directly below it
 
 #### Scenario: Back from a sub page
 - **WHEN** the user taps the back button on the archive page

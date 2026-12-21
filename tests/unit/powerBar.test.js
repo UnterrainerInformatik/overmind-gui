@@ -64,3 +64,29 @@ test('a tile without drawWhen is not directional', () => {
   assert.strictEqual(pb.isDirectional(GRID), true)
   assert.strictEqual(pb.isDirectional(BATTERY), true)
 })
+
+const WORDS = { draw: 'import', supply: 'export' }
+
+test('the direction word follows the same sign as the bar', () => {
+  const grid = { ...GRID, words: WORDS }
+  assert.strictEqual(pb.powerBar(1240, 1, grid).word, 'import')
+  assert.strictEqual(pb.powerBar(-2100, 1, grid).word, 'export')
+  const battery = { ...BATTERY, words: { draw: 'discharging', supply: 'charging' } }
+  assert.strictEqual(pb.powerBar(1800, 1, battery).word, 'charging')
+  assert.strictEqual(pb.powerBar(-480, 1, battery).word, 'discharging')
+})
+
+test('no direction word at 0 W, without samples, without words or without drawWhen', () => {
+  const grid = { ...GRID, words: WORDS }
+  assert.strictEqual(pb.powerBar(0, 1, grid).word, null)
+  assert.strictEqual(pb.powerBar(1240, 0, grid).word, null)
+  assert.strictEqual(pb.powerBar(null, 1, grid).word, null)
+  assert.strictEqual(pb.powerBar(1240, 1, GRID).word, null)
+  const pv = pb.powerBar(5400, 1, { max: 9500, words: WORDS })
+  assert.strictEqual(pv.word, null)
+  assert.strictEqual(pv.direction, 'none')
+})
+
+test('the word stays when the bar is clamped above the maximum', () => {
+  assert.strictEqual(pb.powerBar(7000, 1, { ...GRID, words: WORDS }).word, 'import')
+})

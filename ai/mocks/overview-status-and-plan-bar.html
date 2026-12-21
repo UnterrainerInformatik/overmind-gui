@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Overmind Kiosk – Statusreihe, Sunblocker, Energie-Panel, Plan-Leiste</title>
+<link rel="stylesheet" href="../../node_modules/material-design-icons-iconfont/dist/material-design-icons.css">
+<style>
+  :root {
+    --bg: #121212; --s1: #1e1e1e; --s2: #2a2a2a; --line: #3a3a3a; --div: rgba(255,255,255,.12);
+    --text: rgba(255,255,255,.87); --text2: #bdbdbd;
+    --off: #2540b0; --off-edge: #5c7ce0; --on: #6f6a00; --on-edge: #c8b400;
+    --accent: #4fc3f7; --sel: #1976d2; --supply: #43a047; --draw: #ef6c00; --cons: #ff7800;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #050505; color: var(--text); font: 14px/1.3 Roboto, "Segoe UI", Arial, sans-serif; }
+  h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 28px 0 4px; }
+  p.note { margin: 0 0 10px; color: var(--text2); max-width: 1024px; }
+  .mi { font-family: 'Material Icons'; font-style: normal; text-transform: none !important; letter-spacing: 0 !important; font-size: 24px; line-height: 1; display: inline-block; vertical-align: middle; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 1024px; margin: 12px 0 8px; }
+  .cols > div { background: var(--s1); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .cols h3 { margin: 0 0 6px; font-size: 15px; } .cols ul { margin: 0; padding-left: 18px; color: var(--text2); } .cols li { margin: 4px 0; } .cols b { color: var(--text); }
+  .screen { width: 1024px; height: 600px; position: relative; background: var(--bg); overflow: hidden; outline: 1px solid #444; }
+  .info { position: absolute; left: 0; right: 0; top: 0; height: 32px; background: #2b2b2b; display: flex; align-items: center; padding: 0 12px; font-size: 16px; }
+  .audio { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: #1e1e1e; border-top: 2px solid #2c3aa8; display: flex; align-items: center; padding: 0 16px; color: var(--text2); }
+  .content { position: absolute; left: 0; right: 0; top: 32px; bottom: 60px; padding: 12px; }
+
+  /* status row */
+  .status { display: flex; gap: 8px; height: 150px; }
+  .panel { background: var(--s1); border: 1px solid var(--line); border-radius: 6px; padding: 8px; color: var(--text2); overflow: hidden; }
+  .wx { width: 230px; text-align: center; font-size: 13px; }
+  .wx .t { display: grid; grid-template-columns: repeat(3, 1fr); color: #000; font-size: 18px; margin-bottom: 8px; }
+  .wx .t div { padding: 14px 0; } .wx .a { background: #90a4ae; } .wx .b { background: #b0bec5; } .wx .c { background: #43a017; }
+  .waste { width: 140px; display: flex; flex-direction: column; gap: 6px; }
+  .waste div { display: flex; justify-content: space-between; border: 1px solid #b33; border-radius: 4px; padding: 5px 6px; color: var(--text); font-size: 15px; }
+  .waste div:nth-child(2) { border-color: #c8b400; }
+  .water { width: 96px; text-align: center; font-weight: 500; color: var(--text); display: flex; flex-direction: column; justify-content: space-between; }
+  .water .d { background: #300; border: 1px solid #a00; border-radius: 4px; padding: 14px 0; color: #ff8a80; }
+
+  /* energy panel, new */
+  .energy { flex: 1; display: grid; grid-template-rows: 70px 1fr; gap: 6px; padding: 6px; }
+  .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .cons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .cell { background: #111; border: 1px solid var(--div); border-radius: 6px; position: relative; overflow: hidden; cursor: pointer; }
+  .flow .cell { padding: 6px 8px 0; }
+  .flow .top { display: flex; align-items: center; gap: 6px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--text2); }
+  .flow .top .mi { font-size: 18px; color: var(--text); } .flow .top span:last-child { margin-left: auto; text-transform: none; letter-spacing: 0; }
+  .flow .val { font-size: 20px; font-weight: 500; color: var(--text); line-height: 30px; }
+  .flow .val small { font-size: 14px; font-weight: 400; color: var(--text2); float: right; line-height: 30px; }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: rgba(255,255,255,.08); }
+  .bar i { position: absolute; top: 0; bottom: 0; left: 0; width: var(--p); background: var(--supply); }
+  .bar.draw i { left: auto; right: 0; background: var(--draw); }
+  .soc { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+  .soc i { background: rgba(255,255,255,.08); } .soc i.f { background: #4cd964; } .soc i.f:first-child { background: #e6d800; }
+  .flow .cell.bat .dir { position: absolute; left: 0; right: 0; bottom: 12px; height: 4px; }
+  .flow .cell.bat .dir i { position: absolute; top: 0; bottom: 0; width: var(--p); left: 0; background: var(--supply); }
+  .flow .cell.bat .dir.draw i { left: auto; right: 0; background: var(--draw); }
+  .cons .cell { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 5px; }
+  .cons .mi { font-size: 20px; color: var(--text2); }
+  .cons b { font-size: 15px; font-weight: 500; color: var(--text); }
+  .cons .bar { height: 5px; } .cons .bar i { background: var(--cons); }
+  .cons .cell.zero b, .cons .cell.zero .mi { color: #8a8a8a; }
+
+  /* sections and tiles */
+  .sect { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); margin: 10px 4px 4px; font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; }
+  .tile { background: var(--off); border: 1px solid var(--off-edge); border-radius: 6px; height: 78px; display: flex; align-items: center; gap: 8px; padding: 0 8px; font-size: 16px; line-height: 1.1; }
+  .tile .av { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; display: grid; place-items: center; flex: none; } .tile .av .mi { font-size: 20px; }
+  .tile.acc { background: #02120f; border-color: #26a69a; } .tile.acc .av { border-color: #26a69a; color: #26a69a; }
+  .tile small { display: block; font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .tile.new { box-shadow: 0 0 0 2px var(--accent); }
+  .seg { background: var(--s1); border: 1px solid var(--line); border-radius: 6px; height: 78px; padding: 4px 6px 6px; }
+  .seg .lab { font-size: 14px; color: var(--text2); height: 20px; }
+  .seg .opts { display: flex; gap: 4px; height: 46px; }
+  .seg .opts div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 6px; background: var(--off); border: 1px solid var(--off-edge); font-size: 14px; }
+  .seg .opts div.sel { background: var(--on); border-color: var(--on-edge); font-weight: 500; } .seg .opts .mi { font-size: 18px; }
+  .s2 { grid-column: span 2; } .s4 { grid-column: span 4; }
+  .nav { display: flex; gap: 8px; }
+  .nav div { flex: 1; height: 78px; background: var(--s1); border: 1px solid var(--line); border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; gap: 4px; }
+  .nav .mi { color: var(--accent); } .nav div.set { flex: 0 0 56px; } .nav div.set .mi { color: var(--text); }
+
+  /* plan header, 88 px */
+  .hdr { position: absolute; left: 0; right: 0; top: 32px; height: 88px; background: var(--s1); border-bottom: 1px solid var(--div); display: flex; align-items: center; gap: 8px; padding-right: 4px; }
+  .hdr.old { height: 48px; }
+  .hdr .back { width: 56px; align-self: stretch; display: grid; place-items: center; }
+  .mm { position: relative; width: 108px; height: 88px; flex: none; background: var(--bg); border-left: 1px solid var(--div); border-right: 1px solid var(--div); overflow: hidden; }
+  .hdr.old .mm { width: 60px; height: 48px; }
+  .mm img { width: 100%; height: 100%; display: block; }
+  .mm i { position: absolute; border: 1px dashed rgba(79,195,247,.7); }
+  .mm i.cur { border: 2px solid var(--accent); background: rgba(79,195,247,.18); }
+  .tb { height: 72px; min-width: 72px; padding: 0 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 6px; font-size: 14px; font-weight: 500; }
+  .tb.act { background: var(--sel); box-shadow: inset 0 -3px 0 #fff; }
+  .hdr.old .tb { height: 40px; flex-direction: row; gap: 6px; min-width: 0; }
+  .sp { flex: 1; }
+  .planimg { position: absolute; left: 12px; right: 12px; top: 140px; }
+  .planimg img { width: 1000px; height: 364px; display: block; opacity: .6; }
+  .hdr.old ~ .planimg { top: 100px; }
+  .st { position: absolute; left: 20px; right: 20px; top: 504px; height: 36px; display: flex; align-items: center; justify-content: space-between; color: var(--text2); }
+  .hdr.old ~ .st { top: 452px; }
+  table { border-collapse: collapse; margin: 6px 0 0; } td, th { border: 1px solid var(--line); padding: 3px 10px; text-align: right; color: var(--text2); } th { color: var(--text); font-weight: 500; } td:first-child, th:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<h1>Overmind Kiosk – Statusreihe, Sunblocker, Energie-Panel, Plan-Leiste</h1>
+<p class="note">Stand 2026-12-21. Mock zum OpenSpec-Change <code>overview-status-row-and-plan-bar</code>, alle Bildschirme in 1024 × 600 (Tablet). Nichts davon ist gebaut. Werte sind Beispiele.</p>
+<div class="cols">
+  <div><h3>Übersicht</h3><ul>
+    <li><b>Uhr-Panel entfällt</b>; Wochentag, Datum und Uhrzeit stehen in der Statuszeile.</li>
+    <li><b>SUNBLOCKER</b> ist eine blaue Schalt-Kachel in „Häufig“, zwei Spalten breit (bisher 280 px in „Haus und Garten“), neben „Terrassentüre auf“. Aktiv wie bisher in der Akzentfarbe, mit kurzem Hinweis.</li>
+    <li>„Haus und Garten“ hat nur noch Navigations-Kacheln und Einstellungen.</li>
+  </ul></div>
+  <div><h3>Energie-Panel</h3><ul>
+    <li>Bekommt die Breite des Uhr-Panels dazu (rund 510 statt 350 px).</li>
+    <li>Oben <b>Netz, PV, Batterie</b> groß: Name, Richtung in Worten, Wert in 20 px.</li>
+    <li>Unten die <b>sechs Verbraucher-Gruppen</b> in einer Reihe.</li>
+    <li>Richtung wie bisher: liefern grün von links, beziehen orange von rechts.</li>
+    <li>Batterie: Ladestand in Prozent als Zahl und als Segmente.</li>
+    <li>Antippen einer Zelle zeigt deren Geräte, wie heute.</li>
+  </ul></div>
+  <div><h3>Plan-Leiste</h3><ul>
+    <li>Leiste der Planseite <b>88 statt 48 px</b> hoch (ab 600 px Breite).</li>
+    <li>Minimap <b>108 × 88 statt 60 × 48 px</b>: die Regionen werden rund 1,8-mal so groß.</li>
+    <li>Werkzeuge mit Symbol über dem Namen, 72 px hoch; alle Namen passen immer.</li>
+    <li>88 px ist die größte Höhe, bei der der Hausplan am Tablet seine Größe behält. Garten-Ausschnitte und Überblick werden rund 10 % kleiner.</li>
+    <li>Handy (unter 600 px): unverändert.</li>
+  </ul></div>
+</div>
+
+<h2>1 · Übersicht neu</h2>
+<p class="note">Statusreihe ohne Uhr: Wetter, Müll, Energie, Wasser. Die Reihe bleibt 150 px hoch, weil das Wetter-Panel diese Höhe braucht. Sunblocker (hier hell umrandet, nur zur Markierung) füllt die bisher freie Stelle in „Häufig“.</p>
+<div class="screen">
+  <div class="info">Mo 21.12. 13:20</div>
+  <div class="content">
+    <div class="status">
+      <div class="panel wx"><div class="t"><div class="a">4,8°</div><div class="b">6,5°</div><div class="c">24,9°</div></div>0 % · 0 mm · 1 km/h<br>Stand 13:10<br>07:50 – 12:00 – 16:10</div>
+      <div class="panel waste"><div><span>Restmüll</span><b>04.01</b></div><div><span>Plastik</span><b>18.01</b></div><div><span>Papier</span><b>05.01</b></div></div>
+      <div class="panel energy">
+        <div class="flow">
+          <div class="cell"><div class="top"><span class="mi">electric_bolt</span><span>Netz</span><span>Einspeisung</span></div><div class="val">2,1 kW</div><div class="bar" style="--p:42%"><i></i></div></div>
+          <div class="cell"><div class="top"><span class="mi">solar_power</span><span>PV</span><span></span></div><div class="val">5,4 kW</div><div class="bar" style="--p:57%"><i></i></div></div>
+          <div class="cell bat"><div class="top"><span class="mi">battery_charging_full</span><span>Batterie</span><span>lädt</span></div><div class="val">1,8 kW <small>63 %</small></div><div class="dir" style="--p:33%"><i></i></div><div class="soc"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div></div>
+        </div>
+        <div class="cons">
+          <div class="cell"><span class="mi">local_laundry_service</span><b>820 W</b><div class="bar" style="--p:55%"><i></i></div></div>
+          <div class="cell"><span class="mi">kitchen</span><b>64 W</b><div class="bar" style="--p:36%"><i></i></div></div>
+          <div class="cell zero"><span class="mi">microwave</span><b>0 W</b><div class="bar" style="--p:0%"><i></i></div></div>
+          <div class="cell"><span class="mi">fireplace</span><b>310 W</b><div class="bar" style="--p:21%"><i></i></div></div>
+          <div class="cell"><span class="mi">lan</span><b>142 W</b><div class="bar" style="--p:36%"><i></i></div></div>
+          <div class="cell"><span class="mi">lightbulb</span><b>240 W</b><div class="bar" style="--p:37%"><i></i></div></div>
+        </div>
+      </div>
+      <div class="panel water"><div class="d"><span class="mi">water_drop</span></div><div>320 m³<br>827,4 l</div></div>
+    </div>
+    <div class="sect">Häufig</div>
+    <div class="grid">
+      <div class="seg s4"><div class="lab">Alle</div><div class="opts"><div class="sel"><span class="mi">home</span>daheim</div><div><span class="mi">bedtime</span>schlafen</div><div><span class="mi">directions_walk</span>WEG</div></div></div>
+      <div class="tile s2"><span class="av"><span class="mi">power_settings_new</span></span><span>Rollos <b>Erdgeschoß</b> runter</span></div>
+      <div class="tile s2"><span class="av"><span class="mi">power_settings_new</span></span>TV</div>
+      <div class="seg s4"><div class="lab">Rollos <b>1.Stock</b></div><div class="opts"><div class="sel"><span class="mi">motion_photos_auto</span>AUTO</div><div><span class="mi">keyboard_double_arrow_up</span>RAUF</div><div><span class="mi">keyboard_double_arrow_down</span>RUNTER</div></div></div>
+      <div class="seg s4"><div class="lab">Rollos <b>Elternschlafzimmer</b></div><div class="opts"><div class="sel"><span class="mi">motion_photos_auto</span>AUTO</div><div><span class="mi">cloud</span>Nickerchen</div><div><span class="mi">keyboard_double_arrow_up</span>RAUF</div></div></div>
+      <div class="tile s2"><span class="av"><span class="mi">power_settings_new</span></span>URLAUB</div>
+      <div class="tile s2"><span class="av"><span class="mi">power_settings_new</span></span>Biomüll auf</div>
+      <div class="tile s2"><span class="av"><span class="mi">power_settings_new</span></span>Terrassentüre auf</div>
+      <div class="tile s2 new"><span class="av"><span class="mi">wb_sunny</span></span><b>SUNBLOCKER</b></div>
+    </div>
+    <div class="sect">Haus und Garten</div>
+    <div class="nav">
+      <div><span class="mi">map</span>Überblick</div><div><span class="mi">lightbulb</span>Licht</div><div><span class="mi">power</span>Steckdosen</div><div><span class="mi">sensor_window</span>Fenster / Klima</div><div><span class="mi">sensors</span>Melder</div><div class="set"><span class="mi">settings</span></div>
+    </div>
+  </div>
+  <div class="audio">Audio-Leiste (unverändert)</div>
+</div>
+
+<h2>2 · Energie-Panel: Zustände</h2>
+<p class="note">Dasselbe Panel am Abend: Netzbezug und Entladung in Orange von rechts, PV ohne Ertrag. Sunblocker eingeschaltet: Akzentfarbe und Hinweis in zwei kurzen Zeilen.</p>
+<div style="width:1024px;background:var(--bg);padding:12px;outline:1px solid #444">
+  <div class="status">
+    <div class="panel energy" style="flex:0 0 514px">
+      <div class="flow">
+        <div class="cell"><div class="top"><span class="mi">electric_bolt</span><span>Netz</span><span>Bezug</span></div><div class="val">1,24 kW</div><div class="bar draw" style="--p:25%"><i></i></div></div>
+        <div class="cell"><div class="top"><span class="mi">solar_power</span><span>PV</span><span></span></div><div class="val">0 W</div><div class="bar" style="--p:0%"><i></i></div></div>
+        <div class="cell bat"><div class="top"><span class="mi">battery_charging_full</span><span>Batterie</span><span>entlädt</span></div><div class="val">480 W <small>12 %</small></div><div class="dir draw" style="--p:9%"><i></i></div><div class="soc"><i class="f"></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+      <div class="cons">
+        <div class="cell zero"><span class="mi">local_laundry_service</span><b>0 W</b><div class="bar" style="--p:0%"><i></i></div></div>
+        <div class="cell"><span class="mi">kitchen</span><b>71 W</b><div class="bar" style="--p:39%"><i></i></div></div>
+        <div class="cell"><span class="mi">microwave</span><b>1,1 kW</b><div class="bar" style="--p:28%"><i></i></div></div>
+        <div class="cell"><span class="mi">fireplace</span><b>96 W</b><div class="bar" style="--p:6%"><i></i></div></div>
+        <div class="cell"><span class="mi">lan</span><b>139 W</b><div class="bar" style="--p:35%"><i></i></div></div>
+        <div class="cell"><span class="mi">lightbulb</span><b>312 W</b><div class="bar" style="--p:48%"><i></i></div></div>
+      </div>
+    </div>
+    <div style="width:160px"><div class="tile acc"><span class="av"><span class="mi">wb_sunny</span></span><span><b>SUNBLOCKER</b><small>„Terrassentüre auf“ nicht vergessen</small></span></div></div>
+  </div>
+</div>
+
+<h2>3 · Plan-Leiste mit 88 px</h2>
+<p class="note">Die gestrichelten Rahmen zeigen die antippbaren Flächen der Minimap (im echten Bild unsichtbar), die aktuelle Region ist markiert. Der Hausplan ist gleich groß wie heute; die Statuszeile endet direkt über der Audio-Leiste.</p>
+<div class="screen">
+  <div class="info">Mo 21.12. 13:20</div>
+  <div class="hdr">
+    <div class="back"><span class="mi">arrow_back</span></div>
+    <div class="mm"><img src="../../src/assets/plan/minimap.png" alt="">
+      <i style="left:0;top:25.1%;width:43.2%;height:34.7%"></i><i style="left:0;top:57.9%;width:43.2%;height:42.1%"></i><i style="left:43.2%;top:0;width:56.8%;height:45.8%"></i>
+      <i class="cur" style="left:5.6%;top:38.7%;width:18.4%;height:19.4%"></i><i class="cur" style="left:47.1%;top:62.5%;width:23.5%;height:25.4%"></i><i class="cur" style="left:74.1%;top:62.5%;width:23.9%;height:25.9%"></i>
+    </div>
+    <div class="tb act"><span class="mi">lightbulb</span>Licht</div>
+    <div class="tb"><span class="mi">power</span>Steckdosen</div>
+    <div class="tb"><span class="mi">sensor_window</span>Fenster / Klima</div>
+    <div class="tb"><span class="mi">sensors</span>Melder</div>
+    <div class="tb"><span class="mi">speaker</span>Audio</div>
+    <div class="sp"></div>
+    <div class="tb"><span class="mi">info</span>Details</div>
+    <div class="tb"><span class="mi">settings</span></div>
+  </div>
+  <div class="planimg"><img src="../../src/assets/plan.png" alt=""></div>
+  <div class="st"><span>● an: 3 &nbsp; ● aus: 25</span><span>Haus</span></div>
+  <div class="audio">Audio-Leiste (unverändert)</div>
+</div>
+
+<h2>4 · Zum Vergleich: Plan-Leiste heute (48 px)</h2>
+<div class="screen">
+  <div class="info">Mo 21.12. 13:20</div>
+  <div class="hdr old">
+    <div class="back"><span class="mi">arrow_back</span></div>
+    <div class="mm"><img src="../../src/assets/plan/minimap.png" alt="">
+      <i style="left:0;top:25.1%;width:43.2%;height:34.7%"></i><i style="left:0;top:57.9%;width:43.2%;height:42.1%"></i><i style="left:43.2%;top:0;width:56.8%;height:45.8%"></i>
+      <i class="cur" style="left:5.6%;top:38.7%;width:18.4%;height:19.4%"></i><i class="cur" style="left:47.1%;top:62.5%;width:23.5%;height:25.4%"></i><i class="cur" style="left:74.1%;top:62.5%;width:23.9%;height:25.9%"></i>
+    </div>
+    <div class="tb act"><span class="mi">lightbulb</span>Licht</div>
+    <div class="tb"><span class="mi">power</span>Steckdosen</div>
+    <div class="tb"><span class="mi">sensor_window</span>Fenster / Klima</div>
+    <div class="tb"><span class="mi">sensors</span>Melder</div>
+    <div class="tb"><span class="mi">speaker</span>Audio</div>
+    <div class="sp"></div>
+    <div class="tb"><span class="mi">info</span>Details</div>
+    <div class="tb"><span class="mi">settings</span></div>
+  </div>
+  <div class="planimg"><img src="../../src/assets/plan.png" alt=""></div>
+  <div class="st"><span>● an: 3 &nbsp; ● aus: 25</span><span>Haus</span></div>
+  <div class="audio">Audio-Leiste (unverändert)</div>
+</div>
+
+<h2>Antippflächen der Minimap</h2>
+<table>
+  <tr><th>Fläche</th><th>heute (60 × 48)</th><th>neu (108 × 88)</th></tr>
+  <tr><td>Garten oben</td><td>26 × 17 px</td><td>47 × 31 px</td></tr>
+  <tr><td>Garten unten</td><td>26 × 20 px</td><td>47 × 37 px</td></tr>
+  <tr><td>Pool-Garten</td><td>34 × 22 px</td><td>61 × 40 px</td></tr>
+  <tr><td>Keller, 1. Stock (je)</td><td>14 × 12 px</td><td>25 × 23 px</td></tr>
+  <tr><td>Erdgeschoß</td><td>11 × 9 px</td><td>20 × 17 px</td></tr>
+</table>
+<p class="note" style="margin-top:8px">Alle drei Geschoße öffnen am Tablet dasselbe (Haus); zusammen sind das drei Ziele für eine Region.</p>
+</body>
+</html>

@@ -1,0 +1,758 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T18:36:24.162Z",
+  "title": "Design System: Overmind GUI",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Bg",
+        "canonical": "#121212",
+        "tonalRamp": [
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 25%)",
+          "hsl(0 0% 35%)",
+          "hsl(0 0% 45%)",
+          "hsl(0 0% 58%)",
+          "hsl(0 0% 70%)",
+          "hsl(0 0% 83%)",
+          "hsl(0 0% 95%)"
+        ]
+      },
+      "surface-1": {
+        "role": "neutral",
+        "displayName": "Surface 1",
+        "canonical": "#1e1e1e",
+        "tonalRamp": [
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 25%)",
+          "hsl(0 0% 35%)",
+          "hsl(0 0% 45%)",
+          "hsl(0 0% 58%)",
+          "hsl(0 0% 70%)",
+          "hsl(0 0% 83%)",
+          "hsl(0 0% 95%)"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Surface 2",
+        "canonical": "#2a2a2a",
+        "tonalRamp": [
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 25%)",
+          "hsl(0 0% 35%)",
+          "hsl(0 0% 45%)",
+          "hsl(0 0% 58%)",
+          "hsl(0 0% 70%)",
+          "hsl(0 0% 83%)",
+          "hsl(0 0% 95%)"
+        ]
+      },
+      "surface-3": {
+        "role": "neutral",
+        "displayName": "Surface 3",
+        "canonical": "#3a3a3a",
+        "tonalRamp": [
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 25%)",
+          "hsl(0 0% 35%)",
+          "hsl(0 0% 45%)",
+          "hsl(0 0% 58%)",
+          "hsl(0 0% 70%)",
+          "hsl(0 0% 83%)",
+          "hsl(0 0% 95%)"
+        ]
+      },
+      "text-high": {
+        "role": "neutral",
+        "displayName": "Text High",
+        "canonical": "rgba(255, 255, 255, 0.87)"
+      },
+      "text-medium": {
+        "role": "neutral",
+        "displayName": "Text Medium",
+        "canonical": "#bdbdbd",
+        "tonalRamp": [
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 25%)",
+          "hsl(0 0% 35%)",
+          "hsl(0 0% 45%)",
+          "hsl(0 0% 58%)",
+          "hsl(0 0% 70%)",
+          "hsl(0 0% 83%)",
+          "hsl(0 0% 95%)"
+        ]
+      },
+      "text-disabled": {
+        "role": "neutral",
+        "displayName": "Text Disabled",
+        "canonical": "#8a8a8a",
+        "tonalRamp": [
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 25%)",
+          "hsl(0 0% 35%)",
+          "hsl(0 0% 45%)",
+          "hsl(0 0% 58%)",
+          "hsl(0 0% 70%)",
+          "hsl(0 0% 83%)",
+          "hsl(0 0% 95%)"
+        ]
+      },
+      "text-on-fill": {
+        "role": "neutral",
+        "displayName": "Text On Fill",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 25%)",
+          "hsl(0 0% 35%)",
+          "hsl(0 0% 45%)",
+          "hsl(0 0% 58%)",
+          "hsl(0 0% 70%)",
+          "hsl(0 0% 83%)",
+          "hsl(0 0% 95%)"
+        ]
+      },
+      "text-on-light": {
+        "role": "neutral",
+        "displayName": "Text On Light",
+        "canonical": "rgba(0, 0, 0, 0.87)"
+      },
+      "divider": {
+        "role": "neutral",
+        "displayName": "Divider",
+        "canonical": "rgba(255, 255, 255, 0.12)"
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Border",
+        "canonical": "#8a8a8a",
+        "tonalRamp": [
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 25%)",
+          "hsl(0 0% 35%)",
+          "hsl(0 0% 45%)",
+          "hsl(0 0% 58%)",
+          "hsl(0 0% 70%)",
+          "hsl(0 0% 83%)",
+          "hsl(0 0% 95%)"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus",
+        "canonical": "#90caf9",
+        "tonalRamp": [
+          "hsl(207 54% 15%)",
+          "hsl(207 90% 25%)",
+          "hsl(207 90% 35%)",
+          "hsl(207 90% 45%)",
+          "hsl(207 90% 58%)",
+          "hsl(207 90% 70%)",
+          "hsl(207 90% 83%)",
+          "hsl(207 54% 95%)"
+        ]
+      },
+      "selected": {
+        "role": "secondary",
+        "displayName": "Selected",
+        "canonical": "#1976d2",
+        "tonalRamp": [
+          "hsl(210 47% 15%)",
+          "hsl(210 79% 25%)",
+          "hsl(210 79% 35%)",
+          "hsl(210 79% 45%)",
+          "hsl(210 79% 58%)",
+          "hsl(210 79% 70%)",
+          "hsl(210 79% 83%)",
+          "hsl(210 47% 95%)"
+        ]
+      },
+      "highlight": {
+        "role": "secondary",
+        "displayName": "Highlight",
+        "canonical": "#4fc3f7",
+        "tonalRamp": [
+          "hsl(199 55% 15%)",
+          "hsl(199 91% 25%)",
+          "hsl(199 91% 35%)",
+          "hsl(199 91% 45%)",
+          "hsl(199 91% 58%)",
+          "hsl(199 91% 70%)",
+          "hsl(199 91% 83%)",
+          "hsl(199 55% 95%)"
+        ]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Accent",
+        "canonical": "#4db6ac",
+        "tonalRamp": [
+          "hsl(174 25% 15%)",
+          "hsl(174 42% 25%)",
+          "hsl(174 42% 35%)",
+          "hsl(174 42% 45%)",
+          "hsl(174 42% 58%)",
+          "hsl(174 42% 70%)",
+          "hsl(174 42% 83%)",
+          "hsl(174 25% 95%)"
+        ]
+      },
+      "accent-fill": {
+        "role": "secondary",
+        "displayName": "Accent Fill",
+        "canonical": "#004d40",
+        "tonalRamp": [
+          "hsl(170 60% 15%)",
+          "hsl(170 100% 25%)",
+          "hsl(170 100% 35%)",
+          "hsl(170 100% 45%)",
+          "hsl(170 100% 58%)",
+          "hsl(170 100% 70%)",
+          "hsl(170 100% 83%)",
+          "hsl(170 60% 95%)"
+        ]
+      },
+      "accent-dark": {
+        "role": "secondary",
+        "displayName": "Accent Dark",
+        "canonical": "#02120f",
+        "tonalRamp": [
+          "hsl(169 48% 15%)",
+          "hsl(169 80% 25%)",
+          "hsl(169 80% 35%)",
+          "hsl(169 80% 45%)",
+          "hsl(169 80% 58%)",
+          "hsl(169 80% 70%)",
+          "hsl(169 80% 83%)",
+          "hsl(169 48% 95%)"
+        ]
+      },
+      "on": {
+        "role": "primary",
+        "displayName": "On",
+        "canonical": "#707000",
+        "tonalRamp": [
+          "hsl(60 60% 15%)",
+          "hsl(60 100% 25%)",
+          "hsl(60 100% 35%)",
+          "hsl(60 100% 45%)",
+          "hsl(60 100% 58%)",
+          "hsl(60 100% 70%)",
+          "hsl(60 100% 83%)",
+          "hsl(60 60% 95%)"
+        ]
+      },
+      "on-edge": {
+        "role": "tertiary",
+        "displayName": "On Edge",
+        "canonical": "#c8b400",
+        "tonalRamp": [
+          "hsl(54 60% 15%)",
+          "hsl(54 100% 25%)",
+          "hsl(54 100% 35%)",
+          "hsl(54 100% 45%)",
+          "hsl(54 100% 58%)",
+          "hsl(54 100% 70%)",
+          "hsl(54 100% 83%)",
+          "hsl(54 60% 95%)"
+        ]
+      },
+      "off": {
+        "role": "primary",
+        "displayName": "Off",
+        "canonical": "#2447a8",
+        "tonalRamp": [
+          "hsl(224 39% 15%)",
+          "hsl(224 65% 25%)",
+          "hsl(224 65% 35%)",
+          "hsl(224 65% 45%)",
+          "hsl(224 65% 58%)",
+          "hsl(224 65% 70%)",
+          "hsl(224 65% 83%)",
+          "hsl(224 39% 95%)"
+        ]
+      },
+      "off-edge": {
+        "role": "tertiary",
+        "displayName": "Off Edge",
+        "canonical": "#5c7ce0",
+        "tonalRamp": [
+          "hsl(225 41% 15%)",
+          "hsl(225 68% 25%)",
+          "hsl(225 68% 35%)",
+          "hsl(225 68% 45%)",
+          "hsl(225 68% 58%)",
+          "hsl(225 68% 70%)",
+          "hsl(225 68% 83%)",
+          "hsl(225 41% 95%)"
+        ]
+      },
+      "offline": {
+        "role": "primary",
+        "displayName": "Offline",
+        "canonical": "#616161",
+        "tonalRamp": [
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 25%)",
+          "hsl(0 0% 35%)",
+          "hsl(0 0% 45%)",
+          "hsl(0 0% 58%)",
+          "hsl(0 0% 70%)",
+          "hsl(0 0% 83%)",
+          "hsl(0 0% 95%)"
+        ]
+      },
+      "ok": {
+        "role": "tertiary",
+        "displayName": "Ok",
+        "canonical": "#2e7d32",
+        "tonalRamp": [
+          "hsl(123 28% 15%)",
+          "hsl(123 46% 25%)",
+          "hsl(123 46% 35%)",
+          "hsl(123 46% 45%)",
+          "hsl(123 46% 58%)",
+          "hsl(123 46% 70%)",
+          "hsl(123 46% 83%)",
+          "hsl(123 28% 95%)"
+        ]
+      },
+      "ok-text": {
+        "role": "tertiary",
+        "displayName": "Ok Text",
+        "canonical": "#66bb6a",
+        "tonalRamp": [
+          "hsl(123 23% 15%)",
+          "hsl(123 38% 25%)",
+          "hsl(123 38% 35%)",
+          "hsl(123 38% 45%)",
+          "hsl(123 38% 58%)",
+          "hsl(123 38% 70%)",
+          "hsl(123 38% 83%)",
+          "hsl(123 23% 95%)"
+        ]
+      },
+      "warning": {
+        "role": "tertiary",
+        "displayName": "Warning",
+        "canonical": "#ffb300",
+        "tonalRamp": [
+          "hsl(42 60% 15%)",
+          "hsl(42 100% 25%)",
+          "hsl(42 100% 35%)",
+          "hsl(42 100% 45%)",
+          "hsl(42 100% 58%)",
+          "hsl(42 100% 70%)",
+          "hsl(42 100% 83%)",
+          "hsl(42 60% 95%)"
+        ]
+      },
+      "warning-text": {
+        "role": "tertiary",
+        "displayName": "Warning Text",
+        "canonical": "#ffb300",
+        "tonalRamp": [
+          "hsl(42 60% 15%)",
+          "hsl(42 100% 25%)",
+          "hsl(42 100% 35%)",
+          "hsl(42 100% 45%)",
+          "hsl(42 100% 58%)",
+          "hsl(42 100% 70%)",
+          "hsl(42 100% 83%)",
+          "hsl(42 60% 95%)"
+        ]
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Error",
+        "canonical": "#d50000",
+        "tonalRamp": [
+          "hsl(0 60% 15%)",
+          "hsl(0 100% 25%)",
+          "hsl(0 100% 35%)",
+          "hsl(0 100% 45%)",
+          "hsl(0 100% 58%)",
+          "hsl(0 100% 70%)",
+          "hsl(0 100% 83%)",
+          "hsl(0 60% 95%)"
+        ]
+      },
+      "error-dark": {
+        "role": "tertiary",
+        "displayName": "Error Dark",
+        "canonical": "#7f0000",
+        "tonalRamp": [
+          "hsl(0 60% 15%)",
+          "hsl(0 100% 25%)",
+          "hsl(0 100% 35%)",
+          "hsl(0 100% 45%)",
+          "hsl(0 100% 58%)",
+          "hsl(0 100% 70%)",
+          "hsl(0 100% 83%)",
+          "hsl(0 60% 95%)"
+        ]
+      },
+      "error-text": {
+        "role": "tertiary",
+        "displayName": "Error Text",
+        "canonical": "#ff8a80",
+        "tonalRamp": [
+          "hsl(5 60% 15%)",
+          "hsl(5 100% 25%)",
+          "hsl(5 100% 35%)",
+          "hsl(5 100% 45%)",
+          "hsl(5 100% 58%)",
+          "hsl(5 100% 70%)",
+          "hsl(5 100% 83%)",
+          "hsl(5 60% 95%)"
+        ]
+      },
+      "info": {
+        "role": "tertiary",
+        "displayName": "Info",
+        "canonical": "#37474f",
+        "tonalRamp": [
+          "hsl(200 11% 15%)",
+          "hsl(200 18% 25%)",
+          "hsl(200 18% 35%)",
+          "hsl(200 18% 45%)",
+          "hsl(200 18% 58%)",
+          "hsl(200 18% 70%)",
+          "hsl(200 18% 83%)",
+          "hsl(200 11% 95%)"
+        ]
+      },
+      "info-text": {
+        "role": "tertiary",
+        "displayName": "Info Text",
+        "canonical": "#64b5f6",
+        "tonalRamp": [
+          "hsl(207 53% 15%)",
+          "hsl(207 89% 25%)",
+          "hsl(207 89% 35%)",
+          "hsl(207 89% 45%)",
+          "hsl(207 89% 58%)",
+          "hsl(207 89% 70%)",
+          "hsl(207 89% 83%)",
+          "hsl(207 53% 95%)"
+        ]
+      },
+      "open": {
+        "role": "tertiary",
+        "displayName": "Open",
+        "canonical": "#ff4600",
+        "tonalRamp": [
+          "hsl(16 60% 15%)",
+          "hsl(16 100% 25%)",
+          "hsl(16 100% 35%)",
+          "hsl(16 100% 45%)",
+          "hsl(16 100% 58%)",
+          "hsl(16 100% 70%)",
+          "hsl(16 100% 83%)",
+          "hsl(16 60% 95%)"
+        ]
+      },
+      "tilted": {
+        "role": "tertiary",
+        "displayName": "Tilted",
+        "canonical": "#a0a000",
+        "tonalRamp": [
+          "hsl(60 60% 15%)",
+          "hsl(60 100% 25%)",
+          "hsl(60 100% 35%)",
+          "hsl(60 100% 45%)",
+          "hsl(60 100% 58%)",
+          "hsl(60 100% 70%)",
+          "hsl(60 100% 83%)",
+          "hsl(60 60% 95%)"
+        ]
+      },
+      "heat": {
+        "role": "tertiary",
+        "displayName": "Heat",
+        "canonical": "#b85400",
+        "tonalRamp": [
+          "hsl(27 60% 15%)",
+          "hsl(27 100% 25%)",
+          "hsl(27 100% 35%)",
+          "hsl(27 100% 45%)",
+          "hsl(27 100% 58%)",
+          "hsl(27 100% 70%)",
+          "hsl(27 100% 83%)",
+          "hsl(27 60% 95%)"
+        ]
+      },
+      "cool": {
+        "role": "tertiary",
+        "displayName": "Cool",
+        "canonical": "#1565c0",
+        "tonalRamp": [
+          "hsl(212 48% 15%)",
+          "hsl(212 80% 25%)",
+          "hsl(212 80% 35%)",
+          "hsl(212 80% 45%)",
+          "hsl(212 80% 58%)",
+          "hsl(212 80% 70%)",
+          "hsl(212 80% 83%)",
+          "hsl(212 48% 95%)"
+        ]
+      },
+      "neutral": {
+        "role": "tertiary",
+        "displayName": "Neutral",
+        "canonical": "#00796b",
+        "tonalRamp": [
+          "hsl(173 60% 15%)",
+          "hsl(173 100% 25%)",
+          "hsl(173 100% 35%)",
+          "hsl(173 100% 45%)",
+          "hsl(173 100% 58%)",
+          "hsl(173 100% 70%)",
+          "hsl(173 100% 83%)",
+          "hsl(173 60% 95%)"
+        ]
+      },
+      "filter": {
+        "role": "tertiary",
+        "displayName": "Filter",
+        "canonical": "#4db6ac",
+        "tonalRamp": [
+          "hsl(174 25% 15%)",
+          "hsl(174 42% 25%)",
+          "hsl(174 42% 35%)",
+          "hsl(174 42% 45%)",
+          "hsl(174 42% 58%)",
+          "hsl(174 42% 70%)",
+          "hsl(174 42% 83%)",
+          "hsl(174 25% 95%)"
+        ]
+      },
+      "album": {
+        "role": "tertiary",
+        "displayName": "Album",
+        "canonical": "#ffb74d",
+        "tonalRamp": [
+          "hsl(36 60% 15%)",
+          "hsl(36 100% 25%)",
+          "hsl(36 100% 35%)",
+          "hsl(36 100% 45%)",
+          "hsl(36 100% 58%)",
+          "hsl(36 100% 70%)",
+          "hsl(36 100% 83%)",
+          "hsl(36 60% 95%)"
+        ]
+      },
+      "disconnected": {
+        "role": "neutral",
+        "displayName": "Disconnected",
+        "canonical": "#1a0000",
+        "tonalRamp": [
+          "hsl(0 60% 15%)",
+          "hsl(0 100% 25%)",
+          "hsl(0 100% 35%)",
+          "hsl(0 100% 45%)",
+          "hsl(0 100% 58%)",
+          "hsl(0 100% 70%)",
+          "hsl(0 100% 83%)",
+          "hsl(0 60% 95%)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Large symbols and the biggest values of a tile."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Tool-bar icons, prominent values."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Tile labels on the start page."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "List names, status line, dialog content, plan labels on the phone."
+      },
+      "body-small": {
+        "displayName": "Body small",
+        "purpose": "Link tile labels, tool-bar labels, chips, plan text on the house view."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Captions, section heads in caps, second lines. Nothing smaller anywhere."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-1",
+        "value": "0 3px 1px -2px rgba(0,0,0,0.2), 0 2px 2px 0 rgba(0,0,0,0.14), 0 1px 5px 0 rgba(0,0,0,0.12)",
+        "purpose": "Small popovers on the audio plan map."
+      },
+      {
+        "name": "shadow-2",
+        "value": "0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12)",
+        "purpose": "Floating panels (equaliser, balance, connection recovery)."
+      },
+      {
+        "name": "shadow-3",
+        "value": "0 7px 8px -4px rgba(0,0,0,0.2), 0 12px 17px 2px rgba(0,0,0,0.14), 0 5px 22px 4px rgba(0,0,0,0.12)",
+        "purpose": "Dragged rows in the playlist editor."
+      }
+    ],
+    "motion": [
+      {
+        "name": "alarm-pulse",
+        "value": "0.8s ease-in-out infinite alternate",
+        "purpose": "Status line and water alarm pulse between a severity colour and its dark end; solid with reduced motion."
+      },
+      {
+        "name": "flip",
+        "value": "transform 0.6s",
+        "purpose": "Flip cards (energy panel front and back)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "600px"
+      },
+      {
+        "name": "narrow",
+        "value": "420px"
+      },
+      {
+        "name": "tablet-reference",
+        "value": "1024x600"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Action Tile On",
+      "kind": "button",
+      "refersTo": "tile-on",
+      "description": "Switch tile of a device that is on.",
+      "html": "<button class=\"ds-tile ds-tile--on\"><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\"><path fill=\"currentColor\" d=\"M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0 1 19 12a7 7 0 1 1-11.42-5.42L6.17 5.17A8.93 8.93 0 0 0 3 12a9 9 0 0 0 18 0c0-2.74-1.23-5.18-3.17-6.83z\"/></svg><span>Rollos <b>Erdgeschoß</b> runter</span></button>",
+      "css": ".ds-tile{display:flex;align-items:center;gap:12px;height:78px;width:160px;padding:0 12px;border-radius:8px;border:1px solid transparent;color:#fff;font:400 20px/20px Roboto,sans-serif;text-align:left;cursor:pointer}.ds-tile--on{background:#707000}.ds-tile:hover{filter:brightness(1.08)}.ds-tile:active{filter:brightness(1.16)}.ds-tile:focus-visible{outline:2px solid #90caf9;outline-offset:-3px}"
+    },
+    {
+      "name": "Action Tile Off",
+      "kind": "button",
+      "refersTo": "tile-off",
+      "description": "Switch tile of a device that is off.",
+      "html": "<button class=\"ds-tile ds-tile--off\"><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\"><path fill=\"currentColor\" d=\"M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0 1 19 12a7 7 0 1 1-11.42-5.42L6.17 5.17A8.93 8.93 0 0 0 3 12a9 9 0 0 0 18 0c0-2.74-1.23-5.18-3.17-6.83z\"/></svg><span>TV</span></button>",
+      "css": ".ds-tile{display:flex;align-items:center;gap:12px;height:78px;width:160px;padding:0 12px;border-radius:8px;border:1px solid #5c7ce0;color:#fff;font:400 20px/20px Roboto,sans-serif;text-align:left;cursor:pointer}.ds-tile--off{background:#2447a8}.ds-tile:hover{filter:brightness(1.08)}.ds-tile:active{filter:brightness(1.16)}.ds-tile:focus-visible{outline:2px solid #90caf9;outline-offset:-3px}"
+    },
+    {
+      "name": "Multi-State Group",
+      "kind": "custom",
+      "refersTo": "tile-group",
+      "description": "Titled group with one button per state; the active one has fill, edge and bold label.",
+      "html": "<div class=\"ds-msg\"><div class=\"ds-msg-title\">Alle</div><div class=\"ds-msg-row\"><button class=\"ds-msg-btn\">daheim</button><button class=\"ds-msg-btn ds-msg-btn--active\">schlafen</button><button class=\"ds-msg-btn\">WEG</button></div></div>",
+      "css": ".ds-msg{background:#1e1e1e;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:3px 6px 6px;width:320px;font-family:Roboto,sans-serif}.ds-msg-title{color:rgba(255,255,255,.87);font-size:14px;margin:2px 0 4px}.ds-msg-row{display:flex;gap:6px}.ds-msg-btn{flex:1;height:48px;border-radius:8px;border:1px solid #5c7ce0;background:#2447a8;color:#fff;font-size:14px;cursor:pointer}.ds-msg-btn--active{background:#707000;border-color:#c8b400;font-weight:700}.ds-msg-btn:focus-visible{outline:2px solid #90caf9;outline-offset:2px}"
+    },
+    {
+      "name": "Link Tile",
+      "kind": "card",
+      "refersTo": "link-tile",
+      "description": "Calm entry to a plan tool: icon over label.",
+      "html": "<button class=\"ds-link\"><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\"><path fill=\"currentColor\" d=\"M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z\"/></svg><span>Licht</span></button>",
+      "css": ".ds-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:60px;width:176px;border-radius:8px;border:1px solid #8a8a8a;background:#1e1e1e;color:rgba(255,255,255,.87);font:400 14px/16px Roboto,sans-serif;cursor:pointer}.ds-link svg{color:#4fc3f7}.ds-link:hover{background-image:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08))}.ds-link:active{background-image:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.16))}.ds-link:focus-visible{outline:2px solid #90caf9;outline-offset:-3px}"
+    },
+    {
+      "name": "Plan Tool Bar",
+      "kind": "nav",
+      "refersTo": "tool-button",
+      "description": "Row of plan tools; the active one is filled Selected.",
+      "html": "<nav class=\"ds-tools\"><button class=\"ds-tool ds-tool--active\">Licht</button><button class=\"ds-tool\">Steckdosen</button><button class=\"ds-tool\">Fenster / Klima</button><button class=\"ds-tool\">Audio</button></nav>",
+      "css": ".ds-tools{display:flex;gap:4px;height:48px;align-items:center;padding:0 4px;background:#1e1e1e;border-bottom:1px solid rgba(255,255,255,.12);font-family:Roboto,sans-serif}.ds-tool{height:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:rgba(255,255,255,.87);font-size:14px;cursor:pointer}.ds-tool:hover{background:rgba(255,255,255,.08)}.ds-tool:active{background:rgba(255,255,255,.16)}.ds-tool--active{background:#1976d2;color:#fff;box-shadow:inset 0 -3px 0 #fff}.ds-tool:focus-visible{outline:2px solid #90caf9;outline-offset:2px}"
+    },
+    {
+      "name": "Status Line",
+      "kind": "custom",
+      "refersTo": "info-bar",
+      "description": "Fixed 32 px status line; recolours by severity.",
+      "html": "<div class=\"ds-info\">Mo 21.12. 19:08</div><div class=\"ds-info ds-info--error\">Wasseralarm Keller</div>",
+      "css": ".ds-info{height:32px;display:flex;align-items:center;padding:0 12px;background:#2a2a2a;color:rgba(255,255,255,.87);font:400 16px/1 Roboto,sans-serif;margin-bottom:4px}.ds-info--error{background:#d50000;color:#fff}"
+    },
+    {
+      "name": "List Row",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "List entry: name over caption, trailing state.",
+      "html": "<div class=\"ds-row\"><div class=\"ds-row-text\"><div class=\"ds-row-name\">Wohnzimmer Decke</div><div class=\"ds-row-cap\">Licht · vor 2 Min</div></div><span class=\"ds-row-state\">an</span></div>",
+      "css": ".ds-row{display:flex;align-items:center;gap:12px;height:56px;padding:0 4px;border-bottom:1px solid rgba(255,255,255,.12);width:360px;font-family:Roboto,sans-serif}.ds-row-text{flex:1}.ds-row-name{font-size:16px;line-height:20px;color:rgba(255,255,255,.87)}.ds-row-cap{font-size:12px;line-height:16px;color:#bdbdbd}.ds-row-state{padding:2px 10px;border-radius:9999px;background:#707000;color:#fff;font-size:12px}"
+    },
+    {
+      "name": "Stream Chip",
+      "kind": "chip",
+      "refersTo": "stream-chip",
+      "description": "Audio stream under the map: zone band, name over title.",
+      "html": "<button class=\"ds-chip\"><span class=\"ds-chip-band\"></span><span><span class=\"ds-chip-name\">Hauptgruppe</span><span class=\"ds-chip-title\">Alle Jahre wieder</span></span></button>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 10px 0 0;border-radius:8px;border:1px solid #8a8a8a;background:#1e1e1e;color:rgba(255,255,255,.87);overflow:hidden;font-family:Roboto,sans-serif;cursor:pointer;text-align:left}.ds-chip:hover{background:#2a2a2a}.ds-chip:focus-visible{outline:2px solid #90caf9;outline-offset:2px}.ds-chip-band{width:6px;align-self:stretch;background:#4fc3f7}.ds-chip-name{display:block;font-size:14px;line-height:17px}.ds-chip-title{display:block;font-size:12px;line-height:16px;color:#bdbdbd}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Living Switchboard",
+    "overview": "The house plan is the switchboard. Every lamp, plug, window and speaker sits at its real place on the real map, and the map behaves like a well-labelled panel on the wall: big, sturdy targets, states that read from two metres away, nothing playful. Around the plan the frame is a plain dark room: a status line on top, the audio bar at the bottom, and between them either the start page's switchboard of tiles or the plan with its tool bar.\n\nThe surface is dark and quiet by default. Colour means something: a filled tile is a device that is on or off, amber and red only appear when something needs attention, and a dark red page means the server connection is gone. Decoration, gradients and glow do not exist here; depth comes from lighter greys and thin lines, never from shadows on tiles.\n\nThe wall tablet (1024x600) is the reference screen. Every layout is judged there first, by taps and by legibility at arm's length; phone and PC follow.",
+    "keyCharacteristics": [
+      "Dark only, neutral greys, no light theme.",
+      "Two state colours do most of the work: On and Off.",
+      "Flat tiles with thin edges; shadows only on floating parts (dialogs, menus, popovers).",
+      "Fixed chrome: 32 px status line, 48 px page header, 60 px audio bar; none of them changes height.",
+      "One type family (Roboto) on a six-step scale, nothing below 12 px."
+    ],
+    "rules": [
+      {
+        "name": "The Red Means Trouble Rule",
+        "body": "Red is reserved for alarms and errors. A device that is merely unreachable is grey, never red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Room Rule",
+        "body": "A dark red page background (#1a0000) means the live connection is lost. It is wanted and must never be softened or reused for anything else.",
+        "section": "colors"
+      },
+      {
+        "name": "The Data Is Not a Token Rule",
+        "body": "Temperature scales, lamp colours, album tints and placeholder covers are data colours and live in their own code, not in the token set.",
+        "section": "colors"
+      },
+      {
+        "name": "The Arm's Length Rule",
+        "body": "Anything read on the wall tablet in passing is at least 14 px; `npm run lint` rejects sizes off the scale.",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Frame Rule",
+        "body": "The status line and audio bar never change height or move; an alarm recolours the status line, it never shifts content. Only dialogs may cover the audio bar.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Panel Rule",
+        "body": "If it is attached to the page, it has no shadow. Only something that floats above the page may cast one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** take every colour, size, radius, z-index and spacing from the tokens (`--c-*`, `--fs-*`, `--radius-*`, `--sp-*`, `--z-*`); `npm run lint` checks them.",
+      "**Do** design for 1024x600 first and count taps there; keep the frequent actions one tap on the start page.",
+      "**Do** mark a state by more than colour: symbol, edge, weight or text alongside the fill.",
+      "**Do** put full white (#ffffff) text on state fills and dark text on the warning fill.",
+      "**Do** keep tiles flat: surface greys and 1 px lines for separation.",
+      "**Do** honour `prefers-reduced-motion`: pulses become solid colours."
+    ],
+    "donts": [
+      "**Don't** use red (#d50000, #ff8a80) for anything but alarms and errors; an unreachable device is offline grey.",
+      "**Don't** change the height of the status line, page header or audio bar, or shift content when an alarm arrives.",
+      "**Don't** put shadows on tiles, rows or bars.",
+      "**Don't** use type below 12 px or sizes off the scale.",
+      "**Don't** reintroduce a light theme.",
+      "**Don't** soften or remove the dark red background of a lost connection."
+    ]
+  }
+}

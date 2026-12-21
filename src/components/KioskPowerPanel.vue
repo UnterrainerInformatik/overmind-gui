@@ -1,107 +1,92 @@
 <template>
   <KioskPanel
+    class="kiosk-power-panel"
     borderColor="var(--c-surface-3)"
     :renderTitle="false"
     bgColor="var(--c-surface-1)"
+    pa="1"
     min-width="350"
-    max-width="350"
+    max-width="none"
     min-height="150px"
     :ripple="false"
   >
     <template>
-      <FlipCard ref="flipCard">
+      <!-- Sources above consumers (change `overview-status-row-and-plan-bar`,
+           D3; capability `kiosk-energy-panel-layout`). Every cell is a button
+           that flips the card to its appliances. Values stand on the cell's
+           surface, never on a bar. -->
+      <FlipCard ref="flipCard" class="kiosk-power-flip">
         <template slot="front">
-          <v-card>
-            <v-row v-for="(row, i) in appliances" :key="i">
-              <v-col
-                v-for="(app, j) in row"
-                :key="j"
-                :class="
-                  'ma-0 pa-0' +
-                  (j !== row.length - 1 ? ' mr-1' : '') +
-                  (i === appliances.length - 1 ? ' mb-n1' : '')
-                "
+          <div class="kiosk-power-front">
+            <div class="kiosk-power-sources">
+              <button
+                v-for="cell in sourceCells"
+                :key="cell.rowIndex + '-' + cell.appIndex"
+                type="button"
+                class="kiosk-power-cell kiosk-power-source"
+                :aria-label="cellLabel(cell)"
+                @click.stop="frontClicked(cell.rowIndex, cell.appIndex)"
               >
-                <v-row>
-                  <v-col>
-                    <v-card v-if="app">
-                      <v-row class="ma-0 pa-0">
-                        <v-col class="ma-0 pa-0">
-                          <v-progress-linear :aria-label="app.power"
-                            v-ripple="true"
-                            striped
-                            :reverse="app.directional && app.bar.reverse"
-                            :height="app.isBattery ? 28 : 32"
-                            :class="
-                              'ma-0 text-center' +
-                              (app.isBattery ? ' rounded-b-0' : ' mb-1')
-                            "
-                            :color="app.directional ? app.bar.color : getColor(app)"
-                            :value="
-                              app.directional
-                                ? app.bar.percent
-                                : app.percent && app.percent >= 0
-                                ? app.percent
-                                : undefined
-                            "
-                            @click.stop="frontClicked(i, j)"
-                          >
-                            <v-row>
-                              <v-col
-                                cols="1"
-                                v-for="(icon, g) in app.icons"
-                                :key="g"
-                              >
-                                <v-icon>{{ icon }}</v-icon>
-                              </v-col>
-                              <v-col>{{ app.power }}</v-col>
-                            </v-row>
-                          </v-progress-linear>
-                        </v-col>
-                      </v-row>
-                    </v-card>
-                    <v-card v-if="app && app.isBattery">
-                      <div class="progress-container">
-                        <v-progress-linear aria-hidden="true"
-                          v-for="i in 6"
-                          :key="i"
-                          striped
-                          buffer-value="100"
-                          height="4"
-                          class="segment"
-                          :color="segmentColor(app.batteryPercent, i)"
-                          :value="segmentPercent(app.batteryPercent, i)"
-                        >
-                        </v-progress-linear>
-                      </div>
-                    </v-card>
-                  </v-col>
-                </v-row>
-              </v-col>
-            </v-row>
-          </v-card>
+                <span class="kiosk-power-top" aria-hidden="true">
+                  <v-icon v-for="(icon, g) in cell.icons" :key="g" class="kiosk-power-top-icon">{{ icon }}</v-icon>
+                  <span class="kiosk-power-name">{{ cell.name ? $t(cell.name) : '' }}</span>
+                  <span class="kiosk-power-word">{{ directionWord(cell) }}</span>
+                  <span v-if="cell.isBattery" class="kiosk-power-soc-text kiosk-power-soc-text--top">{{ socText(cell) }}</span>
+                </span>
+                <span class="kiosk-power-value" aria-hidden="true">
+                  <span>{{ cell.power }}</span>
+                  <span v-if="cell.isBattery && socText(cell)" class="kiosk-power-soc-text">{{ socText(cell) }}</span>
+                </span>
+                <span
+                  :class="['kiosk-power-bar', { 'kiosk-power-bar--line': cell.isBattery }]"
+                  aria-hidden="true"
+                >
+                  <span
+                    :class="['kiosk-power-fill', 'kiosk-power-fill--' + fillKind(cell), { 'kiosk-power-fill--reverse': barReverse(cell) }]"
+                    :style="{ width: barPercent(cell) + '%' }"
+                  ></span>
+                </span>
+                <span v-if="cell.isBattery" class="kiosk-power-segments" aria-hidden="true">
+                  <span v-for="i in 6" :key="i" class="kiosk-power-segment">
+                    <span
+                      class="kiosk-power-segment-fill"
+                      :style="{ width: segmentPercent(socPercent(cell), i) + '%', backgroundColor: segmentColor(socPercent(cell), i) }"
+                    ></span>
+                  </span>
+                </span>
+              </button>
+            </div>
+            <div class="kiosk-power-consumers">
+              <button
+                v-for="cell in consumerCells"
+                :key="cell.rowIndex + '-' + cell.appIndex"
+                type="button"
+                :class="['kiosk-power-cell', 'kiosk-power-consumer', { 'kiosk-power-consumer--idle': isIdle(cell) }]"
+                :aria-label="cellLabel(cell)"
+                @click.stop="frontClicked(cell.rowIndex, cell.appIndex)"
+              >
+                <v-icon v-for="(icon, g) in cell.icons" :key="g" class="kiosk-power-consumer-icon" aria-hidden="true">{{ icon }}</v-icon>
+                <span class="kiosk-power-consumer-value" aria-hidden="true">
+                  <span>{{ powerParts(cell.power)[0] }}</span>
+                  <span class="kiosk-power-unit">{{ powerParts(cell.power)[1] }}</span>
+                </span>
+                <span class="kiosk-power-bar kiosk-power-bar--thin" aria-hidden="true">
+                  <span class="kiosk-power-fill kiosk-power-fill--use" :style="{ width: barPercent(cell) + '%' }"></span>
+                </span>
+              </button>
+            </div>
+          </div>
         </template>
         <template slot="back">
-          <v-card
-            class="ma-0 ml-n6 pa-0 kiosk-status-inner"
-            min-width="340px"
-            min-height="140px"
-            @click="backClicked()"
-          >
-            <v-card-text v-if="showDetailsOf" class="ma-0 pa-0">
-              <v-card class="ma-0 pa-0 text-left" elevation="0">
-                <v-card-text
-                  class="ma-0 pa-0 small"
-                  elevation="0"
-                  v-for="(app, i) in detailApps"
-                  :key="i"
-                >
-                  <span class="bold">{{ app.power }}</span
-                  >: {{ app.name }}
-                </v-card-text>
-              </v-card>
-            </v-card-text>
-          </v-card>
+          <button type="button" class="kiosk-power-back" @click.stop="backClicked()">
+            <span
+              v-for="(app, i) in detailApps"
+              :key="i"
+              class="kiosk-power-detail small"
+            >
+              <span class="bold">{{ app.power }}</span>: {{ app.name }}
+            </span>
+          </button>
         </template>
       </FlipCard>
     </template>
@@ -155,6 +140,18 @@ export default {
   }),
 
   computed: {
+    // The cells by role (D3); without a role the first configured row is a
+    // source, as before.
+    cells () {
+      return this.appliances.reduce((all, row) => all.concat(row), [])
+    },
+    sourceCells () {
+      return this.cells.filter(c => c.role === 'source').slice(0, 3)
+    },
+    consumerCells () {
+      const sources = this.sourceCells
+      return this.cells.filter(c => !sources.includes(c))
+    },
     detailApps () {
       if (!this.detailSub || !this.showDetailsOf) {
         return []
@@ -203,19 +200,87 @@ export default {
         this.openDetailTransport(rowIndex, appIndex)
       }
       this.$refs.flipCard.flip()
+      // the front face becomes inert: the focus goes along to the back face
+      this.$nextTick(() => this.focusIn('.kiosk-power-back'))
     },
     backClicked () {
       this.$refs.flipCard.flip()
       this.closeDetailTransport()
-    },
-    getColor (app) {
-      if (!app.gradient || app.percent == null || app.percent === undefined) {
-        return app.color + ' darken-3'
+      // the focus goes back to the cell whose details were shown; the cell
+      // buttons stand in the order sources, consumers
+      const of = this.showDetailsOf
+      if (of) {
+        const index = this.sourceCells.concat(this.consumerCells)
+          .findIndex(c => c.rowIndex === of.rowIndex && c.appIndex === of.appIndex)
+        this.$nextTick(() => {
+          const target = this.$el.querySelectorAll('.kiosk-power-cell')[index]
+          if (target) {
+            target.focus({ preventScroll: true })
+          }
+        })
       }
-      const from = app.gradient.from
-      const to = app.gradient.to
-      const p = app.percent / 100
-      return overmindUtils.lerpColorArrayToRgba(from, to, p)
+    },
+    focusIn (selector) {
+      const el = this.$el && this.$el.querySelector(selector)
+      if (el) {
+        el.focus({ preventScroll: true })
+      }
+    },
+    // The direction word of a directional cell, from the same evaluation as
+    // its bar (`powerBar`); none at 0 W, without samples and for PV.
+    directionWord (cell) {
+      return cell.directional && cell.bar.word ? this.$t(cell.bar.word) : ''
+    },
+    // The bar's fill: green when supplying (and for PV), orange when drawing.
+    fillKind (cell) {
+      if (!cell.directional) {
+        return cell.role === 'source' ? 'supply' : 'use'
+      }
+      return cell.bar.direction === 'draw' ? 'draw' : 'supply'
+    },
+    barReverse (cell) {
+      return cell.directional && cell.bar.reverse
+    },
+    barPercent (cell) {
+      const p = cell.directional ? cell.bar.percent : cell.percent
+      if (p == null || isNaN(p) || p <= 0) {
+        return 0
+      }
+      return p > 100 ? 100 : p
+    },
+    // `1,24 kW` → [`1,24`, `kW`]: on narrow screens the unit goes below
+    powerParts (power) {
+      const i = power.lastIndexOf(' ')
+      return i < 0 ? [power, ''] : [power.slice(0, i), power.slice(i + 1)]
+    },
+    isIdle (cell) {
+      return !cell.sampleCount || !cell.value
+    },
+    // The state of charge, null without a reading.
+    socPercent (cell) {
+      return cell.batterySampleCount ? cell.batteryPercent : null
+    },
+    socText (cell) {
+      const p = this.socPercent(cell)
+      if (p == null) {
+        return ''
+      }
+      return new Intl.NumberFormat(this.$i18n.locale, { style: 'percent', maximumFractionDigits: 0 }).format(Math.round(p) / 100)
+    },
+    cellLabel (cell) {
+      const parts = [cell.name ? this.$t(cell.name) : '']
+      const word = this.directionWord(cell)
+      if (word) {
+        parts.push(word)
+      }
+      parts.push(cell.power)
+      if (cell.isBattery) {
+        const soc = this.socText(cell)
+        if (soc) {
+          parts.push(this.$t('page.kiosk.energy.stateOfCharge', { percent: soc }))
+        }
+      }
+      return parts.filter(p => p).join(', ')
     },
     initCells () {
       const grid = []
@@ -227,20 +292,19 @@ export default {
             rowIndex,
             appIndex,
             d,
+            role: d.role || (rowIndex === 0 ? 'source' : 'consumer'),
+            name: d.name || null,
+            value: 0,
             icons: d.icons,
             directional: isDirectional(d),
             bar: powerBar(null, 0, d),
             isBattery: d.batteryAppliances !== undefined && d.batteryAppliances !== null,
             power: overmindUtils.formatPower(0, false, this.$i18n.locale),
             percent: null,
-            color: d.color ? d.color : 'green',
-            gradient: d.gradient,
             max: d.max,
             negativeMax: d.negativeMax,
             batteryMax: d.batteryMax,
             batteryPercent: 0,
-            batteryColor: d.batteryColor ? d.batteryColor : 'yellow',
-            batteryGradient: d.batteryGradient,
             sampleCount: 0,
             batterySampleCount: 0,
             powerSub: null,
@@ -288,6 +352,7 @@ export default {
       const agg = payload.aggregate
       cell.sampleCount = agg.sampleCount
       const value = agg.sampleCount === 0 ? 0 : (agg.value == null ? 0 : agg.value)
+      cell.value = value
       if (cell.directional) {
         cell.power = overmindUtils.formatPower(Math.abs(value), false, this.$i18n.locale)
         cell.bar = powerBar(value, agg.sampleCount, cell.d)
@@ -368,6 +433,9 @@ export default {
       return a * b
     },
     segmentPercent (p, i) {
+      if (p == null) {
+        return 0
+      }
       const lb = 10
       const ub = 95
       if (p <= 10) {
@@ -481,22 +549,321 @@ export default {
   font-weight: bold;
 }
 
-.progress-container {
+// The panel takes the width the other status panels leave (D2) and stretches
+// to the row's height; its content fills it.
+.kiosk-power-panel {
+  .v-card__text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .v-card__text > .normal-text {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    font-size: var(--fs-14) !important;
+    line-height: normal !important;
+  }
+}
+
+.kiosk-power-flip {
+  flex: 1 1 auto;
   display: flex;
+  flex-direction: column;
+
+  > .flip-card-inner {
+    flex: 1 1 auto;
+  }
 }
-.segment {
+
+.kiosk-power-front {
+  height: 100%;
+  min-height: 136px;
+  display: grid;
+  grid-template-rows: minmax(64px, 1fr) minmax(56px, 1fr);
+  gap: 4px;
+}
+
+.kiosk-power-sources,
+.kiosk-power-consumers {
+  display: grid;
+  gap: 4px;
+  min-height: 0;
+}
+
+.kiosk-power-sources {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.kiosk-power-consumers {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.v-application .kiosk-power-cell {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  overflow: hidden;
+  border: 1px solid var(--c-divider);
+  border-radius: var(--radius-s);
+  background-color: var(--c-bg);
+  color: var(--c-text-high);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background-image: linear-gradient(var(--c-hover), var(--c-hover));
+  }
+
+  &:active {
+    background-image: linear-gradient(var(--c-pressed), var(--c-pressed));
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+// A source: icon and name top left, direction word top right, value in 20 px,
+// bar along the bottom edge. The bottom padding is the battery's (segments
+// and direction line), so the values of the row stand on one line.
+.kiosk-power-source {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 4px 6px 20px;
+}
+
+.kiosk-power-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--fs-12);
+  line-height: 16px;
+  color: var(--c-text-medium);
+}
+
+.v-application .kiosk-power-top-icon {
+  flex: none;
+  font-size: var(--fs-16);
+  color: var(--c-text-high);
+}
+
+.kiosk-power-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.kiosk-power-word {
+  flex: none;
+  margin-left: auto;
+}
+
+.kiosk-power-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: auto;
+  font-size: var(--fs-20);
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.kiosk-power-soc-text {
+  font-size: var(--fs-14);
+  font-weight: normal;
+  color: var(--c-text-medium);
+}
+
+// Bars: a track over the cell's width, the fill from the left or, while
+// drawing, from the right.
+.kiosk-power-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  background-color: var(--c-divider);
+}
+
+.kiosk-power-bar--line {
+  bottom: 12px;
+  height: 4px;
+  background-color: transparent;
+}
+
+.kiosk-power-bar--thin {
+  height: 5px;
+}
+
+.kiosk-power-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  max-width: 100%;
+}
+
+.kiosk-power-fill--reverse {
+  left: auto;
+  right: 0;
+}
+
+.kiosk-power-fill--supply {
+  background-color: var(--c-power-supply);
+}
+
+.kiosk-power-fill--draw {
+  background-color: var(--c-power-draw);
+}
+
+.kiosk-power-fill--use {
+  background-color: var(--c-power-use);
+}
+
+// The battery's state of charge: six segments along the bottom edge.
+.kiosk-power-segments {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.kiosk-power-segment {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--c-divider);
+}
+
+.kiosk-power-segment-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+
+// A consumer: icon and value centred, a thin bar along the bottom edge;
+// dimmed while idle.
+.kiosk-power-consumer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 2px 7px;
+}
+
+.v-application .kiosk-power-consumer-icon {
+  font-size: var(--fs-20);
+  color: var(--c-text-medium);
+}
+
+.kiosk-power-consumer-value {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--fs-16);
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+// the space between number and unit (the template's whitespace is condensed)
+.kiosk-power-unit {
+  margin-left: 0.25em;
+}
+
+.kiosk-power-consumer--idle {
+  .kiosk-power-consumer-value,
+  .v-icon.kiosk-power-consumer-icon {
+    color: var(--c-text-disabled);
+  }
+}
+
+// the battery's percentage stands beside its value; on narrow screens in the
+// second head line (below)
+.kiosk-power-soc-text--top {
+  display: none;
+}
+
+// Narrow screens (change `phone-and-small-screens`): the cells are about 113
+// and 55 px wide. A source shows its direction word (and the battery its
+// percentage) in a second head line, a consumer its unit below the number.
+// Both lines are always reserved, so no cell changes its size with a value.
+@media (max-width: 599px) {
+  .kiosk-power-top {
+    flex-wrap: wrap;
+    min-height: 32px;
+    align-content: flex-start;
+  }
+
+  .kiosk-power-name {
+    flex: 1 0 calc(100% - 24px);
+  }
+
+  .kiosk-power-word {
+    margin-left: 0;
+  }
+
+  .kiosk-power-soc-text--top {
+    display: inline;
+    margin-left: auto;
+    font-size: var(--fs-12);
+  }
+
+  .kiosk-power-value .kiosk-power-soc-text {
+    display: none;
+  }
+
+  .kiosk-power-consumer-value {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .kiosk-power-unit {
+    margin-left: 0;
+    font-size: var(--fs-14);
+    line-height: 16px;
+  }
+}
+
+// The back face: the appliances of the tapped cell; a tap turns back.
+.v-application .kiosk-power-back {
   width: 100%;
-  height: 0.3rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 4px 12px;
+  padding: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background-color: var(--c-bg);
+  color: var(--c-text-high);
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
 }
-.segment:not(:first-child) {
-  margin-left: 2px;
-}
-.segment:first-child {
-  width: 40%;
-  border-bottom-left-radius: 10px;
-}
-.segment:last-child {
-  width: 40%;
-  border-bottom-right-radius: 10px;
+
+.kiosk-power-detail {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

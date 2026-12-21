@@ -31,9 +31,12 @@ import minimap1x from '@/assets/plan/minimap.png'
 import minimap2x from '@/assets/plan/minimap@2x.png'
 
 /**
- * The site in 60 x 48 px for the page header of a plan page: the current
- * region marked, a tap on another region opens it, a tap on the current one
- * the site overview (openspec change `site-plan-regions-minimap`).
+ * The site for the page header of a plan page: the current region marked, a
+ * tap on another region opens it, a tap on the current one the site overview
+ * (openspec change `site-plan-regions-minimap`). 60 x 48 px; 108 x 88 px in
+ * the plan page's high header from 600 px width on (change
+ * `overview-status-row-and-plan-bar`, styled by KioskPageHeader). Picture and
+ * region overlay fill the box, so both sizes keep the site's proportions.
  */
 export default {
   name: 'PlanMinimap',

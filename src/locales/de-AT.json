@@ -755,6 +755,22 @@
 				"menuAudio": "Audio",
 				"menuSystem": "System"
 			},
+			"energy": {
+				"grid": "Netz",
+				"pv": "PV",
+				"battery": "Batterie",
+				"import": "Bezug",
+				"export": "Einspeisung",
+				"charging": "lädt",
+				"discharging": "entlädt",
+				"stateOfCharge": "Ladestand {percent}",
+				"laundry": "Waschen",
+				"cooling": "Kühlen",
+				"cooking": "Kochen",
+				"heating": "Heizen",
+				"network": "Netzwerk",
+				"light": "Licht"
+			},
 			"section": {
 				"frequent": "Häufig",
 				"house": "Haus und Garten"

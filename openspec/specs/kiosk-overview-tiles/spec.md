@@ -33,12 +33,12 @@ they are. Tiles of one row SHALL all have the same height.
 
 ### Requirement: Overview in sections
 
-Below the status panels (clock, weather, waste, power, water) the kiosk overview SHALL show two
+Below the status panels (weather, waste, power, water) the kiosk overview SHALL show two
 sections, each under a short heading: "Häufig" with the switch and multi-state tiles, and "Haus
-und Garten" with the navigation tiles, then the Sunblocker tile, then the settings button. The
+und Garten" with the navigation tiles, then the settings button. The
 section "Häufig" SHALL hold, in this order: "Alle", "Rollos Erdgeschoß runter", "TV", "Rollos
-1. Stock", "Rollos Elternschlafzimmer", "Urlaub", "Biomüll auf", "Terrassentüre auf". There SHALL
-be no tile "Kinderzimmer kuscheln". The status panels SHALL keep their content. At 1024 × 600 px
+1. Stock", "Rollos Elternschlafzimmer", "Urlaub", "Biomüll auf", "Terrassentüre auf", "Sunblocker". There SHALL
+be no tile "Kinderzimmer kuscheln". The status panels SHALL NOT include a clock or date panel: weekday, date and time stand in the info bar (see `kiosk-info-bar`). The weather, waste and water panel SHALL keep their content and size; the power panel follows `kiosk-energy-panel-layout`. The section "Haus und Garten" SHALL hold no switch. At 1024 × 600 px
 the whole overview SHALL be visible between info bar and audio bar without scrolling.
 
 #### Scenario: Sections on the tablet
@@ -56,7 +56,17 @@ the whole overview SHALL be visible between info bar and audio bar without scrol
 
 #### Scenario: Power panel unchanged
 - **WHEN** the overview is open
-- **THEN** the power panel shows the same values, icons and bars as before this change
+- **THEN** the power panel shows the same values as before this change: grid, PV, battery, the battery's state of charge and the six consumer groups
+
+#### Scenario: No clock panel
+- **WHEN** the overview is open at 1024 × 600 px
+- **THEN** the status panels are, from the left, weather, waste, power and water, and no panel shows the time or the date
+- **AND** the info bar shows weekday, date and time
+
+#### Scenario: Sunblocker among the switches
+- **WHEN** the overview is open at 1024 × 600 px
+- **THEN** "Sunblocker" is the last tile of the section "Häufig", in the row of "Terrassentüre auf", two of twelve columns wide
+- **AND** the row "Haus und Garten" shows no Sunblocker tile
 
 ### Requirement: Navigation tiles show where they lead
 
@@ -89,7 +99,7 @@ management, the Personen page and the audio page are reached through the setting
 
 #### Scenario: One row on the tablet
 - **WHEN** the overview is open at 1024 × 600 px, with the debug mode on or off
-- **THEN** the navigation tiles, the Sunblocker tile and the settings button are in one row
+- **THEN** the navigation tiles and the settings button are in one row, and the navigation tiles share its width equally
 - **AND** every label is fully readable
 
 #### Scenario: Told apart from a switch
@@ -109,11 +119,10 @@ management, the Personen page and the audio page are reached through the setting
 Below a width of 600 px the kiosk overview SHALL show the section "Häufig" first, directly below
 the info bar, then the status panels, then the section "Haus und Garten". Reading order and
 keyboard focus order SHALL follow that visual order. The status panels SHALL fill the content
-width: the clock, waste and water meter panels two per row, the weather panel and the power panel
-over the full width. No status panel SHALL leave unused width beside it, except an odd small panel
-at the end of its row. The power panel SHALL show every value it shows at 1024 px. The tile heights
-of "Compact action tiles on the overview" SHALL apply unchanged. From 600 px on, the order and
-widths SHALL stay as they are today. The limit SHALL depend on the width only and SHALL apply when
+width: the waste and the water meter panel side by side in one row, the weather panel and the power panel
+over the full width. No status panel SHALL leave unused width beside it. The power panel SHALL show every value it shows at 1024 px. The tile heights
+of "Compact action tiles on the overview" SHALL apply unchanged. From 600 px on, the status panels SHALL stand above the section "Häufig" in one row at 1024 px
+width, the power panel taking the width the other three leave. The limit SHALL depend on the width only and SHALL apply when
 the width changes.
 
 #### Scenario: Switches first on the phone
@@ -122,7 +131,7 @@ the width changes.
 
 #### Scenario: Status panels fill the width
 - **WHEN** the kiosk overview is shown at 390 x 844 px and scrolled to the status panels
-- **THEN** the power panel spans the content width and shows grid, PV, battery with its charge level and every consumer value, and the clock panel shares its row with another panel
+- **THEN** the power panel spans the content width and shows grid, PV, battery with its charge level and every consumer value, and the waste panel shares its row with the water meter panel
 
 #### Scenario: Focus order
 - **WHEN** the user moves through the overview with the Tab key at 390 x 844 px
@@ -130,7 +139,7 @@ the width changes.
 
 #### Scenario: Tablet unchanged
 - **WHEN** the kiosk overview is shown at 1024 x 600 px
-- **THEN** the status panels are above the section "Häufig", with the sizes they have today
+- **THEN** the status panels are above the section "Häufig" in one row that fills the content width
 
 #### Scenario: Window made narrow
 - **WHEN** the overview is shown at 1024 px width and the window is made 500 px wide

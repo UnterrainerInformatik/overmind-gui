@@ -1,21 +1,19 @@
 <template>
-  <v-card v-bind="$attrs" v-on="$listeners">
-    <v-card-text :class="'ma-0 pa-0 flip-card' + (showBack ? ' flip' : '')">
-      <v-card class="flip-card-inner">
-        <v-card-text class="ma-0 pa-0 flip-card-front">
-          <slot name="front"></slot>
-        </v-card-text>
-        <v-card-text class="ma-n3 pa-0 flip-card-back">
-          <slot name="back"></slot>
-        </v-card-text>
-      </v-card>
-    </v-card-text>
-  </v-card>
+  <div :class="['flip-card', { flip: showBack }]" v-bind="$attrs" v-on="$listeners">
+    <div class="flip-card-inner">
+      <!-- The front face is in the flow and gives the card its size; the back
+           face lies over it (change `overview-status-row-and-plan-bar`, task
+           3.6), so the card keeps its size while the details are shown. The
+           hidden face is taken out of the focus order. -->
+      <div class="flip-card-front" :aria-hidden="showBack ? 'true' : null" :inert="showBack">
+        <slot name="front"></slot>
+      </div>
+      <div class="flip-card-back" :aria-hidden="showBack ? null : 'true'" :inert="!showBack">
+        <slot name="back"></slot>
+      </div>
+    </div>
+  </div>
 </template>
-
-<style lang="scss">
-@import 'index.scss';
-</style>
 
 <script lang="js">
 
@@ -26,18 +24,9 @@ export default {
     data: { default: null }
   },
 
-  components: {
-  },
-
   data: () => ({
     showBack: false
   }),
-
-  computed: {
-  },
-
-  watch: {
-  },
 
   methods: {
     flip () {
@@ -58,10 +47,8 @@ export default {
   position: relative;
   width: 100%;
   height: 100%;
-  text-align: center;
   transition: transform 0.6s;
   transform-style: preserve-3d;
-  box-shadow: var(--shadow-1);
 }
 
 .flip .flip-card-inner {
@@ -70,14 +57,21 @@ export default {
 
 .flip-card-front,
 .flip-card-back {
-  position: fixed;
-  width: 100%;
-  height: 100%;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
 
+.flip-card-front {
+  height: 100%;
+}
+
 .flip-card-back {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
   transform: rotateY(180deg);
 }
 </style>

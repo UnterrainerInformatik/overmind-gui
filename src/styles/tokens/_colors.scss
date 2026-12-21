@@ -96,6 +96,14 @@
   --c-open: #ff4600;
   --c-tilted: #a0a000;
 
+  // Energy panel bars (change `overview-status-row-and-plan-bar`, D3): the
+  // house supplies to a source (green) or draws from it (orange), the same
+  // hues as `utils/powerBar`; consumer groups have an orange of their own, so
+  // a consumer is not read as drawing from the grid.
+  --c-power-supply: #4cd964;
+  --c-power-draw: #ff9800;
+  --c-power-use: #ff7800;
+
   // Climate modes
   --c-heat: #b85400;
   --c-cool: #1565c0;

@@ -11,10 +11,9 @@
           :key="part"
           :class="['kiosk-overview-status', { 'kiosk-overview-status--narrow': narrow }]"
         >
-          <KioskClockPanel class="kiosk-overview-status-small"></KioskClockPanel>
           <KioskZamgPanel class="kiosk-overview-status-wide"></KioskZamgPanel>
           <KioskWasteDisposalPanel class="kiosk-overview-status-small" :organic="false"></KioskWasteDisposalPanel>
-          <KioskPowerPanel class="kiosk-overview-status-wide" :data="powerData"></KioskPowerPanel>
+          <KioskPowerPanel class="kiosk-overview-status-wide kiosk-overview-status-power" :data="powerData"></KioskPowerPanel>
           <KioskWatermeterPanel class="kiosk-overview-status-small"></KioskWatermeterPanel>
         </div>
         <section v-else-if="part === 'frequent'" :key="part" class="kiosk-overview-section">
@@ -28,6 +27,7 @@
             <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="vacation"></KioskSwitchPanel>
             <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="bioTrash"></KioskSwitchPanel>
             <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="patioOpened"></KioskSwitchPanel>
+            <KioskPlanPanel compact class="kiosk-overview-span-2 kiosk-overview-sunblocker" :item="sunblocker"></KioskPlanPanel>
           </div>
         </section>
       </template>
@@ -41,7 +41,6 @@
             :text="$t(tile.text)"
             :route="tile.route"
           ></KioskLinkPanel>
-          <KioskPlanPanel compact class="kiosk-overview-sunblocker" :item="sunblocker"></KioskPlanPanel>
           <KioskSettingsMenu tile></KioskSettingsMenu>
         </div>
       </section>
@@ -56,7 +55,6 @@ import KioskSettingsMenu from '@/components/KioskSettingsMenu.vue'
 import KioskSwitchPanel from '@/components/KioskSwitchPanel.vue'
 import KioskMultiStatePanel from '@/components/KioskMultiStatePanel.vue'
 import KioskPlanPanel from '@/components/KioskPlanPanel.vue'
-import KioskClockPanel from '@/components/KioskClockPanel.vue'
 import KioskWasteDisposalPanel from '@/components/KioskWasteDisposalPanel.vue'
 import KioskZamgPanel from '@/components/KioskZamgPanel.vue'
 import KioskPowerPanel from '@/components/KioskPowerPanel.vue'
@@ -81,7 +79,6 @@ export default {
   components: {
     KioskLinkPanel,
     KioskSettingsMenu,
-    KioskClockPanel,
     KioskZamgPanel,
     KioskPowerPanel,
     KioskWatermeterPanel,
@@ -92,7 +89,10 @@ export default {
   },
 
   data: () => ({
-    // The power panel's rows: grid; PV and battery; then the consumers.
+    // The power panel's cells (change `overview-status-row-and-plan-bar`,
+    // D3): `role` puts a cell into the source row (grid, PV, battery) or the
+    // consumer row; `name` is its i18n name (shown for sources, announced for
+    // consumers); `words` are the direction words of a directional cell.
     powerData: [
       [
         {
@@ -105,7 +105,10 @@ export default {
           drawWhen: 'positive',
           max: 5000,
           negativeMax: 5000,
-          icons: ['electric_bolt']
+          icons: ['electric_bolt'],
+          role: 'source',
+          name: 'page.kiosk.energy.grid',
+          words: { draw: 'page.kiosk.energy.import', supply: 'page.kiosk.energy.export' }
         }
       ],
       [
@@ -121,11 +124,9 @@ export default {
             }
           ],
           max: 9500,
-          gradient: {
-            from: [120, 255, 120, 0.3],
-            to: [0, 255, 0, 0.6]
-          },
-          icons: ['solar_power']
+          icons: ['solar_power'],
+          role: 'source',
+          name: 'page.kiosk.energy.pv'
         },
         {
           appliances: [
@@ -144,11 +145,10 @@ export default {
           max: 5500,
           negativeMax: 5500,
           batteryMax: 100,
-          batteryGradient: {
-            from: [255, 255, 120, 0.6],
-            to: [255, 255, 0, 1]
-          },
-          icons: ['battery_charging_full']
+          icons: ['battery_charging_full'],
+          role: 'source',
+          name: 'page.kiosk.energy.battery',
+          words: { draw: 'page.kiosk.energy.discharging', supply: 'page.kiosk.energy.charging' }
         }
       ],
       [
@@ -167,12 +167,10 @@ export default {
               indexes: [0]
             }
           ],
-          gradient: {
-            from: [255, 100, 0, 0.3],
-            to: [255, 120, 0, 1]
-          },
           max: 1500,
-          icons: ['local_laundry_service']
+          icons: ['local_laundry_service'],
+          role: 'consumer',
+          name: 'page.kiosk.energy.laundry'
         },
         {
           appliances: [
@@ -189,12 +187,10 @@ export default {
               indexes: [0]
             }
           ],
-          gradient: {
-            from: [255, 100, 0, 0.3],
-            to: [255, 120, 0, 1]
-          },
           max: 180,
-          icons: ['kitchen']
+          icons: ['kitchen'],
+          role: 'consumer',
+          name: 'page.kiosk.energy.cooling'
         },
         {
           appliances: [
@@ -219,12 +215,10 @@ export default {
               indexes: [0]
             }
           ],
-          gradient: {
-            from: [255, 100, 0, 0.3],
-            to: [255, 120, 0, 1]
-          },
           max: 4000,
-          icons: ['microwave']
+          icons: ['microwave'],
+          role: 'consumer',
+          name: 'page.kiosk.energy.cooking'
         }
       ],
       [
@@ -243,12 +237,10 @@ export default {
               indexes: [0]
             }
           ],
-          gradient: {
-            from: [255, 100, 0, 0.3],
-            to: [255, 120, 0, 1]
-          },
           max: 1500,
-          icons: ['fireplace']
+          icons: ['fireplace'],
+          role: 'consumer',
+          name: 'page.kiosk.energy.heating'
         },
         {
           appliances: [
@@ -273,12 +265,10 @@ export default {
               indexes: [0]
             }
           ],
-          gradient: {
-            from: [255, 100, 0, 0.3],
-            to: [255, 120, 0, 1]
-          },
           max: 400,
-          icons: ['lan']
+          icons: ['lan'],
+          role: 'consumer',
+          name: 'page.kiosk.energy.network'
         },
         {
           appliances: [
@@ -383,12 +373,10 @@ export default {
               indexes: [0]
             }
           ],
-          gradient: {
-            from: [255, 100, 0, 0.3],
-            to: [255, 120, 0, 1]
-          },
           max: 650,
-          icons: ['lightbulb']
+          icons: ['lightbulb'],
+          role: 'consumer',
+          name: 'page.kiosk.energy.light'
         }
       ]
     ],
@@ -402,11 +390,12 @@ export default {
     sunblocker: {
       planId: 116,
       description: '<b>SUNBLOCKER</b>',
-      descriptionActive: "Nicht vergessen 'Terrassentüre auf' einzuschalten, falls Du auf die Terrasse gehst...",
+      // short enough for two lines in the tile of "Häufig" (change
+      // `overview-status-row-and-plan-bar`, D1)
+      descriptionActive: '„Terrassentüre auf“ nicht vergessen',
       icon: 'wb_sunny',
       colorActive: 'var(--c-accent-fill)',
-      colorActiveBg: 'var(--c-accent-dark)',
-      maxWidth: '280px'
+      colorActiveBg: 'var(--c-accent-dark)'
     },
     allStateMulti: {
       id: 'allStateMulti',
@@ -598,14 +587,21 @@ export default {
 <style lang="scss">
 @import 'index.scss';
 
-// The status panels: a wrapping row of fixed-width panels from 600 px on.
+// The status panels: a wrapping row from 600 px on. Weather, waste and water
+// keep their widths; the power panel takes what they leave, at least 350 px
+// (change `overview-status-row-and-plan-bar`, D2).
 .kiosk-overview-status {
   display: flex;
   flex-wrap: wrap;
+
+  > .kiosk-overview-status-power {
+    flex: 1 1 350px;
+  }
 }
 
 // Below 600 px (change `phone-and-small-screens`, D2): two columns that fill
-// the width; weather and power panel over both. The panels' fixed widths are
+// the width; weather and power panel over both, waste and water side by side
+// (the dense flow pulls water up beside waste). The panels' fixed widths are
 // Vuetify's inline styles (min-width / max-width props), hence !important, as
 // for the tiles of `.kiosk-overview-grid` below.
 .kiosk-overview-status--narrow {
@@ -662,15 +658,17 @@ export default {
   grid-column: span 2;
 }
 
-// Navigation tiles share the width equally, then Sunblocker, then settings.
+// Sunblocker's hint `„Terrassentüre auf“` needs 110 px of 12 px text on its
+// first line; a smaller gap after the avatar keeps the hint on two lines down
+// to the real tablet's 1020 px (change `overview-status-row-and-plan-bar`, D1).
+.kiosk-overview-sunblocker .kiosk-panel-title {
+  margin-right: 4px !important;
+}
+
+// Navigation tiles share the width equally, then the settings button.
 .kiosk-overview-nav {
   display: flex;
   align-items: stretch;
-
-  > .kiosk-overview-sunblocker {
-    flex: 0 1 280px;
-    min-width: 200px !important;
-  }
 }
 
 // Narrow screens (phone, emergency use): fewer columns, and the "Haus und
@@ -686,10 +684,6 @@ export default {
     > .kiosk-link-panel--stacked {
       flex: 1 1 72px;
       min-width: 72px !important;
-    }
-
-    > .kiosk-overview-sunblocker {
-      flex: 1 1 200px;
     }
   }
 }
