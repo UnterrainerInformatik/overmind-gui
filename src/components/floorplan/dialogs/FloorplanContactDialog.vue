@@ -17,8 +17,12 @@
       </v-col>
     </v-row>
     <v-row>
-      <v-col class="ma-0 pa-0">
+      <v-col class="ma-0 mr-1 pa-0">
         <v-text-field readonly dense outlined hide-details="true" class="ma-0 my-2 pa-0" label="Vibration:" :value="getVibration(app)"></v-text-field>
+      </v-col>
+      <!-- the exact level at every level: the plan marks only a low one (change `refine-kiosk-audio-and-chrome`, D10) -->
+      <v-col class="ma-0 pa-0">
+        <v-text-field readonly dense outlined hide-details="true" class="ma-0 my-2 pa-0 contact-dialog-battery" :label="$t('page.kiosk.flood.battery')" :value="overmindUtils.formatBatteryLevel(app) + ' %'"></v-text-field>
       </v-col>
     </v-row>
   </div>
@@ -26,7 +30,7 @@
 
 <script lang="js">
 import { SseClient } from '@/utils/sseClient'
-import { setPathValue } from '@/utils/overmindUtils'
+import { setPathValue, singleton as overmindUtils } from '@/utils/overmindUtils'
 
 export default {
   name: 'FloorplanHTDialog',
@@ -40,6 +44,7 @@ export default {
   },
 
   data: () => ({
+    overmindUtils,
     sub: null,
     unwatchSub: null
   }),

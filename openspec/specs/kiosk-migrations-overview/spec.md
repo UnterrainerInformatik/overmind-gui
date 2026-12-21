@@ -27,15 +27,15 @@ no such entry.
 
 ### Requirement: Overview lists every active migration
 
-The Migrations Overview page SHALL render one expansion panel per active backend migration. Each panel's header SHALL identify the migration by name/type (e.g. "DNS nameserver → 10.10.196.3") and SHALL show the count of nodes completed, the count of nodes still pending, and the count of nodes in error, so a collapsed migration remains scannable. Expanding a panel SHALL reveal that migration's full detail view (the pending/done/error node columns). The panels SHALL behave as an accordion: expanding one panel SHALL collapse any other. All panel headers SHALL be visible on screen at the same time for any realistic number of concurrent migrations, so the operator can see that more than one migration exists without scrolling.
+The Migrations Overview page SHALL render one expansion panel per active backend migration. Each panel's header SHALL identify the migration by name/type (e.g. "DNS nameserver → 10.10.196.3") and SHALL show the count of nodes still pending, the count of nodes completed and the count of nodes in error, each with its symbol and its word ("0 ausstehend", "99 fertig", "0 Fehler"), so a collapsed migration remains scannable and no number stands without its meaning. Expanding a panel SHALL reveal that migration's detail view (requirement "Expanded migration shows what needs attention"). The panels SHALL behave as an accordion: expanding one panel SHALL collapse any other. All panel headers SHALL be visible on screen at the same time for any realistic number of concurrent migrations, so the operator can see that more than one migration exists without scrolling.
 
 #### Scenario: Multiple active migrations
 - **WHEN** the backend reports more than one active migration
-- **THEN** the page renders a separate expansion panel for each, every panel header showing that migration's name/type and its done/pending/error counts, with all headers visible at once
+- **THEN** the page renders a separate expansion panel for each, every panel header showing that migration's name/type and its pending/done/error counts with their words, with all headers visible at once
 
 #### Scenario: Expanding a migration
 - **WHEN** the operator taps a collapsed migration's panel header
-- **THEN** that panel expands to show the migration's pending/done/error node columns, and any previously expanded panel collapses
+- **THEN** that panel expands to show the migration's failed and pending nodes and the folded finished nodes, and any previously expanded panel collapses
 
 #### Scenario: Single active migration starts expanded
 - **WHEN** the backend reports exactly one active migration
@@ -44,6 +44,11 @@ The Migrations Overview page SHALL render one expansion panel per active backend
 #### Scenario: No active migrations
 - **WHEN** the backend reports zero active migrations
 - **THEN** the page shows an explicit empty state instead of a blank area
+
+#### Scenario: Counts carry their word
+
+- **WHEN** a migration has 0 pending, 99 done and 0 failed nodes
+- **THEN** its header reads "0 ausstehend", "99 fertig" and "0 Fehler", each with a symbol
 
 ### Requirement: Error nodes are individually identifiable per migration
 
@@ -102,96 +107,9 @@ The gear button and the Migrations Overview page SHALL NOT alter the behavior or
 - **WHEN** a kiosk view is loaded or refreshed
 - **THEN** the Migrations Overview page is not opened automatically
 
-### Requirement: Per-node retry count is visible at a glance
-
-For each node rendered in a migration's pending, done, or error list, the system SHALL display that node's retry/attempt count as part of the row itself, right-aligned within the row, without requiring the operator to open the node's detail dialog. Each node row SHALL be rendered as an outlined chip that spans the full width of its table column with a transparent background. The node name and retry count SHALL be rendered in a text color that contrasts against the kiosk theme's background, so the row is legible and not reduced to its status icon. If a node's retry/attempt count is not available from the backend, the count SHALL be omitted for that row rather than shown as a placeholder or zero.
-
-#### Scenario: Node with retries shows its count in the row
-
-- **WHEN** a pending or error node with a known attempt count is rendered in its migration's list
-- **THEN** the row is an outlined, full-width, transparent-background chip showing the node name and its retry count, with the retry count right-aligned at the chip's trailing edge
-
-#### Scenario: Chip text is legible
-
-- **WHEN** any node chip is rendered on the kiosk tablet
-- **THEN** the node's name is readable next to its status icon, and the chip's text is not rendered in a transparent or background-matching color
-
-#### Scenario: Scanning a migration for nodes with high retry counts
-
-- **WHEN** an operator views a migration entry with several pending or error nodes
-- **THEN** the operator can identify which nodes have high retry counts by looking at the row chips alone, without opening any node's detail dialog
-
-#### Scenario: Node with no retry-count data
-
-- **WHEN** a node's retry/attempt count is not present in the backend response
-- **THEN** the node's row is still rendered as a chip with the node's name, and no retry-count value is shown for that row
-
-### Requirement: Node lists remain reachable by scroll when they overflow
-
-When a migration's node list (pending, done, or error) is taller than the space available on screen, the system SHALL allow the operator to scroll to reach nodes below the fold, including via touch input on a tablet, and SHALL show a scrollbar at the right edge of that column's scrollable area, inside the column's own bounds, in a color that is visible against the kiosk theme.
-
-#### Scenario: Long node list on a tablet
-
-- **GIVEN** the Migrations Overview page is open on a tablet and a migration's node list is taller than the available viewport space
-- **WHEN** the operator performs a touch scroll gesture over the node list
-- **THEN** the list scrolls and previously out-of-view nodes become reachable
-
-#### Scenario: Scrollbar hidden when content fits
-
-- **WHEN** a migration's node list content does not exceed the available viewport space
-- **THEN** no scrollbar thumb is shown for that list
-
-#### Scenario: Scrollbar stays inside its column
-
-- **WHEN** a migration's node list content exceeds the available viewport space
-- **THEN** the scrollbar is visible at the right edge of that column's list, within the column, and not beside or outside the table
-
-#### Scenario: Column width does not change when a list starts scrolling
-
-- **WHEN** a column's node list grows long enough to become scrollable
-- **THEN** the node rows in that column keep their width instead of shifting to make room for the scrollbar
-
-### Requirement: Overview fills the kiosk screen with equal columns
-
-On the kiosk tablet's screen (1024x600), the Migrations Overview SHALL use the full width of its
-popup, and the expanded migration's pending, done and error columns SHALL be equally wide
-regardless of how much content each holds. The expanded panel SHALL fit within the popup without
-the popup's body scrolling, with its node lists sized to the height remaining below the popup's
-head, the collapsed panel headers, and the expanded panel's own header and column headings. No
-control SHALL lie over the node columns: the popup is closed by the X of its head, and all three
-columns SHALL end at the same height.
-
-#### Scenario: Single migration entry on the kiosk tablet
-- **GIVEN** the backend reports one active migration
-- **WHEN** a migration's panel is expanded on the 1024x600 kiosk screen
-- **THEN** the expanded panel spans the popup's width, its three columns are equally wide, and neither the popup nor the page behind it scrolls
-
-#### Scenario: Column widths stay stable across refreshes
-- **GIVEN** a migration whose pending, done and error lists differ in length
-- **WHEN** an automatic refresh changes how many nodes each list holds
-- **THEN** the three columns keep the same width as before
-
-#### Scenario: Back button does not hide node rows
-- **WHEN** a column holds more nodes than fit
-- **THEN** the operator can scroll to its last node row, and no button covers any part of the column
-
-### Requirement: Bulk retry action sits in the error column heading
-
-The action that retries all errored nodes of a migration SHALL be rendered next to the error column's heading label, inside that column's header cell, so it reads as belonging to the error column rather than floating at the edge of the entry. It SHALL be disabled while the migration has no errored nodes.
-
-#### Scenario: Retry-all button placement
-
-- **WHEN** a migration entry is rendered
-- **THEN** its retry-all-errors button appears immediately next to the error column's heading label
-
-#### Scenario: No errors to retry
-
-- **WHEN** a migration's error count is zero
-- **THEN** the retry-all-errors button is shown disabled
-
 ### Requirement: Node detail dialog shows appliance information
 
-The node detail dialog SHALL be reachable by tapping a node chip in any of the three columns (pending, done, error). Under its title, the dialog SHALL show an information section for the node's appliance listing: the appliance ID, its IP address, its MAC address, the last time it was online, and whether it is currently online. For an appliance the backend reports as battery-driven, the section SHALL additionally show the appliance's battery charge level as a percentage. The level SHALL NOT carry a time of its own: the last-time-online line already in the section is the time through which the level is valid — a device that makes contact without posting a new battery level is thereby stating that the stored level still stands — and repeating that same value on the battery line would show one timestamp twice. For a node in the done column, the section SHALL additionally show the time at which the migration was carried out for that node. Every time shown in the dialog SHALL be rendered in the same localized date-and-time format the dialog already uses for the last-time-online line; times SHALL NOT be rendered in ISO-8601.
+The node detail dialog SHALL be reachable by tapping a node row of any state (pending, done, error). Under its title, the dialog SHALL show an information section for the node's appliance listing: the appliance ID, its IP address, its MAC address, the last time it was online, and whether it is currently online. For an appliance the backend reports as battery-driven, the section SHALL additionally show the appliance's battery charge level as a percentage. The level SHALL NOT carry a time of its own: the last-time-online line already in the section is the time through which the level is valid — a device that makes contact without posting a new battery level is thereby stating that the stored level still stands — and repeating that same value on the battery line would show one timestamp twice. For a node in the done column, the section SHALL additionally show the time at which the migration was carried out for that node. Every time shown in the dialog SHALL be rendered in the same localized date-and-time format the dialog already uses for the last-time-online line; times SHALL NOT be rendered in ISO-8601.
 
 Each field SHALL be shown as a labeled line; a field whose value is not available from the backend SHALL be omitted rather than rendered empty or as a placeholder. An appliance that is not battery-driven SHALL show no battery line at all, as opposed to an empty or zero one. An appliance the backend reports as battery-driven but for which no charge level is available SHALL likewise show no battery line, rather than a line with an empty or zero level.
 
@@ -199,12 +117,12 @@ The appliance information SHALL be loaded when the dialog opens; while loading, 
 
 #### Scenario: Opening a done node's dialog
 
-- **WHEN** the operator taps a chip in the done column
+- **WHEN** the operator taps the row of a done node
 - **THEN** the node detail dialog opens showing the appliance information section and the time the migration was carried out for that node, without a retry action and without a failure-reason section
 
 #### Scenario: Appliance info in a pending or error node's dialog
 
-- **WHEN** the operator taps a chip in the pending or error column
+- **WHEN** the operator taps the row of a pending or failed node
 - **THEN** the dialog shows the appliance information section in addition to the existing attempt count, failure reasons and retry action
 
 #### Scenario: Battery-driven appliance
@@ -316,27 +234,126 @@ The dialog SHALL read that time regardless of how the backend attaches it to the
 - **WHEN** any time is rendered anywhere in the node detail dialog
 - **THEN** it uses the view's localized date-and-time format, not an ISO-8601 string
 
-### Requirement: Pointer hover highlights the individual node chip
+### Requirement: Retry count in the node row
 
-When the operator points at a node chip with a pointing device, the system SHALL visually highlight that chip alone. Hovering SHALL NOT change the background of the migration entry's table, of a status column, or of any node chip other than the one under the pointer. All node chips (pending, done, and error) open the node's detail dialog when clicked and SHALL therefore all receive the hover highlight.
+For each node rendered in a migration's pending, done, or error list, the system SHALL display that node's retry/attempt count as part of the row itself, right-aligned within the row, without requiring the operator to open the node's detail dialog. Each node row SHALL span the full width of the list and SHALL be at least 56 px high. The node name and retry count SHALL be rendered in a text color that contrasts against the kiosk theme's background, so the row is legible and not reduced to its status icon. If a node's retry/attempt count is not available from the backend, the count SHALL be omitted for that row rather than shown as a placeholder or zero.
 
-#### Scenario: Hovering a clickable node chip
+#### Scenario: Node with retries shows its count in the row
 
-- **WHEN** the operator moves a pointing device over a pending, done, or error node chip
-- **THEN** that chip's background changes to indicate it is under the pointer, and no other chip and no part of the surrounding table changes appearance
+- **WHEN** a pending or error node with a known attempt count is rendered in its migration's list
+- **THEN** the row spans the list's width and shows the node name and its retry count, with the retry count right-aligned before the row's trailing action
 
-#### Scenario: Hovering a non-clickable node chip
+#### Scenario: Row text is legible
 
-- **WHEN** every rendered node chip opens a detail dialog
-- **THEN** no chip is exempt from the hover highlight
+- **WHEN** any node row is rendered on the kiosk tablet
+- **THEN** the node's name is readable next to its status icon, and the row's text is not rendered in a transparent or background-matching color
 
-#### Scenario: Hovering the table outside any chip
+#### Scenario: Scanning a migration for nodes with high retry counts
 
-- **WHEN** the operator moves a pointing device over a column heading, over the space between two node chips, or over a column with no nodes
-- **THEN** the migration entry's table keeps its normal background and no highlight is shown
+- **WHEN** an operator views a migration entry with several pending or error nodes
+- **THEN** the operator can identify which nodes have high retry counts by looking at the rows alone, without opening any node's detail dialog
 
-#### Scenario: Touch interaction leaves no chip highlighted
+#### Scenario: Node with no retry-count data
 
+- **WHEN** a node's retry/attempt count is not present in the backend response
+- **THEN** the node's row is still rendered with the node's name, and no retry-count value is shown for that row
+
+### Requirement: Node list scrolls inside the popup
+
+When an expanded migration's node list is taller than the space available in the popup, the system SHALL allow the operator to scroll to reach nodes below the fold, including via touch input on a tablet, and SHALL show a scrollbar at the right edge of the scrollable area, in a color that is visible against the kiosk theme. The popup's head and the panel headers SHALL stay visible while the list scrolls. The node rows SHALL keep their width when the list starts to scroll.
+
+#### Scenario: Long node list on a tablet
+
+- **GIVEN** the Migrations Overview is open on a tablet and a migration's node list is taller than the available space
+- **WHEN** the operator performs a touch scroll gesture over the node list
+- **THEN** the list scrolls and previously out-of-view nodes become reachable
+
+#### Scenario: Scrollbar hidden when content fits
+
+- **WHEN** a migration's node list content does not exceed the available space
+- **THEN** no scrollbar thumb is shown for that list
+
+#### Scenario: Finished nodes unfolded
+
+- **WHEN** the operator unfolds 99 finished nodes at 1024x600
+- **THEN** the list scrolls to the last of them, the popup's head stays visible and the page behind does not scroll
+
+#### Scenario: Row width does not change when the list starts scrolling
+
+- **WHEN** the node list grows long enough to become scrollable
+- **THEN** the node rows keep their width instead of shifting to make room for the scrollbar
+
+### Requirement: Expanded migration shows what needs attention
+
+An expanded migration SHALL show one list over the full width of the popup: first the nodes in
+error under the heading "Fehler", then the pending nodes under the heading "Ausstehend", each node
+as a row with its status symbol, its name and its retry count. A heading without nodes SHALL be
+left out. A row of a node in error SHALL carry a button "Erneut versuchen", at least 44 px high,
+that retries that node alone; the button SHALL be disabled until the server has answered and a
+failure SHALL be shown as a short error message. A tap on the rest of a row SHALL open the node
+detail dialog. When the migration has no node in error and none pending, the list SHALL instead
+say "Alles erledigt" with a check symbol and "Nichts ausstehend, keine Fehler". The finished
+nodes SHALL be folded behind one control below the list that names their number ("99 fertige
+Geräte zeigen"), at least 48 px high, with its expanded state told to assistive technology; one
+tap SHALL show them as rows of the same form, a second tap SHALL fold them again. Without
+finished nodes the control SHALL be absent. An automatic refresh SHALL keep the fold as the
+operator left it. At 390 px width the list SHALL have no sideways scrolling.
+
+#### Scenario: Everything done
+- **WHEN** a migration with 99 finished nodes and none pending or failed is expanded
+- **THEN** it says "Alles erledigt" and "Nichts ausstehend, keine Fehler" and offers "99 fertige Geräte zeigen"
+- **AND** no finished node is listed
+
+#### Scenario: Show the finished ones
+- **WHEN** the operator taps "99 fertige Geräte zeigen"
+- **THEN** the 99 finished nodes are listed as rows, and they stay listed after the next automatic refresh
+
+#### Scenario: Failures first
+- **WHEN** a migration has two failed and five pending nodes
+- **THEN** the two failed nodes stand under "Fehler" above the five under "Ausstehend", each row at least 56 px high
+
+#### Scenario: Retry one node
+- **WHEN** the operator taps "Erneut versuchen" on the row of a failed node
+- **THEN** the retry for that node of that migration is sent, no dialog opens and the button is disabled until the answer
+
+#### Scenario: Open the detail
+- **WHEN** the operator taps the name of a failed node
+- **THEN** the node detail dialog opens and no retry is sent
+
+#### Scenario: Phone
+- **WHEN** the popup is open at 390 x 844 px with failed nodes
+- **THEN** names and retry buttons are fully inside the screen and nothing scrolls sideways
+
+### Requirement: Bulk retry stands at the heading of the failures
+
+The action that retries all errored nodes of a migration SHALL stand in the line of the heading
+"Fehler" of that migration's list, so it reads as belonging to the failures. As that heading, it
+SHALL be shown only while the migration has nodes in error.
+
+#### Scenario: Placement
+- **WHEN** an expanded migration has three failed nodes
+- **THEN** its retry-all button stands in the line of the heading "Fehler"
+
+#### Scenario: No errors to retry
+- **WHEN** a migration's error count is zero
+- **THEN** neither the heading "Fehler" nor the retry-all button is shown
+
+### Requirement: Pointer hover highlights one node row
+
+When the operator points at a node row with a pointing device, the system SHALL highlight that
+row alone; the headings, the space between rows and the other rows SHALL keep their look. Rows of
+every state open the detail dialog and SHALL therefore all get the highlight. After a tap on a
+touch screen no row SHALL stay highlighted.
+
+#### Scenario: Hovering a row
+- **WHEN** the operator moves a pointing device over a pending, done or failed node row
+- **THEN** that row's background changes and no other row and no heading changes
+
+#### Scenario: Hovering a heading
+- **WHEN** the operator moves a pointing device over the heading "Ausstehend"
+- **THEN** no highlight is shown
+
+#### Scenario: Touch leaves no highlight
 - **GIVEN** the overview is displayed on the kiosk touch tablet
-- **WHEN** the operator taps any node chip and closes the detail dialog
-- **THEN** no chip remains in a highlighted state
+- **WHEN** the operator taps a node row and closes the detail dialog
+- **THEN** no row remains highlighted

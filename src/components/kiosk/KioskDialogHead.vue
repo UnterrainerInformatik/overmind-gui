@@ -11,6 +11,7 @@
       <v-icon>arrow_back</v-icon>
     </v-btn>
     <h2 :id="titleId" class="kiosk-dialog-head-title">{{ title }}</h2>
+    <slot name="after-title"></slot>
     <v-spacer></v-spacer>
     <slot></slot>
     <v-btn
@@ -30,7 +31,9 @@
 /**
  * The head of every dialog (openspec change `kiosk-states-lists-and-popups`,
  * design D9; from the audio popups): an optional back button, the title as
- * the dialog's heading, controls of the dialog (default slot) and the X with
+ * the dialog's heading, a mark right after it (`after-title` slot, e.g. the
+ * audio popups' target, change `refine-kiosk-audio-and-chrome`, D5), controls
+ * of the dialog (default slot) and the X with
  * the accessible name "Schließen", 48 x 48 px. A confirmation passes
  * `closable: false` and keeps its two buttons instead.
  */
@@ -57,6 +60,7 @@ export default {
 }
 
 .kiosk-dialog-head-title {
+  flex: 0 1 auto;
   min-width: 0;
   font-size: inherit;
   font-weight: inherit;

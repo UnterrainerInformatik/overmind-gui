@@ -294,7 +294,7 @@
 						"eq": "EQ"
 					},
 					"balance": {
-						"speakerUnavailable": "nicht verfügbar"
+						"missing": "fehlt"
 					},
 					"eq": {
 						"flat": "Neutral",
@@ -336,7 +336,13 @@
 					"more": "Weitere Aktionen",
 					"remaining": "noch {time}",
 					"episodeCount": "1 Folge | {n} Folgen"
-				}
+				},
+				"roomCount": "{n} Raum | {n} Räume",
+				"kindRadio": "Radio",
+				"kindAudiobook": "Hörbuch",
+				"live": "Live",
+				"unreachable": "Audio nicht erreichbar",
+				"upNext": "Es folgt"
 			},
 			"linkBatteries": "Batterien",
 			"linkCamera": "Kamera",
@@ -564,6 +570,8 @@
 				"statusOld": "Zuletzt geprüft {at}: erreichbar"
 			},
 			"migrations": {
+				"allDone": "Alles erledigt",
+				"allDoneText": "Nichts ausstehend, keine Fehler",
 				"applianceBattery": "Batterie",
 				"applianceId": "ID",
 				"applianceIp": "IP",
@@ -574,16 +582,23 @@
 				"applianceOnline": "Online",
 				"attempts": "Versuche",
 				"close": "Schließen",
+				"countDone": "{n} fertig",
+				"countError": "{n} Fehler",
+				"countPending": "{n} ausstehend",
 				"done": "Fertig",
 				"empty": "Keine aktiven Migrationen",
 				"error": "Fehler",
 				"fetchError": "Status konnte nicht geladen werden",
+				"hideDone": "{n} fertiges Gerät ausblenden | {n} fertige Geräte ausblenden",
 				"migratedAt": "Migriert am",
 				"no": "Nein",
 				"noErrorMessages": "Keine Fehlermeldungen verfügbar",
 				"pending": "Ausstehend",
 				"retry": "Wiederholen",
 				"retryAllErrors": "Alle fehlgeschlagenen erneut versuchen",
+				"retryFailed": "Erneut versuchen ist fehlgeschlagen.",
+				"retryNode": "Erneut versuchen",
+				"showDone": "{n} fertiges Gerät zeigen | {n} fertige Geräte zeigen",
 				"title": "Migrationen",
 				"yes": "Ja"
 			},
@@ -775,7 +790,15 @@
 				"frequent": "Häufig",
 				"house": "Haus und Garten"
 			},
-			"linkOverview": "Überblick"
+			"linkOverview": "Überblick",
+			"tileState": {
+				"active": "{n} aktiv",
+				"allClosed": "alle zu",
+				"allOff": "alle aus",
+				"on": "{n} an",
+				"open": "{n} offen",
+				"quiet": "ruhig"
+			}
 		},
 		"plans": {
 			"viewToggle": {
@@ -825,7 +848,8 @@
 			"versions": "Versionen",
 			"reloadHint": "Lädt alle Geräte neu vom Server.",
 			"live": "Live-Verbindung",
-			"server": "Server"
+			"server": "Server",
+			"builtAt": "gebaut {time}"
 		},
 		"windowContacts": {
 			"basement": "Keller",
@@ -1009,7 +1033,8 @@
 			"occupied": "belegt",
 			"empty": "leer",
 			"streams": "Streams"
-		}
+		},
+		"back": "Zurück"
 	},
 	"control": {
 		"apply": "Übernehmen",

@@ -14,31 +14,6 @@
     </section>
 
     <section class="system-panel-section">
-      <component :is="headingTag" class="system-panel-heading">{{ $t('page.system.versions') }}</component>
-      <div class="system-panel-version system-panel-gui-version">
-        <span class="system-panel-version-name">{{ $t('page.system.guiVersion') }}</span>
-        <span class="system-panel-version-value">{{ guiVersion }}</span>
-      </div>
-      <KioskListState
-        :loading="versionsLoading"
-        :error="versionsError"
-        :empty="versionsAsOf !== null && modules.length === 0"
-        :empty-text="$t('table.noData')"
-        :error-text="$t('page.system.versionsError')"
-        :as-of="versionsAsOf"
-        :rows="2"
-        :row-height="48"
-        @retry="loadVersions"
-      >
-        <div v-for="module in modules" :key="module.name" class="system-panel-version system-panel-module">
-          <span class="system-panel-version-name">{{ module.name }}</span>
-          <span class="system-panel-version-value">{{ module.pomVersion }}</span>
-          <span class="system-panel-version-time">{{ $t('page.about.buildTime') }}: {{ module.buildTime }}</span>
-        </div>
-      </KioskListState>
-    </section>
-
-    <section class="system-panel-section">
       <component :is="headingTag" id="system-panel-language" class="system-panel-heading">{{ $t('page.system.language') }}</component>
       <v-btn-toggle
         :value="$i18n.locale"
@@ -82,6 +57,31 @@
       </div>
     </section>
 
+    <section class="system-panel-section system-panel-section--versions">
+      <component :is="headingTag" class="system-panel-heading">{{ $t('page.system.versions') }}</component>
+      <div class="system-panel-version system-panel-gui-version">
+        <span class="system-panel-version-name">{{ $t('page.system.guiVersion') }}</span>
+        <span class="system-panel-version-value">{{ guiVersion }}</span>
+      </div>
+      <KioskListState
+        :loading="versionsLoading"
+        :error="versionsError"
+        :empty="versionsAsOf !== null && modules.length === 0"
+        :empty-text="$t('table.noData')"
+        :error-text="$t('page.system.versionsError')"
+        :as-of="versionsAsOf"
+        :rows="2"
+        :row-height="48"
+        @retry="loadVersions"
+      >
+        <div v-for="module in modules" :key="module.name" class="system-panel-version system-panel-module">
+          <span class="system-panel-version-name">{{ module.name }}</span>
+          <span class="system-panel-version-value">{{ module.pomVersion }}</span>
+          <span v-if="builtText(module)" class="system-panel-version-time">{{ builtText(module) }}</span>
+        </div>
+      </KioskListState>
+    </section>
+
     <ConfirmDialog
       ref="confirm"
       :confirmText="$t('page.system.reload')"
@@ -101,6 +101,7 @@ import { SseClient } from '@/utils/sseClient'
 import { setLanguage } from '@/locales/language'
 import { asOfText } from '@/utils/freshness'
 import { reasonText, toLoadError } from '@/utils/loadError'
+import { buildTimeText } from '@/utils/buildTime'
 
 /** How often the server is asked while the content is shown (design D6). */
 const HEALTH_INTERVAL_MS = 10000
@@ -112,6 +113,10 @@ const LIVE_INTERVAL_MS = 2000
  * the server's answer, the live connection, the language and the action
  * "Geräte neu laden". The kiosk's System popup and the classic System page
  * show it alike.
+ *
+ * Change `refine-kiosk-audio-and-chrome` (D11): two columns from 600 px (state,
+ * language and action left, versions right; one column below in that order),
+ * headings as the overview's, build times in local time.
  */
 export default {
   name: 'SystemPanel',
@@ -171,6 +176,11 @@ export default {
   },
 
   methods: {
+    /** "gebaut 20.12.2026 16:13"; empty when the module's time cannot be read. */
+    builtText (module) {
+      const time = buildTimeText(module && module.buildTime, this.$i18n.locale)
+      return time ? this.$t('page.system.builtAt', { time }) : ''
+    },
     timeText (date) {
       return asOfText(date, new Date(), this.$i18n.locale)
     },
@@ -248,16 +258,40 @@ export default {
 
 <style lang="scss">
 .system-panel {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 
+// from 600 px: state, language and action left, the versions right
+@media (min-width: 600px) {
+  .system-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    // the left parts close together, the last row takes what the versions need more
+    grid-template-rows: auto auto 1fr;
+    grid-auto-flow: row dense;
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  .system-panel-section {
+    grid-column: 1;
+  }
+
+  .system-panel-section--versions {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+}
+
+// as the overview's section headings ("Häufig")
 .system-panel-heading {
-  margin-bottom: 8px;
-  font-size: var(--fs-14);
+  margin: 0 0 8px;
+  height: 18px;
+  font-size: var(--fs-12);
   font-weight: 500;
-  letter-spacing: 0.06em;
+  line-height: 18px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--c-text-medium);
 }
@@ -306,6 +340,7 @@ export default {
 
 .system-panel-version-value {
   font-size: var(--fs-16);
+  color: var(--c-text-high);
   font-variant-numeric: tabular-nums;
 }
 

@@ -1,0 +1,61 @@
+// The one slider form of the kiosk audio parts (openspec change
+// `refine-kiosk-audio-and-chrome`, design D1): a 6 px track and a round thumb
+// of $thumb (20 px for the song position, 24 px for volume, Balance and EQ).
+// The colours are given to the v-slider itself (`volumeSliderColors()`:
+// filled part and thumb #4FC3F7, the rest of the track white at 35 %).
+// Include it in the rule of an element around the v-slider:
+//
+//   @import '@/styles/_slider.scss';
+//   .my-slider { @include kiosk-slider(24px); }
+//
+// `$hide-disabled-thumb`: a disabled slider shows no thumb (a speaker that is missing).
+@mixin kiosk-slider($thumb: 20px, $track: 6px, $hide-disabled-thumb: false) {
+  .v-slider--horizontal {
+    // the area that takes the finger: at least 44 px high
+    min-height: 44px;
+
+    .v-slider__track-container {
+      height: $track;
+    }
+  }
+
+  .v-slider--vertical .v-slider__track-container {
+    width: $track;
+  }
+
+  .v-slider__track-container {
+    border-radius: var(--radius-full);
+    overflow: hidden;
+  }
+
+  .v-slider__thumb {
+    width: $thumb;
+    height: $thumb;
+    left: -$thumb / 2;
+
+    // Vuetify's focus and press halo, kept round around the bigger thumb
+    &::before {
+      width: $thumb * 2;
+      height: $thumb * 2;
+      left: -$thumb / 2;
+      top: -$thumb / 2;
+    }
+
+    // the touch area of the thumb
+    &::after {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  .v-slider--vertical .v-slider__thumb {
+    left: -$thumb / 2;
+  }
+
+  // a slider that stands for something missing keeps its track, without a thumb
+  @if $hide-disabled-thumb {
+    .v-slider--disabled .v-slider__thumb {
+      display: none;
+    }
+  }
+}

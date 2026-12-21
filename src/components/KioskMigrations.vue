@@ -16,111 +16,107 @@
           <v-expansion-panel v-for="entry in entries" :key="entry.fieldAccessorKey">
             <v-expansion-panel-header class="migrations-panel-header">
               <div class="d-flex align-center flex-nowrap migrations-panel-header-row">
-                <span class="text-h6 text-truncate">{{ entry.fieldAccessorKey }} &rarr; {{ entry.targetValue }}</span>
+                <span class="migrations-panel-title text-truncate">{{ entry.fieldAccessorKey }} &rarr; {{ entry.targetValue }}</span>
                 <v-spacer></v-spacer>
-                <span class="migrations-header-count" :title="$t('page.kiosk.migrations.pending')">
-                  <v-icon color="var(--c-info-text)" small>schedule</v-icon>{{ entry.pendingCount }}
+                <!-- every count with its symbol and its word (change `refine-kiosk-audio-and-chrome`, D11) -->
+                <span class="migrations-header-count migrations-header-count--pending">
+                  <v-icon color="var(--c-info-text)" small>schedule</v-icon>{{ $t('page.kiosk.migrations.countPending', { n: entry.pendingCount }) }}
                 </span>
-                <span class="migrations-header-count" :title="$t('page.kiosk.migrations.done')">
-                  <v-icon color="var(--c-ok-text)" small>check_circle</v-icon>{{ entry.doneCount }}
+                <span class="migrations-header-count migrations-header-count--done">
+                  <v-icon color="var(--c-ok-text)" small>check_circle</v-icon>{{ $t('page.kiosk.migrations.countDone', { n: entry.doneCount }) }}
                 </span>
-                <span class="migrations-header-count" :title="$t('page.kiosk.migrations.error')">
-                  <v-icon color="var(--c-error-text)" small>error</v-icon>{{ entry.errorCount }}
+                <span class="migrations-header-count migrations-header-count--error">
+                  <v-icon color="var(--c-error-text)" small>error</v-icon>{{ $t('page.kiosk.migrations.countError', { n: entry.errorCount }) }}
                 </span>
               </div>
             </v-expansion-panel-header>
             <v-expansion-panel-content>
-          <v-simple-table dense class="migrations-table">
-            <thead>
-              <tr>
-                <th class="text-left migrations-col">
-                  <span>{{ $t('page.kiosk.migrations.pending') }}</span>
-                </th>
-                <th class="text-left migrations-col">
-                  <span>{{ $t('page.kiosk.migrations.done') }}</span>
-                </th>
-                <th class="text-left migrations-col">
-                  <div class="d-flex align-center">
+              <!-- one list: what needs attention first, the finished ones folded -->
+              <div class="migrations-node-list" :style="nodeListStyle">
+                <template v-if="entry.errorNodes && entry.errorNodes.length">
+                  <div class="migrations-heading">
                     <span>{{ $t('page.kiosk.migrations.error') }}</span>
                     <v-btn
-                      icon
-                      x-small
-                      class="ml-2 my-3"
-                      :aria-label="$t('page.kiosk.migrations.retryAllErrors')"
-                      :disabled="entry.errorCount === 0"
+                      outlined
+                      small
+                      class="migrations-retry-all"
+                      :disabled="!!retryingAll[entry.fieldAccessorKey]"
                       @click="retryAllErrors(entry)"
                     >
-                      <v-icon small>refresh</v-icon>
+                      <v-icon left small>refresh</v-icon>{{ $t('page.kiosk.migrations.retryAllErrors') }}
                     </v-btn>
                   </div>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="migrations-cell">
-                  <div v-if="entry.pendingNodes && entry.pendingNodes.length" class="migrations-node-list" :style="nodeListStyle" tabindex="0" role="region" :aria-label="$t('page.kiosk.migrations.pending')">
-                    <v-chip
-                      v-for="node in entry.pendingNodes"
-                      :key="node.applianceId"
+                  <div
+                    v-for="node in entry.errorNodes"
+                    :key="`e-${node.applianceId}`"
+                    class="migrations-row migrations-row--error"
+                  >
+                    <KioskListRow class="migrations-row-main" :name="node.name" @click="openNodeDialog(entry, node, 'error')">
+                      <template v-slot:leading><v-icon color="var(--c-error-text)">error</v-icon></template>
+                      <template v-if="hasCount(node)" v-slot:trailing>
+                        <span class="migrations-row-count" :title="$t('page.kiosk.migrations.attempts')">{{ node.attemptCount }}</span>
+                      </template>
+                    </KioskListRow>
+                    <v-btn
                       outlined
-                      class="migrations-chip clickable-node"
-                      @click="openNodeDialog(entry, node, 'pending')"
-                    >
-                      <div class="d-flex justify-space-between align-center migrations-chip-content">
-                        <div class="d-flex align-center">
-                          <v-icon color="var(--c-info-text)" small left>schedule</v-icon>
-                          {{ node.name }}
-                        </div>
-                        <span v-if="node.attemptCount !== null && node.attemptCount !== undefined">{{ node.attemptCount }}</span>
-                      </div>
-                    </v-chip>
+                      class="migrations-row-retry"
+                      :disabled="!!retryingNodes[nodeKey(entry, node)]"
+                      :loading="!!retryingNodes[nodeKey(entry, node)]"
+                      @click="retryNode(entry, node)"
+                    >{{ $t('page.kiosk.migrations.retryNode') }}</v-btn>
                   </div>
-                  <div v-else class="text-center text-h5">{{ entry.pendingCount }}</div>
-                </td>
-                <td class="migrations-cell">
-                  <div v-if="entry.doneNodes && entry.doneNodes.length" class="migrations-node-list" :style="nodeListStyle" tabindex="0" role="region" :aria-label="$t('page.kiosk.migrations.done')">
-                    <v-chip
+                </template>
+                <template v-if="entry.pendingNodes && entry.pendingNodes.length">
+                  <div class="migrations-heading">{{ $t('page.kiosk.migrations.pending') }}</div>
+                  <div
+                    v-for="node in entry.pendingNodes"
+                    :key="`p-${node.applianceId}`"
+                    class="migrations-row migrations-row--pending"
+                  >
+                    <KioskListRow class="migrations-row-main" :name="node.name" @click="openNodeDialog(entry, node, 'pending')">
+                      <template v-slot:leading><v-icon color="var(--c-info-text)">schedule</v-icon></template>
+                      <template v-if="hasCount(node)" v-slot:trailing>
+                        <span class="migrations-row-count" :title="$t('page.kiosk.migrations.attempts')">{{ node.attemptCount }}</span>
+                      </template>
+                    </KioskListRow>
+                  </div>
+                </template>
+                <div v-if="!entry.errorCount && !entry.pendingCount" class="migrations-all-done">
+                  <v-icon color="var(--c-ok-text)">check_circle</v-icon>
+                  <div>
+                    <div class="migrations-all-done-title">{{ $t('page.kiosk.migrations.allDone') }}</div>
+                    <div class="migrations-all-done-text">{{ $t('page.kiosk.migrations.allDoneText') }}</div>
+                  </div>
+                </div>
+                <div v-if="retryFailed" class="migrations-retry-failed" role="alert">
+                  <v-icon color="var(--c-error-text)" small>warning</v-icon>{{ $t('page.kiosk.migrations.retryFailed') }}
+                </div>
+                <template v-if="entry.doneNodes && entry.doneNodes.length">
+                  <button
+                    type="button"
+                    class="migrations-fold"
+                    :aria-expanded="finishedOpen(entry) ? 'true' : 'false'"
+                    @click="toggleFinished(entry)"
+                  >
+                    <v-icon>{{ finishedOpen(entry) ? 'expand_less' : 'expand_more' }}</v-icon>
+                    <span>{{ $tc(finishedOpen(entry) ? 'page.kiosk.migrations.hideDone' : 'page.kiosk.migrations.showDone', entry.doneNodes.length, { n: entry.doneNodes.length }) }}</span>
+                  </button>
+                  <template v-if="finishedOpen(entry)">
+                    <div
                       v-for="node in entry.doneNodes"
-                      :key="node.applianceId"
-                      outlined
-                      class="migrations-chip clickable-node"
-                      @click="openNodeDialog(entry, node, 'done')"
+                      :key="`d-${node.applianceId}`"
+                      class="migrations-row migrations-row--done"
                     >
-                      <div class="d-flex justify-space-between align-center migrations-chip-content">
-                        <div class="d-flex align-center">
-                          <v-icon color="var(--c-ok-text)" small left>check_circle</v-icon>
-                          {{ node.name }}
-                        </div>
-                        <span v-if="node.attemptCount !== null && node.attemptCount !== undefined">{{ node.attemptCount }}</span>
-                      </div>
-                    </v-chip>
-                  </div>
-                  <div v-else class="text-center text-h5">{{ entry.doneCount }}</div>
-                </td>
-                <td class="migrations-cell">
-                  <div v-if="entry.errorNodes && entry.errorNodes.length" class="migrations-node-list" :style="nodeListStyle" tabindex="0" role="region" :aria-label="$t('page.kiosk.migrations.error')">
-                    <v-chip
-                      v-for="node in entry.errorNodes"
-                      :key="node.applianceId"
-                      outlined
-                      class="migrations-chip clickable-node"
-                      @click="openNodeDialog(entry, node, 'error')"
-                    >
-                      <div class="d-flex justify-space-between align-center migrations-chip-content">
-                        <div class="d-flex align-center">
-                          <v-icon color="var(--c-error-text)" small left>error</v-icon>
-                          {{ node.name }}
-                        </div>
-                        <span v-if="node.attemptCount !== null && node.attemptCount !== undefined">{{ node.attemptCount }}</span>
-                      </div>
-                    </v-chip>
-                  </div>
-                  <div v-else class="text-center text-h5">{{ entry.errorCount }}</div>
-                </td>
-              </tr>
-            </tbody>
-          </v-simple-table>
+                      <KioskListRow class="migrations-row-main" :name="node.name" @click="openNodeDialog(entry, node, 'done')">
+                        <template v-slot:leading><v-icon color="var(--c-ok-text)">check_circle</v-icon></template>
+                        <template v-if="hasCount(node)" v-slot:trailing>
+                          <span class="migrations-row-count" :title="$t('page.kiosk.migrations.attempts')">{{ node.attemptCount }}</span>
+                        </template>
+                      </KioskListRow>
+                    </div>
+                  </template>
+                </template>
+              </div>
             </v-expansion-panel-content>
           </v-expansion-panel>
         </v-expansion-panels>
@@ -214,16 +210,17 @@ import { singleton as overmindUtils } from '@/utils/overmindUtils'
 import { Debouncer } from '@/utils/debouncer'
 import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
 import KioskListState from '@/components/kiosk/KioskListState.vue'
+import KioskListRow from '@/components/kiosk/KioskListRow.vue'
 import { nextError } from '@/utils/loadError'
 
-// What the expanded panel takes besides its node lists and the collapsed
-// headers: table head and paddings, calibrated at 1024x600.
-const NODE_LIST_FRAME = 72
+// What the expanded panel takes besides its node list and the collapsed
+// headers: paddings, calibrated at 1024x600.
+const NODE_LIST_FRAME = 24
 
 export default {
   name: 'kioskMigrations',
 
-  components: { KioskDialogHead, KioskListState },
+  components: { KioskDialogHead, KioskListState, KioskListRow },
 
   data: () => ({
     interval: null,
@@ -247,7 +244,15 @@ export default {
     requestedApplianceId: null,
     dateUtils,
     expandedKey: null,
-    userCollapsed: false
+    userCollapsed: false,
+    // migration key -> the finished nodes are unfolded; kept across the refresh (D11)
+    openFinished: {},
+    // "<migration>|<appliance>" -> a row retry waits for the server's answer
+    retryingNodes: {},
+    // migration key -> its retry-all waits for the server's answer
+    retryingAll: {},
+    // the last retry failed: a short message under the list
+    retryFailed: false
   }),
 
   watch: {
@@ -361,11 +366,42 @@ export default {
       this.bodyHeight = root ? root.clientHeight : 0
     },
     async retryAllErrors (entry) {
+      const key = entry.fieldAccessorKey
+      this.$set(this.retryingAll, key, true)
+      this.retryFailed = false
       try {
-        await migrationsService.retryAllErrors(entry.fieldAccessorKey)
+        await migrationsService.retryAllErrors(key)
       } catch (err) {
-        // outcome shows up on the next status poll, nothing else to surface here
+        this.retryFailed = true
       }
+      this.$delete(this.retryingAll, key)
+    },
+    hasCount (node) {
+      return node.attemptCount !== null && node.attemptCount !== undefined
+    },
+    nodeKey (entry, node) {
+      return `${entry.fieldAccessorKey}|${node.applianceId}`
+    },
+    /** Retries one failed node from its row; the button waits for the answer (D11). */
+    async retryNode (entry, node) {
+      const key = this.nodeKey(entry, node)
+      if (this.retryingNodes[key]) {
+        return
+      }
+      this.$set(this.retryingNodes, key, true)
+      this.retryFailed = false
+      try {
+        await migrationsService.retryAppliance(entry.fieldAccessorKey, node.applianceId)
+      } catch (err) {
+        this.retryFailed = true
+      }
+      this.$delete(this.retryingNodes, key)
+    },
+    finishedOpen (entry) {
+      return !!this.openFinished[entry.fieldAccessorKey]
+    },
+    toggleFinished (entry) {
+      this.$set(this.openFinished, entry.fieldAccessorKey, !this.finishedOpen(entry))
     },
     // `column` is the kind of the chip that was tapped ('pending'/'done'/
     // 'error'). A done node carries no errors and nothing to retry, so the
@@ -580,15 +616,6 @@ export default {
   padding: 8px;
 }
 
-.migrations-col {
-  width: 33.33%;
-}
-
-// equal columns whatever they hold: the widths of the head decide
-.migrations-table > .v-data-table__wrapper > table {
-  table-layout: fixed;
-}
-
 /* keep every header at the collapsed 48px height (Vuetify grows the active
    header to 64px) so the height budget stays one constant per entry */
 .migrations-panels .v-expansion-panel-header {
@@ -600,8 +627,7 @@ export default {
   min-height: 48px;
 }
 
-/* the panel body gets no padding of its own so the table spans the full
-   width and the three columns match the pre-panel card layout */
+// the list spans the panel's full width
 .migrations-panels .v-expansion-panel-content__wrap {
   padding: 0;
 }
@@ -609,98 +635,166 @@ export default {
 .migrations-panel-header-row {
   width: 100%;
   min-width: 0;
+  gap: 16px;
+}
+
+.migrations-panel-title {
+  min-width: 0;
+  font-size: var(--fs-16);
+  font-weight: 500;
+}
+
+// phone: the name on a line of its own above the counts
+@media (max-width: 599px) {
+  .migrations-panel-header-row.flex-nowrap {
+    flex-wrap: wrap !important;
+    row-gap: 4px;
+
+    .migrations-panel-title {
+      flex: 1 1 100%;
+    }
+
+    .spacer {
+      display: none;
+    }
+  }
 }
 
 .migrations-header-count {
   display: inline-flex;
   align-items: center;
-  margin-left: 16px;
   flex-shrink: 0;
+  font-size: var(--fs-14);
+  color: var(--c-text-medium);
+
+  .v-icon {
+    margin-right: 4px;
+  }
 }
 
-.migrations-header-count .v-icon {
-  margin-right: 4px;
-}
-
-.clickable-node {
-  cursor: pointer;
-}
-
-.migrations-cell {
-  vertical-align: top !important;
-}
-
-/* an entry's three columns share a single table row, so Vuetify's row-hover
-   background repaints the whole table whenever the pointer is anywhere over
-   it; the chips carry the hover feedback instead */
-.migrations-table > .v-data-table__wrapper > table > tbody > tr:hover {
-  background: transparent !important;
-}
-
+/* the one list of an expanded migration; max-height from nodeListStyle, so the
+   popup's head and the panel headers stay visible while it scrolls */
 .migrations-node-list {
-  /* max-height comes from the nodeListStyle computed: it depends on how many
-     collapsed panel headers sit above and below the expanded one */
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  /* keep the scrollbar inside its own column instead of letting an overlay
-     bar float next to the table, and reserve its width so the chips do not
-     jump when a column starts scrolling */
+  padding: 0 8px 8px;
+  // rows keep their width when the list starts to scroll
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: var(--c-text-disabled) transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    // light thumb: a dark one was invisible on the dark kiosk
+    background-color: var(--c-text-disabled);
+    border-radius: var(--radius-s);
+  }
 }
 
-.migrations-node-list::-webkit-scrollbar {
-  width: 8px;
+// "Fehler", "Ausstehend": as the overview's section headings
+.migrations-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 4px 4px;
+  font-size: var(--fs-12);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-text-medium);
+
+  .migrations-retry-all.v-btn {
+    letter-spacing: normal;
+  }
 }
 
-.migrations-node-list::-webkit-scrollbar-track {
-  background: transparent;
+.migrations-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--c-divider);
+
+  .migrations-row-main.kiosk-list-row {
+    flex: 1 1 auto;
+    border-bottom: none;
+    cursor: pointer;
+  }
+
+  .migrations-row-retry.v-btn {
+    flex: 0 0 auto;
+    height: 44px;
+    margin-right: 4px;
+  }
 }
 
-.migrations-node-list::-webkit-scrollbar-thumb {
-  /* light thumb: the kiosk runs the dark theme, a dark thumb was invisible */
-  background-color: var(--c-text-disabled);
-  border-radius: var(--radius-s);
+// a pointer highlights its row alone; a tap on the touch screen leaves nothing behind
+@media (hover: hover) {
+  .migrations-row:hover {
+    background-color: var(--c-surface-3);
+  }
 }
 
-.migrations-chip {
+.migrations-row-count {
+  min-width: 24px;
+  font-size: var(--fs-14);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--c-text-medium);
+}
+
+.migrations-all-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 4px;
+
+  .migrations-all-done-title {
+    font-size: var(--fs-16);
+    color: var(--c-text-high);
+  }
+
+  .migrations-all-done-text {
+    font-size: var(--fs-14);
+    color: var(--c-text-medium);
+  }
+}
+
+.migrations-retry-failed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  font-size: var(--fs-14);
+}
+
+// "99 fertige Geräte zeigen": the fold for the finished nodes
+.migrations-fold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
-  margin-bottom: 4px;
-  background-color: transparent !important;
-}
-
-.migrations-chip .v-chip__content {
-  width: 100%;
-}
-
-.migrations-chip-content {
-  width: 100%;
-}
-
-/* Hover feedback rides on the chip's ::before state overlay, the hook Vuetify
-   itself uses: an outlined chip's background is pinned transparent by
-   `.v-chip.v-chip--outlined.v-chip.v-chip { ... !important }`, so a plain
-   background rule on the chip loses. currentColor makes the overlay white on
-   the kiosk's dark theme.
-
-   Vuetify lights that overlay for every chip alike
-   (`.theme--dark.v-chip:hover::before { opacity: .08 }`), including on touch,
-   where the tablet can leave :hover latched after a tap - which would read as
-   "selected" once the dialog is closed. So the overlay is switched off for all
-   node chips first, then turned back up for the clickable ones behind
-   `hover: hover`, i.e. only for a real pointer. Every column's chips open the
-   detail dialog, so all of them carry `clickable-node`. `.v-chip` is repeated
-   in the second selector to out-specify the first regardless of the order the
-   two end up in. */
-.migrations-chip.v-chip:hover::before {
-  opacity: 0;
+  min-height: 48px;
+  padding: 0 4px;
+  color: var(--c-text-high);
+  font-size: var(--fs-14);
+  text-align: left;
+  border-bottom: 1px solid var(--c-divider);
 }
 
 @media (hover: hover) {
-  .migrations-chip.clickable-node.v-chip:hover::before {
-    opacity: 0.12;
+  .migrations-fold:hover {
+    background-color: var(--c-surface-3);
   }
 }
 </style>

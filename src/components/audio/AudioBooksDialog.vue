@@ -1,8 +1,10 @@
 <template>
   <v-dialog
+    ref="dialog"
     :value="value"
     max-width="1100"
     :fullscreen="$vuetify.breakpoint.xsOnly"
+    content-class="kiosk-audio-popup kiosk-audio-popup--books"
     scrollable
     @input="$emit('input', $event)"
   >
@@ -15,7 +17,9 @@
         :back-label="$t('page.kiosk.audio.books.back')"
         @back="detail = null"
         @close="$emit('input', false)"
-      ></KioskDialogHead>
+      >
+        <template v-slot:after-title><AudioTargetMark :target="target"></AudioTargetMark></template>
+      </KioskDialogHead>
 
       <div v-show="!detail" class="audio-books-head">
         <v-tabs
@@ -89,7 +93,10 @@
                   :caption="entry.subtitle"
                   @click="resume(entry)"
                 >
-                  <template v-slot:leading><AudioThumb :name="entry.name" :image-url="entry.imageUrl" :size="40"></AudioThumb></template>
+                  <template v-slot:leading>
+                    <AudioThumb :name="entry.name" :image-url="entry.imageUrl" :size="40"></AudioThumb>
+                    <AudioPlayingBars v-if="isPlaying(entry)" class="audio-books-bars" :playing="targetPlaying"></AudioPlayingBars>
+                  </template>
                   <v-progress-linear
                     v-if="progressOf(entry) > 0"
                     class="audio-books-row-progress"
@@ -120,10 +127,11 @@
                   :value="Math.round(progressOf(item) * 100)"
                   height="3"
                 ></v-progress-linear>
-                <template v-if="tab !== 'podcasts' && (item.duration || item.fullyPlayed)" v-slot:trailing>
-                  <span v-if="item.duration" class="audio-books-row-duration text-caption">{{ durationText(item.duration) }}</span>
+                <template v-if="isPlaying(item) || (tab !== 'podcasts' && (item.duration || item.fullyPlayed))" v-slot:trailing>
+                  <AudioPlayingBars v-if="isPlaying(item)" class="audio-books-bars" :playing="targetPlaying"></AudioPlayingBars>
+                  <span v-if="tab !== 'podcasts' && item.duration" class="audio-books-row-duration text-caption">{{ durationText(item.duration) }}</span>
                   <v-icon
-                    v-if="item.fullyPlayed"
+                    v-if="tab !== 'podcasts' && item.fullyPlayed"
                     class="audio-books-row-played"
                     color="var(--c-ok-text)"
                     small
@@ -141,6 +149,7 @@
 </template>
 
 <script lang="js">
+import { audioBarPopup } from '@/mixins/audioBarPopup'
 import { singleton as audioService } from '@/utils/webservices/audioService'
 import { audioCommand } from '@/mixins/audioCommand'
 import { continueEntries, durationText, matchesFilter, progressOf, sortForGrid, RELOAD_DELAY_MS } from '@/utils/audiobooks'
@@ -148,6 +157,8 @@ import KioskListRow from '@/components/kiosk/KioskListRow.vue'
 import KioskListState from '@/components/kiosk/KioskListState.vue'
 import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
 import AudioThumb from '@/components/audio/AudioThumb.vue'
+import AudioPlayingBars from '@/components/audio/AudioPlayingBars.vue'
+import AudioTargetMark from '@/components/audio/AudioTargetMark.vue'
 import AudioBookDetail from '@/components/audio/AudioBookDetail.vue'
 import AudioPodcastDetail from '@/components/audio/AudioPodcastDetail.vue'
 
@@ -191,9 +202,9 @@ function emptyList () {
 export default {
   name: 'AudioBooksDialog',
 
-  mixins: [audioCommand],
+  mixins: [audioCommand, audioBarPopup],
 
-  components: { KioskListRow, KioskListState, KioskDialogHead, AudioThumb, AudioBookDetail, AudioPodcastDetail },
+  components: { KioskListRow, KioskListState, KioskDialogHead, AudioThumb, AudioPlayingBars, AudioTargetMark, AudioBookDetail, AudioPodcastDetail },
 
   props: {
     value: { type: Boolean, default: false },
@@ -213,6 +224,14 @@ export default {
   }),
 
   computed: {
+    /** The URI of what the target plays now; null when idle (change `refine-kiosk-audio-and-chrome`, D1). */
+    playingUri () {
+      const p = this.target && this.target.playback
+      return p && p.state !== 'idle' && p.track ? p.track.uri : null
+    },
+    targetPlaying () {
+      return !!this.target && !!this.target.playback && this.target.playback.state === 'playing'
+    },
     tabIndex () {
       return TABS.indexOf(this.tab)
     },
@@ -248,6 +267,10 @@ export default {
   },
 
   methods: {
+    /** The entry the target plays carries the playing bars. */
+    isPlaying (entry) {
+      return !!this.playingUri && !!entry && entry.uri === this.playingUri
+    },
     progressOf,
     durationText,
     /** Authors under a book, the episode count under a podcast (D2, D6). */
@@ -345,6 +368,10 @@ export default {
 </script>
 
 <style lang="scss">
+.audio-books-bars {
+  margin-left: 8px;
+}
+
 .kiosk-list-row .audio-books-row-progress {
   margin-top: 4px;
   border-radius: var(--radius-s);

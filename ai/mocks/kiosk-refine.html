@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overmind Kiosk verfeinern – Schwerpunkt Audio</title>
+<link rel="stylesheet" href="../../node_modules/typeface-roboto/index.css">
+<link rel="stylesheet" href="../../node_modules/material-design-icons-iconfont/dist/material-design-icons.css">
+<style>
+  /* Mock only. Values are the tokens of DESIGN.md (src/styles/tokens). */
+  :root {
+    --bg: #121212; --s1: #1e1e1e; --s2: #2a2a2a; --s3: #3a3a3a; --div: rgba(255,255,255,.12); --border: #8a8a8a;
+    --hi: rgba(255,255,255,.87); --med: #bdbdbd; --dis: #8a8a8a;
+    --on: #707000; --on-edge: #c8b400; --off: #2447a8; --off-edge: #5c7ce0; --sel: #1976d2; --hl: #4fc3f7;
+    --warn: #ffb300; --ok-text: #66bb6a;
+    --z-main: #2c3aa8; --z-green: #2e7d32; --z-teal: #00796b; --z-yellow: #a0a000;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #050505; color: var(--hi); font: 16px/1.4 Roboto, "Segoe UI", Arial, sans-serif; }
+  h1 { font-size: 28px; font-weight: 500; margin: 0 0 4px; }
+  h2 { font-size: 24px; font-weight: 500; margin: 48px 0 4px; padding-top: 16px; border-top: 1px solid var(--div); max-width: 1024px; }
+  h3 { font-size: 16px; font-weight: 500; margin: 24px 0 8px; color: var(--med); }
+  h3 b { color: var(--hi); }
+  p { margin: 0 0 12px; max-width: 76ch; color: var(--med); } p b, li b { color: var(--hi); font-weight: 500; }
+  a { color: var(--hl); }
+  .toc { font-size: 14px; }
+  .mi { font-family: 'Material Icons'; font-style: normal; font-weight: 400; font-size: 24px; line-height: 1; display: inline-block; vertical-align: middle; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 1024px; margin: 16px 0; }
+  .cols > div { background: var(--s1); border: 1px solid var(--div); border-radius: 8px; padding: 12px 16px; }
+  .cols h3 { color: var(--hi); margin: 0 0 8px; font-size: 16px; font-weight: 500; } ul { margin: 0; padding-left: 20px; color: var(--med); max-width: 76ch; } li { margin: 4px 0; }
+  table.dec { border-collapse: collapse; max-width: 1024px; width: 100%; font-size: 14px; margin: 12px 0; }
+  .dec th, .dec td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--div); color: var(--med); }
+  .dec th { color: var(--dis); font-weight: 400; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .dec td:first-child { color: var(--hi); font-weight: 500; white-space: nowrap; } .dec td b { color: var(--hi); font-weight: 500; }
+  .rec { color: var(--ok-text); }
+  .pair { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .tag { display: inline-block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--dis); margin: 0 0 4px; }
+  .tag.new { color: var(--hl); }
+  img.shot { display: block; width: 1024px; max-width: 100%; height: auto; outline: 1px solid #444; }
+  .crop { width: 1024px; max-width: 100%; height: 60px; overflow: hidden; outline: 1px solid #444; } .crop img { display: block; width: 1024px; margin-top: -540px; }
+
+  /* ---------- frame */
+  .screen { width: 1024px; height: 600px; position: relative; background: var(--bg); overflow: hidden; outline: 1px solid #444; flex: none; }
+  .info { position: absolute; inset: 0 0 auto 0; height: 32px; background: var(--s2); display: flex; align-items: center; padding: 0 12px; }
+  .dimmed { position: absolute; inset: 32px 0 0 0; background: rgba(0,0,0,.6); }
+
+  /* ---------- audio bar */
+  .bar { width: 1024px; height: 60px; background: var(--s1); border-top: 2px solid var(--zone, var(--z-main)); display: flex; align-items: stretch; color: var(--hi); position: relative; flex: none; }
+  .screen > .bar { position: absolute; left: 0; bottom: 0; }
+  .bar.strip { outline: 1px solid #444; margin-bottom: 4px; }
+  .tgt { width: 136px; display: flex; align-items: center; gap: 8px; padding-right: 8px; min-width: 0; }
+  .tgt::before { content: ''; align-self: stretch; width: 6px; background: var(--zone, var(--z-main)); flex: none; }
+  .tgt .mi { font-size: 24px; flex: none; }
+  .two { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  .two b { font-weight: 500; font-size: 14px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .two span { font-size: 12px; line-height: 16px; color: var(--med); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .now { width: 224px; display: flex; align-items: center; gap: 8px; padding: 0 8px; min-width: 0; border-left: 1px solid var(--div); }
+  .now .two b { font-size: 16px; line-height: 20px; font-weight: 400; } .now .two span { font-size: 14px; }
+  .cover { width: 44px; height: 44px; border-radius: 4px; flex: none; display: grid; place-items: center; background: var(--s3); color: var(--med); position: relative; overflow: hidden; }
+  .cover.c1 { background: linear-gradient(135deg, #7b1f1f, #2b3f6b); } .cover.c2 { background: #ffd600; color: #000; font-weight: 700; font-size: 14px; } .cover.c3 { background: linear-gradient(160deg, #24506b, #0d1b2a); }
+  .eqb { width: 18px; height: 20px; flex: none; display: flex; align-items: flex-end; justify-content: center; gap: 3px; }
+  .rt .eqb { position: absolute; right: 10px; top: 10px; }
+  .eqb i { width: 4px; background: var(--hl); border-radius: 9999px; animation: eqb 900ms ease-in-out infinite alternate; }
+  .eqb i:nth-child(1) { height: 10px; } .eqb i:nth-child(2) { height: 20px; animation-delay: -300ms; } .eqb i:nth-child(3) { height: 14px; animation-delay: -600ms; }
+  @keyframes eqb { from { transform: scaleY(.35); } to { transform: scaleY(1); } } .eqb i { transform-origin: bottom; }
+  @media (prefers-reduced-motion: reduce) { .eqb i { animation: none; } }
+  .ab { width: 56px; display: grid; place-items: center; flex: none; } .ab .mi { font-size: 28px; }
+  .ab.off { color: var(--dis); opacity: .5; }
+  .ab.play .mi { width: 44px; height: 44px; border-radius: 50%; background: var(--s3); display: grid; place-items: center; font-size: 28px; color: #fff; }
+  .ab.tog { position: relative; } .ab.tog.act { color: var(--hl); } .ab.tog.act::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 3px; border-radius: 9999px; background: var(--hl); }
+  .seek { flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 14px; color: var(--med); min-width: 0; }
+  .seek .tr { flex: 1; height: 6px; border-radius: 9999px; background: rgba(255,255,255,.35); position: relative; }
+  .seek .tr::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p, 40%); border-radius: 9999px; background: var(--hl); }
+  .seek .tr::after { content: ''; position: absolute; left: var(--p, 40%); top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--hl); }
+  .seek.live { justify-content: center; } .seek.live b { font-weight: 500; color: var(--hi); border: 1px solid var(--border); border-radius: 8px; padding: 2px 10px; font-size: 14px; }
+  .bar.gone { --zone: #616161; color: var(--dis); } .bar.gone .tgt::before { background: #616161; }
+  .bar.phone { width: 390px; } .bar.phone .tgt { width: 40px; padding: 0; gap: 5px; } .bar.phone .now { padding: 0 4px; border: 0; } .bar.phone .tgt .two { display: none; } .bar.phone .now { flex: 1; width: auto; } .bar.phone .ab { width: 40px; } .bar.phone .ab .mi { font-size: 24px; } .bar.phone .ab.play .mi { width: 36px; height: 36px; font-size: 24px; } .bar.phone .cover { width: 36px; height: 36px; }
+
+  /* ---------- popups */
+  .pop { position: absolute; left: 32px; right: 32px; top: 40px; background: var(--s1); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.6); display: flex; flex-direction: column; overflow: hidden; }
+  .pop.above { bottom: 68px; } .pop.over { bottom: 8px; }
+  .phead { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 24px; border-bottom: 1px solid var(--div); flex: none; }
+  .phead b { font-size: 20px; font-weight: 500; } .phead .sp { flex: 1; }
+  .zchip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--med); } .zchip::before { content: ''; width: 6px; height: 20px; background: var(--zone, var(--z-main)); border-radius: 9999px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; color: var(--hi); } .btn .mi { font-size: 20px; }
+  .x { width: 48px; height: 48px; display: grid; place-items: center; }
+  .qcols { display: grid; grid-template-columns: 1fr 1fr; flex: 1; min-height: 0; } .qcols > div { min-height: 0; overflow: hidden; display: flex; flex-direction: column; } .qcols > div + div { border-left: 1px solid var(--div); }
+  .chead { height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--med); flex: none; }
+  .chead .sp { flex: 1; }
+  .togl { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border-radius: 8px; font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--hl); position: relative; } .togl::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 3px; border-radius: 9999px; background: var(--hl); }
+  .row { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--div); flex: none; }
+  .row .two b { font-size: 16px; line-height: 20px; font-weight: 400; } .row .two span { font-size: 14px; }
+  .row .cover { width: 40px; height: 40px; } .row .end { margin-left: auto; font-size: 14px; color: var(--med); }
+  .row.cur { background: var(--s3); } .row.cur .two b { font-weight: 500; }
+  .filter { margin: 0 16px 4px; height: 44px; border: 1px solid var(--border); border-radius: 4px; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--med); flex: none; }
+  .rgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 16px 16px; }
+  .rt { height: 128px; border: 1px solid var(--div); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px; text-align: center; font-size: 14px; line-height: 16px; position: relative; }
+  .rt .logo { width: 64px; height: 64px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; font-size: 20px; color: #fff; position: relative; overflow: hidden; }
+  .rt.cur { border: 2px solid var(--hl); background: var(--s2); } .rt.cur span { font-weight: 500; }
+
+  /* ---------- plan */
+  .ptb { position: absolute; inset: 32px 0 auto 0; height: 88px; background: var(--s1); border-bottom: 1px solid var(--div); display: flex; align-items: center; }
+  .ptb .back { width: 56px; display: grid; place-items: center; } .ptb img { width: 106px; height: 88px; object-fit: cover; margin-right: 8px; }
+  .tb { min-width: 68px; height: 72px; padding: 0 10px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 14px; position: relative; }
+  .tb.act { background: var(--sel); color: #fff; font-weight: 500; } .tb.act::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 6px; height: 3px; border-radius: 9999px; background: #fff; }
+  .tb.ret { color: var(--med); border-right: 1px solid var(--div); border-radius: 0; margin-right: 4px; }
+  .ptb .sp { flex: 1; }
+  .plan { position: absolute; left: 45px; top: 139px; width: 935px; } .plan img { display: block; width: 100%; opacity: .9; }
+  .rm { position: absolute; display: grid; place-items: center; }
+  .rm.main { background: rgba(44,58,168,.78); } .rm.green { background: rgba(46,125,50,.78); } .rm.teal { background: rgba(0,121,107,.82); } .rm.yellow { background: rgba(160,160,0,.72); }
+  .rm.mute { background-image: repeating-linear-gradient(135deg, rgba(0,0,0,.45) 0 3px, transparent 3px 9px); }
+  .rl { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px; background: rgba(0,0,0,.72); color: #fff; font-size: 14px; line-height: 16px; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
+  .rl .mi { font-size: 16px; } .rl .lk { color: var(--warn); } .rl .mu { color: var(--med); }
+  .chips { position: absolute; left: 20px; right: 20px; bottom: 74px; display: flex; gap: 8px; }
+  .sc { height: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--s1); display: flex; align-items: center; gap: 8px; padding-right: 12px; overflow: hidden; min-width: 0; }
+  .sc::before { content: ''; align-self: stretch; width: 6px; background: var(--zone); flex: none; } .sc .mi { font-size: 20px; flex: none; }
+  .sc.sel { border: 2px solid var(--hl); background: var(--s2); }
+  .sheet { position: absolute; left: 8px; right: 8px; bottom: 68px; background: var(--s1); border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.6); }
+  .sheet .phead { height: 48px; padding-left: 16px; } .sheet .phead b { font-size: 16px; }
+  .sl { height: 52px; display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: 16px; padding: 0 16px; }
+  .sl .tr { height: 6px; border-radius: 9999px; background: rgba(255,255,255,.35); position: relative; }
+  .sl .tr::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: 9999px; background: var(--hl); }
+  .sl .tr::after { content: ''; position: absolute; left: var(--p); top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--hl); }
+  .sl b { font-weight: 500; text-align: right; } .sl.gone { color: var(--dis); } .sl.gone .tr::before, .sl.gone .tr::after { display: none; } .sl.gone .tr { background: rgba(255,255,255,.12); }
+
+  /* ---------- start page details */
+  .tiles { display: flex; gap: 8px; flex-wrap: wrap; max-width: 1024px; }
+  .at { width: 160px; height: 78px; border-radius: 8px; display: flex; align-items: center; gap: 10px; padding: 0 12px; color: #fff; font-size: 20px; line-height: 20px; }
+  .at .mi { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; flex: none; }
+  .at.on { background: var(--on); } .at.on .mi { background: rgba(0,0,0,.3); }
+  .at.off { background: var(--off); } .at.off .mi { border: 2px solid #fff; }
+  .at.offq { background: #172a63; border: 1px solid var(--off-edge); } .at.offq .mi { border: 2px solid var(--off-edge); color: #fff; }
+  .lt { width: 190px; height: 60px; border: 1px solid var(--border); border-radius: 8px; background: var(--s1); display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+  .lt .mi { font-size: 28px; color: var(--hl); } .lt .two b { font-size: 14px; font-weight: 400; } .lt .two span { font-size: 14px; } .lt .two span.on { color: var(--on-edge); } .lt .two span.warn { color: var(--warn); }
+  .mig .mh { height: 64px; display: flex; align-items: center; gap: 16px; padding: 0 16px 0 24px; border-bottom: 1px solid var(--div); } .mig .mh b { font-size: 20px; font-weight: 500; } .mig .mh .sp { flex: 1; }
+  .cnt { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--med); } .cnt .mi { font-size: 20px; } .cnt.ok { color: var(--hi); } .cnt.ok .mi { color: var(--ok-text); }
+  .mig .row { padding-left: 24px; }
+  .sys2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; padding: 0 8px; } .sys2 .end { font-size: 16px; color: var(--hi); }
+  .cap { font-size: 14px; color: var(--med); margin: 4px 0 16px; max-width: 76ch; }
+</style>
+</head>
+<body>
+
+<h1>Kiosk verfeinern – Schwerpunkt Audio</h1>
+<p>Stand 2026-12-21. Alle acht Fragen sind am 21.12. entschieden. <b>Gebaut</b> im OpenSpec-Change <code>refine-kiosk-audio-and-chrome</code> (2026-12-21): A bis F, die Stand-Zeile der Verweis-Kacheln über einen gemeinsamen Speicher mit unserer SSE-Lib. Die Welt bleibt „The Living Switchboard“ (dunkel, flach, Plan als Schalttafel); geschärft werden Rangfolge, Lesbarkeit auf zwei Meter und Einheitlichkeit. „Heute“-Bilder sind Aufnahmen der laufenden Seite von heute Abend, die Titel und Räume in den Mocks sind daraus übernommen.</p>
+<p class="toc"><a href="#brief">Auftrag</a> · <a href="#offen">Entschieden</a> · <a href="#leiste">A Audio-Leiste</a> · <a href="#queue">B Warteschlange</a> · <a href="#radio">C Radio</a> · <a href="#plan">D Audio im Plan</a> · <a href="#rest">E Übriger Kiosk</a> · <a href="#menu">F Migrationen und System</a> · <a href="#folge">Umfang des Changes</a></p>
+
+<h2 id="brief">Auftrag</h2>
+<div class="cols">
+  <div><h3>Wozu</h3><ul>
+    <li>Die Audio-Bedienung ist das Vorbild des Kiosks und wird von der ganzen Familie benutzt. Sie soll auf zwei Meter sagen: <b>wo</b> spielt es, <b>was</b> läuft, <b>läuft</b> es gerade.</li>
+    <li>Heute sagt die Leiste das nur aus der Nähe: das Ziel ist 12 px klein und dunkelblau auf Dunkelgrau, ob etwas spielt, steht nur im Play-Symbol.</li>
+  </ul></div>
+  <div><h3>Leitsatz</h3><ul>
+    <li><b>Ein Zeichen pro Bedeutung, überall gleich:</b> Zonenfarbe als Band, „spielt gerade“ als Balken, „eingeschaltet“ als heller Strich, ein Schieber.</li>
+    <li>Das Lauteste auf der Leiste ist das, was man am häufigsten braucht: Play/Pause.</li>
+  </ul></div>
+  <div><h3>Bleibt, wie es ist</h3><ul>
+    <li>Höhe und Platz von Statuszeile (32 px) und Audio-Leiste (60 px), alle Tipp-Wege, kein Tippen mehr als heute.</li>
+    <li>Rot nur für Alarm und Fehler, dunkelrote Seite ohne Verbindung.</li>
+    <li>Alles, was nur über das Zahnrad-Menü erreichbar ist: Personen, Audio-Seite (Music Assistant), Kameras, klassische Seiten. <b>Ausnahme:</b> Migrationen und System gehören dazu (F).</li>
+    <li>Playlist-Editor, Statusreihe der Startseite, PC-Ansicht.</li>
+  </ul></div>
+</div>
+
+<h2 id="offen">Entschieden (2026-12-21)</h2>
+<table class="dec">
+  <tr><th>Nr.</th><th>Frage</th><th>Entscheidung</th></tr>
+  <tr><td>1 Ziel</td><td>Breite des Ziel-Wählers links in der Leiste (Spec heute: höchstens 88 px)</td><td><span class="rec">Darf breiter werden:</span> 136 px, gebaut wie ein Stream-Chip des Plans (Farbband, Name, Zahl der Räume)</td></tr>
+  <tr><td>2 Cover</td><td>Cover in der Leiste</td><td><span class="rec">Ja,</span> 44 px, daneben die „spielt“-Balken</td></tr>
+  <tr><td>3 Zufall</td><td>Zeichen für „Zufall an“</td><td><span class="rec">Helles Symbol mit Strich darunter,</span> in Leiste und Warteschlange gleich</td></tr>
+  <tr><td>4 Popup</td><td>Audio-Leiste unter den Audio-Popups</td><td><span class="rec">Bleibt frei:</span> Warteschlange, Radio und Hörbücher enden über der Leiste</td></tr>
+  <tr><td>5 Sender</td><td>Sendernamen</td><td><span class="rec">Kürzen:</span> alles ab dem ersten „ | “ weglassen, zwei Zeilen erlauben</td></tr>
+  <tr><td>6 Blau</td><td>Hauptgruppe im Audio-Plan fast im Blau von „aus“</td><td><span class="rec">Vorerst lassen</span></td></tr>
+  <tr><td>7 Zurück</td><td>Name des Pfeils in der Audio-Werkzeugleiste</td><td><span class="rec">„Zurück“</span> (der zugängliche Name nennt weiter das Ziel)</td></tr>
+  <tr><td>8 Umfang</td><td>Ein Change oder mehrere</td><td><span class="rec">Ein Change für A bis E,</span> dazu F (Migrationen und System)</td></tr>
+</table>
+
+<h2 id="leiste">A · Audio-Leiste</h2>
+<span class="tag">Heute</span>
+<div class="crop"><img src="../screens/kiosk-refine/heute-start.png" alt="Audio-Leiste heute"></div>
+<ul style="margin:12px 0 20px">
+  <li><b>Ziel kaum lesbar:</b> zwei 14-px-Symbole in Dunkelblau auf Dunkelgrau, darunter 12 px Text. Es ist zugleich der Weg in den Audio-Plan.</li>
+  <li><b>„Zufall“ ist das lauteste Element</b> (gefülltes helles Feld), lauter als Play. In der Warteschlange ist derselbe Schalter rund.</li>
+  <li><b>Ob es spielt,</b> sieht man nur am Play/Pause-Symbol.</li>
+  <li>Kein Cover, obwohl die Warteschlange welche hat; Schieber mit 2-px-Spur und grauem Knopf, anders als Lautstärke und Balance.</li>
+</ul>
+
+<span class="tag new">Neu · Musik spielt</span>
+<div id="b-play"></div>
+<span class="tag new">Neu · Pause</span>
+<div id="b-pause"></div>
+<span class="tag new">Neu · Radio im Bad (kein Spulen, „Live“ statt Schieber)</span>
+<div id="b-radio"></div>
+<span class="tag new">Neu · Hörbuch (Kapitel, 30 Sekunden)</span>
+<div id="b-book"></div>
+<span class="tag new">Neu · Audio nicht erreichbar</span>
+<div id="b-gone"></div>
+<span class="tag new">Neu · Handy, 390 px</span>
+<div id="b-phone"></div>
+<ul style="margin-top:12px">
+  <li><b>Ziel = Stream-Chip:</b> Farbband über die ganze Höhe, weißes Symbol, Name in 14 px, darunter die Räume. Dasselbe Bauteil wie die Chips unter dem Audio-Plan.</li>
+  <li><b>Play/Pause</b> sitzt auf einem Kreis und ist der einzige betonte Knopf; alle Knöpfe bleiben 56 px breit und an ihrem Platz, Unbenutzbares wird blass statt zu verschwinden.</li>
+  <li><b>„Spielt gerade“</b> sind drei Balken neben dem Cover; mit „Bewegung reduzieren“ stehen sie still. In der Pause fehlen sie.</li>
+  <li><b>Ein Schieber:</b> 6 px Spur, 20 px Knopf, Hellblau, wie bei Lautstärke und Balance (dort 24 px).</li>
+  <li><b>Zufall:</b> helles Symbol mit Strich, dieselbe Sprache wie das aktive Werkzeug der Plan-Leiste.</li>
+</ul>
+
+<h2 id="queue">B · Warteschlange</h2>
+<div class="pair">
+  <div><span class="tag">Heute</span><img class="shot" src="../screens/kiosk-refine/heute-warteschlange.png" alt="Warteschlange heute"></div>
+  <div><span class="tag new">Neu</span>
+    <div class="screen">
+      <div class="info">Mo 21.12. 19:51</div><div class="dimmed"></div>
+      <div class="pop above">
+        <div class="phead"><b>Warteschlange</b><span class="zchip">Hauptgruppe</span><span class="sp"></span><span class="btn"><i class="mi">edit</i>Playlists bearbeiten</span><span class="x"><i class="mi">close</i></span></div>
+        <div class="qcols">
+          <div>
+            <div class="chead">Es folgt<span class="sp"></span><span class="togl"><i class="mi">shuffle</i>Zufall</span></div>
+            <div class="row cur"><span class="cover c1"></span><span class="eqb"><i></i><i></i><i></i></span><span class="two"><b>Alle Jahre wieder</b><span>Various</span></span><span class="end">2:05 / 3:41</span></div>
+            <div class="row"><span class="cover c3"></span><span class="two"><b>Last Christmas</b><span>Wham!</span></span></div>
+            <div class="row"><span class="cover"><i class="mi">music_note</i></span><span class="two"><b>Stille Nacht, heilige Nacht</b><span>Various</span></span></div>
+            <div class="row"><span class="cover"><i class="mi">music_note</i></span><span class="two"><b>Oh du Fröhliche</b><span>Various</span></span></div>
+            <div class="row"><span class="cover"><i class="mi">music_note</i></span><span class="two"><b>Wonderful Christmastime</b><span>Paul McCartney</span></span></div>
+            <div class="row"><span class="cover c1"></span><span class="two"><b>From Sarah With Love</b><span>Sarah Connor</span></span></div>
+            <div class="row"><span class="cover"><i class="mi">music_note</i></span><span class="two"><b>O Tannenbaum</b><span>Weihnachtslieder</span></span></div>
+          </div>
+          <div>
+            <div class="chead">Playlists</div>
+            <div class="filter"><i class="mi">search</i>Filtern</div>
+            <div class="row"><span class="cover c2">A</span><span class="two"><b>Alexander</b></span></div>
+            <div class="row"><span class="cover c2">G</span><span class="two"><b>Gerald</b></span></div>
+            <div class="row"><span class="cover"><i class="mi">queue_music</i></span><span class="two"><b>Radio</b></span></div>
+            <div class="row"><span class="cover"><i class="mi">queue_music</i></span><span class="two"><b>Sarah</b></span></div>
+            <div class="row"><span class="cover"><i class="mi">queue_music</i></span><span class="two"><b>Stefan</b></span></div>
+            <div class="row cur"><span class="cover"><i class="mi">queue_music</i></span><span class="two"><b>Weihnachten</b><span>spielt gerade</span></span></div>
+          </div>
+        </div>
+      </div>
+      <div data-bar="play"></div>
+    </div>
+  </div>
+</div>
+<ul style="margin-top:12px">
+  <li>Die Überschrift steht einmal; daneben das Ziel mit Farbband, damit klar ist, <b>wessen</b> Warteschlange das ist.</li>
+  <li>Das laufende Stück ist die erste Zeile, hervorgehoben, mit Balken und Zeit. Heute ist es nicht markiert.</li>
+  <li>Titel in vollem Weiß (heute Mittelgrau), zweite Zeile 14 px statt 12 px.</li>
+  <li>Die Leiste bleibt frei: pausieren und springen, ohne das Popup zu schließen. Gilt auch für Radio und Hörbücher.</li>
+  <li>Knopf „Playlists bearbeiten“ in normaler Schreibweise mit Rand statt Versalien; gilt für alle Knöpfe in Popups.</li>
+  <li>Die hellblauen Music-Assistant-Platzhalter werden graue Kacheln mit Symbol, wie die anderen ohne Bild.</li>
+</ul>
+
+<h2 id="radio">C · Radio</h2>
+<div class="pair">
+  <div><span class="tag">Heute</span><img class="shot" src="../screens/kiosk-refine/heute-radio.png" alt="Radio heute"></div>
+  <div><span class="tag new">Neu</span>
+    <div class="screen">
+      <div class="info">Mo 21.12. 19:51</div><div class="dimmed"></div>
+      <div class="pop above">
+        <div class="phead"><b>Radio</b><span class="zchip" style="--zone:var(--z-yellow)">Bad</span><span class="sp"></span><span class="x"><i class="mi">close</i></span></div>
+        <div class="rgrid" id="rgrid"></div>
+      </div>
+      <div data-bar="radio"></div>
+    </div>
+  </div>
+</div>
+<ul style="margin-top:12px">
+  <li>Das Popup nutzt die volle Breite wie die anderen; die Kacheln werden 228 × 128 px statt 140 × 108 px.</li>
+  <li>Der laufende Sender hat Rand und Balken (die Farbflächen im Bild stehen für die Logos). Namen ohne „| ORF | HQ“, bei Bedarf zweizeilig statt abgeschnitten.</li>
+  <li>Sender ohne Logo bekommen eine graue Kachel mit Radio-Symbol in gleicher Größe.</li>
+</ul>
+
+<h2 id="plan">D · Audio im Plan</h2>
+<div class="pair">
+  <div><span class="tag">Heute · Übersicht</span><img class="shot" src="../screens/kiosk-refine/heute-plan-audio.png" alt="Audio-Plan heute"></div>
+  <div><span class="tag new">Neu · Übersicht</span>
+    <div class="screen">
+      <div class="info">Mo 21.12. 19:01</div>
+      <div class="ptb" id="ptb1"></div>
+      <div class="plan"><img src="../../src/assets/plan.png" alt="">
+        <div id="rooms"></div>
+      </div>
+      <div class="chips">
+        <span class="sc sel" style="--zone:var(--z-main)"><i class="mi">speaker_group</i><span class="two"><b>Hauptgruppe · 6 Räume</b><span>Alle Jahre wieder · Various</span></span></span>
+        <span class="sc" style="--zone:var(--z-green)"><i class="mi">speaker</i><span class="two"><b>Keller/Hauptraum</b><span>21 Guns · Green Day</span></span></span>
+        <span class="sc" style="--zone:var(--z-teal)"><i class="mi">speaker</i><span class="two"><b>Zimmer Alex</b><span>Just Can't Get Enough</span></span></span>
+        <span class="sc" style="--zone:var(--z-yellow)"><i class="mi">speaker</i><span class="two"><b>Zimmer Stefan</b><span>Feuerwerk · FIVA</span></span></span>
+      </div>
+      <div data-bar="play"></div>
+    </div>
+  </div>
+</div>
+<ul style="margin-top:12px">
+  <li><b>Raumnamen auf dunklem Grund mit heller Schrift</b> statt weißer Schilder: die Farbe des Raums bleibt das Lauteste, nicht das Schild.</li>
+  <li><b>Stumm</b> bleibt Schraffur und bekommt zusätzlich das Stumm-Symbol im Schild (ein Zustand, zwei Zeichen).</li>
+  <li>Der gewählte Stream-Chip hat denselben hellblauen Rand wie der laufende Sender; die Hauptgruppe nennt die Zahl der Räume statt einer abgeschnittenen Liste.</li>
+  <li>Der Pfeil heißt „Zurück“ statt „Audio“ und ist von den Werkzeugen abgesetzt.</li>
+</ul>
+
+<h3><b>Balance</b> (gilt genauso für EQ und Lautstärke im Blatt)</h3>
+<div class="pair">
+  <div><span class="tag">Heute</span><img class="shot" src="../screens/kiosk-refine/heute-balance.png" alt="Balance heute"></div>
+  <div><span class="tag new">Neu</span>
+    <div class="screen">
+      <div class="info">Mo 21.12. 19:52</div>
+      <div class="ptb" id="ptb2"></div>
+      <div class="plan"><img src="../../src/assets/plan.png" alt=""><div id="rooms2"></div></div>
+      <div class="sheet">
+        <div class="phead"><i class="mi">tune</i><b>Balance · Wohn-Esszimmer</b><span class="sp"></span><span class="x"><i class="mi">close</i></span></div>
+        <div class="sl" style="--p:26%"><span>Rechts</span><span class="tr"></span><b>26</b></div>
+        <div class="sl" style="--p:26%"><span>Sub</span><span class="tr"></span><b>26</b></div>
+        <div class="sl" style="--p:26%"><span>Küche</span><span class="tr"></span><b>26</b></div>
+        <div class="sl gone"><span>Links</span><span class="tr"></span><b>fehlt</b></div>
+      </div>
+      <div data-bar="play"></div>
+    </div>
+  </div>
+</div>
+<ul style="margin-top:12px">
+  <li>Der Raumname steht einmal im Kopf; die Zeilen heißen nur „Rechts“, „Sub“, „Küche“, „Links“.</li>
+  <li>Schieber mit 6 px Spur und 24 px Knopf, Zeilen 52 px hoch: mit dem Finger am Wandtablet sicher zu treffen (heute 2 px und 12 px).</li>
+  <li>Ein nicht erreichbarer Lautsprecher zeigt „fehlt“ in Grau, ohne Schieberknopf.</li>
+  <li>Am Handy ist die Werkzeugleiste heute rechts abgeschnitten (EQ halb sichtbar, ohne Hinweis). Dort bekommt sie denselben Verlauf am Rand wie die Stream-Chips.</li>
+</ul>
+
+<h2 id="rest">E · Übriger Kiosk</h2>
+<h3><b>E1 · „Aus“ wird leiser als „an“.</b> Heute sind neun von vierzehn Knöpfen der Startseite sattes Blau; das Auge landet auf dem, was aus ist.</h3>
+<div class="tiles">
+  <div class="at on"><i class="mi">power_settings_new</i>TV</div>
+  <div class="at off"><i class="mi">power_settings_new</i>Urlaub</div>
+  <div class="at offq"><i class="mi">power_settings_new</i>Urlaub</div>
+</div>
+<p class="cap">Links „an“, Mitte „aus“ heute, rechts „aus“ neu: dunkleres Blau mit Rand. Blau bleibt die Farbe für „aus“, der Knopf bleibt als Knopf erkennbar und unterscheidet sich weiter von den grauen Verweis-Kacheln. Gilt für Schalter, Mehrfachschalter und die Raumflächen im Licht- und Steckdosen-Plan.</p>
+<h3><b>E2 · Die Startseite sagt, was im Haus los ist.</b> Heute muss man dafür in den Plan.</h3>
+<div class="tiles">
+  <div class="lt"><i class="mi">lightbulb</i><span class="two"><b>Licht</b><span class="on">7 an</span></span></div>
+  <div class="lt"><i class="mi">power</i><span class="two"><b>Steckdosen</b><span class="on">3 an</span></span></div>
+  <div class="lt"><i class="mi">sensor_window</i><span class="two"><b>Fenster / Klima</b><span>alle zu</span></span></div>
+  <div class="lt"><i class="mi">sensors</i><span class="two"><b>Melder</b><span>ruhig</span></span></div>
+</div>
+<p class="cap">Die Verweis-Kacheln tragen eine zweite Zeile mit dem Stand, den der Plan-Überblick schon ausrechnet („7 an“). Gleiche Höhe, kein neues Tippen. Ein offenes Fenster steht dort in Warnfarbe („2 offen“).</p>
+<h3><b>E3 · Kleinere Punkte</b></h3>
+<ul>
+  <li><b>Schreibweise:</b> Auto, Rauf, Runter, Weg, Urlaub, Sunblocker statt Versalien, passend zu daheim, schlafen, Nickerchen.</li>
+  <li><b>Symbol der Sache statt Einschalt-Kreis:</b> Rollo, TV, Koffer (Urlaub), Tonne (Biomüll), Tür (Terrassentür), soweit die Symbolschrift sie hat; der Zustand bleibt Füllung und Rand.</li>
+  <li><b>Klima-Plan:</b> die Batterie-Marke eines Fensterkontakts erscheint nur bis 25 %; heute stehen vierzehn grüne „100“ auf der Karte. Der genaue Wert bleibt im Detail des Geräts.</li>
+</ul>
+
+<h2 id="menu">F · Migrationen und System</h2>
+<p>Die einzigen Einträge des Zahnrad-Menüs, die mitgemacht werden. Beide bleiben Popups über der Seite und dürfen die Audio-Leiste weiter verdecken.</p>
+<div class="pair">
+  <div><span class="tag">Heute · Migrationen</span><img class="shot" src="../screens/kiosk-refine/heute-migrationen.png" alt="Migrationen heute"></div>
+  <div><span class="tag new">Neu · Migrationen</span>
+    <div class="screen">
+      <div class="info">So 20.12. 23:30</div><div class="dimmed"></div>
+      <div class="pop over">
+        <div class="phead"><b>Migrationen</b><span class="sp"></span><span class="x"><i class="mi">close</i></span></div>
+        <div class="mig">
+          <div class="mh"><b>wifi-dns-nameserver → 10.10.196.3</b><span class="sp"></span><span class="cnt"><i class="mi">schedule</i>0 ausstehend</span><span class="cnt ok"><i class="mi">check_circle</i>99 fertig</span><span class="cnt"><i class="mi">error_outline</i>0 Fehler</span></div>
+          <div class="row"><i class="mi" style="color:var(--ok-text)">check_circle</i><span class="two"><b>Alles erledigt</b><span>Nichts ausstehend, keine Fehler</span></span></div>
+          <div class="row"><i class="mi" style="color:var(--med)">expand_more</i><span class="two"><b>99 fertige Geräte zeigen</b></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<ul style="margin-top:12px">
+  <li>Die drei Zahlen im Kopf bekommen ihr Wort („0 ausstehend“); die Spalten mit einer einsamen „0“ entfallen.</li>
+  <li>Gezeigt wird, was Aufmerksamkeit braucht: ausstehende und fehlerhafte Geräte als Zeilen (56 px, Name, bei Fehlern „Erneut versuchen“). Die fertigen sind eingeklappt und mit einem Tippen da.</li>
+</ul>
+<div class="pair" style="margin-top:24px">
+  <div><span class="tag">Heute · System</span><img class="shot" src="../screens/kiosk-refine/heute-system.png" alt="System heute"></div>
+  <div><span class="tag new">Neu · System</span>
+    <div class="screen">
+      <div class="info">So 20.12. 23:30</div><div class="dimmed"></div>
+      <div class="pop over">
+        <div class="phead"><b>System</b><span class="sp"></span><span class="x"><i class="mi">close</i></span></div>
+        <div class="chead">Zustand</div>
+        <div class="sys2">
+          <div class="row"><i class="mi" style="color:var(--ok-text)">check_circle</i><span class="two"><b>Server antwortet</b><span>letzte Antwort 23:30</span></span></div>
+          <div class="row"><i class="mi" style="color:var(--ok-text)">check_circle</i><span class="two"><b>Live-Verbindung steht</b><span>seit 19:02</span></span></div>
+        </div>
+        <div class="chead">Versionen</div>
+        <div class="sys2">
+          <div class="row"><span class="two"><b>GUI</b></span><span class="end">0.1.4</span></div>
+          <div class="row"><span class="two"><b>Overmind-Server</b><span>gebaut 20.12.2026 16:13</span></span><span class="end">1.0.238</span></div>
+          <div class="row"><span class="two"><b>Crontab-Scheduler</b><span>gebaut 04.08.2026 14:07</span></span><span class="end">1.0.2</span></div>
+          <div class="row"><span class="two"><b>Http-Server</b><span>gebaut 16.12.2026 22:11</span></span><span class="end">1.0.14</span></div>
+          <div class="row"><span class="two"><b>JRE-Utils</b><span>gebaut 08.05.2025 14:58</span></span><span class="end">1.0.1</span></div>
+          <div class="row"><span class="two"><b>…</b></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<ul style="margin-top:12px">
+  <li>Bauzeit in Ortszeit und hiesiger Schreibweise statt „2026-12-20T15:13:46Z“.</li>
+  <li>Zwei Spalten ab Tablet-Breite: Zustand und die meisten Versionen passen ohne Blättern; am Handy bleibt es eine Spalte.</li>
+  <li>Abschnittstitel in derselben Schrift wie „HÄUFIG“ auf der Startseite; Versionsnummer in vollem Weiß, 16 px.</li>
+</ul>
+
+<h2 id="folge">Umfang des Changes</h2>
+<ul>
+  <li><b>Audio-Leiste</b> (A): Ziel-Chip, Cover und Balken, Play betont, ein Schieber, Zufall-Schalter. Ändert die Spec <i>kiosk-audio-bar</i> (Ziel-Breite, Zufall).</li>
+  <li><b>Audio-Popups</b> (B, C, Hörbücher sinngemäß): Kopf mit Ziel, laufender Eintrag markiert, Knöpfe und Kacheln, Popup über der Leiste, Sendernamen gekürzt.</li>
+  <li><b>Audio im Plan</b> (D): Schilder, Stumm-Symbol, „Zurück“, Schieber in Balance und EQ, Handy-Leiste.</li>
+  <li><b>Übriger Kiosk</b> (E): „aus“ leiser, Stand auf den Verweis-Kacheln, Schreibweise, Symbole, Batterie-Marken.</li>
+  <li><b>Migrationen und System</b> (F).</li>
+  <li><b>Nicht dabei:</b> Personen, Audio-Seite, Kameras, klassische Seiten, Playlist-Editor, Statusreihe, PC-Ansicht, die Farbe der Hauptgruppe.</li>
+</ul>
+
+<script>
+// Mock data only; titles and rooms are those of the live page on 2026-12-21.
+function btn (ic, cls) { return '<span class="ab ' + (cls || '') + '"><i class="mi">' + ic + '</i></span>' }
+var BARS = {
+  play: { zone: '--z-main', ic: 'speaker_group', name: 'Hauptgruppe', sub: '6 Räume', cover: 'c1', eq: 1, t: 'Alle Jahre wieder', a: 'Various', mid: ['skip_previous', 'replay_10', 'pause', 'forward_10', 'skip_next'], shuffle: 'act', seek: ['2:05', '56%'] },
+  pause: { zone: '--z-main', ic: 'speaker_group', name: 'Hauptgruppe', sub: '6 Räume', cover: 'c1', t: 'Alle Jahre wieder', a: 'Various', mid: ['skip_previous', 'replay_10', 'play_arrow', 'forward_10', 'skip_next'], shuffle: 'act', seek: ['2:05', '56%'] },
+  radio: { zone: '--z-yellow', ic: 'speaker', name: 'Bad', sub: 'Radio', cover: 'c2', ct: 'FM4', eq: 1, t: 'FM4', a: 'Radio', mid: ['skip_previous off', 'replay_10 off', 'pause', 'forward_10 off', 'skip_next off'], shuffle: 'off', live: 1 },
+  book: { zone: '--z-teal', ic: 'speaker', name: 'Zimmer Alex', sub: 'Hörbuch', cover: 'c3', eq: 1, t: 'Brave New World', a: 'Kapitel 4', mid: ['skip_previous', 'replay_30', 'pause', 'forward_30', 'skip_next'], shuffle: 'off', seek: ['12:40', '31%'] },
+  gone: { gone: 1, ic: 'speaker_group', name: 'Audio', sub: 'getrennt', cover: '', t: 'Nicht erreichbar', a: 'Musik-Server', mid: ['skip_previous off', 'replay_10 off', 'play_arrow off', 'forward_10 off', 'skip_next off'], shuffle: 'off', seek: null }
+}
+function bar (k, cls) {
+  var b = BARS[k], phone = /phone/.test(cls || '')
+  var h = '<div class="bar ' + (cls || '') + (b.gone ? ' gone' : '') + '" style="' + (b.zone ? '--zone:var(' + b.zone + ')' : '') + '">'
+  h += '<span class="tgt"><i class="mi">' + b.ic + '</i><span class="two"><b>' + b.name + '</b><span>' + b.sub + '</span></span></span>'
+  h += '<span class="now"><span class="cover ' + b.cover + '">' + (b.ct || (b.cover ? '' : '<i class="mi">music_off</i>')) + '</span><span class="eqb">' + (b.eq ? '<i></i><i></i><i></i>' : '') + '</span><span class="two"><b>' + b.t + '</b><span>' + b.a + '</span></span></span>'
+  b.mid.forEach(function (m, i) { var p = m.split(' '); if (phone && i !== 2 && i !== 4) return; h += btn(p[0], (i === 2 ? 'play ' : '') + (p[1] || '')) })
+  if (!phone) {
+    h += b.live ? '<span class="seek live"><b>Live</b></span>' : b.seek ? '<span class="seek" style="--p:' + b.seek[1] + '">' + b.seek[0] + '<span class="tr"></span></span>' : '<span class="seek"></span>'
+    h += btn('shuffle', 'tog ' + b.shuffle)
+  }
+  var o = b.gone ? 'off' : ''
+  return h + btn('volume_up', o) + btn('radio', o) + btn('menu_book', o) + '</div>'
+}
+;['play', 'pause', 'radio', 'book', 'gone'].forEach(function (k) { document.getElementById('b-' + k).innerHTML = bar(k, 'strip') })
+document.getElementById('b-phone').innerHTML = bar('play', 'strip phone')
+document.querySelectorAll('[data-bar]').forEach(function (e) { e.outerHTML = bar(e.getAttribute('data-bar')) })
+
+var ST = [['Hitradio Ö3', '#d32f2f', 'Ö3'], ['FM4', '#ffd600', 'FM4', 1], ['Ö1', '#b71c1c', 'Ö1'], ['Welle 1', '#000', '1'], ['Radio 88.6', '#1565c0', '88.6'], ['Lounge.FM', '#efebe9', ''], ['Austrian Rock Radio', '#fdd835', ''], ['Life Radio', '', ''], ['KroneHit', '#1a237e', ''], ['Radio Arabella Wien', '#d81b60', ''], ['88.6 New Rock', '#00695c', ''], ['Radio FRO', '', '']]
+document.getElementById('rgrid').innerHTML = ST.map(function (s) {
+  var logo = s[1] ? '<span class="logo" style="background:' + s[1] + ';color:' + (s[1] === '#ffd600' || s[1] === '#efebe9' || s[1] === '#fdd835' ? '#000' : '#fff') + '">' + s[2] + '</span>' + (s[3] ? '<span class="eqb"><i></i><i></i><i></i></span>' : '') : '<span class="logo" style="background:var(--s3)"><i class="mi" style="font-size:28px">radio</i></span>'
+  return '<div class="rt' + (s[3] ? ' cur' : '') + '">' + logo + '<span>' + s[0] + '</span></div>'
+}).join('')
+
+var AT = [['dashboard', 'Übersicht'], ['speaker_group', 'Gruppe'], ['equalizer', 'Lautstärke'], ['lightbulb', 'Licht'], ['volume_off', 'Stumm'], ['tune', 'Balance'], ['graphic_eq', 'EQ']]
+function ptb (act) {
+  return '<span class="back"><i class="mi">arrow_back</i></span><img src="minimap.png" alt=""><span class="tb ret"><i class="mi">arrow_back</i>Zurück</span>' +
+    AT.map(function (t, i) { return '<span class="tb' + (i === act ? ' act' : '') + '"><i class="mi">' + t[0] + '</i>' + t[1] + '</span>' }).join('') + '<span class="sp"></span><span class="back"><i class="mi">settings</i></span>'
+}
+document.getElementById('ptb1').innerHTML = ptb(0); document.getElementById('ptb2').innerHTML = ptb(5)
+// room boxes in px of the 1024 screen (read off the live page), converted to the plan box at 45/139
+var RM = [['Keller/Vorraum', 165, 182, 77, 121, 'main', 1, 1], ['Keller/Hauptraum', 57, 313, 288, 120, 'green', 0, 1], ['Klo', 458, 153, 32, 69, 'main', 0, 1], ['Spielezimmer', 568, 153, 87, 109, 'main', 1, 0], ['Wohn-Esszimmer', 393, 271, 262, 109, 'main', 0, 0],
+  ['Zimmer Alex', 682, 187, 103, 121, 'teal', 0, 1], ['Zimmer Stefan', 682, 315, 103, 118, 'yellow', 0, 1], ['Atrium', 790, 265, 72, 85, 'main', 0, 1], ['Bad', 866, 187, 99, 121, 'main', 0, 1]]
+function rooms (labels) {
+  return RM.map(function (r) {
+    return '<div class="rm ' + r[5] + (r[6] ? ' mute' : '') + '" style="left:' + (r[1] - 45) + 'px;top:' + (r[2] - 139) + 'px;width:' + r[3] + 'px;height:' + r[4] + 'px"></div>'
+  }).join('') + (labels ? RM.map(function (r) {
+    return '<span class="rl" style="left:' + (r[1] - 45 + r[3] / 2) + 'px;top:' + (r[2] - 139 + r[4] / 2) + 'px">' + r[0] + (r[6] ? '<i class="mi mu">volume_off</i>' : '') + (r[7] ? '<i class="mi lk">lightbulb</i>' : '') + '</span>'
+  }).join('') : '')
+}
+document.getElementById('rooms').innerHTML = rooms(true); document.getElementById('rooms2').innerHTML = rooms(false)
+</script>
+</body>
+</html>

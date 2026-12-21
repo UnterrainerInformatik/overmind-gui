@@ -1,7 +1,8 @@
 <template>
   <div
     ref="bar"
-    :class="['plan-tool-bar', { 'plan-tool-bar--row': row }]"
+    v-scroll-fade
+    :class="['plan-tool-bar', { 'plan-tool-bar--row': row, 'plan-tool-bar--audio': isAudio }]"
     role="toolbar"
     :aria-label="isAudio ? $t('plan.audioTools') : $t('plan.tools')"
   >
@@ -9,12 +10,12 @@
       <KioskToolButton
         class="plan-tool-back"
         icon="arrow_back"
-        :label="$t('plan.tool.audio')"
+        :label="$t('plan.back')"
         :name="backName"
         :pressable="false"
-        :iconOnly="iconsOnly"
         @click="leaveAudio"
       ></KioskToolButton>
+      <span class="plan-tool-back-divider" aria-hidden="true"></span>
       <KioskToolButton
         v-for="t in audioTools"
         :key="t.name"
@@ -61,7 +62,8 @@
     <!-- every tool with its name, out of sight: tells whether the names fit -->
     <div v-if="!row" ref="measure" class="plan-tool-bar-measure" aria-hidden="true">
       <template v-if="isAudio">
-        <span class="kiosk-tool-btn"><i class="v-icon material-icons">arrow_back</i></span>
+        <span class="kiosk-tool-btn"><i class="v-icon material-icons">arrow_back</i>{{ $t('plan.back') }}</span>
+        <span class="plan-tool-back-divider"></span>
         <span v-for="t in audioTools" :key="t.name" class="kiosk-tool-btn">
           <i class="v-icon material-icons">{{ t.icon }}</i>{{ $t(`page.kiosk.audio.plan.tools.${t.name}`) }}
         </span>
@@ -79,6 +81,7 @@
 
 <script lang="js">
 import KioskToolButton from '@/components/KioskToolButton.vue'
+import { scrollFade } from '@/directives/scrollFade'
 import { PLAN_TOOLS, AUDIO_TOOLS, toolById, pageTitleKey } from '@/utils/planTools'
 import { planView, openAudioTool, audioReturnLocation, leaveAudioTool } from '@/utils/planView'
 import { debugState } from '@/utils/debugMode'
@@ -90,7 +93,8 @@ const GAP_PX = 4
 /**
  * The tool bar of the kiosk plan page (openspec change `kiosk-plan-tools`,
  * design D4): the device tools, Audio and the "Details" toggle, or, with the
- * tool Audio, the back arrow and the seven audio tools. Shown in the page
+ * tool Audio, the back arrow ("Zurück", set apart by a line; change
+ * `refine-kiosk-audio-and-chrome`, D7) and the seven audio tools. Shown in the page
  * header, and below 600 px as a row of icons of its own (`row`).
  *
  * A device tool replaces the address (the device's back action does not walk
@@ -100,6 +104,8 @@ const GAP_PX = 4
  */
 export default {
   name: 'PlanToolBar',
+
+  directives: { scrollFade },
 
   components: {
     KioskToolButton
@@ -244,6 +250,33 @@ export default {
 
 .plan-tool-bar-spacer {
   flex: 1 1 auto;
+}
+
+// the audio tools scroll sideways where they do not fit, with the shared fade
+// at the cut edge (styles/_kiosk.scss `scroll-fade-x`)
+.plan-tool-bar--audio {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &.plan-tool-bar--row {
+    justify-content: flex-start;
+  }
+}
+
+// sets the back arrow apart from the tools
+.plan-tool-back-divider {
+  flex: 0 0 1px;
+  align-self: center;
+  width: 1px;
+  height: 28px;
+  margin: 0 4px;
+  background-color: var(--c-divider);
 }
 
 // the narrow screen's own row below the header: eight 44 px icons fit into 360 px

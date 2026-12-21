@@ -1,0 +1,16 @@
+// Signs shared by several kiosk parts (openspec change
+// `refine-kiosk-audio-and-chrome`, design D1/D3).
+//
+// "On" as a bright line under the thing: the active tool of the plan's tool
+// bar and the shuffle toggle. Draw it on a `::after` of a positioned element;
+// it takes the element's text colour, so it is as bright as its icon.
+@mixin on-line($inset: 6px, $bottom: 3px) {
+  content: '';
+  position: absolute;
+  left: $inset;
+  right: $inset;
+  bottom: $bottom;
+  height: 3px;
+  border-radius: var(--radius-s);
+  background-color: currentColor;
+}

@@ -2,7 +2,7 @@
   <div class="audio-eq-panel" :data-room-id="room.id" @click.stop @pointerdown.stop>
     <div class="audio-eq-panel-head">
       <v-icon small class="audio-eq-panel-icon">graphic_eq</v-icon>
-      <span class="audio-eq-panel-title">{{ room.name }}</span>
+      <span class="audio-eq-panel-title">{{ $t('page.kiosk.audio.plan.tools.eq') }} · {{ room.name }}</span>
       <v-spacer></v-spacer>
       <v-btn icon small class="audio-eq-panel-close" :aria-label="$t('page.kiosk.audio.close')" @click="$emit('close')">
         <v-icon>close</v-icon>
@@ -76,7 +76,7 @@
             :class="{ 'audio-eq-speaker--mismatch': mismatch(speaker) }"
             :data-player-id="speaker.playerId"
           >
-            <span class="audio-eq-speaker-name">{{ speaker.name }}</span>
+            <span class="audio-eq-speaker-name" :title="speaker.name">{{ labelOf(speaker) }}</span>
             <span class="audio-eq-speaker-role">{{ roleLabel(speaker.role) }}</span>
             <span class="audio-eq-speaker-presets">{{ presetsOf(speaker) }}</span>
             <v-icon v-if="mismatch(speaker)" x-small color="var(--c-warning-text)" class="audio-eq-speaker-mark" :title="$t('page.kiosk.audio.plan.eq.presetMismatch')">warning</v-icon>
@@ -112,6 +112,7 @@ import { volumeSliderColors } from '@/utils/audioVolumeColors'
 import { singleton as audioService } from '@/utils/webservices/audioService'
 import { SseClient } from '@/utils/sseClient'
 import { eqBandKey, eqFrequencyLabel } from '@/utils/audioEq'
+import { speakerLabel } from '@/utils/audioNames'
 
 /** Own `audio-eq-changed` events arrive this long after a write at the latest (design D7). */
 const ECHO_WINDOW_MS = 1500
@@ -202,6 +203,10 @@ export default {
   },
 
   methods: {
+    /** The speaker's position only: the room's name stands in the head (D7). */
+    labelOf (speaker) {
+      return speakerLabel(speaker.name, this.room.name)
+    },
     bandKey (band) {
       return eqBandKey(band.frequency)
     },
@@ -479,6 +484,8 @@ export default {
 </script>
 
 <style lang="scss">
+@import '@/styles/_slider.scss';
+
 // fills the strip, at least 220 px; the dialog lets the body scroll where the strip is shorter (design D5)
 .audio-eq-panel {
   position: absolute;
@@ -501,8 +508,8 @@ export default {
 .audio-eq-panel-head {
   display: flex;
   align-items: center;
-  flex: 0 0 40px;
-  padding: 0 4px 0 12px;
+  flex: 0 0 48px;
+  padding: 0 2px 0 12px;
   border-bottom: 1px solid var(--c-divider);
 
   .audio-eq-panel-icon.v-icon {
@@ -510,7 +517,7 @@ export default {
   }
 
   .audio-eq-panel-title {
-    font-size: 14px;
+    font-size: var(--fs-16);
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
@@ -518,8 +525,8 @@ export default {
   }
 
   .audio-eq-panel-close.v-btn {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -568,6 +575,8 @@ export default {
   align-items: center;
   min-width: 40px;
   min-height: 0;
+  // the one slider form, 24 px thumb (change `refine-kiosk-audio-and-chrome`, D1)
+  @include kiosk-slider(24px);
 
   .audio-eq-band-gain,
   .audio-eq-band-label {
@@ -598,7 +607,7 @@ export default {
 
     .v-slider--vertical {
       min-height: 0;
-      margin: 8px 0;
+      margin: 12px 0;
     }
   }
 }

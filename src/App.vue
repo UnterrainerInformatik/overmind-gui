@@ -1,7 +1,7 @@
 <template>
   <div id="main">
     <v-app
-      :class="{ 'sse-disconnected': !sseConnected, 'kiosk-audio-bar-shown': showAudioBar }"
+      :class="{ 'sse-disconnected': !sseConnected, 'kiosk-audio-bar-shown': showAudioBar, 'kiosk-mode': kioskMode }"
       :style="{ '--kiosk-top-inset': kioskMode ? `calc(${$vuetify.application.bar}px + var(--safe-top))` : $vuetify.application.bar + 'px', '--kiosk-header-height': headerHeight + 'px' }"
     >
       <!-- The info bar is always there in kiosk mode, so --kiosk-top-inset is

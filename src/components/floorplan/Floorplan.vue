@@ -51,7 +51,8 @@
               displayBattery(area) &&
               appFor(area.appId) &&
               !isHT(area) &&
-              !isFlood(area)
+              !isFlood(area) &&
+              batteryNeedsMark(area)
             "
             :size="avatarBaseSize * scale"
             :level="
@@ -428,7 +429,7 @@
             :key="item.id"
             :class="['plan-status-item', 'plan-status-item--' + item.id]"
           >
-            <i class="plan-status-dot" :style="{ background: item.color }"></i>{{ item.text }}: {{ item.count }}
+            <i class="plan-status-dot" :style="{ background: item.color, boxShadow: item.edge ? `0 0 0 1px ${item.edge}` : null }"></i>{{ item.text }}: {{ item.count }}
           </span>
           <span class="plan-status-region">{{ $t(viewKey) }}</span>
         </div>
@@ -466,6 +467,7 @@ import {
 } from '@/utils/planGeometry'
 import { planView, setView, setNarrow, setRegionAction, NARROW_WIDTH } from '@/utils/planView'
 import { isFlooded } from '@/utils/floodState'
+import { countElements } from '@/utils/toolCounts'
 import { acquire as acquireIntrusion, release as releaseIntrusion, intrusionAlarmStore } from '@/utils/intrusionAlarmState'
 import PlanRegionOverlay from '@/components/floorplan/PlanRegionOverlay.vue'
 import site1x from '@/assets/plan/site.png'
@@ -482,6 +484,8 @@ const REGION_LIST_PX = 440
 // Margin around a floor's rectangle of the house plan on a narrow screen.
 const FLOOR_MARGIN_PX = 8
 const ZOOM_MS = 200
+// a window contact shows its battery at this level or below (change `refine-kiosk-audio-and-chrome`, D10)
+const LOW_CONTACT_BATTERY_PERCENT = 25
 
 const DEBUG_TRANSPORTS = false
 const DEBUG_PRESENCE = true
@@ -746,24 +750,26 @@ export default {
     statusItems () {
       const areas = this.statusAreas
       const count = (fn) => areas.filter(fn).length
-      const errors = count((a) => this.elementState(a) === 'error')
+      // the counts shared with the overview's tiles (src/utils/toolCounts.ts)
+      const counts = countElements(areas.map((a) => ({ state: this.elementState(a), type: this.appFor(a.appId).type })))
+      const errors = counts.error
       const items = []
-      const add = (id, color, n, always) => {
+      const add = (id, color, n, always, edge = null) => {
         if (always || n > 0) {
-          items.push({ id, color, count: n, text: this.$t('plan.status.' + id) })
+          items.push({ id, color, edge, count: n, text: this.$t('plan.status.' + id) })
         }
       }
       switch (this.planKind) {
         case 'lights':
         case 'plugs':
-          add('on', token('--c-on'), count((a) => this.elementState(a) === 'on'), true)
-          add('off', token('--c-off'), count((a) => this.elementState(a) === 'off'), true)
+          add('on', token('--c-on'), counts.on, true)
+          // the dark off fill carries its lighter edge, as on the tiles (change `refine-kiosk-audio-and-chrome`, D8)
+          add('off', token('--c-off'), counts.off, true, token('--c-off-edge'))
           break
         case 'contact': {
-          const isContact = (a) => this.appFor(a.appId).type === 'CONTACT_SENSOR'
-          add('open', this.fillOn, count((a) => isContact(a) && this.elementState(a) === 'on'), true)
-          add('tilted', this.fillMiddle, count((a) => isContact(a) && this.elementState(a) === 'middle'), false)
-          add('closed', this.fillOff, count((a) => isContact(a) && this.elementState(a) === 'off'), false)
+          add('open', this.fillOn, counts.open, true)
+          add('tilted', this.fillMiddle, counts.tilted, false)
+          add('closed', this.fillOff, counts.closed, false)
           // rooms filled by their temperature (Shelly H&T): the scale itself
           add('temperature', 'linear-gradient(90deg, ' + overmindUtils.tempRawColors.slice(0, 8).join(', ') + ')',
             count((a) => this.isHT(a) && this.elementState(a) !== 'error'), false)
@@ -776,10 +782,10 @@ export default {
           break
         }
         case 'movement':
-          add('triggered', this.fillOn, count((a) => this.elementState(a) === 'on'), true)
+          add('triggered', this.fillOn, counts.on, true)
           break
         case 'presence':
-          add('occupied', this.fillOn, count((a) => this.elementState(a) === 'on'), true)
+          add('occupied', this.fillOn, counts.on, true)
           break
       }
       // the not-reachable marker on the map (readable-display)
@@ -1199,6 +1205,21 @@ export default {
         return false
       }
       return app.batteryDriven || this.isHT(area)
+    },
+    /**
+     * A window contact shows its battery only when it needs attention: at 25 %
+     * or below, or with no known level (change `refine-kiosk-audio-and-chrome`,
+     * D10). Its detail dialog shows the level at every level; other battery
+     * devices keep their mark.
+     */
+    batteryNeedsMark (area) {
+      const app = this.appFor(area.appId)
+      if (!app || app.type !== 'CONTACT_SENSOR') {
+        return true
+      }
+      const batteries = app.state && app.state.batteries
+      const level = Number.parseFloat(batteries && batteries[0] ? batteries[0].batteryLevel : undefined)
+      return !Number.isFinite(level) || Math.round(level * 100) <= LOW_CONTACT_BATTERY_PERCENT
     },
     isHT (area) {
       const app = this.appFor(area.appId)

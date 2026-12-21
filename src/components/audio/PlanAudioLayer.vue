@@ -31,10 +31,10 @@
         <div
           v-if="state"
           ref="streams"
-          :class="['plan-audio-streams', { 'plan-audio-streams--fade-left': fadeLeft, 'plan-audio-streams--fade-right': fadeRight }]"
+          v-scroll-fade
+          class="plan-audio-streams"
           role="group"
           :aria-label="$t('plan.status.streams')"
-          @scroll.passive="updateFade"
         >
           <AudioStreamChip
             v-for="stream in streams"
@@ -77,8 +77,9 @@ import AudioStreamChip from '@/components/audio/AudioStreamChip.vue'
 import AudioBalancePanel from '@/components/audio/AudioBalancePanel.vue'
 import AudioEqPanel from '@/components/audio/AudioEqPanel.vue'
 import { acquire, release } from '@/utils/audioState'
+import { scrollFade } from '@/directives/scrollFade'
 import { MAIN_GROUP_COLOR, WEB_PLAYER_COLOR } from '@/utils/webservices/audioService'
-import { audioSelection, selectAudioTarget, resolveTarget } from '@/utils/audioTarget'
+import { audioSelection, selectAudioTarget, resolveTarget, mainGroupRooms } from '@/utils/audioTarget'
 import { planAppliances, refreshPlanAppliances } from '@/utils/audioPlanAppliances'
 import { layoutRooms } from '@/utils/audioPlanGeometry'
 import { hasBalance } from '@/utils/audioBalance'
@@ -102,6 +103,8 @@ const UNAVAILABLE_COLOR = () => token('--c-offline')
 export default {
   name: 'PlanAudioLayer',
 
+  directives: { scrollFade },
+
   components: {
     Floorplan,
     AudioPlanMap,
@@ -117,9 +120,7 @@ export default {
     appliances: planAppliances,
     pulseKey: null,
     // the room whose Balance or EQ panel is open; the active audio tool says which
-    panelRoomId: null,
-    fadeLeft: false,
-    fadeRight: false
+    panelRoomId: null
   }),
 
   computed: {
@@ -163,7 +164,7 @@ export default {
         color: MAIN_GROUP_COLOR,
         playback: g.playback,
         volume: g.volume,
-        rooms: this.state.rooms.filter(r => r.available && (r.grouped || r.pinned)).map(r => r.name)
+        roomCount: mainGroupRooms(this.state).length
       }
       const solo = this.state.rooms
         .filter(r => r.available && !r.grouped && !r.pinned && r.targetId)
@@ -203,9 +204,6 @@ export default {
           color: this.fillOf(room),
           opacity: room.available ? 0.7 : 0.3
         }))
-    },
-    streamsKey () {
-      return this.streams.map(s => s.key).join()
     }
   },
 
@@ -215,16 +213,12 @@ export default {
     },
     'plan.view' () {
       this.closePanel()
-      this.$nextTick(this.updateFade)
     },
     /** Closed for good once the room no longer qualifies, so it does not come back by itself. */
     panelRoom (room) {
       if (!room) {
         this.closePanel()
       }
-    },
-    streamsKey () {
-      this.$nextTick(this.updateFade)
     }
   },
 
@@ -274,17 +268,6 @@ export default {
         this.pulseTimer = null
       }
       this.pulseKey = null
-    },
-    /** A fade on each edge behind which more chips follow. */
-    updateFade () {
-      const row = this.$refs.streams
-      if (!row) {
-        this.fadeLeft = false
-        this.fadeRight = false
-        return
-      }
-      this.fadeLeft = row.scrollLeft > 1
-      this.fadeRight = row.scrollLeft + row.clientWidth < row.scrollWidth - 1
     }
   },
 
@@ -294,13 +277,7 @@ export default {
     refreshPlanAppliances()
   },
 
-  mounted () {
-    this.updateFade()
-    window.addEventListener('resize', this.updateFade)
-  },
-
   beforeDestroy () {
-    window.removeEventListener('resize', this.updateFade)
     this.clearPulse()
     release()
   }
@@ -327,21 +304,6 @@ export default {
 
   &::-webkit-scrollbar {
     display: none;
-  }
-
-  &.plan-audio-streams--fade-right {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); // tokens-allow: a mask, not a colour
-    mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); // tokens-allow: a mask, not a colour
-  }
-
-  &.plan-audio-streams--fade-left {
-    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); // tokens-allow: a mask, not a colour
-    mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); // tokens-allow: a mask, not a colour
-  }
-
-  &.plan-audio-streams--fade-left.plan-audio-streams--fade-right {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); // tokens-allow: a mask, not a colour
-    mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); // tokens-allow: a mask, not a colour
   }
 }
 

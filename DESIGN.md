@@ -21,7 +21,7 @@ colors:
   accent-dark: "#02120f"
   on: "#707000"
   on-edge: "#c8b400"
-  off: "#2447a8"
+  off: "#18306f"
   off-edge: "#5c7ce0"
   offline: "#616161"
   ok: "#2e7d32"
@@ -173,7 +173,7 @@ A neutral dark palette with two saturated state fills and a strict severity scal
 
 ### Primary
 - **On** (#707000): fill of a switch, tile or plan symbol whose device is on; the active button of a multi-state row gets the On edge (#c8b400).
-- **Off** (#2447a8): fill of a switch, tile or plan symbol whose device is off; lighter edge (#5c7ce0).
+- **Off** (#18306f): fill of a switch, tile or plan symbol whose device is off, darker than On so the devices that are on stand out (1.5:1 to the page, white text 12.4:1); the lighter edge (#5c7ce0, 4.8:1 to the page) shows its shape. In the status row of the plan the "aus" dot carries that edge.
 - **Offline** (#616161): a device that does not answer, always with the `link_off` symbol.
 
 ### Secondary

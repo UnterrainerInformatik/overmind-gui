@@ -40,6 +40,8 @@
             :icon="tile.icon"
             :text="$t(tile.text)"
             :route="tile.route"
+            :status="tileStatus(tile)"
+            :statusLevel="tileLevel(tile)"
           ></KioskLinkPanel>
           <KioskSettingsMenu tile></KioskSettingsMenu>
         </div>
@@ -61,6 +63,7 @@ import KioskPowerPanel from '@/components/KioskPowerPanel.vue'
 import KioskWatermeterPanel from '@/components/KioskWatermeterPanel.vue'
 import { singleton as plansService } from '@/utils/webservices/plansService'
 import { debugState } from '@/utils/debugMode'
+import { acquire as acquireHouseState, release as releaseHouseState, COUNTED_TOOLS } from '@/utils/houseState'
 import { PLAN_TOOLS } from '@/utils/planTools'
 
 // The navigation row of "Haus und Garten" (openspec change `kiosk-plan-tools`):
@@ -69,7 +72,7 @@ import { PLAN_TOOLS } from '@/utils/planTools'
 // development, shown only in debug mode (`?debug=1`).
 const NAV_TILES = [
   { text: 'page.kiosk.linkOverview', route: '/app/kioskplan?view=overview', icon: 'map' },
-  ...PLAN_TOOLS.filter(t => t.id !== 'audio').map(t => ({ text: t.key, route: '/app/kioskplan/' + t.id, icon: t.icon, dev: t.debugOnly })),
+  ...PLAN_TOOLS.filter(t => t.id !== 'audio').map(t => ({ text: t.key, route: '/app/kioskplan/' + t.id, icon: t.icon, dev: t.debugOnly, tool: t.id })),
   { text: 'page.kiosk.linkCamera', route: '/app/kioskcamera', icon: 'videocam', dev: true }
 ]
 
@@ -389,7 +392,7 @@ export default {
     vacation: {},
     sunblocker: {
       planId: 116,
-      description: '<b>SUNBLOCKER</b>',
+      description: '<b>Sunblocker</b>',
       // short enough for two lines in the tile of "Häufig" (change
       // `overview-status-row-and-plan-bar`, D1)
       descriptionActive: '„Terrassentüre auf“ nicht vergessen',
@@ -418,7 +421,7 @@ export default {
         },
         {
           id: 'away',
-          label: 'WEG',
+          label: 'Weg',
           icon: 'directions_walk',
           planIdForCheckIfOn: 65,
           // armed house: red is the alarm colour (readable-display)
@@ -438,12 +441,12 @@ export default {
       states: [
         {
           id: 'auto',
-          label: 'AUTO',
+          label: 'Auto',
           icon: 'motion_photos_auto'
         },
         {
           id: 'up',
-          label: 'RAUF',
+          label: 'Rauf',
           icon: 'keyboard_double_arrow_up',
           planIdForCheckIfOn: 115,
           onAction: { kind: 'plan-toggle', planId: 115 },
@@ -451,7 +454,7 @@ export default {
         },
         {
           id: 'down',
-          label: 'RUNTER',
+          label: 'Runter',
           icon: 'keyboard_double_arrow_down',
           planIdForCheckIfOn: 114,
           onAction: { kind: 'plan-toggle', planId: 114 },
@@ -467,7 +470,7 @@ export default {
       states: [
         {
           id: 'auto',
-          label: 'AUTO',
+          label: 'Auto',
           icon: 'motion_photos_auto'
         },
         {
@@ -480,7 +483,7 @@ export default {
         },
         {
           id: 'up',
-          label: 'RAUF',
+          label: 'Rauf',
           icon: 'keyboard_double_arrow_up',
           planIdForCheckIfOn: 101,
           onAction: { kind: 'plan-toggle', planId: 101 },
@@ -509,12 +512,29 @@ export default {
   },
 
   methods: {
+    // the state of the house on the tiles Licht, Steckdosen, Fenster / Klima
+    // and Melder (change `refine-kiosk-audio-and-chrome`, D9)
+    tileLine (tile) {
+      return tile.tool && COUNTED_TOOLS.includes(tile.tool) ? this.houseState.lines[tile.tool] : undefined
+    },
+    tileStatus (tile) {
+      const line = this.tileLine(tile)
+      if (line === undefined) {
+        return null
+      }
+      return line ? this.$t('page.kiosk.tileState.' + line.key, { n: line.n }) : ''
+    },
+    tileLevel (tile) {
+      const line = this.tileLine(tile)
+      return line && line.warning ? 'warning' : null
+    },
     async reload () {
       this.shuttersGroundFloor = {
         applianceId: 73,
         sensorPath: 'switch2',
         eventPath: 'off.click',
         description: 'Rollos<br><b>Erdgeschoß</b><br>runter',
+        icon: 'roller_shades',
         isEnabled: () => {
           return plansService.isPlanEnabled(64)
         }
@@ -524,6 +544,7 @@ export default {
         sensorPath: 'switch1',
         eventPath: 'on.click',
         description: 'Rollos<br><b>1.Stock</b><br>rauf',
+        icon: 'roller_shades',
         isEnabled: () => {
           return plansService.isPlanEnabled(86)
         }
@@ -533,6 +554,7 @@ export default {
         sensorPath: 'switch2',
         eventPath: 'off.click',
         description: 'Rollos<br><b>1.Stock</b><br>runter',
+        icon: 'roller_shades',
         isEnabled: () => {
           return plansService.isPlanEnabled(114)
         }
@@ -542,6 +564,7 @@ export default {
         sensorPath: 'switch1',
         eventPath: 'off.click',
         description: 'TV',
+        icon: 'tv',
         isEnabled: () => {
           return plansService.isPlanEnabled(73)
         }
@@ -551,6 +574,7 @@ export default {
         sensorPath: 'switch1',
         eventPath: 'on.holdStart',
         description: 'Biomüll auf',
+        icon: 'delete',
         isEnabled: () => {
           return plansService.isPlanEnabled(71)
         }
@@ -560,6 +584,7 @@ export default {
         sensorPath: 'switch1',
         eventPath: 'on.click',
         description: 'Terrassentüre<br>auf',
+        icon: 'door_sliding',
         isEnabled: () => {
           return plansService.isPlanEnabled(66)
         }
@@ -568,7 +593,8 @@ export default {
         applianceId: 183,
         sensorPath: 'switch2',
         eventPath: 'on.click',
-        description: 'URLAUB',
+        description: 'Urlaub',
+        icon: 'luggage',
         colorActive: 'var(--c-accent-fill)',
         colorActiveBg: 'var(--c-accent-dark)',
         isEnabled: () => {
@@ -576,6 +602,14 @@ export default {
         }
       }
     }
+  },
+
+  created () {
+    this.houseState = acquireHouseState()
+  },
+
+  beforeDestroy () {
+    releaseHouseState()
   },
 
   mounted () {

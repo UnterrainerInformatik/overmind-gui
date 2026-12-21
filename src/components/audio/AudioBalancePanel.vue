@@ -2,7 +2,7 @@
   <div class="audio-balance-panel" :data-room-id="room.id" @click.stop @pointerdown.stop>
     <div class="audio-balance-panel-head">
       <v-icon small class="audio-balance-panel-icon">tune</v-icon>
-      <span class="audio-balance-panel-title">{{ room.name }}</span>
+      <span class="audio-balance-panel-title">{{ $t('page.kiosk.audio.plan.tools.balance') }} · {{ room.name }}</span>
       <v-spacer></v-spacer>
       <v-btn icon small class="audio-balance-panel-close" :aria-label="$t('page.kiosk.audio.close')" @click="$emit('close')">
         <v-icon>close</v-icon>
@@ -16,10 +16,7 @@
         :class="{ 'audio-balance-speaker--disabled': !usable(speaker) }"
         :data-player-id="speaker.playerId"
       >
-        <span class="audio-balance-speaker-name">
-          {{ speaker.name }}
-          <span v-if="!speaker.available" class="audio-balance-speaker-note">{{ $t('page.kiosk.audio.plan.balance.speakerUnavailable') }}</span>
-        </span>
+        <span class="audio-balance-speaker-name" :title="speaker.name">{{ labelOf(speaker) }}</span>
         <v-slider
           class="audio-balance-speaker-volume"
           :aria-label="$t('control.volumeOf', { name: speaker.name })"
@@ -37,7 +34,8 @@
           @end="level => finish(speaker, level)"
           @change="level => finish(speaker, level)"
         ></v-slider>
-        <span class="audio-balance-speaker-value">{{ shownOf(speaker) !== null ? shownOf(speaker) : '–' }}</span>
+        <span v-if="usable(speaker)" class="audio-balance-speaker-value">{{ shownOf(speaker) }}</span>
+        <span v-else class="audio-balance-speaker-value audio-balance-speaker-missing">{{ $t('page.kiosk.audio.plan.balance.missing') }}</span>
       </div>
     </div>
   </div>
@@ -48,6 +46,7 @@ import { volumeSliderColors } from '@/utils/audioVolumeColors'
 import { singleton as audioService } from '@/utils/webservices/audioService'
 import { audioCommand } from '@/mixins/audioCommand'
 import { createHeldLevels } from '@/utils/heldLevels'
+import { speakerLabel } from '@/utils/audioNames'
 
 /**
  * The audio plan popup's balance panel for one group room (openspec change
@@ -56,6 +55,10 @@ import { createHeldLevels } from '@/utils/heldLevels'
  * shared hold logic, a failure reported only for the released level. A speaker
  * that is unavailable or reports no level gets a disabled slider. The dialog
  * decides when it closes; `close` asks it to.
+ *
+ * Change `refine-kiosk-audio-and-chrome` (D7): the room's name stands once, in
+ * the head after the tool's name; a row is named by the speaker's position
+ * ("Rechts"), rows are 52 px, and a missing speaker shows "fehlt" and no thumb.
  */
 export default {
   name: 'AudioBalancePanel',
@@ -87,6 +90,9 @@ export default {
   },
 
   methods: {
+    labelOf (speaker) {
+      return speakerLabel(speaker.name, this.room.name)
+    },
     keyOf (speaker) {
       return `speaker:${this.room.id}:${speaker.playerId}`
     },
@@ -119,6 +125,8 @@ export default {
 </script>
 
 <style lang="scss">
+@import '@/styles/_slider.scss';
+
 .audio-balance-panel {
   position: absolute;
   top: 0;
@@ -140,8 +148,8 @@ export default {
 .audio-balance-panel-head {
   display: flex;
   align-items: center;
-  flex: 0 0 40px;
-  padding: 0 4px 0 12px;
+  flex: 0 0 48px;
+  padding: 0 2px 0 12px;
   border-bottom: 1px solid var(--c-divider);
 
   .audio-balance-panel-icon.v-icon {
@@ -149,7 +157,7 @@ export default {
   }
 
   .audio-balance-panel-title {
-    font-size: 14px;
+    font-size: var(--fs-16);
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
@@ -157,8 +165,8 @@ export default {
   }
 
   .audio-balance-panel-close.v-btn {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -172,7 +180,9 @@ export default {
 .audio-balance-speaker {
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 52px;
+  // the one slider form, 24 px thumb; a missing speaker without one (change `refine-kiosk-audio-and-chrome`, D1, D7)
+  @include kiosk-slider(24px, 6px, true);
 
   .audio-balance-speaker-name {
     flex: 0 1 40%;
@@ -185,11 +195,6 @@ export default {
     white-space: nowrap;
   }
 
-  .audio-balance-speaker-note {
-    font-size: var(--fs-12);
-    opacity: 0.7;
-  }
-
   .audio-balance-speaker-volume {
     flex: 1 1 auto;
     min-width: 80px;
@@ -197,14 +202,15 @@ export default {
   }
 
   .audio-balance-speaker-value {
-    flex: 0 0 30px;
+    flex: 0 0 40px;
     text-align: right;
     font-size: var(--fs-14);
     font-variant-numeric: tabular-nums;
   }
 
-  &.audio-balance-speaker--disabled .audio-balance-speaker-name {
-    opacity: 0.6;
+  &.audio-balance-speaker--disabled .audio-balance-speaker-name,
+  .audio-balance-speaker-missing {
+    color: var(--c-text-disabled);
   }
 }
 

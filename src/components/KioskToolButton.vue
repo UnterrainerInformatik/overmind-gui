@@ -38,6 +38,8 @@ export default {
 </script>
 
 <style lang="scss">
+@import '@/styles/_signs.scss';
+
 .kiosk-tool-btn {
   flex: 0 0 auto;
   position: relative;
@@ -84,15 +86,9 @@ export default {
     color: var(--c-text-on-fill);
     font-weight: 500;
 
+    // the line shared with the shuffle toggle (styles/_signs.scss)
     &::after {
-      content: '';
-      position: absolute;
-      left: 6px;
-      right: 6px;
-      bottom: 3px;
-      height: 3px;
-      border-radius: var(--radius-s);
-      background-color: var(--c-text-on-fill);
+      @include on-line(6px, 3px);
     }
   }
 }

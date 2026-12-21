@@ -116,7 +116,7 @@ export default new Vuetify({
         warning: '#FFB300',
         error: '#D50000',
         on: '#707000',
-        off: '#2447A8',
+        off: '#18306F',
         disabled: '#8A8A8A'
       }
     }

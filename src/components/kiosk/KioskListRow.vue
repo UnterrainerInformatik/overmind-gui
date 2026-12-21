@@ -11,7 +11,7 @@
     <span v-if="$slots.leading || $scopedSlots.leading" class="kiosk-list-row-leading"><slot name="leading"></slot></span>
     <span class="kiosk-list-row-text">
       <span class="kiosk-list-row-name">{{ name }}</span>
-      <span v-if="caption" class="kiosk-list-row-caption text-caption">{{ caption }}</span>
+      <span v-if="caption" class="kiosk-list-row-caption">{{ caption }}</span>
       <slot></slot>
     </span>
     <span v-if="!compact && ($slots.trailing || $scopedSlots.trailing)" class="kiosk-list-row-trailing"><slot name="trailing"></slot></span>
@@ -92,14 +92,18 @@ export default {
   text-overflow: ellipsis;
 }
 
+// name in the high text colour, caption 14 px in the medium one (change
+// `refine-kiosk-audio-and-chrome`, spec `kiosk-popups` "Row text")
 .kiosk-list-row-name {
   font-size: var(--fs-16);
   line-height: 20px;
+  color: var(--c-text-high);
 }
 
 .kiosk-list-row-caption {
-  line-height: 16px !important;
-  opacity: 0.7;
+  font-size: var(--fs-14);
+  line-height: 18px;
+  color: var(--c-text-medium);
 }
 
 .kiosk-list-row-trailing {

@@ -13,6 +13,11 @@
       <div class="kiosk-link-panel-stack">
         <v-icon class="kiosk-link-panel-stack-icon">{{ icon }}</v-icon>
         <span class="kiosk-link-panel-stack-text">{{ text }}</span>
+        <span
+          v-if="stateLine"
+          class="kiosk-link-panel-stack-state"
+          :class="{ 'kiosk-link-panel-stack-state--warning': statusLevel === 'warning' }"
+        ><v-icon v-if="statusLevel === 'warning'" class="kiosk-link-panel-stack-state-icon" aria-hidden="true">warning</v-icon>{{ status }}</span>
       </div>
     </template>
   </KioskPanel>
@@ -38,7 +43,12 @@ export default {
     route: {},
     // where the tile leads, as a Material icon (openspec change
     // `kiosk-frame-and-navigation`)
-    icon: { type: String, default: 'chevron_right' }
+    icon: { type: String, default: 'chevron_right' },
+    // the state of the house below the label ("7 an"; change
+    // `refine-kiosk-audio-and-chrome`, D9): null for a tile without a line,
+    // '' while the state is not known (the line's height stays reserved)
+    status: { type: String, default: null },
+    statusLevel: { type: String, default: null }
   },
 
   components: {
@@ -49,6 +59,9 @@ export default {
   }),
 
   computed: {
+    stateLine () {
+      return this.status !== null
+    }
   },
 
   watch: {
@@ -83,6 +96,28 @@ export default {
   gap: 4px;
   height: 100%;
   text-align: center;
+}
+
+// reserved while the state is not known, so the tile keeps its height
+.kiosk-link-panel-stack-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 16px;
+  font-size: var(--fs-14);
+  line-height: 16px;
+  color: var(--c-text-medium);
+  white-space: nowrap;
+
+  &--warning {
+    color: var(--c-warning);
+  }
+}
+
+.v-icon.kiosk-link-panel-stack-state-icon {
+  font-size: var(--fs-16);
+  color: inherit;
 }
 
 .v-icon.kiosk-link-panel-stack-icon {

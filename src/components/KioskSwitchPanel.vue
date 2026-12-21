@@ -13,7 +13,8 @@
         :color="item.colorActive || null"
         :size="compact ? 32 : 38"
       >
-        <v-icon>power_settings_new</v-icon>
+        <!-- the thing it switches; the power symbol where none is given (change `refine-kiosk-audio-and-chrome`, D10) -->
+        <v-icon>{{ item.icon || 'power_settings_new' }}</v-icon>
       </KioskStateAvatar>
     </template>
     <template>

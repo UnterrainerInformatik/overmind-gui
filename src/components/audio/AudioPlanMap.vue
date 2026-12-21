@@ -105,7 +105,7 @@
           :data-room-id="r.room.id"
           :style="markStyle(r.geometry)"
         >
-          <span v-if="tool === 'overview' && nameFits(r)" class="audio-plan-mark-name">{{ r.room.name }}</span>
+          <span v-if="tool === 'overview' && nameFits(r)" class="audio-plan-mark-name"><v-icon v-if="mutedOf(r.room)" class="audio-plan-label-mute">volume_off</v-icon>{{ r.room.name }}</span>
           <v-icon v-if="tool === 'overview' && r.room.lightLinked" x-small class="audio-plan-mark-bulb">lightbulb</v-icon>
           <v-icon v-if="tool === 'group' && r.room.pinned" small class="audio-plan-mark-pin">push_pin</v-icon>
           <v-icon v-if="tool === 'light' && r.room.lightLinked" small class="audio-plan-mark-bulb">lightbulb</v-icon>
@@ -132,7 +132,7 @@
           <v-icon v-if="(tool === 'light' || tool === 'overview') && room.lightLinked" x-small class="audio-plan-mark-bulb">lightbulb</v-icon>
           <v-icon v-if="tool === 'balance' && balanceOf(room)" x-small class="audio-plan-mark-balance">tune</v-icon>
           <v-icon v-if="tool === 'eq' && eqOf(room)" x-small class="audio-plan-mark-balance audio-plan-mark-eq" :class="{ 'audio-plan-mark-eq--unreachable': !eqReachableOf(room) }">graphic_eq</v-icon>
-          <span class="audio-plan-chip-name">{{ room.name }}</span>
+          <span class="audio-plan-chip-name"><v-icon v-if="mutedOf(room)" class="audio-plan-label-mute">volume_off</v-icon>{{ room.name }}</span>
           <span v-if="tool === 'volume' && levelOf(room) !== null" class="audio-plan-mark-level">{{ levelOf(room) }}</span>
         </div>
       </div>
@@ -155,7 +155,7 @@
         <v-icon v-if="(tool === 'light' || tool === 'overview') && room.lightLinked" x-small class="audio-plan-mark-bulb">lightbulb</v-icon>
         <v-icon v-if="tool === 'balance' && balanceOf(room)" x-small class="audio-plan-mark-balance">tune</v-icon>
         <v-icon v-if="tool === 'eq' && eqOf(room)" x-small class="audio-plan-mark-balance audio-plan-mark-eq" :class="{ 'audio-plan-mark-eq--unreachable': !eqReachableOf(room) }">graphic_eq</v-icon>
-        <span class="audio-plan-chip-name">{{ room.name }}</span>
+        <span class="audio-plan-chip-name"><v-icon v-if="mutedOf(room)" class="audio-plan-label-mute">volume_off</v-icon>{{ room.name }}</span>
         <span v-if="tool === 'volume' && levelOf(room) !== null" class="audio-plan-mark-level">{{ levelOf(room) }}</span>
       </div>
     </div>
@@ -350,6 +350,10 @@ export default {
         case 'light': return room.lightLinked ? 0.6 : 0.25
         default: return 0.6
       }
+    },
+    /** Muted in any form: its label carries the mute symbol (change `refine-kiosk-audio-and-chrome`, D7). */
+    mutedOf (room) {
+      return !!room.manualMuted || !!room.lightMuted
     },
     /** Manual first, so crossed hatching draws `╲` over `╱`. */
     hatchesOf (room) {
@@ -672,13 +676,24 @@ export default {
   background-color: var(--c-scrim);
 }
 
+// Room labels: light text on the dark map label, so the room's fill stays its
+// strongest colour (change `refine-kiosk-audio-and-chrome`, D7)
 .audio-plan-mark-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   font-size: var(--fs-14);
   font-weight: 500;
-  line-height: 16px;
-  padding: 0 3px;
-  border-radius: var(--radius-s);
-  background-color: var(--c-label-bg);
+  line-height: 18px;
+  padding: 1px 6px;
+  border-radius: var(--radius-m);
+  background-color: var(--c-scrim);
+  color: var(--c-text-high);
+}
+
+.audio-plan-label-mute.v-icon {
+  font-size: var(--fs-14);
+  color: inherit !important;
 }
 
 .audio-plan-mark-bulb.v-icon {
@@ -698,8 +713,8 @@ export default {
   padding: 0 4px;
   border-radius: var(--radius-s);
   font-variant-numeric: tabular-nums;
-  background-color: var(--c-label-bg);
-  color: var(--c-text-on-light);
+  background-color: var(--c-scrim);
+  color: var(--c-text-high);
 }
 
 // Chips: rooms without an area, in a column over the plan's empty bottom-right
@@ -825,9 +840,10 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
   margin: 0 4px;
-  padding: 0 4px;
-  border-radius: var(--radius-s);
-  background-color: var(--c-label-bg);
+  padding: 0 6px;
+  border-radius: var(--radius-m);
+  background-color: var(--c-scrim);
+  color: var(--c-text-high);
 }
 
 .audio-plan-chip-level {

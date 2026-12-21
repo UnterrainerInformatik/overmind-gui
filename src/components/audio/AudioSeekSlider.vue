@@ -7,6 +7,8 @@
       :value="shownPosition - start"
       :max="Math.max(1, end - start)"
       :disabled="!seekable"
+      :color="colors.color"
+      :track-color="colors.trackColor"
       min="0"
       step="1"
       hide-details
@@ -22,6 +24,7 @@
 <script lang="js">
 import { singleton as audioService } from '@/utils/webservices/audioService'
 import { audioCommand } from '@/mixins/audioCommand'
+import { volumeSliderColors } from '@/utils/audioVolumeColors'
 
 // How long a released slider keeps its value while no newer state arrives.
 const HOLD_MS = 3000
@@ -70,6 +73,10 @@ export default {
   }),
 
   computed: {
+    /** The colours of every kiosk audio slider (change `refine-kiosk-audio-and-chrome`, D1). */
+    colors () {
+      return volumeSliderColors()
+    },
     playback () {
       return this.target ? this.target.playback : null
     },
@@ -236,6 +243,13 @@ export default {
 </script>
 
 <style lang="scss">
+@import '@/styles/_slider.scss';
+
+// The one slider form, 20 px thumb (change `refine-kiosk-audio-and-chrome`, D1).
+.audio-seek {
+  @include kiosk-slider(20px);
+}
+
 // The line a list row wraps onto for its slider: the search preview's current
 // track and the open playlist's playing track (change
 // `kiosk-playlist-track-play`, design D4).
@@ -261,17 +275,6 @@ export default {
     text-align: right;
     margin-right: 8px;
     font-variant-numeric: tabular-nums;
-  }
-
-  .v-slider__thumb {
-    width: 18px;
-    height: 18px;
-    left: -9px;
-  }
-
-  .v-slider__thumb::before {
-    left: -9px;
-    top: -9px;
   }
 }
 </style>

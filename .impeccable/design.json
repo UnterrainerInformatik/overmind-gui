@@ -262,7 +262,7 @@
       "off": {
         "role": "primary",
         "displayName": "Off",
-        "canonical": "#2447a8",
+        "canonical": "#18306f",
         "tonalRamp": [
           "hsl(224 39% 15%)",
           "hsl(224 65% 25%)",
@@ -690,7 +690,7 @@
       "refersTo": "tile-off",
       "description": "Switch tile of a device that is off.",
       "html": "<button class=\"ds-tile ds-tile--off\"><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\"><path fill=\"currentColor\" d=\"M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0 1 19 12a7 7 0 1 1-11.42-5.42L6.17 5.17A8.93 8.93 0 0 0 3 12a9 9 0 0 0 18 0c0-2.74-1.23-5.18-3.17-6.83z\"/></svg><span>TV</span></button>",
-      "css": ".ds-tile{display:flex;align-items:center;gap:12px;height:78px;width:160px;padding:0 12px;border-radius:8px;border:1px solid #5c7ce0;color:#fff;font:400 20px/20px Roboto,sans-serif;text-align:left;cursor:pointer}.ds-tile--off{background:#2447a8}.ds-tile:hover{filter:brightness(1.08)}.ds-tile:active{filter:brightness(1.16)}.ds-tile:focus-visible{outline:2px solid #90caf9;outline-offset:-3px}"
+      "css": ".ds-tile{display:flex;align-items:center;gap:12px;height:78px;width:160px;padding:0 12px;border-radius:8px;border:1px solid #5c7ce0;color:#fff;font:400 20px/20px Roboto,sans-serif;text-align:left;cursor:pointer}.ds-tile--off{background:#18306f}.ds-tile:hover{filter:brightness(1.08)}.ds-tile:active{filter:brightness(1.16)}.ds-tile:focus-visible{outline:2px solid #90caf9;outline-offset:-3px}"
     },
     {
       "name": "Multi-State Group",
@@ -698,7 +698,7 @@
       "refersTo": "tile-group",
       "description": "Titled group with one button per state; the active one has fill, edge and bold label.",
       "html": "<div class=\"ds-msg\"><div class=\"ds-msg-title\">Alle</div><div class=\"ds-msg-row\"><button class=\"ds-msg-btn\">daheim</button><button class=\"ds-msg-btn ds-msg-btn--active\">schlafen</button><button class=\"ds-msg-btn\">WEG</button></div></div>",
-      "css": ".ds-msg{background:#1e1e1e;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:3px 6px 6px;width:320px;font-family:Roboto,sans-serif}.ds-msg-title{color:rgba(255,255,255,.87);font-size:14px;margin:2px 0 4px}.ds-msg-row{display:flex;gap:6px}.ds-msg-btn{flex:1;height:48px;border-radius:8px;border:1px solid #5c7ce0;background:#2447a8;color:#fff;font-size:14px;cursor:pointer}.ds-msg-btn--active{background:#707000;border-color:#c8b400;font-weight:700}.ds-msg-btn:focus-visible{outline:2px solid #90caf9;outline-offset:2px}"
+      "css": ".ds-msg{background:#1e1e1e;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:3px 6px 6px;width:320px;font-family:Roboto,sans-serif}.ds-msg-title{color:rgba(255,255,255,.87);font-size:14px;margin:2px 0 4px}.ds-msg-row{display:flex;gap:6px}.ds-msg-btn{flex:1;height:48px;border-radius:8px;border:1px solid #5c7ce0;background:#18306f;color:#fff;font-size:14px;cursor:pointer}.ds-msg-btn--active{background:#707000;border-color:#c8b400;font-weight:700}.ds-msg-btn:focus-visible{outline:2px solid #90caf9;outline-offset:2px}"
     },
     {
       "name": "Link Tile",

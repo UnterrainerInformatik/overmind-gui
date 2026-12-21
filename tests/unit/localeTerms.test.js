@@ -27,6 +27,8 @@ const SAME_IN_BOTH = [
   'page.kiosk.audio.radio', // Radio
   'page.kiosk.audio.editor.name', // Name
   'page.kiosk.audio.editor.ok', // OK
+  'page.kiosk.audio.kindRadio', // Radio
+  'page.kiosk.audio.live', // Live
   'page.kiosk.audio.tooltip.pause', // Pause
   'page.kiosk.audio.tooltip.seek', // Position
   'page.kiosk.audio.plan.tools.balance', // Balance

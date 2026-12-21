@@ -1,8 +1,10 @@
 <template>
   <v-dialog
+    ref="dialog"
     :value="value"
     :max-width="wide ? 1100 : 640"
     :fullscreen="$vuetify.breakpoint.xsOnly"
+    content-class="kiosk-audio-popup kiosk-audio-popup--queue"
     scrollable
     @input="$emit('input', $event)"
   >
@@ -13,6 +15,7 @@
         :title="$t('page.kiosk.audio.queue')"
         @close="$emit('input', false)"
       >
+        <template v-slot:after-title><AudioTargetMark :target="target"></AudioTargetMark></template>
         <v-btn
           v-if="$vuetify.breakpoint.xsOnly"
           icon
@@ -23,7 +26,7 @@
         >
           <v-icon>edit</v-icon>
         </v-btn>
-        <v-btn v-else text class="audio-queue-edit-playlists" @click="editorOpen = true">
+        <v-btn v-else outlined class="audio-queue-edit-playlists" @click="editorOpen = true">
           <v-icon left>edit</v-icon>{{ $t('page.kiosk.audio.editor.editPlaylists') }}
         </v-btn>
       </KioskDialogHead>
@@ -31,11 +34,11 @@
       <v-card-text class="pa-0 audio-queue-body" :class="{ 'audio-queue-body--wide': wide }">
         <div class="audio-queue-column audio-queue-column--queue">
           <div class="audio-queue-section audio-queue-queue-head px-4 pt-2">
-            <span class="text-overline">{{ $t('page.kiosk.audio.queue') }}</span>
             <v-spacer></v-spacer>
             <AudioShuffleToggle class="audio-queue-shuffle" :target="target"></AudioShuffleToggle>
           </div>
           <KioskListState
+            ref="queueList"
             class="audio-queue-queue-list"
             :loading="loadingQueue && queue.length === 0"
             :error="queueFailed"
@@ -47,22 +50,31 @@
             :row-height="56"
             @retry="loadQueue()"
           >
-            <div
-              v-for="(track, index) in queue"
-              :key="`q-${index}`"
-              class="audio-queue-entry"
-              :class="{ 'audio-queue-entry--current': index === currentIndex }"
-              :data-index="index"
-              @click="playIndex(index)"
-            >
-              <v-img v-if="track.imageUrl" :src="track.imageUrl" class="audio-queue-cover" width="40" height="40" contain></v-img>
-              <div v-else class="audio-queue-cover audio-queue-cover--empty"><v-icon small>music_note</v-icon></div>
-              <div class="audio-queue-text">
-                <div class="audio-queue-title">{{ track.title }}</div>
-                <div v-if="track.artist" class="audio-queue-artist text-caption">{{ track.artist }}</div>
+            <template v-for="(track, index) in queue">
+              <div
+                v-if="index === currentIndex + 1"
+                :key="`next-${index}`"
+                class="audio-queue-next-label text-overline"
+              >{{ $t('page.kiosk.audio.upNext') }}</div>
+              <div
+                :key="`q-${index}`"
+                class="audio-queue-entry"
+                :class="{ 'audio-queue-entry--current': index === currentIndex }"
+                :data-index="index"
+                :aria-current="index === currentIndex ? 'true' : null"
+                @click="playIndex(index)"
+              >
+                <AudioThumb class="audio-queue-cover" kind="track" :name="track.title" :image-url="track.imageUrl" :size="40"></AudioThumb>
+                <div class="audio-queue-text">
+                  <div class="audio-queue-title">{{ track.title }}</div>
+                  <div v-if="track.artist" class="audio-queue-artist">{{ track.artist }}</div>
+                </div>
+                <template v-if="index === currentIndex">
+                  <AudioPlayingBars class="audio-queue-bars" :playing="playing"></AudioPlayingBars>
+                  <span v-if="timeText" class="audio-queue-time">{{ timeText }}</span>
+                </template>
               </div>
-              <v-icon v-if="index === currentIndex" class="ml-2">equalizer</v-icon>
-            </div>
+            </template>
           </KioskListState>
         </div>
 
@@ -107,11 +119,10 @@
               :data-id="playlist.id"
               @click="playPlaylist(playlist)"
             >
-              <v-img v-if="playlist.imageUrl" :src="playlist.imageUrl" class="audio-queue-cover" width="40" height="40" contain></v-img>
-              <div v-else class="audio-queue-cover audio-queue-cover--empty"><v-icon small>queue_music</v-icon></div>
+              <AudioThumb class="audio-queue-cover" kind="playlist" :name="playlist.name" :image-url="playlist.imageUrl" :size="40"></AudioThumb>
               <div class="audio-queue-text">
                 <div class="audio-queue-title">{{ playlist.name }}</div>
-                <div v-if="playlist.trackCount !== null" class="audio-queue-artist text-caption">{{ playlist.trackCount }}</div>
+                <div v-if="playlist.trackCount !== null" class="audio-queue-artist">{{ playlist.trackCount }}</div>
               </div>
             </div>
           </KioskListState>
@@ -124,10 +135,14 @@
 </template>
 
 <script lang="js">
+import { audioBarPopup } from '@/mixins/audioBarPopup'
 import { singleton as audioService } from '@/utils/webservices/audioService'
 import { audioCommand } from '@/mixins/audioCommand'
 import { SseClient } from '@/utils/sseClient'
 import AudioShuffleToggle from '@/components/audio/AudioShuffleToggle.vue'
+import AudioThumb from '@/components/audio/AudioThumb.vue'
+import AudioPlayingBars from '@/components/audio/AudioPlayingBars.vue'
+import AudioTargetMark from '@/components/audio/AudioTargetMark.vue'
 
 // Lazy, so vuedraggable and the editor only load when someone edits.
 import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
@@ -149,17 +164,25 @@ const LIVE_RELOAD_DEBOUNCE_MS = 300
  * The queue column's head holds the player's shuffle toggle; a playlist is
  * started without `shuffle`, so the target's mode applies, and a mode change
  * reloads the queue (change `audio-shuffle-on-player`, D3-D5).
+ *
+ * The head names the target (change `refine-kiosk-audio-and-chrome`, D5). The
+ * playing entry is highlighted with the playing bars and its time (from the
+ * bar's interpolated `position`, no second timer), the entries after it stand
+ * under "Es folgt", and the list opens scrolled so that entry is the first
+ * row; it follows a new current entry until the user scrolls the list.
  */
 export default {
   name: 'AudioQueueDialog',
 
-  components: { AudioPlaylistEditor, AudioShuffleToggle, KioskDialogHead, KioskListState },
+  components: { AudioPlaylistEditor, AudioShuffleToggle, AudioThumb, AudioPlayingBars, AudioTargetMark, KioskDialogHead, KioskListState },
 
-  mixins: [audioCommand],
+  mixins: [audioCommand, audioBarPopup],
 
   props: {
     value: { type: Boolean, default: false },
-    target: { type: Object, default: null }
+    target: { type: Object, default: null },
+    /** seconds into the current track, as the bar shows it */
+    position: { type: Number, default: 0 }
   },
 
   data: () => ({
@@ -174,6 +197,8 @@ export default {
     editorOpen: false,
     editorMounted: false,
     playlistFilter: '',
+    // the user scrolled the queue since it opened: it no longer follows the current entry
+    userScrolled: false,
     listening: false,
     pending: { queue: false, playlists: false },
     flushTimer: null
@@ -194,6 +219,17 @@ export default {
       // `shuffle`: MA reorders the upcoming entries when the mode changes (change `audio-shuffle-on-player`, D4).
       return `${this.target.targetId}|${p && p.sourceUri ? p.sourceUri : ''}|${p ? p.queueIndex : ''}|${track}|${p ? p.shuffle : ''}`
     },
+    playing () {
+      return !!this.target && !!this.target.playback && this.target.playback.state === 'playing'
+    },
+    /** "2:05 / 3:41" for the current entry; null without a duration. */
+    timeText () {
+      const p = this.target && this.target.playback
+      if (!p || !p.duration) {
+        return null
+      }
+      return `${this.clock(Math.min(this.position, p.duration))} / ${this.clock(p.duration)}`
+    },
     currentIndex () {
       if (this.queueIndex !== null) {
         return this.queueIndex
@@ -211,6 +247,7 @@ export default {
     value (open) {
       if (open) {
         this.playlistFilter = ''
+        this.userScrolled = false
         this.startLive()
         this.loadQueue()
         this.loadPlaylists()
@@ -230,14 +267,84 @@ export default {
       if (this.value) {
         this.loadQueue()
       }
+    },
+    currentIndex () {
+      if (this.value && !this.userScrolled) {
+        this.$nextTick(this.scrollToCurrent)
+      }
+    },
+    queue () {
+      if (this.value && !this.userScrolled) {
+        this.$nextTick(this.scrollToCurrent)
+      }
     }
   },
 
   beforeDestroy () {
     this.stopLive()
+    if (this.scrollListenedOn) {
+      this.scrollListenedOn.removeEventListener('scroll', this.onQueueScroll)
+    }
   },
 
   methods: {
+    clock (seconds) {
+      const s = Math.max(0, Math.floor(seconds || 0))
+      const h = Math.floor(s / 3600)
+      const m = Math.floor((s % 3600) / 60)
+      const ss = `${s % 60}`.padStart(2, '0')
+      return h > 0 ? `${h}:${`${m}`.padStart(2, '0')}:${ss}` : `${m}:${ss}`
+    },
+    /** The element the queue scrolls in: its own list beside the playlists, else the popup's body. */
+    queueScroller () {
+      const list = this.$refs.queueList && this.$refs.queueList.$el
+      if (!list) {
+        return null
+      }
+      let el = list
+      while (el && el !== document.body) {
+        const overflow = getComputedStyle(el).overflowY
+        if ((overflow === 'auto' || overflow === 'scroll') && el.scrollHeight > el.clientHeight) {
+          return el
+        }
+        el = el.parentElement
+      }
+      return null
+    },
+    /** The current entry as the first visible row (D5). */
+    scrollToCurrent () {
+      const scroller = this.queueScroller()
+      const list = this.$refs.queueList && this.$refs.queueList.$el
+      const row = list && list.querySelector('.audio-queue-entry--current')
+      if (!scroller || !row) {
+        return
+      }
+      if (!this.onQueueScroll) {
+        this.onQueueScroll = () => {
+          if (this.scrollingOurselves) {
+            this.scrollingOurselves = false
+          } else {
+            this.userScrolled = true
+          }
+        }
+      }
+      if (this.scrollListenedOn !== scroller) {
+        if (this.scrollListenedOn) {
+          this.scrollListenedOn.removeEventListener('scroll', this.onQueueScroll)
+        }
+        scroller.addEventListener('scroll', this.onQueueScroll, { passive: true })
+        this.scrollListenedOn = scroller
+      }
+      // the dialog scales in while it opens: measure in its scale
+      const box = scroller.getBoundingClientRect()
+      const scale = scroller.offsetHeight ? box.height / scroller.offsetHeight : 1
+      const top = (row.getBoundingClientRect().top - box.top) / (scale || 1) + scroller.scrollTop
+      const want = Math.min(top, scroller.scrollHeight - scroller.clientHeight)
+      if (Math.abs(scroller.scrollTop - want) > 1) {
+        this.scrollingOurselves = true
+        scroller.scrollTop = want
+      }
+    },
     /**
      * `quiet`: a background reload, which neither shows the loading
      * placeholder nor clears the shown queue or sets the failed flag on error.
@@ -418,6 +525,7 @@ export default {
 .audio-playlist-entry {
   display: flex;
   align-items: center;
+  min-height: 56px;
   padding: 6px 16px;
   cursor: pointer;
   border-bottom: 1px solid var(--c-divider);
@@ -425,8 +533,32 @@ export default {
   &.audio-queue-entry--current,
   &.audio-playlist-entry--current {
     background-color: var(--c-surface-3);
-    font-weight: bold;
+
+    .audio-queue-title {
+      font-weight: 500;
+    }
   }
+}
+
+// the playing entry's bars and time, right in its row
+.audio-queue-bars {
+  margin-left: 12px;
+}
+
+.audio-queue-time {
+  flex: 0 0 auto;
+  margin-left: 8px;
+  font-size: var(--fs-14);
+  color: var(--c-text-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+// "Es folgt" above the entries after the playing one
+.audio-queue-next-label.text-overline {
+  padding: 8px 16px 0;
+  line-height: 24px;
+  color: var(--c-text-medium);
+  border-bottom: 1px solid var(--c-divider);
 }
 
 .audio-queue-queue-head,
@@ -441,22 +573,8 @@ export default {
   }
 }
 
-.audio-queue-cover,
-.audio-queue-cover.v-image {
-  // `.v-image` alone would win with Vuetify's `.v-responsive { flex: 1 0 auto }`
-  // and push the text to the middle of the row.
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
+.audio-queue-cover.audio-thumb {
   margin-right: 12px;
-  border-radius: var(--radius-s);
-
-  &.audio-queue-cover--empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--c-surface-3);
-  }
 }
 
 .audio-queue-text {
@@ -470,7 +588,16 @@ export default {
   }
 }
 
+.audio-queue-title {
+  font-size: var(--fs-16);
+  line-height: 20px;
+  color: var(--c-text-high);
+}
+
+// the caption of a row: 14 px in the medium text colour (spec "Row text")
 .audio-queue-artist {
-  opacity: 0.7;
+  font-size: var(--fs-14);
+  line-height: 18px;
+  color: var(--c-text-medium);
 }
 </style>

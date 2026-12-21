@@ -4,25 +4,27 @@
     app
     fixed
     padless
-    :class="['kiosk-audio-player', { 'kiosk-audio-player--unavailable': !available, 'kiosk-audio-player--narrow': narrow, 'kiosk-audio-player--medium': medium }]"
-    :style="{ '--kiosk-audio-target-color': targetColor }"
+    :class="['kiosk-audio-player', {
+      'kiosk-audio-player--unavailable': !available,
+      'kiosk-audio-player--narrow': narrow,
+      'kiosk-audio-player--medium': medium,
+      'kiosk-audio-player--popup': openPopup !== null
+    }]"
+    :style="{ '--kiosk-audio-target-color': targetColor, '--kiosk-audio-popup-z': popupZ }"
   >
     <v-tooltip top :open-delay="openDelay" :disabled="!tooltips">
       <template v-slot:activator="{ on, attrs }">
-        <button
-          type="button"
+        <AudioStreamChip
           class="kiosk-audio-player-target"
+          bar
+          :compact="narrow"
+          :stream="targetStream"
+          :subtitle="targetSubtitle"
           :disabled="!available"
           v-bind="attrs"
           v-on="on"
-          @click="openAudioTool"
-        >
-          <span class="kiosk-audio-player-target-mark">
-            <span class="kiosk-audio-player-dot"></span>
-            <v-icon small class="kiosk-audio-player-target-icon">{{ targetIcon }}</v-icon>
-          </span>
-          <span v-if="!narrow" class="kiosk-audio-player-target-name">{{ targetName }}</span>
-        </button>
+          @select="openAudioTool"
+        ></AudioStreamChip>
       </template>
       <span>{{ $t('page.kiosk.audio.tooltip.target') }}</span>
     </v-tooltip>
@@ -31,18 +33,29 @@
       type="button"
       class="kiosk-audio-player-title"
       :disabled="!available"
+      :aria-expanded="openPopup === 'queue' ? 'true' : 'false'"
       :title="tooltips ? $t('page.kiosk.audio.tooltip.title') : null"
-      @click="queueDialog = true"
+      @click="togglePopup('queue')"
     >
-      <span class="kiosk-audio-player-title-main">{{ titleText }}</span>
-      <span v-if="artistText" class="kiosk-audio-player-title-artist">{{ artistText }}</span>
+      <AudioThumb
+        class="kiosk-audio-player-cover"
+        kind="track"
+        :name="titleText"
+        :image-url="available && track ? track.imageUrl : null"
+        :size="44"
+      ></AudioThumb>
+      <AudioPlayingBars class="kiosk-audio-player-bars" :playing="available && playing"></AudioPlayingBars>
+      <span class="kiosk-audio-player-title-texts">
+        <span class="kiosk-audio-player-title-main">{{ titleText }}</span>
+        <span v-if="artistText" class="kiosk-audio-player-title-artist">{{ artistText }}</span>
+      </span>
     </button>
 
     <v-btn
       v-if="!narrow"
       icon
       class="kiosk-audio-player-btn kiosk-audio-player-previous"
-      :disabled="!available"
+      :disabled="!available || station"
       :title="tooltips ? $t(chapterMode ? 'page.kiosk.audio.tooltip.previousChapter' : 'page.kiosk.audio.tooltip.previous') : null"
       @click="previous"
     >
@@ -63,9 +76,12 @@
       class="kiosk-audio-player-btn kiosk-audio-player-playpause"
       :disabled="!available"
       :title="tooltips ? $t(playing ? 'page.kiosk.audio.tooltip.pause' : 'page.kiosk.audio.tooltip.play') : null"
+      :aria-label="$t(playing ? 'page.kiosk.audio.tooltip.pause' : 'page.kiosk.audio.tooltip.play')"
       @click="command(playing ? 'pause' : 'play')"
     >
-      <v-icon>{{ playing ? 'pause' : 'play_arrow' }}</v-icon>
+      <span class="kiosk-audio-player-playpause-circle">
+        <v-icon>{{ playing ? 'pause' : 'play_arrow' }}</v-icon>
+      </span>
     </v-btn>
     <v-btn
       v-if="!narrow"
@@ -80,7 +96,7 @@
     <v-btn
       icon
       class="kiosk-audio-player-btn kiosk-audio-player-next"
-      :disabled="!available || (chapterMode && nextChapterStart === null)"
+      :disabled="!available || station || (chapterMode && nextChapterStart === null)"
       :title="tooltips ? $t(chapterMode ? 'page.kiosk.audio.tooltip.nextChapter' : 'page.kiosk.audio.tooltip.next') : null"
       @click="next"
     >
@@ -93,7 +109,11 @@
       :disabled="!available"
     ></AudioShuffleToggle>
 
+    <div v-if="live" class="kiosk-audio-player-progress kiosk-audio-player-live">
+      <span class="kiosk-audio-player-live-badge">{{ $t('page.kiosk.audio.live') }}</span>
+    </div>
     <AudioSeekSlider
+      v-else
       ref="seek"
       class="kiosk-audio-player-progress"
       time-class="kiosk-audio-player-time"
@@ -151,7 +171,8 @@
       class="kiosk-audio-player-btn kiosk-audio-player-radio"
       :disabled="!available"
       :title="tooltips ? $t('page.kiosk.audio.tooltip.radio') : null"
-      @click="radioDialog = true"
+      :aria-expanded="openPopup === 'radio' ? 'true' : 'false'"
+      @click="togglePopup('radio')"
     >
       <v-icon>radio</v-icon>
     </v-btn>
@@ -161,22 +182,30 @@
       :disabled="!available"
       :title="tooltips ? $t('page.kiosk.audio.tooltip.audiobooks') : null"
       :aria-label="$t('page.kiosk.audio.tooltip.audiobooks')"
-      @click="booksDialog = true"
+      :aria-expanded="openPopup === 'books' ? 'true' : 'false'"
+      @click="togglePopup('books')"
     >
       <v-icon>menu_book</v-icon>
     </v-btn>
 
     <AudioQueueDialog
-      v-model="queueDialog"
+      :value="openPopup === 'queue'"
       :target="target"
+      :position="barPosition"
+      @input="popupInput('queue', $event)"
+      @stack="popupZ = $event"
     ></AudioQueueDialog>
     <AudioRadioDialog
-      v-model="radioDialog"
+      :value="openPopup === 'radio'"
       :target="target"
+      @input="popupInput('radio', $event)"
+      @stack="popupZ = $event"
     ></AudioRadioDialog>
     <AudioBooksDialog
-      v-model="booksDialog"
+      :value="openPopup === 'books'"
       :target="target"
+      @input="popupInput('books', $event)"
+      @stack="popupZ = $event"
     ></AudioBooksDialog>
   </v-footer>
 </template>
@@ -185,7 +214,7 @@
 import { mapGetters } from 'vuex'
 import { acquire, release } from '@/utils/audioState'
 import { singleton as audioService, MAIN_GROUP_COLOR } from '@/utils/webservices/audioService'
-import { audioSelection, selectAudioTarget, resolveTarget, selectedRoomOf } from '@/utils/audioTarget'
+import { audioSelection, selectAudioTarget, resolveTarget, selectedRoomOf, mainGroupRooms } from '@/utils/audioTarget'
 import { openAudioTool } from '@/utils/planView'
 import { audioCommand } from '@/mixins/audioCommand'
 import { createLiveSender } from '@/utils/liveSender'
@@ -199,6 +228,13 @@ import AudioRadioDialog from '@/components/audio/AudioRadioDialog.vue'
 import AudioBooksDialog from '@/components/audio/AudioBooksDialog.vue'
 import AudioSeekSlider from '@/components/audio/AudioSeekSlider.vue'
 import AudioShuffleToggle from '@/components/audio/AudioShuffleToggle.vue'
+import AudioStreamChip from '@/components/audio/AudioStreamChip.vue'
+import AudioThumb from '@/components/audio/AudioThumb.vue'
+import AudioPlayingBars from '@/components/audio/AudioPlayingBars.vue'
+import { token } from '@/utils/tokens'
+
+/** A station's URI: `<provider>://radio/<id>` (MA's radio items). */
+const STATION_URI = /^[a-z_]+:\/\/radio\//
 
 // How long a released volume slider keeps its value while no newer state arrives.
 const HOLD_MS = 3000
@@ -227,6 +263,14 @@ const bookCache = new Map()
  * (change `kiosk-audiobooks`, D2/D3): title and slider follow the current
  * chapter, and previous/next seek between chapters instead of moving in the
  * queue. The chapter is taken from the position the slider shows.
+ *
+ * Change `refine-kiosk-audio-and-chrome` (D2-D4): the target selector is a
+ * stream chip with the rooms or the kind of what plays below the name, the
+ * cover and the playing bars stand before the title, play/pause is the one
+ * filled control, a stream without duration shows "Live" in place of the
+ * slider, and a control that cannot be used stays pale at its place. The bar
+ * owns which of its popups is open (`openPopup`); while one is, the bar is
+ * lifted above the dialog overlay and stays usable.
  */
 export default {
   name: 'KioskAudioBar',
@@ -238,7 +282,10 @@ export default {
     AudioRadioDialog,
     AudioBooksDialog,
     AudioSeekSlider,
-    AudioShuffleToggle
+    AudioShuffleToggle,
+    AudioStreamChip,
+    AudioThumb,
+    AudioPlayingBars
   },
 
   data: () => ({
@@ -248,9 +295,10 @@ export default {
     volumeDrag: null,
     volumeHeld: null,
     volumeHoldTimer: null,
-    queueDialog: false,
-    radioDialog: false,
-    booksDialog: false,
+    // 'queue' | 'radio' | 'books' | null: the popup of the bar that is open
+    openPopup: null,
+    // the z-index of the open popup: the bar stands at it, above its overlay
+    popupZ: null,
     // the position the seek slider shows, in the whole track
     barPosition: 0,
     // the loaded book of the current track, or null
@@ -306,7 +354,50 @@ export default {
       return this.target ? this.target.name : this.$t('page.kiosk.audio.mainGroup')
     },
     targetColor () {
+      if (!this.available) {
+        return token('--c-offline')
+      }
       return this.target ? this.target.color : MAIN_GROUP_COLOR
+    },
+    /** The target as the plan's stream chips describe a stream. */
+    targetStream () {
+      const t = this.target
+      return {
+        key: t ? t.key : 'main',
+        kind: t ? t.kind : 'main',
+        name: this.targetName,
+        color: this.targetColor,
+        playback: this.playback
+      }
+    },
+    /**
+     * The selector's second line: the main group's number of rooms, the kind of
+     * what a solo target plays (radio, audiobook), else nothing (D2).
+     */
+    targetSubtitle () {
+      if (!this.available || !this.target) {
+        return null
+      }
+      if (this.target.kind === 'main') {
+        const n = mainGroupRooms(this.state).length
+        return n > 0 ? this.$tc('page.kiosk.audio.roomCount', n, { n }) : null
+      }
+      if (this.station) {
+        return this.$t('page.kiosk.audio.kindRadio')
+      }
+      if (this.itemKind === 'audiobook') {
+        return this.$t('page.kiosk.audio.kindAudiobook')
+      }
+      return null
+    },
+    /** A radio station plays: a stream without duration from a station. */
+    station () {
+      return this.available && !!this.track && this.duration === null &&
+        ((!!this.track.uri && STATION_URI.test(this.track.uri)) || (!!this.playback.sourceUri && STATION_URI.test(this.playback.sourceUri)))
+    },
+    /** A track without duration: "Live" in place of the progress slider. */
+    live () {
+      return this.available && !!this.track && this.duration === null
     },
     playback () {
       return this.target ? this.target.playback : null
@@ -368,7 +459,7 @@ export default {
     },
     titleText () {
       if (!this.available) {
-        return this.$t('page.kiosk.audio.unavailable')
+        return this.$t('page.kiosk.audio.unreachable')
       }
       if (this.chapterIndex >= 0) {
         return this.chapters[this.chapterIndex].name
@@ -390,9 +481,7 @@ export default {
     // The bar outlives a page change (a tap on the water alarm works above an
     // open dialog), and its dialogs must not cover the page that was opened.
     '$route.path' () {
-      this.queueDialog = false
-      this.radioDialog = false
-      this.booksDialog = false
+      this.openPopup = null
     },
     selectionFellBack: {
       immediate: true,
@@ -425,6 +514,18 @@ export default {
   },
 
   methods: {
+    /** The opener of the open popup closes it; another opener shows its own popup instead (D4). */
+    togglePopup (name) {
+      this.openPopup = this.openPopup === name ? null : name
+    },
+    /** A popup closed itself (X, Escape, a tap beside it, a played station). */
+    popupInput (name, open) {
+      if (!open && this.openPopup === name) {
+        this.openPopup = null
+      } else if (open) {
+        this.openPopup = name
+      }
+    },
     /**
      * The target selector opens the plan in the tool Audio (openspec change
      * `kiosk-plan-tools`, design D7); while that tool is shown it does nothing.
@@ -600,6 +701,8 @@ export default {
 </script>
 
 <style lang="scss">
+@import '@/styles/_slider.scss';
+
 .kiosk-audio-player.v-footer {
   // In CSS rather than the `height` prop: VFooter parses that prop and drops a
   // value that is not a number, so a CSS variable never reaches the element.
@@ -637,64 +740,41 @@ export default {
 
 .kiosk-audio-player--unavailable {
   .kiosk-audio-player-title,
-  .kiosk-audio-player-target,
   .kiosk-audio-player-progress {
     opacity: 0.5;
   }
 }
 
-.kiosk-audio-player-target {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex: 0 1 auto;
-  max-width: 88px;
-  min-width: 0;
-  padding: 0 8px;
-  color: inherit;
+// One of the bar's popups is open: the bar stands at the popup's z-index,
+// above its overlay (Vuetify counts dialogs up from 202, the overlay one
+// below), so it stays usable (D4; mixins/audioBarPopup.js keeps a tap on it
+// from closing the popup). A dialog opened from the popup covers it again.
+.v-application .kiosk-audio-player.v-footer.kiosk-audio-player--popup {
+  z-index: var(--kiosk-audio-popup-z, 202) !important;
 }
 
-// dot + icon on the first line, the name below (D3)
-.kiosk-audio-player-target-mark {
-  display: flex;
-  align-items: center;
-}
-
-.kiosk-audio-player-dot {
-  flex: 0 0 auto;
-  width: 14px;
-  height: 14px;
-  border-radius: var(--radius-full);
-  background-color: var(--kiosk-audio-target-color);
-}
-
-.kiosk-audio-player-target-icon.v-icon {
-  margin-left: 4px;
-  color: var(--kiosk-audio-target-color) !important;
-}
-
-.kiosk-audio-player-target-name {
-  display: block;
-  max-width: 100%;
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: var(--fs-12);
-  line-height: 13px;
-}
-
+// Cover, playing bars and title are one button that opens the queue (D2).
 .kiosk-audio-player-title {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  flex: 1 1 0;
+  align-items: center;
+  gap: 8px;
+  // the title takes more of the free width than the progress slider (D2)
+  flex: 3 1 0;
   min-width: 0;
   padding: 0 8px;
   text-align: left;
   color: inherit;
+}
+
+.kiosk-audio-player-title .audio-thumb.kiosk-audio-player-cover {
+  border-radius: var(--radius-s);
+}
+
+.kiosk-audio-player-title-texts {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
 
   span {
     display: block;
@@ -706,38 +786,56 @@ export default {
 }
 
 .kiosk-audio-player-title-main {
-  font-size: 14px;
-  line-height: 17px;
+  font-size: var(--fs-16);
+  line-height: 20px;
+  color: var(--c-text-high);
 }
 
 .kiosk-audio-player-title-artist {
-  font-size: 12px;
-  line-height: 14px;
-  opacity: 0.7;
+  font-size: var(--fs-14);
+  line-height: 17px;
+  color: var(--c-text-medium);
+}
+
+// Play/pause on a filled circle: the one emphasised control of the bar (D3).
+.kiosk-audio-player-playpause-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background-color: var(--c-surface-3);
+}
+
+.kiosk-audio-player-playpause.v-btn--disabled .kiosk-audio-player-playpause-circle {
+  background-color: var(--c-surface-2);
+}
+
+// "Live" in place of the progress slider, for a stream without duration.
+.kiosk-audio-player-live {
+  justify-content: center;
+}
+
+.kiosk-audio-player-live-badge {
+  padding: 2px 10px;
+  border: 1px solid var(--c-text-medium);
+  border-radius: var(--radius-s);
+  font-size: var(--fs-14);
+  line-height: 20px;
+  color: var(--c-text-high);
 }
 
 .kiosk-audio-player-progress {
   display: flex;
   align-items: center;
-  flex: 1 1 0;
+  flex: 2 1 0;
   min-width: 70px;
   max-width: 320px;
   padding: 0 4px;
 
   .v-input {
     margin: 0;
-  }
-
-  // A bigger thumb: the bar is short, so the knob is the whole touch target.
-  .v-slider__thumb {
-    width: 18px;
-    height: 18px;
-    left: -9px;
-  }
-
-  .v-slider__thumb::before {
-    left: -9px;
-    top: -9px;
   }
 }
 
@@ -763,28 +861,16 @@ export default {
   margin: 0 auto;
 }
 
-.kiosk-audio-player-volume-menu .kiosk-audio-player-volume-slider .v-slider--vertical {
-  width: 36px;
-  min-height: 0;
-  // half the 18 px thumb, so the thumb at 0 still shows (Vuetify: 12 px)
-  margin-bottom: 9px;
-  height: #{'min(300px, calc(var(--app-height) - var(--kiosk-audio-bar-height) - var(--safe-bottom) - 69px))'};
+.kiosk-audio-player-volume-menu .kiosk-audio-player-volume-slider {
+  // the one slider form, 24 px thumb (change `refine-kiosk-audio-and-chrome`, D1)
+  @include kiosk-slider(24px);
 
-  .v-slider__track-container {
-    width: 3px;
-  }
-
-  .v-slider__thumb {
-    width: 18px;
-    height: 18px;
-    left: -9px;
-
-    &:before {
-      width: 54px;
-      height: 54px;
-      left: -18px;
-      top: -18px;
-    }
+  .v-slider--vertical {
+    width: 36px;
+    min-height: 0;
+    // half the 24 px thumb, so the thumb at 0 still shows (Vuetify: 12 px)
+    margin-bottom: 12px;
+    height: #{'min(300px, calc(var(--app-height) - var(--kiosk-audio-bar-height) - var(--safe-bottom) - 69px))'};
   }
 }
 
@@ -799,13 +885,27 @@ export default {
   }
 }
 
+// Below 720 px the cover goes first, so the title keeps some width; the
+// playing bars stay (design, risk "Bar gets tight").
+@media (max-width: 719px) {
+  .kiosk-audio-player .audio-thumb.kiosk-audio-player-cover {
+    display: none;
+  }
+
+  .kiosk-audio-player .kiosk-audio-player-progress {
+    min-width: 60px;
+  }
+}
+
 .kiosk-audio-player.v-footer.kiosk-audio-player--narrow {
-  .kiosk-audio-player-target {
+  .kiosk-audio-player-title {
+    gap: 6px;
     padding: 0 6px;
   }
 
-  .kiosk-audio-player-progress {
-    min-width: 60px;
+  .kiosk-audio-player-playpause-circle {
+    width: 34px;
+    height: 34px;
   }
 
   .v-btn.kiosk-audio-player-btn {

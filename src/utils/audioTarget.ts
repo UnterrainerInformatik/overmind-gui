@@ -130,3 +130,13 @@ export function resolveTarget (state: AudioState | null, selection: string, main
     volume: group.volume
   }
 }
+
+/**
+ * The rooms that play the main group: available and grouped or pinned. Their
+ * number stands on the main group's chip under the plan and in the audio bar's
+ * target selector, so both count alike (openspec change
+ * `refine-kiosk-audio-and-chrome`, D2).
+ */
+export function mainGroupRooms (state: AudioState | null): AudioState['rooms'] {
+  return state ? state.rooms.filter(r => r.available && (r.grouped || r.pinned)) : []
+}
