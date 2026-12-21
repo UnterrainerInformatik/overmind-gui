@@ -14,4 +14,4 @@
 
 - [x] 3.1 Run `npm run lint`, the unit tests and `npm run build`; all pass
 - [x] 3.2 Run every suite of the verification harness; all green apart from known timing flakes, which are re-run once
-- [ ] 3.3 User: on a kiosk tablet, open the Audio tool from the bar: nothing scrolls, the plan, the chips and the audio bar are all visible; open the events page and reload it: the time axis looks right
+- [x] 3.3 User: on a kiosk tablet, open the Audio tool from the bar: nothing scrolls, the plan, the chips and the audio bar are all visible; open the events page and reload it: the time axis looks right
