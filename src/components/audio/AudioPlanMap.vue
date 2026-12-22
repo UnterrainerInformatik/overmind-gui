@@ -105,7 +105,7 @@
           :data-room-id="r.room.id"
           :style="markStyle(r.geometry)"
         >
-          <span v-if="labelOf(r)" class="audio-plan-mark-name"><v-icon v-if="mutedOf(r.room)" class="audio-plan-label-icon">volume_off</v-icon><v-icon v-if="r.room.lightLinked" class="audio-plan-label-icon audio-plan-label-bulb">lightbulb</v-icon><template v-if="nameFits(r)">{{ r.room.name }}</template></span>
+          <span class="audio-plan-mark-name" :class="{ 'audio-plan-mark-name--stacked': !nameFits(r) }"><span v-if="mutedOf(r.room) || r.room.lightLinked" class="audio-plan-mark-state"><v-icon v-if="mutedOf(r.room)" class="audio-plan-label-icon">volume_off</v-icon><v-icon v-if="r.room.lightLinked" class="audio-plan-label-icon audio-plan-label-bulb">lightbulb</v-icon></span>{{ r.room.name }}</span>
           <v-icon v-if="tool === 'group' && r.room.pinned" small class="audio-plan-mark-pin">push_pin</v-icon>
           <span v-if="tool === 'volume' && levelOf(r.room) !== null" class="audio-plan-mark-level">{{ levelOf(r.room) }}</span>
           <v-icon v-if="tool === 'balance' && balanceOf(r.room)" small class="audio-plan-mark-balance">tune</v-icon>
@@ -397,10 +397,7 @@ export default {
         top: `${(geometry.centroid.y - this.rect.y) / this.rect.h * 100}%`
       }
     },
-    /** The label holds the room's whole state in every tool: mute, light link and, where it fits, the name. */
-    labelOf (r) {
-      return this.nameFits(r) || this.mutedOf(r.room) || !!r.room.lightLinked
-    },
+    /** Too narrow for symbols and name side by side: the label stacks the symbols above the name. */
     nameFits (r) {
       return r.room.name.length * CHAR_PX <= r.geometry.box.width * this.scale
     },
@@ -685,6 +682,18 @@ export default {
   border-radius: var(--radius-m);
   background-color: var(--c-scrim);
   color: var(--c-text-high);
+}
+
+.audio-plan-mark-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+// a narrow area: the symbols above the name, so the name stays whole
+.audio-plan-mark-name--stacked {
+  flex-direction: column;
+  gap: 0;
 }
 
 .audio-plan-label-icon.v-icon {
