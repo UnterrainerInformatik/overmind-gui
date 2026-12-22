@@ -463,8 +463,8 @@ the room. The label SHALL have a text contrast of at least 4.5:1 on its ground.
 
 The label SHALL show the room's whole state in every audio tool, on the map and on a room chip:
 the mute symbol while the room is muted, a bulb while the room is linked to its lights, then the
-name. The name SHALL always be shown whole. On an area too narrow for the name the label SHALL
-stand the symbols above the name instead of before it. What a tool marks itself (the pin, the volume level, the Balance and EQ
+name. The name SHALL always be shown whole. On the map the symbols SHALL stand in a line above
+the name, so the label is never wider than the name; on a room chip they stand before it. What a tool marks itself (the pin, the volume level, the Balance and EQ
 symbols) SHALL stand below the label.
 
 #### Scenario: Label on a coloured room
@@ -479,9 +479,9 @@ symbols) SHALL stand below the label.
 - **WHEN** the Balance or the EQ tool shows the light-linked room "Wohn-Esszimmer"
 - **THEN** its label shows the bulb and the name above the tool's symbol
 
-#### Scenario: Narrow area
-- **WHEN** the area of the light-linked room "Spielezimmer" is too narrow for its name
-- **THEN** its label shows the bulb above the whole name "Spielezimmer"
+#### Scenario: Symbols above the name
+- **WHEN** the map shows the muted, light-linked room "Klo"
+- **THEN** its label shows the mute symbol and the bulb in a line above the name "Klo"
 
 ### Requirement: Form of the Balance and EQ panels
 

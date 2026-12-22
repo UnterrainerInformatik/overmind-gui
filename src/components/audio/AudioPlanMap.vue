@@ -105,7 +105,7 @@
           :data-room-id="r.room.id"
           :style="markStyle(r.geometry)"
         >
-          <span class="audio-plan-mark-name" :class="{ 'audio-plan-mark-name--stacked': !nameFits(r) }"><span v-if="mutedOf(r.room) || r.room.lightLinked" class="audio-plan-mark-state"><v-icon v-if="mutedOf(r.room)" class="audio-plan-label-icon">volume_off</v-icon><v-icon v-if="r.room.lightLinked" class="audio-plan-label-icon audio-plan-label-bulb">lightbulb</v-icon></span>{{ r.room.name }}</span>
+          <span class="audio-plan-mark-name"><span v-if="mutedOf(r.room) || r.room.lightLinked" class="audio-plan-mark-state"><v-icon v-if="mutedOf(r.room)" class="audio-plan-label-icon">volume_off</v-icon><v-icon v-if="r.room.lightLinked" class="audio-plan-label-icon audio-plan-label-bulb">lightbulb</v-icon></span>{{ r.room.name }}</span>
           <v-icon v-if="tool === 'group' && r.room.pinned" small class="audio-plan-mark-pin">push_pin</v-icon>
           <span v-if="tool === 'volume' && levelOf(r.room) !== null" class="audio-plan-mark-level">{{ levelOf(r.room) }}</span>
           <v-icon v-if="tool === 'balance' && balanceOf(r.room)" small class="audio-plan-mark-balance">tune</v-icon>
@@ -189,8 +189,6 @@ const LINKED_COLOR = () => token('--c-warning-text')
 const GROUPED_OUTLINE_COLOR = () => token('--c-text-high')
 /** Outline of the room whose Balance or EQ panel is open. */
 const PANEL_OUTLINE_COLOR = () => token('--c-highlight')
-// estimated width of one character of a room name at 14 px
-const CHAR_PX = 8
 
 /**
  * The rooms of the plan's Audio tool (openspec changes `kiosk-audio-plan-popup`,
@@ -396,10 +394,6 @@ export default {
         left: `${(geometry.centroid.x - this.rect.x) / this.rect.w * 100}%`,
         top: `${(geometry.centroid.y - this.rect.y) / this.rect.h * 100}%`
       }
-    },
-    /** Too narrow for symbols and name side by side: the label stacks the symbols above the name. */
-    nameFits (r) {
-      return r.room.name.length * CHAR_PX <= r.geometry.box.width * this.scale
     },
     chipStyle (room) {
       return { '--audio-plan-chip-color': this.fillOf(room) }
@@ -670,11 +664,12 @@ export default {
 }
 
 // Room labels: light text on the dark map label, so the room's fill stays its
-// strongest colour (change `refine-kiosk-audio-and-chrome`, D7)
+// strongest colour (change `refine-kiosk-audio-and-chrome`, D7). The state
+// symbols stand above the name, so the label is never wider than the name.
 .audio-plan-mark-name {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 2px;
   font-size: var(--fs-14);
   font-weight: 500;
   line-height: 18px;
@@ -688,12 +683,6 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-}
-
-// a narrow area: the symbols above the name, so the name stays whole
-.audio-plan-mark-name--stacked {
-  flex-direction: column;
-  gap: 0;
 }
 
 .audio-plan-label-icon.v-icon {
