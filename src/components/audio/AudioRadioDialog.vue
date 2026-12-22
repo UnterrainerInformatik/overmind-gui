@@ -190,10 +190,6 @@ export default {
   .audio-radio-image.audio-thumb {
     flex: 0 0 auto;
     border-radius: var(--radius-s);
-
-    img {
-      object-fit: contain;
-    }
   }
 
   // the station the target plays: the light blue edge and the bars

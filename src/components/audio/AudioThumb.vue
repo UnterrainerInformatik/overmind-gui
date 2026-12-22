@@ -1,5 +1,5 @@
 <template>
-  <span class="audio-thumb" :class="{ 'audio-thumb--empty': showsSymbol }" :style="{ width: `${size}px`, height: `${size}px` }">
+  <span class="audio-thumb" :class="{ 'audio-thumb--empty': showsSymbol, 'audio-thumb--station': kind === 'station' }" :style="{ width: `${size}px`, height: `${size}px` }">
     <img v-if="picture && !imageFailed" :src="picture" loading="lazy" alt="" @error="imageFailed = true">
     <v-icon
       v-else-if="showsSymbol"
@@ -91,17 +91,7 @@ export default {
   background-color: var(--c-surface-3);
 
   img,
-  .audio-thumb.audio-thumb--empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.audio-thumb-symbol.v-icon {
-  color: var(--c-text-medium);
-}
-
-.audio-thumb-placeholder {
+  .audio-thumb-placeholder {
     position: absolute;
     top: 0;
     left: 0;
@@ -111,6 +101,11 @@ export default {
 
   img {
     object-fit: cover;
+  }
+
+  // a station's logo is often wide: show all of it
+  &.audio-thumb--station img {
+    object-fit: contain;
   }
 }
 

@@ -694,6 +694,10 @@ a tap on them SHALL act like a tap on the title.
 - **WHEN** the main group plays a track with a picture
 - **THEN** the bar shows that picture at 44 × 44 px and three moving bars next to it
 
+#### Scenario: Station logo
+- **WHEN** the main group plays a station whose logo is not square
+- **THEN** the whole logo is visible, scaled to fit the 44 × 44 px
+
 #### Scenario: Paused
 - **WHEN** the target is paused
 - **THEN** the cover stays, no bars are shown and the title stands where it stood while playing

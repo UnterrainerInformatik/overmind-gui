@@ -39,7 +39,7 @@
     >
       <AudioThumb
         class="kiosk-audio-player-cover"
-        kind="track"
+        :kind="station ? 'station' : 'track'"
         :name="titleText"
         :image-url="available && track ? track.imageUrl : null"
         :size="44"
