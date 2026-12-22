@@ -105,9 +105,8 @@
           :data-room-id="r.room.id"
           :style="markStyle(r.geometry)"
         >
-          <span v-if="tool === 'group' && nameFits(r)" class="audio-plan-mark-name"><v-icon v-if="mutedOf(r.room)" class="audio-plan-label-mute">volume_off</v-icon>{{ r.room.name }}</span>
+          <span v-if="labelOf(r)" class="audio-plan-mark-name"><v-icon v-if="mutedOf(r.room)" class="audio-plan-label-icon">volume_off</v-icon><v-icon v-if="r.room.lightLinked" class="audio-plan-label-icon audio-plan-label-bulb">lightbulb</v-icon><template v-if="nameFits(r)">{{ r.room.name }}</template></span>
           <v-icon v-if="tool === 'group' && r.room.pinned" small class="audio-plan-mark-pin">push_pin</v-icon>
-          <v-icon v-if="tool === 'light' && r.room.lightLinked" small class="audio-plan-mark-bulb">lightbulb</v-icon>
           <span v-if="tool === 'volume' && levelOf(r.room) !== null" class="audio-plan-mark-level">{{ levelOf(r.room) }}</span>
           <v-icon v-if="tool === 'balance' && balanceOf(r.room)" small class="audio-plan-mark-balance">tune</v-icon>
           <v-icon v-if="tool === 'eq' && eqOf(r.room)" small class="audio-plan-mark-balance audio-plan-mark-eq" :class="{ 'audio-plan-mark-eq--unreachable': !eqReachableOf(r.room) }">graphic_eq</v-icon>
@@ -128,10 +127,9 @@
           <div v-if="tool === 'volume' && levelOf(room) !== null" class="audio-plan-chip-level" :style="{ height: `${levelOf(room)}%` }"></div>
           <div v-if="hatchesOf(room).length" class="audio-plan-chip-hatch" :class="hatchesOf(room).map(h => `audio-plan-chip-hatch--${h}`)"></div>
           <v-icon v-if="tool === 'group' && room.pinned" x-small class="audio-plan-mark-pin">push_pin</v-icon>
-          <v-icon v-if="tool === 'light' && room.lightLinked" x-small class="audio-plan-mark-bulb">lightbulb</v-icon>
-          <v-icon v-if="tool === 'balance' && balanceOf(room)" x-small class="audio-plan-mark-balance">tune</v-icon>
+                    <v-icon v-if="tool === 'balance' && balanceOf(room)" x-small class="audio-plan-mark-balance">tune</v-icon>
           <v-icon v-if="tool === 'eq' && eqOf(room)" x-small class="audio-plan-mark-balance audio-plan-mark-eq" :class="{ 'audio-plan-mark-eq--unreachable': !eqReachableOf(room) }">graphic_eq</v-icon>
-          <span class="audio-plan-chip-name"><v-icon v-if="mutedOf(room)" class="audio-plan-label-mute">volume_off</v-icon>{{ room.name }}</span>
+          <span class="audio-plan-chip-name"><v-icon v-if="mutedOf(room)" class="audio-plan-label-icon">volume_off</v-icon><v-icon v-if="room.lightLinked" class="audio-plan-label-icon audio-plan-label-bulb">lightbulb</v-icon>{{ room.name }}</span>
           <span v-if="tool === 'volume' && levelOf(room) !== null" class="audio-plan-mark-level">{{ levelOf(room) }}</span>
         </div>
       </div>
@@ -151,10 +149,9 @@
         <div v-if="tool === 'volume' && levelOf(room) !== null" class="audio-plan-chip-level" :style="{ height: `${levelOf(room)}%` }"></div>
         <div v-if="hatchesOf(room).length" class="audio-plan-chip-hatch" :class="hatchesOf(room).map(h => `audio-plan-chip-hatch--${h}`)"></div>
         <v-icon v-if="tool === 'group' && room.pinned" x-small class="audio-plan-mark-pin">push_pin</v-icon>
-        <v-icon v-if="tool === 'light' && room.lightLinked" x-small class="audio-plan-mark-bulb">lightbulb</v-icon>
-        <v-icon v-if="tool === 'balance' && balanceOf(room)" x-small class="audio-plan-mark-balance">tune</v-icon>
+                <v-icon v-if="tool === 'balance' && balanceOf(room)" x-small class="audio-plan-mark-balance">tune</v-icon>
         <v-icon v-if="tool === 'eq' && eqOf(room)" x-small class="audio-plan-mark-balance audio-plan-mark-eq" :class="{ 'audio-plan-mark-eq--unreachable': !eqReachableOf(room) }">graphic_eq</v-icon>
-        <span class="audio-plan-chip-name"><v-icon v-if="mutedOf(room)" class="audio-plan-label-mute">volume_off</v-icon>{{ room.name }}</span>
+        <span class="audio-plan-chip-name"><v-icon v-if="mutedOf(room)" class="audio-plan-label-icon">volume_off</v-icon><v-icon v-if="room.lightLinked" class="audio-plan-label-icon audio-plan-label-bulb">lightbulb</v-icon>{{ room.name }}</span>
         <span v-if="tool === 'volume' && levelOf(room) !== null" class="audio-plan-mark-level">{{ levelOf(room) }}</span>
       </div>
     </div>
@@ -400,6 +397,10 @@ export default {
         top: `${(geometry.centroid.y - this.rect.y) / this.rect.h * 100}%`
       }
     },
+    /** The label holds the room's whole state in every tool: mute, light link and, where it fits, the name. */
+    labelOf (r) {
+      return this.nameFits(r) || this.mutedOf(r.room) || !!r.room.lightLinked
+    },
     nameFits (r) {
       return r.room.name.length * CHAR_PX <= r.geometry.box.width * this.scale
     },
@@ -634,10 +635,6 @@ export default {
   }
 }
 
-.audio-plan-map--mute .audio-plan-marks {
-  opacity: 0.5;
-}
-
 .audio-plan-marks {
   pointer-events: none;
 }
@@ -646,15 +643,21 @@ export default {
   position: absolute;
   transform: translate(-50%, -50%);
   display: flex;
+  flex-direction: column;
   align-items: center;
+  gap: 2px;
   white-space: nowrap;
   color: var(--c-text-on-light);
 
-  &.audio-plan-room--unavailable,
-  &.audio-plan-room--no-balance,
-  &.audio-plan-room--no-eq {
+  // a room without a balance or an EQ keeps its label readable: its dimmed fill says it
+  &.audio-plan-room--unavailable {
     opacity: 0.5;
   }
+}
+
+// the pin stands beside the name, as before; level and panel symbols below it
+.audio-plan-map--group .audio-plan-mark {
+  flex-direction: row;
 }
 
 // an EQ that cannot be read right now: still tappable
@@ -684,14 +687,14 @@ export default {
   color: var(--c-text-high);
 }
 
-.audio-plan-label-mute.v-icon {
+.audio-plan-label-icon.v-icon {
   font-size: var(--fs-14);
   color: inherit !important;
 }
 
-.audio-plan-mark-bulb.v-icon {
+// linked to the lights: the bulb in the colour of the Light tool's outline
+.audio-plan-label-icon.audio-plan-label-bulb.v-icon {
   color: var(--c-warning-text) !important;
-  text-shadow: 0 0 2px var(--c-bg);
 }
 
 .audio-plan-mark-pin.v-icon {

@@ -17,8 +17,8 @@ when it has none, the areas of its members. A room SHALL be tappable anywhere on
 room whose areas are smaller than 44 × 44 px on screen SHALL accept taps within 22 px of its
 centre as well, as long as that does not cover another room's areas. A room without any area on
 the plan SHALL be shown as a labelled room chip in a row below the map and SHALL behave like a room on the
-plan for every tool. The room's name SHALL be shown on its area in the Group tool where it
-fits, and in a short label next to the finger while the room is pressed.
+plan for every tool. The room's name SHALL be shown on its area in every tool where it
+fits (requirement "Room labels"), and in a short label next to the finger while the room is pressed.
 
 #### Scenario: Room of two lights
 - **WHEN** the room "Wohn-Esszimmer-Küche" lists three light appliances that each have a plan area
@@ -461,9 +461,27 @@ A room's name on the map SHALL stand on a dark, partly transparent ground in lig
 least 14 px, not on a white label, so that the room's fill colour stays the strongest colour of
 the room. The label SHALL have a text contrast of at least 4.5:1 on its ground.
 
+The label SHALL show the room's whole state in every audio tool, on the map and on a room chip:
+the mute symbol while the room is muted, a bulb while the room is linked to its lights, then the
+name. On an area too narrow for the name the label SHALL show the symbols alone, and no label
+when there is none. What a tool marks itself (the pin, the volume level, the Balance and EQ
+symbols) SHALL stand below the label.
+
 #### Scenario: Label on a coloured room
 - **WHEN** the Group tool shows "Wohn-Esszimmer" filled in the main group's colour
 - **THEN** its name is light text on a dark ground and no label has a white ground
+
+#### Scenario: State in the Volume tool
+- **WHEN** the Volume tool shows "Bad", muted and linked to its lights, at level 40
+- **THEN** its label shows the mute symbol, the bulb and "Bad", and the level 40 stands below it
+
+#### Scenario: State in the Balance and EQ tools
+- **WHEN** the Balance or the EQ tool shows the light-linked room "Wohn-Esszimmer"
+- **THEN** its label shows the bulb and the name above the tool's symbol
+
+#### Scenario: Narrow area
+- **WHEN** the area of the muted room "WC" is too narrow for its name
+- **THEN** its label shows the mute symbol alone
 
 ### Requirement: Form of the Balance and EQ panels
 
