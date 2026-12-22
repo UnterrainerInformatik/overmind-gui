@@ -103,6 +103,10 @@ const config: SseClientConfig = {
   debug: false,
   reconnectDelayMs: 3000,
 
+  // Optional: replaces an open connection that brought no event for this long.
+  // Watched only once the server has sent its `keepalive` event on it.
+  silenceTimeoutMs: 45000,
+
   // Optional — retry a registration that failed for a temporary reason
   // (see "Registration retries" below). Absent: nothing is retried.
   isRetryableRegisterError: (err) => !err.response || [502, 503, 504].includes(err.response.status),
@@ -296,6 +300,7 @@ class SseClientConfig <<interface>> {
   +reactivity?
   +debug?
   +reconnectDelayMs?
+  +silenceTimeoutMs?
   +isRetryableRegisterError?(err)
   +registerRetryBaseDelayMs?
   +registerRetryMaxDelayMs?

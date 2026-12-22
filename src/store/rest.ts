@@ -129,6 +129,8 @@ const store = {
         // a room's EQ or crossover (server change `audio-room-eq`)
         audioRoomEq: '/audio/rooms/{roomId}/eq',
         audioRoomEqReset: '/audio/rooms/{roomId}/eq/reset',
+        // every room back into the main group (server change `audio-regroup-away-stop-and-liveness`)
+        audioRegroup: '/audio/regroup',
         audioTargetCommand: '/audio/targets/{targetId}/{command}',
         audioTargetSeek: '/audio/targets/{targetId}/seek',
         audioTargetVolume: '/audio/targets/{targetId}/volume',

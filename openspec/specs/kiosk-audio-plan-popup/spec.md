@@ -77,7 +77,10 @@ apart, a muted room SHALL be drawn as manually muted.
 The audio tool bar SHALL offer Group, Volume, Light, Mute, Balance and EQ, in that order
 after the back arrow, exactly one active at a time and marked clearly. Tapping a room SHALL do
 what the active audio tool does; switching audio tools SHALL send nothing. The audio tools SHALL
-fit without horizontal scrolling at every width from 360 px up.
+fit without horizontal scrolling at every width from 360 px up. After the six tools, set apart by a
+line, the bar SHALL carry the action "Alle zusammen" (capability `audio-regroup`); it is no tool and
+SHALL never be marked as active. From 768 px up it SHALL fit without horizontal scrolling as well;
+below that it MAY be reached by scrolling the bar.
 
 #### Scenario: Six tools on a phone
 - **WHEN** the Audio tool is shown at 360 px width
@@ -86,6 +89,14 @@ fit without horizontal scrolling at every width from 360 px up.
 #### Scenario: Six tools on a tablet in portrait
 - **WHEN** the Audio tool is shown at 768 px width
 - **THEN** the back arrow and all six audio tools fit without horizontal scrolling
+
+#### Scenario: Action beside the tools
+- **WHEN** the Audio tool is shown at 1024 px width
+- **THEN** the back arrow, the six audio tools and "Alle zusammen" are visible without scrolling
+
+#### Scenario: Action on a phone
+- **WHEN** the Audio tool is shown at 360 px width and "Alle zusammen" does not fit
+- **THEN** the six tools are visible, the bar's right edge fades, and the action is reached by scrolling the bar
 
 ### Requirement: Mute tool toggles the manual mute
 
@@ -329,7 +340,7 @@ reachable only through their stream chips.
 
 Audio SHALL be a tool of the kiosk plan page (capability `kiosk-plan-tools`), not a popup. Choosing
 the tool Audio, or tapping the audio bar's target selector on any kiosk page, SHALL show the plan
-with the tool bar replaced by the six audio tools, preceded by a back arrow. Chosen inside the
+with the tool bar replaced by the six audio tools and the action "Alle zusammen", preceded by a back arrow. Chosen inside the
 plan, Audio SHALL keep the view shown; opened from another page it SHALL show the region Haus, or
 the ground floor on a narrow screen. In the region Haus the audio rooms SHALL be drawn on the three
 floors, and under the map SHALL stand the row of room chips, if any, and the row of stream chips.

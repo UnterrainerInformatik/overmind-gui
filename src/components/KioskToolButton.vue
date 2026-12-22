@@ -1,14 +1,16 @@
 <template>
   <button
     type="button"
-    :class="['kiosk-tool-btn', { 'kiosk-tool-btn--active': active, 'kiosk-tool-btn--icon': iconOnly }]"
+    :class="['kiosk-tool-btn', { 'kiosk-tool-btn--active': active, 'kiosk-tool-btn--icon': iconOnly, 'kiosk-tool-btn--busy': busy }]"
     :aria-label="name || label"
     :aria-pressed="pressable ? String(active) : undefined"
     :title="name || label"
-    :disabled="disabled"
+    :disabled="disabled || busy"
+    :aria-busy="busy ? 'true' : undefined"
     @click="$emit('click', $event)"
   >
-    <v-icon>{{ icon }}</v-icon>
+    <v-progress-circular v-if="busy" indeterminate size="24" width="3"></v-progress-circular>
+    <v-icon v-else>{{ icon }}</v-icon>
     <span v-if="!iconOnly" class="kiosk-tool-btn-label">{{ label }}</span>
   </button>
 </template>
@@ -32,7 +34,9 @@ export default {
     // false for a plain action such as the back arrow: no pressed state
     pressable: { type: Boolean, default: true },
     iconOnly: { type: Boolean, default: false },
-    disabled: { type: Boolean, default: false }
+    disabled: { type: Boolean, default: false },
+    // its action is running: a spinner in place of the icon, not tappable
+    busy: { type: Boolean, default: false }
   }
 }
 </script>
@@ -73,6 +77,11 @@ export default {
   &:disabled {
     opacity: 0.38;
     cursor: default;
+  }
+
+  // at work, not unavailable
+  &.kiosk-tool-btn--busy:disabled {
+    opacity: 1;
   }
 
   &.kiosk-tool-btn--icon {

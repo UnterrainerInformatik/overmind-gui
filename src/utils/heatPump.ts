@@ -58,6 +58,22 @@ export function heatPumpAlarm (app: any, now: number = Date.now()): HeatPumpAlar
   return null
 }
 
+/**
+ * Since when an offline heat pump is silent, for its card: the time of day of
+ * the last heartbeat, the date when that was not today, null when there never
+ * was one.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function offlineSince (app: any, locale: string, now: number = Date.now()): string | null {
+  const last = app && app.lastTimeOnline ? new Date(app.lastTimeOnline + 'Z') : null
+  if (!last || !Number.isFinite(last.getTime())) {
+    return null
+  }
+  return last.toDateString() === new Date(now).toDateString()
+    ? last.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+    : last.toLocaleDateString(locale, { day: 'numeric', month: 'numeric' })
+}
+
 /** A finite number from the state, or null. */
 export function numberOrNull (value: unknown): number | null {
   if (value === undefined || value === null || value === '') {

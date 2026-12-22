@@ -27,6 +27,17 @@
         :disabled="!audioAvailable"
         @click="plan.audioTool = t.name"
       ></KioskToolButton>
+      <span class="plan-tool-back-divider" aria-hidden="true"></span>
+      <KioskToolButton
+        class="plan-audio-regroup"
+        :icon="regroupIcon"
+        :label="$t('page.kiosk.audio.regroup.action')"
+        :pressable="false"
+        :iconOnly="iconOnlyFor(false)"
+        :disabled="!audioAvailable"
+        :busy="regroup.running"
+        @click="regroupAll"
+      ></KioskToolButton>
     </template>
     <template v-else>
       <KioskToolButton
@@ -67,6 +78,8 @@
         <span v-for="t in audioTools" :key="t.name" class="kiosk-tool-btn">
           <i class="v-icon material-icons">{{ t.icon }}</i>{{ $t(`page.kiosk.audio.plan.tools.${t.name}`) }}
         </span>
+        <span class="plan-tool-back-divider"></span>
+        <span class="kiosk-tool-btn"><i class="v-icon material-icons">{{ regroupIcon }}</i>{{ $t('page.kiosk.audio.regroup.action') }}</span>
       </template>
       <template v-else>
         <span v-for="t in deviceTools" :key="t.id" class="kiosk-tool-btn">
@@ -80,21 +93,29 @@
 </template>
 
 <script lang="js">
+import Vue from 'vue'
 import KioskToolButton from '@/components/KioskToolButton.vue'
 import { scrollFade } from '@/directives/scrollFade'
 import { PLAN_TOOLS, AUDIO_TOOLS, toolById, pageTitleKey } from '@/utils/planTools'
 import { planView, openAudioTool, audioReturnLocation, leaveAudioTool } from '@/utils/planView'
 import { debugState } from '@/utils/debugMode'
 import { audioStore } from '@/utils/audioState'
+import { audioCommand } from '@/mixins/audioCommand'
+import { singleton as audioService } from '@/utils/webservices/audioService'
 
 // gap between the buttons, as in the style below
 const GAP_PX = 4
+
+// Shared by the bar in the header and the narrow screen's row, and kept when
+// the page is left: the action runs on the server either way.
+const regroupState = Vue.observable({ running: false })
 
 /**
  * The tool bar of the kiosk plan page (openspec change `kiosk-plan-tools`,
  * design D4): the device tools, Audio and the "Details" toggle, or, with the
  * tool Audio, the back arrow ("Zurück", set apart by a line; change
- * `refine-kiosk-audio-and-chrome`, D7) and the six audio tools. Shown in the page
+ * `refine-kiosk-audio-and-chrome`, D7), the six audio tools and the action
+ * "Alle zusammen" (change `audio-home-and-stale-values`, D5). Shown in the page
  * header, and below 600 px as a row of icons of its own (`row`).
  *
  * A device tool replaces the address (the device's back action does not walk
@@ -104,6 +125,8 @@ const GAP_PX = 4
  */
 export default {
   name: 'PlanToolBar',
+
+  mixins: [audioCommand],
 
   directives: { scrollFade },
 
@@ -122,6 +145,8 @@ export default {
     audio: audioStore,
     audioTools: AUDIO_TOOLS,
     audioTool: toolById('audio'),
+    regroup: regroupState,
+    regroupIcon: 'group_work',
     tight: false
   }),
 
@@ -193,6 +218,35 @@ export default {
       this.$router.push(leaveAudioTool()).catch(() => {
         // a second tap while the first one is still navigating
       })
+    },
+    /** Every room back into the main group; rooms left out are named once. */
+    async regroupAll () {
+      if (regroupState.running) {
+        return
+      }
+      regroupState.running = true
+      let skipped = []
+      try {
+        await this.runAudioCommand(async () => {
+          skipped = await audioService.regroup()
+        }, 'page.kiosk.audio.regroup.failed')
+      } finally {
+        regroupState.running = false
+      }
+      if (skipped.length > 0) {
+        const rooms = this.audio.state ? this.audio.state.rooms : []
+        const names = skipped.map((id) => {
+          const room = rooms.find((r) => String(r.id) === String(id))
+          return room ? room.name : String(id)
+        })
+        this.$store.dispatch('gui/snackbar/snackbarEnqueue', {
+          color: 'warning',
+          headingTKey: 'message.warning.heading',
+          descriptionTKey: 'page.kiosk.audio.regroup.skipped',
+          status: null,
+          message: names.join(', ')
+        })
+      }
     },
     /** Names for every tool where they fit, else icons for the inactive ones. */
     fit () {
@@ -291,13 +345,25 @@ export default {
   .plan-tool-bar-spacer {
     display: none;
   }
+
+  // "Zurück" with its name and the six audio tools just fit into 360 px
+  .plan-tool-back {
+    padding: 0 4px;
+  }
+
+  .plan-tool-back-divider {
+    margin: 0 1px;
+  }
 }
 
 .plan-tool-bar-measure {
   position: absolute;
   left: 0;
+  right: 0;
   top: 0;
   display: flex;
+  // wider than the bar it would make the audio tools scroll
+  overflow: hidden;
   visibility: hidden;
   pointer-events: none;
 

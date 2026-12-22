@@ -3,7 +3,9 @@
 ## Purpose
 
 How the Floorplan view (`src/components/floorplan/Floorplan.vue`) subscribes to SSE transports and applies `transport-update` payloads into the per-appliance reactive state that drives on/off icons, avatar colors, and power readings. Covers plain (non-group) appliances, group children (power aggregation + state mirroring), and repeated-toggle behavior within a single session. Introduced by the `bug-updates-on-floorplan-not-working` change on 2026-04-19.
+
 ## Requirements
+
 ### Requirement: Single transport subscription on mount
 
 When the Floorplan view (`src/components/floorplan/Floorplan.vue`) mounts, it SHALL first load appliances via REST (`getAppliances`) and then register exactly one SSE transport through `SseClient.getInstance().registerTransport(...)`. The selection MUST be shaped as `{ perAppliance: [{ applianceId, paths }, ...] }` where each entry's `paths` are derived from `pathsForApplianceType(appliance.type, 'compact')`. Appliances with no compact paths MUST be skipped, and each `applianceId` MUST appear at most once in the selection. The Floorplan MUST store the returned `Handle` for later deregistration.
@@ -320,3 +322,15 @@ ISO-8601 timestamps without a `Z` suffix (the project's backend convention) MAY 
 - **WHEN** the Floorplan resolves a group via the freshest-child rule
 - **THEN** `appliance.state`, `appliance.type`, `appliance.classFqn`, and `appliance.lastTimeSetup` are still set from the FIRST child only
 - **AND** the group's avatar / dialog renders using those first-child fields exactly as before this change
+
+### Requirement: Offline is judged by the clock
+
+The Floorplan SHALL re-evaluate at least every 30 seconds whether each appliance it shows is offline by the appliance-offline-threshold rule, also while no update arrives. All appliances SHALL follow the same rule, so that one with a passed threshold is never shown as online only because updates are missing.
+
+#### Scenario: No update arrives any more
+- **WHEN** an air conditioner and the heat pump both pass their threshold and no update arrives
+- **THEN** both SHALL be shown as offline within 30 seconds
+
+#### Scenario: Heartbeats arrive
+- **WHEN** the plan stays open for hours and heartbeats arrive
+- **THEN** no appliance SHALL be shown as offline

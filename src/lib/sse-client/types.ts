@@ -87,6 +87,13 @@ export interface SseClientConfig {
   debug?: boolean;
   reconnectDelayMs?: number;
   /**
+   * Replaces an open connection that brought no event at all for this long.
+   * Watched only once the server has sent its `keepalive` event on that
+   * connection, so a server without it is never reconnected for silence.
+   * Default 45000 (three missed signs of life at 15 s).
+   */
+  silenceTimeoutMs?: number;
+  /**
    * Decides whether a failed `POST` to the register URL is temporary (no
    * answer, cancelled, server restarting) and worth trying again on the same
    * connection. Absent: no failure is temporary and nothing is retried.

@@ -84,7 +84,7 @@ function nextHandleId (): string {
 }
 
 export class SseClient {
-  private readonly config: Required<Pick<SseClientConfig, 'reactivity' | 'reconnectDelayMs' | 'debug' | 'registerRetryBaseDelayMs' | 'registerRetryMaxDelayMs'>> & SseClientConfig
+  private readonly config: Required<Pick<SseClientConfig, 'reactivity' | 'reconnectDelayMs' | 'silenceTimeoutMs' | 'debug' | 'registerRetryBaseDelayMs' | 'registerRetryMaxDelayMs'>> & SseClientConfig
 
   private connectionId: string | null = null
   private eventSource: EventSource | null = null
@@ -96,6 +96,7 @@ export class SseClient {
   private subscriptions: Set<SubscriptionRecord> = new Set()
   private _connected = false
   private lastActivityTs = 0
+  private silenceTimer: ReturnType<typeof setInterval> | null = null
   private listeners: Map<string, Set<NamedEventHandler>> = new Map()
   private nativeListeners: Map<string, (e: MessageEvent) => void> = new Map()
 
@@ -104,6 +105,7 @@ export class SseClient {
       ...config,
       reactivity: config.reactivity ?? plainAdapter,
       reconnectDelayMs: config.reconnectDelayMs ?? 3000,
+      silenceTimeoutMs: config.silenceTimeoutMs ?? 45000,
       debug: config.debug ?? false,
       registerRetryBaseDelayMs: config.registerRetryBaseDelayMs ?? 1000,
       registerRetryMaxDelayMs: config.registerRetryMaxDelayMs ?? 30000
@@ -183,10 +185,15 @@ export class SseClient {
     this.eventSource.addEventListener('transport-update', (e: any) => {
       this.onTransportUpdate(e)
     })
+    this.eventSource.addEventListener('keepalive', () => {
+      this.lastActivityTs = Date.now()
+      this.watchSilence()
+    })
     this.listeners.forEach((_handlers, name) => {
       this.attachNativeListener(name)
     })
     this.eventSource.onmessage = (e: MessageEvent) => {
+      this.lastActivityTs = Date.now()
       if (this.config.debug) {
         // eslint-disable-next-line no-console
         console.debug('[SSE] generic message', { data: e.data, lastEventId: e.lastEventId })
@@ -197,14 +204,54 @@ export class SseClient {
         // eslint-disable-next-line no-console
         console.debug('[SSE] onerror', { readyState: this.eventSource && this.eventSource.readyState })
       }
-      this._connected = false
-      this.connectionId = null
-      this.cancelAllRetries()
-      this.markSubscriptionsDisconnected()
+      this.stopWatchingSilence()
+      this.markDisconnected()
       if (this.eventSource && this.eventSource.readyState === EventSource.CLOSED) {
         this.scheduleReconnect()
       }
     }
+  }
+
+  private markDisconnected (): void {
+    this._connected = false
+    this.connectionId = null
+    this.cancelAllRetries()
+    this.markSubscriptionsDisconnected()
+  }
+
+  /**
+   * Starts with the first `keepalive` of a connection. A connection can stay
+   * open for the browser although nothing comes through any more; no `onerror`
+   * tells. The check compares with the time of the last event instead of
+   * counting its own ticks, so one that fires late (sleep, throttled
+   * background tab) still judges correctly.
+   */
+  private watchSilence (): void {
+    if (this.silenceTimer !== null) {
+      return
+    }
+    this.silenceTimer = setInterval(() => {
+      const silentMs = Date.now() - this.lastActivityTs
+      if (silentMs >= this.config.silenceTimeoutMs) {
+        this.replaceSilentConnection(silentMs)
+      }
+    }, Math.min(5000, this.config.silenceTimeoutMs / 3))
+  }
+
+  private stopWatchingSilence (): void {
+    if (this.silenceTimer !== null) {
+      clearInterval(this.silenceTimer)
+      this.silenceTimer = null
+    }
+  }
+
+  private replaceSilentConnection (silentMs: number): void {
+    // Always logged: shows how often a connection dies without an error.
+    // eslint-disable-next-line no-console
+    console.warn(`[SSE] ${new Date().toISOString()} no event for ${Math.round(silentMs / 1000)} s, reconnecting`)
+    this.markDisconnected()
+    this.destroyConnection()
+    this.ensureConnection()
   }
 
   private markSubscriptionsDisconnected (): void {
@@ -225,6 +272,7 @@ export class SseClient {
     // Without the connection there is nothing to retry on; the next
     // `connected` event registers every handle anyway.
     this.cancelAllRetries()
+    this.stopWatchingSilence()
     if (this.eventSource) {
       this.eventSource.close()
       this.eventSource = null

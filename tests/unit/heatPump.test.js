@@ -105,3 +105,14 @@ test('numbers from the state: missing or unreadable is null', () => {
     assert.strictEqual(hp.numberOrNull(v), null)
   }
 })
+
+test('offline since: time of day today, the date before, null without a heartbeat', () => {
+  // local times, so the test holds in every time zone
+  const now = new Date(2026, 11, 19, 21, 30).getTime()
+  const utc = d => d.toISOString().slice(0, 19)
+  assert.strictEqual(hp.offlineSince(pump({}, { lastTimeOnline: utc(new Date(2026, 11, 19, 21, 14)) }), 'de-AT', now), '21:14')
+  assert.strictEqual(hp.offlineSince(pump({}, { lastTimeOnline: utc(new Date(2026, 11, 18, 21, 14)) }), 'de-AT', now), '18.12.')
+  for (const app of [undefined, pump({}, { lastTimeOnline: null }), pump({}, { lastTimeOnline: 'x' })]) {
+    assert.strictEqual(hp.offlineSince(app, 'de-AT', now), null)
+  }
+})

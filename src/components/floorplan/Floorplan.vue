@@ -200,6 +200,7 @@
               <v-icon class="ma-0 pa-0" size="15" color="var(--c-text-on-fill)">air</v-icon>
               <span class="plan-value">&nbsp;{{ getHeatPumpLevelOf(area) }}</span>
             </div>
+            <div v-if="heatPumpReasonOf(area)" class="mx-1 plan-unit heat-pump-reason">{{ heatPumpReasonOf(area) }}</div>
           </v-card>
           <!-- water sensor card (no polygon of its own) -->
           <v-card
@@ -486,7 +487,7 @@ import { acquire as acquireIntrusion, release as releaseIntrusion, intrusionAlar
 import PlanRegionOverlay from '@/components/floorplan/PlanRegionOverlay.vue'
 import site1x from '@/assets/plan/site.png'
 import site2x from '@/assets/plan/site@2x.png'
-import { isHeatPump, heatPumpAlarm, numberOrNull, HEAT_PUMP_CARD_PATHS } from '@/utils/heatPump'
+import { isHeatPump, heatPumpAlarm, numberOrNull, offlineSince, HEAT_PUMP_CARD_PATHS } from '@/utils/heatPump'
 import { orientationFor } from '@/lib/presence/sensorOrientation'
 import { specForApp } from '@/lib/presence/sensorSpecs'
 import { pxPerMeter, setPxPerMeter } from '@/lib/presence/floorCalibration'
@@ -498,6 +499,8 @@ const REGION_LIST_PX = 440
 // Margin around a floor's rectangle of the house plan on a narrow screen.
 const FLOOR_MARGIN_PX = 8
 const ZOOM_MS = 200
+// how often the offline state is judged without an update
+const OFFLINE_CHECK_MS = 15000
 // a window contact shows its battery at this level or below (change `refine-kiosk-audio-and-chrome`, D10)
 const LOW_CONTACT_BATTERY_PERCENT = 25
 
@@ -1276,6 +1279,18 @@ export default {
     heatPumpAlarmOf (area) {
       return heatPumpAlarm(this.appFor(area.appId))
     },
+    /** Why the card is red, in words; the brake has its lock symbol instead. */
+    heatPumpReasonOf (area) {
+      switch (this.heatPumpAlarmOf(area)) {
+        case 'bridge':
+          return this.$t('page.kiosk.heatPump.cardBridge')
+        case 'stale': {
+          const time = offlineSince(this.appFor(area.appId), this.$i18n.locale)
+          return time === null ? this.$t('page.kiosk.heatPump.cardOffline') : this.$t('page.kiosk.heatPump.cardOfflineSince', { time })
+        }
+      }
+      return ''
+    },
     heatPumpColorOf (area) {
       if (this.heatPumpAlarmOf(area)) {
         return cssVar('--c-error')
@@ -1894,6 +1909,13 @@ export default {
       }, 300)
       return
     }
+    // Offline is judged by the clock, not only when an update arrives (change
+    // `audio-home-and-stale-values`, D6a). Before the first await, so that a
+    // page left while loading still clears it.
+    this.offlineTimer = setInterval(() => {
+      this.updateSeq += 1
+      this.redraw(false)
+    }, OFFLINE_CHECK_MS)
     await this.getAppliances(true)
     this.reCompose()
     this.zoomReady = true
@@ -2087,6 +2109,10 @@ export default {
       console.debug('[Floorplan beforeDestroy]', { sseHandleId: this.sseHandle ? this.sseHandle.id : null })
     }
     this.stopActivityIndicator()
+    if (this.offlineTimer) {
+      clearInterval(this.offlineTimer)
+      this.offlineTimer = null
+    }
     if (this.remeasureTimer) {
       clearTimeout(this.remeasureTimer)
       this.remeasureTimer = null
@@ -2221,6 +2247,11 @@ export default {
 
 .v-card.plan-card.heat-pump-card.heat-pump-alarm {
   border-color: var(--c-text-on-fill) !important;
+}
+
+// its line height keeps the red card as small as it can be
+.heat-pump-reason {
+  line-height: 14px;
 }
 
 .flood-card-wet {

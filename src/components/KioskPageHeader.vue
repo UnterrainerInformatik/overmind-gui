@@ -242,6 +242,13 @@ export default {
     }
   }
 
+  // the action "Alle zusammen" beside the six audio tools: at 768 px the icons
+  // give way, down to 48 px, before the bar has to scroll
+  .plan-tool-bar--audio .kiosk-tool-btn--icon {
+    flex-shrink: 1;
+    min-width: 48px;
+  }
+
   .kiosk-tool-btn-label {
     line-height: 18px;
   }

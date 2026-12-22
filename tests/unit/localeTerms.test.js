@@ -21,6 +21,7 @@ const SAME_IN_BOTH = [
   'page.kiosk.climate.fans.3', // 3
   'page.kiosk.climate.fans.4', // 4
   'page.kiosk.climate.fans.5', // 5
+  'page.kiosk.heatPump.cardOffline', // offline
   'page.kiosk.heatPump.ok', // ok
   'page.kiosk.audioPlaylists', // Playlists
   'page.kiosk.audio.playlists', // Playlists

@@ -127,6 +127,9 @@
 				"notConfirmed": "Das Gerät hat die Änderung nicht bestätigt."
 			},
 			"heatPump": {
+				"cardOffline": "offline",
+				"cardOfflineSince": "offline seit {time}",
+				"cardBridge": "Brücke gestört",
 				"brakeTitle": "Schreibsperre aktiv",
 				"brakeText": "Seit {since} sind Änderungen aus der Ferne gesperrt: {setting} wurde zu oft geschrieben.",
 				"release": "Sperre lösen",
@@ -218,6 +221,11 @@
 				"radio": "Radio",
 				"noStations": "Es sind keine Radiosender eingerichtet.",
 				"loadFailed": "Konnte nicht geladen werden.",
+				"regroup": {
+					"action": "Alle zusammen",
+					"failed": "„Alle zusammen“ ist fehlgeschlagen",
+					"skipped": "Diese Räume wurden nicht erreicht:"
+				},
 				"commandFailed": "Audio-Befehl fehlgeschlagen",
 				"close": "Schließen",
 				"editor": {

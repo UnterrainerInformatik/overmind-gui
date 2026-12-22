@@ -1,4 +1,4 @@
-import { singleton as axiosUtils } from '@/utils/axiosUtils'
+import { singleton as axiosUtils, LONG_TIMEOUT_MS } from '@/utils/axiosUtils'
 
 /*
  * The house audio routes (openspec changes `kiosk-audio-bar` and
@@ -14,6 +14,7 @@ import { singleton as axiosUtils } from '@/utils/axiosUtils'
  *   PUT  audioRoomLightLinked {linked}
  *   PUT  audioRoomManualMuted {muted}   see below
  *   PUT  audioRoomSpeakerVolume {level} 0..100, one speaker of a group room
+ *   POST audioRegroup              -> {rooms: [{roomId, ok, reason}]}   see below
  *   POST audioTargetCommand           play|pause|next|previous
  *   POST audioTargetSeek     {position} seconds
  *   PUT  audioTargetVolume   {level}  0..100
@@ -192,6 +193,19 @@ import { singleton as axiosUtils } from '@/utils/axiosUtils'
  *   dropped; a missing number is 0 (`duration` null), `authors` is also read
  *   as a string. The list routes answer 404 on a server without them, which
  *   `isNotAvailable` tells apart from other failures.
+ * - "Alle zusammen" (openspec change `audio-home-and-stale-values`; built by
+ *   java-overmind-server change `audio-regroup-away-stop-and-liveness`):
+ *
+ *     POST audioRegroup (no body) -> {rooms: [{roomId, ok: boolean, reason: string | null}]}
+ *
+ *   Puts every available room into the main group at its base volume
+ *   (`homeVolume` of the room table), then sends play if the main group was
+ *   playing, else stop. Every configured room is in the answer; `ok: false`
+ *   names a room that was skipped or refused, with an English `reason` for the
+ *   log. 409 while another regroup runs, 503 while MA is not connected (both
+ *   without a change), 502 when the closing play/stop was refused. It takes
+ *   as long as MA does, so the call has the long time limit: a slow answer
+ *   must not be taken for a stalled connection.
  */
 
 export type AudioPlaybackStatus = 'playing' | 'paused' | 'idle'
@@ -485,6 +499,13 @@ export class AudioService {
 
   public async setRoomVolume (roomId: string | number, level: number): Promise<void> {
     return axiosUtils.putToPath(this.server, 'audioRoomVolume', { roomId }, () => ({ level: Math.round(level) }))
+  }
+
+  /** Every room back into the main group; answers the ids of the rooms left out. */
+  public async regroup (): Promise<Array<string | number>> {
+    const response = await axiosUtils.postToPath(this.server, 'audioRegroup', {}, () => ({}), { timeoutMs: LONG_TIMEOUT_MS })
+    const rooms = response && Array.isArray(response.rooms) ? response.rooms : []
+    return rooms.filter((r: Raw) => r && r.ok === false && r.roomId != null).map((r: Raw) => r.roomId)
   }
 
   /** The room's EQ, read live by the server from its speakers. */

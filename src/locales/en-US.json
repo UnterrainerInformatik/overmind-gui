@@ -127,6 +127,9 @@
 				"notConfirmed": "The unit did not confirm the change."
 			},
 			"heatPump": {
+				"cardOffline": "offline",
+				"cardOfflineSince": "offline since {time}",
+				"cardBridge": "Bridge failed",
 				"brakeTitle": "Write lock engaged",
 				"brakeText": "Remote changes are locked since {since}: {setting} was written too often.",
 				"release": "Release lock",
@@ -218,6 +221,11 @@
 				"radio": "Radio",
 				"noStations": "No radio stations are configured.",
 				"loadFailed": "Could not be loaded.",
+				"regroup": {
+					"action": "All together",
+					"failed": "“All together” failed",
+					"skipped": "These rooms could not be reached:"
+				},
 				"commandFailed": "Audio command failed",
 				"close": "Close",
 				"editor": {
