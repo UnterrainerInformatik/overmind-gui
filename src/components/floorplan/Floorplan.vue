@@ -431,6 +431,20 @@
           >
             <i class="plan-status-dot" :style="{ background: item.color, boxShadow: item.edge ? `0 0 0 1px ${item.edge}` : null }"></i>{{ item.text }}: {{ item.count }}
           </span>
+          <!-- the whole house plan: one "<floor> aus (n)" per floor with a
+               light on, in the floors' order on the plan -->
+          <span v-if="floorOffActions.length" class="plan-status-actions">
+            <button
+              v-for="action in floorOffActions"
+              :key="action.id"
+              type="button"
+              :class="['plan-floor-off', 'plan-floor-off--' + action.id]"
+              @click="switchAreasOff(action.areas)"
+            >
+              <v-icon>power_settings_new</v-icon>
+              <span>{{ $t('plan.regionOff', { region: $t(action.key), n: action.areas.length }) }}</span>
+            </button>
+          </span>
           <span class="plan-status-region">{{ $t(viewKey) }}</span>
         </div>
       </slot>
@@ -894,6 +908,22 @@ export default {
       const seq = this.updateSeq
       return this.getAreasWithIcon().filter((a) => a.appId && !a.secondary && this.constructIdFrom(a) && this.elementState(a) === 'on')
     },
+    /**
+     * The whole house plan has no single region to switch off: one action per
+     * floor with a light on, shown in the status row below the plan.
+     */
+    floorOffActions () {
+      const v = this.view
+      if (!this.planEnabled || !this.regionOff || v.id !== 'house' || v.mode !== 'control') {
+        return []
+      }
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const seq = this.updateSeq
+      const on = this.getAreasWithIcon().filter((a) => a.appId && !a.secondary && this.constructIdFrom(a) && this.elementState(a) === 'on')
+      return FLOORS
+        .map((f) => ({ id: f.id, key: f.key, areas: on.filter((a) => a.floor === f.id) }))
+        .filter((action) => action.areas.length > 0)
+    },
     regionActionInfo () {
       const n = this.regionOffAreas.length
       return n > 0 ? { key: this.viewKey, count: n } : null
@@ -1092,7 +1122,10 @@ export default {
     // "<region> aus": the same command a tap sends, for every light that is on.
     // One that fails is reported by the dialog's snackbar; the others go on.
     switchRegionOff () {
-      for (const area of this.regionOffAreas) {
+      this.switchAreasOff(this.regionOffAreas)
+    },
+    switchAreasOff (areas) {
+      for (const area of areas) {
         const id = this.constructIdFrom(area)
         const ref = id && this.$refs[id] && this.$refs[id][0]
         if (ref && this.allowQuickAction(area)) {
@@ -2499,6 +2532,68 @@ export default {
   height: 12px;
   border-radius: var(--radius-full);
   box-shadow: 0 0 0 1px var(--c-border);
+}
+
+// "<floor> aus (n)" below the whole house plan, in the look of the header's
+// region action; the row's height stays, so the plan keeps its size
+.plan-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.plan-floor-off {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-m);
+  background: var(--c-error-dark);
+  border: 1px solid var(--c-error-text);
+  color: var(--c-text-on-fill);
+  font-size: var(--fs-14);
+  font-weight: 500;
+  cursor: pointer;
+
+  .v-icon {
+    color: inherit;
+    font-size: var(--fs-20);
+  }
+
+  span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &:active {
+    background: var(--c-error);
+  }
+}
+
+// between phone and tablet width the three actions fill the row: no icons,
+// tighter, and the region's name gives way first
+@media (max-width: 760px) {
+  .plan-status-actions {
+    gap: 6px;
+  }
+
+  .plan-floor-off {
+    padding: 0 8px;
+
+    .v-icon {
+      display: none;
+    }
+  }
+}
+
+.plan-status-actions ~ .plan-status-region {
+  flex-shrink: 1000;
 }
 
 .plan-status-region {

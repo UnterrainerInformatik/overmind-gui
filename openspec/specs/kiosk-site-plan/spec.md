@@ -109,7 +109,9 @@ A garden region SHALL show its rectangle of the site map, as large as the space 
 
 ### Requirement: Region off
 
-With the tool Licht active, while a garden region or a single floor is shown, the page header SHALL offer the action "<region> aus (n)", n being the number of lights of the region that are on. A tap SHALL switch off all lights of the region that are on and no other. With no light on the action SHALL NOT be offered. It SHALL NOT be offered in the region Haus with all three floors, in the site overview, or with any other tool.
+With the tool Licht active, while a garden region or a single floor is shown, the page header SHALL offer the action "<region> aus (n)", n being the number of lights of the region that are on. A tap SHALL switch off all lights of the region that are on and no other. With no light on the action SHALL NOT be offered. It SHALL NOT be offered in the site overview or with any other tool.
+
+While the region Haus is shown with all three floors, the status row below the plan SHALL offer one action "<floor> aus (n)" per floor that has a light on, in the floors' order on the plan (Keller, Erdgeschoß, 1. Stock), n being the number of lights of that floor that are on. A tap SHALL switch off the lights of that floor that are on and no other. The row SHALL keep its height, so the plan does not change its size when an action appears or goes.
 
 #### Scenario: Switch a region off
 - **WHEN** the region Pool-Garten is shown with the lights "Pergola" and "Hütte" on
@@ -120,9 +122,11 @@ With the tool Licht active, while a garden region or a single floor is shown, th
 - **WHEN** no light of the shown garden region is on
 - **THEN** the action is not offered
 
-#### Scenario: Not for the whole house
-- **WHEN** the region Haus is shown at 1024 x 600 px
-- **THEN** no "aus" action is offered
+#### Scenario: One action per floor on the whole house plan
+- **WHEN** the region Haus is shown at 1024 x 600 px with three lights on in the basement, none on the ground floor and one on the first floor
+- **THEN** the status row offers "Keller aus (3)" and "1. Stock aus (1)" and no action for the ground floor
+- **AND** the header offers no "aus" action
+- **AND** a tap on "Keller aus (3)" switches off exactly these three lights
 
 ### Requirement: Alarm on overview and minimap
 
