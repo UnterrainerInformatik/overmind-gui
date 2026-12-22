@@ -51,7 +51,7 @@ state SHALL be reflected while the Audio tool is shown.
 
 In every tool, a room SHALL show its mute state as hatching over its fill: a manual mute as lines
 from bottom left to top right, a mute by the lights as lines from top left to bottom right, and
-both as crossed lines. A room that is not muted SHALL show no hatching. A muted room SHALL also show the mute symbol
+both as crossed lines. A room that is not muted SHALL show no hatching. In the Group and the Light tool a muted room SHALL also show the mute symbol
 in its label (requirement "Room labels"), whoever muted it; a room that is not muted SHALL NOT. The hatching SHALL be
 stronger while the Mute tool is active. When the audio state does not tell manual and light mute
 apart, a muted room SHALL be drawn as manually muted.
@@ -461,27 +461,32 @@ A room's name on the map SHALL stand on a dark, partly transparent ground in lig
 least 14 px, not on a white label, so that the room's fill colour stays the strongest colour of
 the room. The label SHALL have a text contrast of at least 4.5:1 on its ground.
 
-The label SHALL show the room's whole state in every audio tool, on the map and on a room chip:
-the mute symbol while the room is muted, a bulb while the room is linked to its lights, then the
-name. The name SHALL always be shown whole. On the map the symbols SHALL stand in a line above
-the name, so the label is never wider than the name; on a room chip they stand before it. What a tool marks itself (the pin, the volume level, the Balance and EQ
-symbols) SHALL stand below the label.
+The name SHALL always be shown whole, in every audio tool, on the map and on a room chip. In the
+Balance tool the map SHALL name only the rooms with a balance, and in the EQ tool only the rooms
+with an EQ; a room the tool cannot operate SHALL carry no label there.
+
+In the Group and the Light tool, where one looks why a room does not play, the label SHALL also
+show the room's state: the mute symbol while the room is muted and a bulb while the room is
+linked to its lights. On the map the symbols SHALL stand in a line above the name, so the label is
+never wider than the name; on a room chip they stand before it. The Volume, Mute, Balance and EQ
+tools SHALL NOT show these symbols. What a tool marks itself (the pin, the volume level, the
+Balance and EQ symbols) SHALL stand beside or below the label.
 
 #### Scenario: Label on a coloured room
 - **WHEN** the Group tool shows "Wohn-Esszimmer" filled in the main group's colour
 - **THEN** its name is light text on a dark ground and no label has a white ground
 
-#### Scenario: State in the Volume tool
-- **WHEN** the Volume tool shows "Bad", muted and linked to its lights, at level 40
-- **THEN** its label shows the mute symbol, the bulb and "Bad", and the level 40 stands below it
-
-#### Scenario: State in the Balance and EQ tools
-- **WHEN** the Balance or the EQ tool shows the light-linked room "Wohn-Esszimmer"
-- **THEN** its label shows the bulb and the name above the tool's symbol
-
-#### Scenario: Symbols above the name
-- **WHEN** the map shows the muted, light-linked room "Klo"
+#### Scenario: State in the Group and Light tools
+- **WHEN** the Group or the Light tool shows the muted, light-linked room "Klo"
 - **THEN** its label shows the mute symbol and the bulb in a line above the name "Klo"
+
+#### Scenario: Name only in the Volume tool
+- **WHEN** the Volume tool shows "Bad", muted and linked to its lights, at level 40
+- **THEN** its label shows the name "Bad" without symbols, and the level 40 stands below it
+
+#### Scenario: Only operable rooms in Balance and EQ
+- **WHEN** the Balance tool is shown, "Wohn-Esszimmer" has a balance and "Bad" has none
+- **THEN** "Wohn-Esszimmer" is named above the Balance symbol and "Bad" carries no label
 
 ### Requirement: Form of the Balance and EQ panels
 

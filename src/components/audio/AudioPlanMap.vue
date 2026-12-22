@@ -105,7 +105,7 @@
           :data-room-id="r.room.id"
           :style="markStyle(r.geometry)"
         >
-          <span class="audio-plan-mark-name"><span v-if="mutedOf(r.room) || r.room.lightLinked" class="audio-plan-mark-state"><v-icon v-if="mutedOf(r.room)" class="audio-plan-label-icon">volume_off</v-icon><v-icon v-if="r.room.lightLinked" class="audio-plan-label-icon audio-plan-label-bulb">lightbulb</v-icon></span>{{ r.room.name }}</span>
+          <span v-if="labelOf(r.room)" class="audio-plan-mark-name"><span v-if="stateShown && (mutedOf(r.room) || r.room.lightLinked)" class="audio-plan-mark-state"><v-icon v-if="mutedOf(r.room)" class="audio-plan-label-icon">volume_off</v-icon><v-icon v-if="r.room.lightLinked" class="audio-plan-label-icon audio-plan-label-bulb">lightbulb</v-icon></span>{{ r.room.name }}</span>
           <v-icon v-if="tool === 'group' && r.room.pinned" small class="audio-plan-mark-pin">push_pin</v-icon>
           <span v-if="tool === 'volume' && levelOf(r.room) !== null" class="audio-plan-mark-level">{{ levelOf(r.room) }}</span>
           <v-icon v-if="tool === 'balance' && balanceOf(r.room)" small class="audio-plan-mark-balance">tune</v-icon>
@@ -129,7 +129,7 @@
           <v-icon v-if="tool === 'group' && room.pinned" x-small class="audio-plan-mark-pin">push_pin</v-icon>
                     <v-icon v-if="tool === 'balance' && balanceOf(room)" x-small class="audio-plan-mark-balance">tune</v-icon>
           <v-icon v-if="tool === 'eq' && eqOf(room)" x-small class="audio-plan-mark-balance audio-plan-mark-eq" :class="{ 'audio-plan-mark-eq--unreachable': !eqReachableOf(room) }">graphic_eq</v-icon>
-          <span class="audio-plan-chip-name"><v-icon v-if="mutedOf(room)" class="audio-plan-label-icon">volume_off</v-icon><v-icon v-if="room.lightLinked" class="audio-plan-label-icon audio-plan-label-bulb">lightbulb</v-icon>{{ room.name }}</span>
+          <span class="audio-plan-chip-name"><v-icon v-if="stateShown && mutedOf(room)" class="audio-plan-label-icon">volume_off</v-icon><v-icon v-if="stateShown && room.lightLinked" class="audio-plan-label-icon audio-plan-label-bulb">lightbulb</v-icon>{{ room.name }}</span>
           <span v-if="tool === 'volume' && levelOf(room) !== null" class="audio-plan-mark-level">{{ levelOf(room) }}</span>
         </div>
       </div>
@@ -151,7 +151,7 @@
         <v-icon v-if="tool === 'group' && room.pinned" x-small class="audio-plan-mark-pin">push_pin</v-icon>
                 <v-icon v-if="tool === 'balance' && balanceOf(room)" x-small class="audio-plan-mark-balance">tune</v-icon>
         <v-icon v-if="tool === 'eq' && eqOf(room)" x-small class="audio-plan-mark-balance audio-plan-mark-eq" :class="{ 'audio-plan-mark-eq--unreachable': !eqReachableOf(room) }">graphic_eq</v-icon>
-        <span class="audio-plan-chip-name"><v-icon v-if="mutedOf(room)" class="audio-plan-label-icon">volume_off</v-icon><v-icon v-if="room.lightLinked" class="audio-plan-label-icon audio-plan-label-bulb">lightbulb</v-icon>{{ room.name }}</span>
+        <span class="audio-plan-chip-name"><v-icon v-if="stateShown && mutedOf(room)" class="audio-plan-label-icon">volume_off</v-icon><v-icon v-if="stateShown && room.lightLinked" class="audio-plan-label-icon audio-plan-label-bulb">lightbulb</v-icon>{{ room.name }}</span>
         <span v-if="tool === 'volume' && levelOf(room) !== null" class="audio-plan-mark-level">{{ levelOf(room) }}</span>
       </div>
     </div>
@@ -286,6 +286,13 @@ export default {
         { id: this.hatchId('light', color), angle: -45, color, ...line }
       ])
     },
+    /**
+     * Group and Light are where one looks why a room does not play: only there
+     * the label carries the mute symbol and the bulb.
+     */
+    stateShown () {
+      return this.tool === 'group' || this.tool === 'light'
+    },
     draggingVolume () {
       return !!this.pressed && this.pressed.moved && this.pressed.level !== null
     }
@@ -328,6 +335,14 @@ export default {
     /** The panel tools outline the room whose panel is open. */
     panelOpenOf (room) {
       return (this.tool === 'balance' || this.tool === 'eq') && this.panelRoomId !== null && `${room.id}` === `${this.panelRoomId}`
+    },
+    /** Balance and EQ name only the rooms they can operate. */
+    labelOf (room) {
+      switch (this.tool) {
+        case 'balance': return hasBalance(room)
+        case 'eq': return hasEq(room)
+        default: return true
+      }
     },
     fillOpacityOf (room) {
       if (!room.available) {
@@ -640,7 +655,6 @@ export default {
   white-space: nowrap;
   color: var(--c-text-on-light);
 
-  // a room without a balance or an EQ keeps its label readable: its dimmed fill says it
   &.audio-plan-room--unavailable {
     opacity: 0.5;
   }
@@ -664,8 +678,9 @@ export default {
 }
 
 // Room labels: light text on the dark map label, so the room's fill stays its
-// strongest colour (change `refine-kiosk-audio-and-chrome`, D7). The state
-// symbols stand above the name, so the label is never wider than the name.
+// strongest colour (change `refine-kiosk-audio-and-chrome`, D7). In Group and
+// Light the state symbols stand above the name, so the label is never wider
+// than the name.
 .audio-plan-mark-name {
   display: inline-flex;
   flex-direction: column;
