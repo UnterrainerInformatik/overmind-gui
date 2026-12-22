@@ -94,7 +94,7 @@ const GAP_PX = 4
  * The tool bar of the kiosk plan page (openspec change `kiosk-plan-tools`,
  * design D4): the device tools, Audio and the "Details" toggle, or, with the
  * tool Audio, the back arrow ("Zurück", set apart by a line; change
- * `refine-kiosk-audio-and-chrome`, D7) and the seven audio tools. Shown in the page
+ * `refine-kiosk-audio-and-chrome`, D7) and the six audio tools. Shown in the page
  * header, and below 600 px as a row of icons of its own (`row`).
  *
  * A device tool replaces the address (the device's back action does not walk
@@ -279,7 +279,7 @@ export default {
   background-color: var(--c-divider);
 }
 
-// the narrow screen's own row below the header: eight 44 px icons fit into 360 px
+// the narrow screen's own row below the header: seven 44 px icons fit into 360 px
 .plan-tool-bar--row {
   width: 100%;
   padding: 0 4px;

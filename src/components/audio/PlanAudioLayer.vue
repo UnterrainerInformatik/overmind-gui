@@ -14,7 +14,6 @@
           :tool="plan.audioTool"
           :rect="rect"
           :panel-room-id="panelRoom ? panelRoom.id : null"
-          @focus-stream="focusStream"
           @open-panel="openPanel"
         ></AudioPlanMap>
       </template>
@@ -25,7 +24,6 @@
           :state="state"
           :tool="plan.audioTool"
           :panel-room-id="panelRoom ? panelRoom.id : null"
-          @focus-stream="focusStream"
           @open-panel="openPanel"
         ></AudioPlanMap>
         <div
@@ -41,7 +39,6 @@
             :key="stream.key"
             :stream="stream"
             :selected="stream.key === selectedKey"
-            :pulse="stream.key === pulseKey"
             @select="select"
           ></AudioStreamChip>
         </div>
@@ -87,7 +84,6 @@ import { hasEq } from '@/utils/audioEq'
 import { planView } from '@/utils/planView'
 import { token } from '@/utils/tokens'
 
-const PULSE_MS = 1500
 // not reachable: the offline colour (readable-display)
 const UNAVAILABLE_COLOR = () => token('--c-offline')
 
@@ -118,7 +114,6 @@ export default {
     store: null,
     selection: audioSelection,
     appliances: planAppliances,
-    pulseKey: null,
     // the room whose Balance or EQ panel is open; the active audio tool says which
     panelRoomId: null
   }),
@@ -247,38 +242,15 @@ export default {
     },
     closePanel () {
       this.panelRoomId = null
-    },
-    focusStream (key) {
-      this.clearPulse()
-      this.pulseKey = key
-      this.pulseTimer = setTimeout(() => { this.pulseKey = null }, PULSE_MS)
-      this.$nextTick(() => {
-        const row = this.$refs.streams
-        const chip = row && row.querySelector(`[data-key="${key}"]`)
-        if (chip) {
-          // the row only, never the page
-          const left = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2
-          row.scrollTo({ left: Math.max(0, left), behavior: 'smooth' })
-        }
-      })
-    },
-    clearPulse () {
-      if (this.pulseTimer) {
-        clearTimeout(this.pulseTimer)
-        this.pulseTimer = null
-      }
-      this.pulseKey = null
     }
   },
 
   created () {
-    this.pulseTimer = null
     this.store = acquire()
     refreshPlanAppliances()
   },
 
   beforeDestroy () {
-    this.clearPulse()
     release()
   }
 }

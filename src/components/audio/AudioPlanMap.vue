@@ -105,8 +105,7 @@
           :data-room-id="r.room.id"
           :style="markStyle(r.geometry)"
         >
-          <span v-if="tool === 'overview' && nameFits(r)" class="audio-plan-mark-name"><v-icon v-if="mutedOf(r.room)" class="audio-plan-label-mute">volume_off</v-icon>{{ r.room.name }}</span>
-          <v-icon v-if="tool === 'overview' && r.room.lightLinked" x-small class="audio-plan-mark-bulb">lightbulb</v-icon>
+          <span v-if="tool === 'group' && nameFits(r)" class="audio-plan-mark-name"><v-icon v-if="mutedOf(r.room)" class="audio-plan-label-mute">volume_off</v-icon>{{ r.room.name }}</span>
           <v-icon v-if="tool === 'group' && r.room.pinned" small class="audio-plan-mark-pin">push_pin</v-icon>
           <v-icon v-if="tool === 'light' && r.room.lightLinked" small class="audio-plan-mark-bulb">lightbulb</v-icon>
           <span v-if="tool === 'volume' && levelOf(r.room) !== null" class="audio-plan-mark-level">{{ levelOf(r.room) }}</span>
@@ -129,7 +128,7 @@
           <div v-if="tool === 'volume' && levelOf(room) !== null" class="audio-plan-chip-level" :style="{ height: `${levelOf(room)}%` }"></div>
           <div v-if="hatchesOf(room).length" class="audio-plan-chip-hatch" :class="hatchesOf(room).map(h => `audio-plan-chip-hatch--${h}`)"></div>
           <v-icon v-if="tool === 'group' && room.pinned" x-small class="audio-plan-mark-pin">push_pin</v-icon>
-          <v-icon v-if="(tool === 'light' || tool === 'overview') && room.lightLinked" x-small class="audio-plan-mark-bulb">lightbulb</v-icon>
+          <v-icon v-if="tool === 'light' && room.lightLinked" x-small class="audio-plan-mark-bulb">lightbulb</v-icon>
           <v-icon v-if="tool === 'balance' && balanceOf(room)" x-small class="audio-plan-mark-balance">tune</v-icon>
           <v-icon v-if="tool === 'eq' && eqOf(room)" x-small class="audio-plan-mark-balance audio-plan-mark-eq" :class="{ 'audio-plan-mark-eq--unreachable': !eqReachableOf(room) }">graphic_eq</v-icon>
           <span class="audio-plan-chip-name"><v-icon v-if="mutedOf(room)" class="audio-plan-label-mute">volume_off</v-icon>{{ room.name }}</span>
@@ -152,7 +151,7 @@
         <div v-if="tool === 'volume' && levelOf(room) !== null" class="audio-plan-chip-level" :style="{ height: `${levelOf(room)}%` }"></div>
         <div v-if="hatchesOf(room).length" class="audio-plan-chip-hatch" :class="hatchesOf(room).map(h => `audio-plan-chip-hatch--${h}`)"></div>
         <v-icon v-if="tool === 'group' && room.pinned" x-small class="audio-plan-mark-pin">push_pin</v-icon>
-        <v-icon v-if="(tool === 'light' || tool === 'overview') && room.lightLinked" x-small class="audio-plan-mark-bulb">lightbulb</v-icon>
+        <v-icon v-if="tool === 'light' && room.lightLinked" x-small class="audio-plan-mark-bulb">lightbulb</v-icon>
         <v-icon v-if="tool === 'balance' && balanceOf(room)" x-small class="audio-plan-mark-balance">tune</v-icon>
         <v-icon v-if="tool === 'eq' && eqOf(room)" x-small class="audio-plan-mark-balance audio-plan-mark-eq" :class="{ 'audio-plan-mark-eq--unreachable': !eqReachableOf(room) }">graphic_eq</v-icon>
         <span class="audio-plan-chip-name"><v-icon v-if="mutedOf(room)" class="audio-plan-label-mute">volume_off</v-icon>{{ room.name }}</span>
@@ -219,7 +218,7 @@ export default {
 
   props: {
     state: { type: Object, required: true },
-    tool: { type: String, default: 'overview' },
+    tool: { type: String, default: 'group' },
     // the room whose Balance or EQ panel is open, outlined in those tools
     panelRoomId: { type: [String, Number], default: null },
     disabled: { type: Boolean, default: false },
@@ -315,9 +314,6 @@ export default {
     },
     levelKey (room) {
       return `room:${room.id}`
-    },
-    streamKeyOf (room) {
-      return room.grouped || room.pinned ? 'main' : `room:${room.id}`
     },
     fillOf (room) {
       if (!room.available) {
@@ -497,9 +493,6 @@ export default {
       }
       const id = room.id
       switch (this.tool) {
-        case 'overview':
-          this.$emit('focus-stream', this.streamKeyOf(room))
-          break
         case 'mute':
           this.send('mute', room, () => audioService.setRoomManualMuted(id, !room.manualMuted))
           break

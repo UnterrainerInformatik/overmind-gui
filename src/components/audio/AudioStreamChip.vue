@@ -5,8 +5,7 @@
     :class="{
       'audio-stream-chip--bar': bar,
       'audio-stream-chip--compact': bar && compact,
-      'audio-stream-chip--selected': selected,
-      'audio-stream-chip--pulse': pulse
+      'audio-stream-chip--selected': selected
     }"
     :style="{ '--audio-stream-color': stream.color }"
     :data-key="stream.key"
@@ -46,7 +45,6 @@ export default {
     // { key, kind, targetId, name, color, playback, volume, roomCount }
     stream: { type: Object, required: true },
     selected: { type: Boolean, default: false },
-    pulse: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
     bar: { type: Boolean, default: false },
     compact: { type: Boolean, default: false },
@@ -127,22 +125,6 @@ export default {
     border-color: var(--c-highlight);
     box-shadow: inset 0 0 0 1px var(--c-highlight);
     background-color: var(--c-surface-2);
-  }
-
-  &.audio-stream-chip--pulse {
-    animation: audio-stream-chip-pulse 0.5s ease-in-out 3;
-  }
-}
-
-@keyframes audio-stream-chip-pulse {
-  0%, 100% { box-shadow: inset 0 0 0 1px var(--c-highlight); }
-  50% { box-shadow: inset 0 0 0 4px var(--audio-stream-color), 0 0 10px var(--audio-stream-color); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .audio-stream-chip.audio-stream-chip--pulse {
-    animation: none;
-    box-shadow: inset 0 0 0 4px var(--audio-stream-color);
   }
 }
 

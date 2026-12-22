@@ -285,7 +285,6 @@
 				},
 				"plan": {
 					"tools": {
-						"overview": "Overview",
 						"mute": "Mute",
 						"group": "Group",
 						"light": "Light",

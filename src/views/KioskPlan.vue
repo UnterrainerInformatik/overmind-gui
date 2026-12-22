@@ -59,8 +59,8 @@ export default {
       handler (tool, old) {
         rememberTool(tool)
         if (tool === 'audio' && old !== 'audio') {
-          // every entry starts on the audio tool Overview
-          this.plan.audioTool = 'overview'
+          // every entry starts on the audio tool Group
+          this.plan.audioTool = 'group'
         }
         if (old === 'audio' && tool !== 'audio') {
           this.plan.audioReturn = null

@@ -17,7 +17,7 @@ when it has none, the areas of its members. A room SHALL be tappable anywhere on
 room whose areas are smaller than 44 × 44 px on screen SHALL accept taps within 22 px of its
 centre as well, as long as that does not cover another room's areas. A room without any area on
 the plan SHALL be shown as a labelled room chip in a row below the map and SHALL behave like a room on the
-plan for every tool. The room's name SHALL be shown on its area in the Overview tool where it
+plan for every tool. The room's name SHALL be shown on its area in the Group tool where it
 fits, and in a short label next to the finger while the room is pressed.
 
 #### Scenario: Room of two lights
@@ -69,31 +69,23 @@ apart, a muted room SHALL be drawn as manually muted.
 - **THEN** it shows bottom-left-to-top-right hatching
 
 #### Scenario: Symbol in the label
-- **WHEN** "Bad" is muted and the Overview tool is shown
+- **WHEN** "Bad" is muted and the Group tool is shown
 - **THEN** the area of "Bad" is hatched and its label shows the mute symbol before the name
 
 ### Requirement: The active tool decides what a room does
 
-The audio tool bar SHALL offer Overview, Group, Volume, Light, Mute, Balance and EQ, in that order
+The audio tool bar SHALL offer Group, Volume, Light, Mute, Balance and EQ, in that order
 after the back arrow, exactly one active at a time and marked clearly. Tapping a room SHALL do
 what the active audio tool does; switching audio tools SHALL send nothing. The audio tools SHALL
 fit without horizontal scrolling at every width from 360 px up.
 
-#### Scenario: Overview highlights the stream
-- **WHEN** the audio tool Overview is active and the user taps the solo room "Kizi Alex"
-- **THEN** no request is sent and the stream chip of "Kizi Alex" is scrolled into view and highlighted
-
-#### Scenario: Overview on a grouped room
-- **WHEN** the audio tool Overview is active and the user taps a grouped room
-- **THEN** the main group's stream chip is scrolled into view and highlighted
-
-#### Scenario: Seven tools on a phone
+#### Scenario: Six tools on a phone
 - **WHEN** the Audio tool is shown at 360 px width
-- **THEN** the back arrow and all seven audio tools fit as icons without horizontal scrolling
+- **THEN** the back arrow and all six audio tools fit as icons without horizontal scrolling
 
-#### Scenario: Seven tools on a tablet in portrait
+#### Scenario: Six tools on a tablet in portrait
 - **WHEN** the Audio tool is shown at 768 px width
-- **THEN** the back arrow and all seven audio tools fit without horizontal scrolling
+- **THEN** the back arrow and all six audio tools fit without horizontal scrolling
 
 ### Requirement: Mute tool toggles the manual mute
 
@@ -337,12 +329,12 @@ reachable only through their stream chips.
 
 Audio SHALL be a tool of the kiosk plan page (capability `kiosk-plan-tools`), not a popup. Choosing
 the tool Audio, or tapping the audio bar's target selector on any kiosk page, SHALL show the plan
-with the tool bar replaced by the seven audio tools, preceded by a back arrow. Chosen inside the
+with the tool bar replaced by the six audio tools, preceded by a back arrow. Chosen inside the
 plan, Audio SHALL keep the view shown; opened from another page it SHALL show the region Haus, or
 the ground floor on a narrow screen. In the region Haus the audio rooms SHALL be drawn on the three
 floors, and under the map SHALL stand the row of room chips, if any, and the row of stream chips.
 At 1024 × 600 px tool bar, the whole house plan and both rows SHALL be visible between info bar
-and audio bar without scrolling. Each time the Audio tool is entered, the audio tool Overview
+and audio bar without scrolling. Each time the Audio tool is entered, the audio tool Group
 SHALL be active. An error message SHALL NOT leave the Audio tool.
 
 #### Scenario: Kiosk tablet
@@ -351,15 +343,15 @@ SHALL be active. An error message SHALL NOT leave the Audio tool.
 
 #### Scenario: From the tool bar
 - **WHEN** the tool Licht shows the region Haus and the user taps the tool "Audio"
-- **THEN** the same plan shows the audio rooms and the tool bar shows the back arrow and the seven audio tools
+- **THEN** the same plan shows the audio rooms and the tool bar shows the back arrow and the six audio tools
 
 #### Scenario: From the audio bar
 - **WHEN** the Personen page is open and the user taps the target selector of the audio bar
 - **THEN** the plan opens in the Audio tool with the region Haus
 
-#### Scenario: Entered on Overview
+#### Scenario: Entered on Group
 - **WHEN** the user leaves the Audio tool with the audio tool Volume active and enters it again
-- **THEN** the audio tool Overview is active
+- **THEN** the audio tool Group is active
 
 #### Scenario: Error message
 - **WHEN** an error message is shown in the Audio tool and the user taps the message
@@ -470,7 +462,7 @@ least 14 px, not on a white label, so that the room's fill colour stays the stro
 the room. The label SHALL have a text contrast of at least 4.5:1 on its ground.
 
 #### Scenario: Label on a coloured room
-- **WHEN** the Overview tool shows "Wohn-Esszimmer" filled in the main group's colour
+- **WHEN** the Group tool shows "Wohn-Esszimmer" filled in the main group's colour
 - **THEN** its name is light text on a dark ground and no label has a white ground
 
 ### Requirement: Form of the Balance and EQ panels

@@ -111,7 +111,7 @@ export const planView: PlanViewStore = Vue.observable({
   alarmTargets: [],
   regionAction: null,
   details: false,
-  audioTool: 'overview',
+  audioTool: 'group',
   audioReturn: null
 })
 
@@ -188,7 +188,7 @@ export function rememberTool (id: string): void {
  */
 export function openAudioTool (from: PlanAudioReturn): { name: string; params: { tool: string } } {
   planView.audioReturn = from
-  planView.audioTool = 'overview'
+  planView.audioTool = 'group'
   if (!from.tool) {
     setView('house')
   }

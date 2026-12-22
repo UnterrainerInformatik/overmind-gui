@@ -197,7 +197,6 @@ export function isKnownTool (id: unknown): boolean {
 
 /** The audio tools of the tool Audio, in the order of the tool bar. */
 export const AUDIO_TOOLS = [
-  { name: 'overview', icon: 'dashboard' },
   { name: 'group', icon: 'speaker_group' },
   { name: 'volume', icon: 'equalizer' },
   { name: 'light', icon: 'lightbulb' },
