@@ -139,26 +139,20 @@
               placementStyle(area)
             "
           >
-            <v-row class="ma-0 pa-0 flex-nowrap">
-              <v-col class="ma-0 pa-0">
-                <v-icon class="ma-0 pa-0" size="15" color="var(--c-text-on-fill)">hvac</v-icon>
-              </v-col>
-              <v-col class="ma-0 mr-1 pa-0">
-                <v-icon class="ma-0 pa-0" size="15" color="var(--c-text-on-fill)">{{
-                  isOn(area)
-                    ? overmindUtils.getClimateModeIcon(appFor(area.appId).state.mode)
-                    : 'power_settings_new'
-                }}</v-icon>
-              </v-col>
-            </v-row>
-            <v-row class="ma-0 pa-0">
-              <v-col class="ma-0 mx-1 pa-0 climate-values">
-                <span class="plan-value">{{ getClimateRoomTemperatureOf(area) }}</span
-                ><span v-if="showClimateSetTemperature(area)" class="climate-setpoint"
-                  >&nbsp;→&nbsp;{{ getClimateSetTemperatureOf(area) }}</span
-                ><span class="plan-unit">&nbsp;°C</span>
-              </v-col>
-            </v-row>
+            <div class="mx-1">
+              <v-icon class="ma-0 pa-0" size="15" color="var(--c-text-on-fill)">hvac</v-icon>
+              <v-icon class="ma-0 pa-0" size="15" color="var(--c-text-on-fill)">{{
+                isOn(area)
+                  ? overmindUtils.getClimateModeIcon(appFor(area.appId).state.mode)
+                  : 'power_settings_new'
+              }}</v-icon>
+            </div>
+            <div class="mx-1 climate-values">
+              <span class="plan-value">{{ getClimateRoomTemperatureOf(area) }}</span
+              ><span v-if="showClimateSetTemperature(area)" class="climate-setpoint"
+                >&nbsp;→&nbsp;{{ getClimateSetTemperatureOf(area) }}</span
+              ><span class="plan-unit">&nbsp;°C</span>
+            </div>
           </v-card>
           <!-- heat pump card (no polygon of its own); also drawn in its error
                style, so a brake or a dead bridge stays readable on the plan -->
@@ -2220,21 +2214,24 @@ export default {
   height: 16px;
 }
 
-.climate-card {
+.v-card.plan-card.climate-card {
   min-width: 40px;
+  border-color: var(--c-highlight) !important;
+  box-shadow: 0 0 10px var(--c-cool) !important;
 }
 
 .flood-card {
   white-space: nowrap;
 }
 
-// Sets the heat pump apart from the climate cards: reddish frame, round
-// corners, more room inside and a light gradient over its state colour.
+// The cards of the devices that heat and cool share one look: a coloured
+// frame, round corners, more room inside and a light gradient over the state
+// colour. The frame tells them apart: blue climate unit, amber heat pump.
+.v-card.plan-card.climate-card,
 .v-card.plan-card.heat-pump-card {
   white-space: nowrap;
   padding: 3px 4px;
-  // amber, not red: red is the heat pump's alarm only (readable-display)
-  border: 3px solid var(--c-warning-text) !important;
+  border: 3px solid;
   border-radius: var(--radius-m);
   background-image: linear-gradient(
     160deg,
@@ -2242,6 +2239,11 @@ export default {
     transparent 45%,
     var(--c-shade-2) 100%
   );
+}
+
+.v-card.plan-card.heat-pump-card {
+  // amber, not red: red is the heat pump's alarm only (readable-display)
+  border-color: var(--c-warning-text) !important;
   box-shadow: 0 0 10px var(--c-warning-dark) !important;
 }
 
