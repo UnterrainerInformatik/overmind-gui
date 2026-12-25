@@ -12,5 +12,5 @@
 
 ## 3. Live check (deploy only after asking Gerald)
 
-- [ ] 3.1 First, on one panel under the black screensaver: check that the page still receives events and that `stopScreensaver()` from the page works; otherwise take the REST fallback of the design
-- [ ] 3.2 "Alle weg" on a phone: all four panels light up with the countdown and go dark after it
+- [x] 3.1 First, on one panel under the black screensaver: check that the page still receives events and that `stopScreensaver()` from the page works; otherwise take the REST fallback of the design
+- [x] 3.2 "Alle weg" on a phone: all four panels light up with the countdown and go dark after it
