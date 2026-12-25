@@ -22,8 +22,9 @@ basement, the entrance and on the upper floor, none in a bedroom.
   the shown one, so a second warning behind the first wakes the panel too.
 - **A message is new when its `seq` is new**, or when its severity rises from info or success. The
   countdown changes its text every second under the same id and must not count as new each time.
-- **Holding the display:** `turnScreenOn()` and `stopScreensaver()` at the start, `stopScreensaver()`
-  again every 10 s, because the screensaver returns after 30 s.
+- **Holding the display:** `turnScreenOn()` and `stopScreensaver()` at the start, both again every 5 s and
+  at once on Fully's event `onScreensaverStart`, because the screensaver returns after 30 s. The live
+  check on 2026-12-25 showed that `stopScreensaver()` alone every 10 s does not keep the display lit.
 - **Limit:** messages with a priority of `PRIORITY_INTRUSION` or more hold the display as long as they
   exist. Others hold it for 10 minutes from when they appeared.
 - **The helper counts holders** (`hold(id)`, `release(id)`), so messages and the entry delay do not end

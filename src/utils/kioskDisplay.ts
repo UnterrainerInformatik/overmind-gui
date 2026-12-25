@@ -12,17 +12,29 @@
 interface FullyInterface {
   turnScreenOn?: () => void;
   stopScreensaver?: () => void;
+  bind?: (event: string, code: string) => void;
 }
 
-/** Well below the panels' 30 s, so the screensaver never gets to start. */
-export const REPEAT_MS = 10000
+/**
+ * Seen live on 2026-12-25: the display went dark again while `stopScreensaver()`
+ * alone was repeated every 10 s. So both calls are repeated, and the start of the
+ * screensaver is answered at once; the interval is only the safety net for that.
+ */
+export const REPEAT_MS = 5000
+
+const SCREENSAVER_EVENT = 'kiosk-screensaver-start'
 
 const holders = new Set<string>()
 let timer: ReturnType<typeof setInterval> | null = null
+let bound = false
 
-function call (name: keyof FullyInterface): void {
+function getFully (): FullyInterface | undefined {
+  return (window as unknown as { fully?: FullyInterface }).fully
+}
+
+function call (name: 'turnScreenOn' | 'stopScreensaver'): void {
   try {
-    const fully = (window as unknown as { fully?: FullyInterface }).fully
+    const fully = getFully()
     // Called on the object: the injected Java methods do not work detached.
     if (fully && fully[name]) {
       (fully[name] as () => void).call(fully)
@@ -32,16 +44,42 @@ function call (name: keyof FullyInterface): void {
   }
 }
 
+function wake (): void {
+  call('turnScreenOn')
+  call('stopScreensaver')
+}
+
+/** Fully runs a string of code on its events, so it is turned into a DOM event. */
+function bindScreensaverStart (): void {
+  if (bound) {
+    return
+  }
+  bound = true
+  try {
+    const fully = getFully()
+    if (fully && fully.bind) {
+      window.addEventListener(SCREENSAVER_EVENT, () => {
+        if (holders.size > 0) {
+          wake()
+        }
+      })
+      fully.bind('onScreensaverStart', `window.dispatchEvent(new Event('${SCREENSAVER_EVENT}'))`)
+    }
+  } catch (e) {
+    // No event then; the interval still repeats the calls.
+  }
+}
+
 /** Wakes the display and keeps it lit until `release(id)`. Again with the same id does nothing. */
 export function hold (id: string): void {
   if (holders.has(id)) {
     return
   }
   holders.add(id)
-  call('turnScreenOn')
-  call('stopScreensaver')
+  bindScreensaverStart()
+  wake()
   if (timer === null) {
-    timer = setInterval(() => call('stopScreensaver'), REPEAT_MS)
+    timer = setInterval(wake, REPEAT_MS)
   }
 }
 

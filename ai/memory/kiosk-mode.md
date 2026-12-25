@@ -138,7 +138,9 @@ holds the display: without a limit from `PRIORITY_INTRUSION` up, otherwise
 for 10 minutes from when it appeared (a new text does not count as new).
 Producers do nothing for it. `src/utils/kioskDisplay.ts` is the only place
 that calls `window.fully`: `hold(id)` / `release(id)` count holders and
-repeat `stopScreensaver()` every 10 s; without the interface nothing happens.
+repeat `turnScreenOn()` + `stopScreensaver()` every 5 s and on Fully's event
+`onScreensaverStart` (`stopScreensaver()` alone did not keep the display lit);
+without the interface nothing happens.
 
 The vibration warning is gone (BLE contacts report no vibration); the
 dialogs still show the raw value.
