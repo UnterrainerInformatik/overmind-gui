@@ -142,6 +142,14 @@ repeat `turnScreenOn()` + `stopScreensaver()` every 5 s and on Fully's event
 `onScreensaverStart` (`stopScreensaver()` alone did not keep the display lit);
 without the interface nothing happens.
 
+**Entry delay** (`entryDelayUntil` in the server's intrusion alarm state):
+while the server sends a valid time, `KioskArmingCountdown.vue` draws the red
+frame 12 px wide and pulsing on every kiosk page and holds the display
+(`hold('entry-delay')`), and "Weg" on the overview pulses red
+(`pulseStateId` of `KioskMultiStatePanel`, inline display only). On purpose
+no message, tone or remaining time. Only the field decides
+(`entryDelayRuns()`), never the device clock. Keyframes in `_kiosk.scss`.
+
 The vibration warning is gone (BLE contacts report no vibration); the
 dialogs still show the raw value.
 

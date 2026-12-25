@@ -30,6 +30,13 @@ export interface IntrusionAlarmState {
    * `armDelaySeconds`); `null` when the server sent no positive number.
    */
   armDelayMs: number | null;
+  /**
+   * Set while the server's entry delay runs (java-overmind-server change
+   * `intrusion-silent-entry-delay`): when it ends, milliseconds since the
+   * epoch. The delay is over when the server sends none, not when a device's
+   * clock has passed this time.
+   */
+  entryDelayUntil: number | null;
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -74,8 +81,14 @@ export function normalizeAlarmState (raw: any): IntrusionAlarmState | null {
     entries,
     armDelayMs: typeof raw.armDelaySeconds === 'number' && isFinite(raw.armDelaySeconds) && raw.armDelaySeconds > 0
       ? raw.armDelaySeconds * 1000
-      : null
+      : null,
+    entryDelayUntil: parseServerTime(raw.entryDelayUntil)
   }
+}
+
+/** Whether the server's entry delay runs; whatever the device's clock says. */
+export function entryDelayRuns (state: IntrusionAlarmState | null): boolean {
+  return state !== null && state.entryDelayUntil !== null
 }
 
 /**

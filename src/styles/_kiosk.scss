@@ -150,6 +150,29 @@
   }
 }
 
+// Entry delay of the intrusion alarm (openspec change `kiosk-entry-delay-pulse`):
+// the frame around the screen and the active "Weg" button, in the info bar's
+// rhythm. With `prefers-reduced-motion: reduce` both keep the solid red.
+@keyframes kiosk-entry-delay-frame {
+  from { border-color: var(--c-error); }
+  to { border-color: var(--c-error-dark); }
+}
+
+@keyframes kiosk-entry-delay-button {
+  from { background-color: var(--c-error); }
+  to { background-color: var(--c-error-dark); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kiosk-armed-frame--entry-delay {
+    animation: kiosk-entry-delay-frame 0.8s ease-in-out infinite alternate;
+  }
+
+  .multi-state-inline-state--pulse {
+    animation: kiosk-entry-delay-button 0.8s ease-in-out infinite alternate;
+  }
+}
+
 // Info bar colours by severity (openspec change `kiosk-info-bar`). Idle and
 // info are a neutral dark grey that does not read as a warning; amber carries
 // dark text for contrast. A pulsing message alternates between the colour and

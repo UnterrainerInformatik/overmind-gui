@@ -81,6 +81,21 @@ test('the arm delay is taken in milliseconds, nonsense is no delay', () => {
   assert.strictEqual(delay(Infinity), null)
 })
 
+test('the entry delay is read as a UTC time, nonsense is no delay', () => {
+  const state = u => a.normalizeAlarmState(raw(1, [], u === undefined ? {} : { entryDelayUntil: u }))
+  assert.strictEqual(state('2026-12-18T14:01:00').entryDelayUntil, Date.UTC(2026, 11, 18, 14, 1, 0))
+  for (const nothing of [undefined, null, '', 'gleich', 60, true]) {
+    assert.strictEqual(state(nothing).entryDelayUntil, null)
+    assert.strictEqual(a.entryDelayRuns(state(nothing)), false)
+  }
+  assert.strictEqual(a.entryDelayRuns(null), false)
+})
+
+test('the entry delay runs until the server ends it, not until its time has passed', () => {
+  assert.strictEqual(a.entryDelayRuns(a.normalizeAlarmState(raw(1, [], { entryDelayUntil: '2000-01-01T00:00:00' }))), true)
+  assert.strictEqual(a.entryDelayRuns(a.normalizeAlarmState(raw(1, [], { entryDelayUntil: '2100-01-01T00:00:00' }))), true)
+})
+
 test('acceptState never goes back in revision', () => {
   const s = r => a.normalizeAlarmState(raw(r, []))
   assert.strictEqual(a.acceptState(s(3), s(4), false), true, 'newer')

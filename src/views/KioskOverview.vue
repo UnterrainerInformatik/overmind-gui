@@ -19,7 +19,7 @@
         <section v-else-if="part === 'frequent'" :key="part" class="kiosk-overview-section">
           <h2 class="kiosk-overview-heading">{{ $t('page.kiosk.section.frequent') }}</h2>
           <div class="kiosk-overview-grid">
-            <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="allStateMulti"></KioskMultiStatePanel>
+            <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="allStateMulti" :pulseStateId="entryDelay ? 'away' : null"></KioskMultiStatePanel>
             <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="shuttersGroundFloor"></KioskSwitchPanel>
             <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="tv"></KioskSwitchPanel>
             <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="shuttersFirstFloorMulti"></KioskMultiStatePanel>
@@ -64,6 +64,8 @@ import KioskWatermeterPanel from '@/components/KioskWatermeterPanel.vue'
 import { singleton as plansService } from '@/utils/webservices/plansService'
 import { debugState } from '@/utils/debugMode'
 import { acquire as acquireHouseState, release as releaseHouseState, COUNTED_TOOLS } from '@/utils/houseState'
+import { entryDelayRuns } from '@/utils/intrusionAlarm'
+import { acquire as acquireIntrusionAlarm, release as releaseIntrusionAlarm, intrusionAlarmStore } from '@/utils/intrusionAlarmState'
 import { PLAN_TOOLS } from '@/utils/planTools'
 
 // The navigation row of "Haus und Garten" (openspec change `kiosk-plan-tools`):
@@ -503,6 +505,10 @@ export default {
     narrow () {
       return this.$vuetify.breakpoint.xsOnly
     },
+    // the server's entry delay runs: "Weg" pulses (change `kiosk-entry-delay-pulse`)
+    entryDelay () {
+      return entryDelayRuns(intrusionAlarmStore.state)
+    },
     parts () {
       return this.narrow ? ['frequent', 'status'] : ['status', 'frequent']
     },
@@ -606,10 +612,12 @@ export default {
 
   created () {
     this.houseState = acquireHouseState()
+    acquireIntrusionAlarm()
   },
 
   beforeDestroy () {
     releaseHouseState()
+    releaseIntrusionAlarm()
   },
 
   mounted () {

@@ -12,7 +12,10 @@
         :key="state.id"
         type="button"
         class="multi-state-inline-state"
-        :class="{ 'multi-state-inline-state--active': activeState && state.id === activeState.id }"
+        :class="{
+          'multi-state-inline-state--active': activeState && state.id === activeState.id,
+          'multi-state-inline-state--pulse': pulses(state)
+        }"
         :style="inlineStateStyle(state)"
         :aria-pressed="String(!!activeState && state.id === activeState.id)"
         @click="tapState(state)"
@@ -106,7 +109,10 @@ export default {
     compact: { type: Boolean, default: false },
     // all states side by side, one tap switches, no dialog (openspec change
     // `kiosk-frame-and-navigation`, decision 6)
-    inline: { type: Boolean, default: false }
+    inline: { type: Boolean, default: false },
+    // inline display: the state that pulses red while it is the active one
+    // (openspec change `kiosk-entry-delay-pulse`)
+    pulseStateId: { type: String, default: null }
   },
 
   components: {
@@ -171,9 +177,15 @@ export default {
       return resolvedId != null && resolvedId !== this.config.defaultStateId
     },
 
+    pulses (state) {
+      return this.pulseStateId !== null && state.id === this.pulseStateId &&
+        !!this.activeState && state.id === this.activeState.id
+    },
+
     inlineStateStyle (state) {
       const active = !!this.activeState && state.id === this.activeState.id
-      if (!active || !(state.colorSelected || state.colorSelectedIcon)) {
+      // The pulse brings its own colours; inline ones would win over them.
+      if (!active || this.pulses(state) || !(state.colorSelected || state.colorSelectedIcon)) {
         return {}
       }
       return {
@@ -397,5 +409,11 @@ export default {
   border: 2px solid var(--c-on-edge);
   color: var(--c-text-on-fill);
   font-weight: 700;
+}
+
+// The animation is in styles/_kiosk.scss.
+.multi-state-inline-state--pulse {
+  background-color: var(--c-error);
+  border-color: var(--c-error-text);
 }
 </style>
