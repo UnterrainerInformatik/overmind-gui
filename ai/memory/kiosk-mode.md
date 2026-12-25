@@ -130,6 +130,16 @@ counts and every device sees the same switch time.
   While entries exist a Web Audio beep repeats every 2 s; a suspended
   `AudioContext` is resumed on the first `pointerdown`/`keydown`.
 
+**Warnings light up the wall panel** (`KioskWakeOnWarning.vue`, renderless,
+in `App.vue`; rules in `src/utils/kioskWake.ts`): the panels run Fully
+Kiosk Browser, whose black screensaver covers the page after 30 s. Every
+new warning or error in the registry, also one behind the message shown,
+holds the display: without a limit from `PRIORITY_INTRUSION` up, otherwise
+for 10 minutes from when it appeared (a new text does not count as new).
+Producers do nothing for it. `src/utils/kioskDisplay.ts` is the only place
+that calls `window.fully`: `hold(id)` / `release(id)` count holders and
+repeat `stopScreensaver()` every 10 s; without the interface nothing happens.
+
 The vibration warning is gone (BLE contacts report no vibration); the
 dialogs still show the raw value.
 

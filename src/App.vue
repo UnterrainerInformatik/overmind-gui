@@ -12,6 +12,7 @@
       <KioskWindowAlerts v-if="kioskMode"></KioskWindowAlerts>
       <KioskIntrusionAlarm v-if="kioskMode"></KioskIntrusionAlarm>
       <KioskArmingCountdown v-if="kioskMode"></KioskArmingCountdown>
+      <KioskWakeOnWarning v-if="kioskMode"></KioskWakeOnWarning>
       <ConnectionRecovery></ConnectionRecovery>
       <KioskPageHeader v-if="showPageHeader" :height="headerHeight"></KioskPageHeader>
       <!-- The overview has no page header: its heading is for assistive
@@ -109,6 +110,7 @@ import KioskArmingCountdown from '@/components/KioskArmingCountdown.vue'
 import KioskFloodAlarm from '@/components/KioskFloodAlarm.vue'
 import KioskInfoBar from '@/components/KioskInfoBar.vue'
 import KioskIntrusionAlarm from '@/components/KioskIntrusionAlarm.vue'
+import KioskWakeOnWarning from '@/components/KioskWakeOnWarning.vue'
 import KioskWindowAlerts from '@/components/KioskWindowAlerts.vue'
 import KioskPageHeader from '@/components/KioskPageHeader.vue'
 import KioskPopupHost from '@/components/kiosk/KioskPopupHost.vue'
@@ -130,6 +132,7 @@ export default {
     KioskFloodAlarm,
     KioskInfoBar,
     KioskIntrusionAlarm,
+    KioskWakeOnWarning,
     KioskWindowAlerts,
     KioskPageHeader,
     KioskPopupHost,
