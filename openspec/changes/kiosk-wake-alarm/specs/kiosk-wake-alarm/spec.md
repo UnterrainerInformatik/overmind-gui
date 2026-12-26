@@ -7,8 +7,8 @@ Shows the wake alarms of the rooms on a map of the house and lets people set, mu
 
 The kiosk SHALL have a page "Wecker" at `/app/kioskalarm` that shows the house with its rooms. A room with an enabled alarm
 SHALL show, centred in its area, the time of its next ring in at least 24 px type and the time left until then, and the number
-of further alarms if there are any. A room whose alarms are all muted SHALL show its earliest time marked as muted by more
-than colour. A room that accepts alarms but has none SHALL show a plus sign. Other rooms SHALL be dimmed and not react to a
+of further alarms if there are any. A muted alarm SHALL be marked with a crossed bell. A room whose alarms are all switched
+off SHALL show its earliest time marked as off by more than colour. A room that accepts alarms but has none SHALL show a plus sign. Other rooms SHALL be dimmed and not react to a
 tap. The page SHALL follow live changes.
 
 #### Scenario: Bedroom at night
@@ -25,13 +25,17 @@ tap. The page SHALL follow live changes.
 
 ### Requirement: Alarms of a room
 
-A tap on a room that accepts alarms SHALL open the list of its alarms with time, days and theme. Each SHALL be muted and
-unmuted with one tap, deleted after a confirmation, and changed after a tap on it. A new one SHALL be offered while there
+A tap on a room that accepts alarms SHALL open the list of its alarms with time, days and theme. Each SHALL be switched
+on and off with one tap, muted and unmuted with one tap (it then wakes with light only), deleted after a confirmation, and changed after a tap on it. A new one SHALL be offered while there
 are fewer than five.
 
 #### Scenario: Mute for tomorrow
-- **WHEN** the user taps the bedroom and then the mute switch of 05:50
-- **THEN** the alarm is muted and its next ring is gone, while time and days stay
+- **WHEN** the user taps the bedroom and then the bell of 05:50
+- **THEN** the alarm shows a crossed bell and keeps its next ring
+
+#### Scenario: Switch off
+- **WHEN** the user switches the alarm of 05:50 off
+- **THEN** its next ring is gone, while time and days stay
 
 #### Scenario: Five alarms
 - **WHEN** a room has five alarms

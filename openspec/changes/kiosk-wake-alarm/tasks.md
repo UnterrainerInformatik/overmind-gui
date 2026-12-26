@@ -8,7 +8,7 @@
 - [ ] 2.1 `wakeAlarmService.ts` and the live state (event, reload after a reconnect)
 - [ ] 2.2 `wakeAlarm.ts`: next alarm of a room, time left, days as text; unit tests, also across a clock change
 - [ ] 2.3 Page with room map, route, title, both locale files
-- [ ] 2.4 List dialog: mute, delete, limit of five
+- [ ] 2.4 List dialog: on/off, mute, delete, limit of five
 - [ ] 2.5 Editor: time wheels, days, theme, volume, lead time, preview
 - [ ] 2.6 Stop button; notice while away
 - [ ] 2.7 Tile on the overview with the next ring
@@ -22,4 +22,4 @@
 
 ## 4. Live check (with Gerald)
 
-- [ ] 4.1 Set, mute, change and delete an alarm on a panel and on the phone; stop a running one
+- [ ] 4.1 Set, mute, switch off, change and delete an alarm on a panel and on the phone; stop a running one

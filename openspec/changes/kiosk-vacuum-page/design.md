@@ -17,11 +17,11 @@ missing), `connected` and, with `vacuum-commands`, `paused`. Commands go through
 - **Shown state:** `paused` → "Pausiert"; else `docked` → "In der Station", `stopped` → "Steht", `active` →
   "Unterwegs"; missing or offline → "Nicht erreichbar".
 - **Buttons follow the state.** Pause while on its way, resume while paused or standing, cancel in both cases. In the
-  station a card offers neither.
-- **"Alles saugen"** sends `clean` to every vacuum that is in its station. One that is already out is left alone, so
-  the button cannot restart a running job. The other one's failure does not stop the first.
-- **"Eingangsbereich"** is off while the ground floor's vacuum is out. It is recognised by `entranceArea` in its config,
-  not by its id.
+  station a card offers its start buttons instead.
+- **One start button per floor**, on the vacuum's card, and no button for both: the ground floor is cleaned more often
+  (Gerald, 2026-12-26). It is off while the vacuum is out, so it cannot restart a running job.
+- **"Eingangsbereich"** stands on the ground floor's card under the same rule. The card is recognised by `entranceArea`
+  in its config, not by its id.
 - **No confirmation dialogs.** Every action can be taken back with one tap.
 - **Feedback:** after a tap the button is busy until the state follows, at most 30 s; then the snackbar says that the
   vacuum did not react.

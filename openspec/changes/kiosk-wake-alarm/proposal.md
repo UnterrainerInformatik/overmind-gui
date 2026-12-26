@@ -8,7 +8,7 @@ seen and set on the panels and on the phone in bed.
 - A tile "Wecker" on the overview, with the next ring on it, opens a page of its own.
 - The page shows the map of the rooms. A room with an alarm shows its next wake time in its centre and the time left
   until it rings.
-- A tap on a room opens its alarms, at most five: change, mute, delete, add.
+- A tap on a room opens its alarms, at most five: change, switch on and off, mute (light only), delete, add.
 - Theme, weekdays, volume and lead time of the light can be set, and a theme can be previewed.
 - A running alarm can be stopped.
 

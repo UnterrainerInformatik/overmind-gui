@@ -14,15 +14,18 @@ absolute times, the rooms that accept alarms, and the running alarm, by route an
 
 - **A page of its own**, not a tool of the plan: its tool bar is full at 1024 px, and alarms need only the house.
 - **In the room's centre** stands the time of the next ring, large (at least 24 px), below it "in 7 Std 12 Min", and "+2"
-  when there are more alarms. Muted ones only: the earliest time, struck through, with a crossed bell. None: a plus sign.
+  when there are more alarms. A muted one has a crossed bell beside its time. All switched off: the earliest time, struck
+  through. None: a plus sign.
 - **Rooms that cannot have alarms** are shown dimmed and do not react. Today only the bedroom can.
 - **A tap always opens the list** of the room, also with one alarm, so the same tap never does two things. Each row has
-  time, days, theme, a mute switch and delete; a tap on the time opens the editor.
+  time, days, theme, an on/off switch as in Google's clock, a bell button that takes away the sound only, and delete; a
+  tap on the time opens the editor.
+- **Weekdays** are seven round buttons, Monday first, as in Google's clock; none chosen means once.
 - **Time entry** by two large wheels for hour and minute in steps of 5, with single steps by plus and minus. The panel has
   no keyboard.
 - **The time left** is counted in the browser from the server's `nextRingAt` and redrawn every 30 s. Minutes are rounded
   up, so it never says 0 before it rings.
-- **Deleting** asks once with the existing `ConfirmDialog`; muting does not.
+- **Deleting** asks once with the existing `ConfirmDialog`; switching off and muting do not.
 - **After saving** a message says when it rings: "Läutet in 7 Std 12 Min". This catches a wrong day at once.
 - **A running alarm** turns the room's mark into a large "Stopp" button; the page shows it without a further tap.
 

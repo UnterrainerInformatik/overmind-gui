@@ -5,8 +5,8 @@ Shows the state of the robot vacuums on the kiosk and starts, pauses and ends th
 
 ### Requirement: Vacuum page
 
-The kiosk SHALL have a page "Saugroboter" at `/app/kioskvacuum` with one card per enabled robot vacuum, ordered from the
-upper to the lower floor. A card SHALL show the name and the state: "In der Station", "Unterwegs", "Pausiert", "Steht" or
+The kiosk SHALL have a page "Saugroboter" at `/app/kioskvacuum` with one card per enabled robot vacuum, the ground floor
+first. A card SHALL show the name and the state: "In der Station", "Unterwegs", "Pausiert", "Steht" or
 "Nicht erreichbar", told by symbol and text and not by colour alone. It SHALL follow live changes. At 1024 x 600 px the
 whole page SHALL be visible without scrolling, and every button SHALL be at least 44 px high.
 
@@ -20,17 +20,17 @@ whole page SHALL be visible without scrolling, and every button SHALL be at leas
 
 ### Requirement: Start buttons
 
-The page SHALL offer "Alles saugen", which starts a full clean of every vacuum in its station and leaves the others
-alone, and "Eingangsbereich", which lets the vacuum that has an entrance area clean only that. A button SHALL be disabled
-while no vacuum can follow it.
+Each card SHALL offer a button that starts a full clean of its floor: "Erdgeschoß saugen" and "1. Stock saugen". The card
+of a vacuum with an entrance area SHALL also offer "Eingangsbereich", which cleans only that. Start buttons SHALL be
+disabled unless the vacuum is in its station.
 
-#### Scenario: Both floors
-- **WHEN** both vacuums are in their stations and the user taps "Alles saugen"
-- **THEN** both start
+#### Scenario: Ground floor
+- **WHEN** both vacuums are in their stations and the user taps "Erdgeschoß saugen"
+- **THEN** only the ground floor's vacuum starts, for its whole floor
 
-#### Scenario: One already out
-- **WHEN** the ground floor's vacuum is on its way and the user taps "Alles saugen"
-- **THEN** only the upper floor's vacuum gets a command
+#### Scenario: Already out
+- **WHEN** the ground floor's vacuum is on its way
+- **THEN** "Erdgeschoß saugen" and "Eingangsbereich" are disabled and "1. Stock saugen" can be used
 
 #### Scenario: Entrance
 - **WHEN** the user taps "Eingangsbereich"
