@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "roboto",
+        "createdAt": "2026-12-27T12:28:47.227Z",
+        "reason": "Roboto is the one typeface of DESIGN.md (The Living Switchboard); mocks must use it"
+      }
+    ]
+  }
+}

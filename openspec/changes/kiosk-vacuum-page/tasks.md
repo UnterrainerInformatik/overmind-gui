@@ -1,11 +1,14 @@
 ## 1. Preconditions
 
-- [ ] 1.1 `vacuum-commands` is live on the server and its commands were seen to work
+- [ ] 1.1 `kiosk-wake-alarm` implemented and archived
+- [ ] 1.2 `vacuum-commands` is live on the server and its commands were seen to work; this change is read again
+      against what the trial changed (command names, `paused`, how long the state takes)
+- [x] 1.3 Mock at 1024x600 and 390x844: `ai/mocks/kiosk-vacuum-wake.html`; tabs and switch chosen by Gerald 2026-12-27
 
 ## 2. Implementation
 
-- [ ] 2.1 `vacuumState.ts`: shown state, offered buttons, tile text; unit tests
-- [ ] 2.2 `KioskVacuumCard.vue` and `KioskVacuum.vue`, route, page title, both locale files
+- [ ] 2.1 `vacuumState.ts`: shown state, switch on/off/unknown, offered buttons, tile text; unit tests
+- [ ] 2.2 `KioskVacuumPanel.vue` and `KioskVacuum.vue` with the tabs, route, page title, both locale files
 - [ ] 2.3 Commands with feedback (30 s)
 - [ ] 2.4 Tile on the overview with its state line; type `ROBOT_VACUUM` in `overmindUtils.ts`
 

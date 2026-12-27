@@ -1,17 +1,21 @@
 ## 1. Preconditions
 
-- [ ] 1.1 `kiosk-vacuum-page` implemented and archived; `wake-alarm` live on the server
-- [ ] 1.2 Mock of map and editor at 1024x600 and 390x844 in `ai/mocks/`; approved by Gerald
+- [x] 1.1 `wake-alarm` live on the server (its session, 2026-12-27: deployed, routes answer)
+- [x] 1.2 Mock of map, list and editor at 1024x600 and 390x844: `ai/mocks/kiosk-vacuum-wake.html`; approved by Gerald
+      2026-12-27
 
 ## 2. Implementation
 
-- [ ] 2.1 `wakeAlarmService.ts` and the live state (event, reload after a reconnect)
-- [ ] 2.2 `wakeAlarm.ts`: next alarm of a room, time left, days as text; unit tests, also across a clock change
-- [ ] 2.3 Page with room map, route, title, both locale files
-- [ ] 2.4 List dialog: on/off, mute, delete, limit of five
-- [ ] 2.5 Editor: time wheels, days, theme, volume, lead time, preview
-- [ ] 2.6 Stop button; notice while away
-- [ ] 2.7 Tile on the overview with the next ring
+- [ ] 2.1 Type scale: `--fs-48`, lint rule, `DESIGN.md`
+- [ ] 2.2 `wakeAlarmService.ts` and the live state (event `wake-alarm`, read after every connect)
+- [ ] 2.3 `wakeAlarm.ts`: next alarm of a room, time left, days as text, the three clock times of the lead; unit tests,
+      also across a clock change
+- [ ] 2.4 Page with room map, route, title, both locale files
+- [ ] 2.5 List: on/off and mute as a `PUT` of the whole alarm, delete, limit of five, refusals
+- [ ] 2.6 Editor: time wheels, days, theme with German names, volume, lead time, preview
+- [ ] 2.7 Stop button for alarm and preview; notice while away
+- [ ] 2.8 Phone: floors with alarm rooms, list below, delete in the editor
+- [ ] 2.9 Tile on the overview with the next ring
 
 ## 3. Checks
 
@@ -22,4 +26,5 @@
 
 ## 4. Live check (with Gerald)
 
-- [ ] 4.1 Set, mute, switch off, change and delete an alarm on a panel and on the phone; stop a running one
+- [ ] 4.1 Set, mute, switch off, change and delete an alarm on a panel and on the phone; stop a running one and a
+      preview

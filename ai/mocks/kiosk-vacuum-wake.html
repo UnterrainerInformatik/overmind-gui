@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overmind Kiosk – Saugroboter und Wecker</title>
+<link rel="stylesheet" href="../../node_modules/typeface-roboto/index.css">
+<link rel="stylesheet" href="../../node_modules/material-design-icons-iconfont/dist/material-design-icons.css">
+<style>
+  /* Mock only. Values are the tokens of DESIGN.md (src/styles/tokens). */
+  :root {
+    --bg: #121212; --s1: #1e1e1e; --s2: #2a2a2a; --s3: #3a3a3a; --div: rgba(255,255,255,.12); --border: #8a8a8a;
+    --hi: rgba(255,255,255,.87); --med: #bdbdbd; --dis: #8a8a8a;
+    --on: #707000; --on-edge: #c8b400; --off: #18306f; --off-edge: #5c7ce0; --offline: #616161; --sel: #1976d2; --hl: #4fc3f7;
+    --warn: #ffb300; --ok-text: #66bb6a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #050505; color: var(--hi); font: 16px/1.4 Roboto, "Segoe UI", Arial, sans-serif; }
+  h1 { font-size: 28px; font-weight: 500; margin: 0 0 4px; }
+  h2 { font-size: 24px; font-weight: 500; margin: 48px 0 4px; padding-top: 16px; border-top: 1px solid var(--div); max-width: 1024px; }
+  h3 { font-size: 16px; font-weight: 500; margin: 24px 0 8px; color: var(--med); }
+  h3 b { color: var(--hi); }
+  p { margin: 0 0 12px; max-width: 76ch; color: var(--med); } p b, li b { color: var(--hi); font-weight: 500; }
+  a { color: var(--hl); }
+  code { font-size: 14px; color: var(--hi); }
+  .toc { font-size: 14px; }
+  .mi { font-family: 'Material Icons'; font-style: normal; font-weight: 400; font-size: 24px; line-height: 1; display: inline-block; vertical-align: middle; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 1024px; margin: 16px 0; }
+  .cols > div { background: var(--s1); border: 1px solid var(--div); border-radius: 8px; padding: 12px 16px; }
+  .cols h3 { color: var(--hi); margin: 0 0 8px; font-size: 16px; font-weight: 500; }
+  ul { margin: 0; padding-left: 20px; color: var(--med); max-width: 76ch; } li { margin: 4px 0; }
+  table.dec { border-collapse: collapse; max-width: 1024px; width: 100%; font-size: 14px; margin: 12px 0; }
+  .dec th, .dec td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--div); color: var(--med); }
+  .dec th { color: var(--dis); font-weight: 400; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .dec td:first-child { color: var(--hi); font-weight: 500; white-space: nowrap; } .dec td b { color: var(--hi); font-weight: 500; }
+  .rec { color: var(--ok-text); }
+  .pair { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .tag { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--hl); margin: 16px 0 4px; }
+  .cap { font-size: 14px; color: var(--med); margin: 4px 0 16px; max-width: 76ch; }
+
+  /* ---------- frame */
+  .screen { width: 1024px; height: 600px; position: relative; background: var(--bg); overflow: hidden; outline: 1px solid #444; flex: none; }
+  .screen.phone { width: 390px; height: 844px; }
+  .info { position: absolute; inset: 0 0 auto 0; height: 32px; background: var(--s2); display: flex; align-items: center; padding: 0 12px; }
+  .head { position: absolute; inset: 32px 0 auto 0; height: 48px; background: var(--s1); border-bottom: 1px solid var(--div); display: flex; align-items: center; }
+  .head .back { width: 56px; height: 100%; display: grid; place-items: center; flex: none; }
+  .head b { font-size: 20px; font-weight: 500; flex: 1; }
+  .abar { position: absolute; inset: auto 0 0 0; height: 60px; background: var(--s1); border-top: 2px solid #2c3aa8; display: flex; align-items: center; gap: 12px; padding: 0 16px; color: var(--med); font-size: 14px; }
+  .abar .sp { flex: 1; }
+  .body { position: absolute; inset: 80px 0 60px 0; }
+  .dimmed { position: absolute; inset: 32px 0 0 0; background: rgba(0,0,0,.6); }
+
+  /* ---------- shared controls */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 16px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; color: var(--hi); background: var(--s1); white-space: nowrap; }
+  .btn .mi { font-size: 22px; }
+  .btn.dis { color: var(--dis); border-color: var(--div); }
+  .btn.prim { background: var(--sel); border-color: var(--sel); color: #fff; font-weight: 500; }
+  .btn.busy .mi { animation: spin 1.2s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .btn.busy .mi, .at.busy .mi { animation: none; } }
+  .x { width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+  .at { height: 78px; border-radius: 8px; display: flex; align-items: center; gap: 12px; padding: 0 16px; color: #fff; font-size: 20px; line-height: 22px; }
+  .at .mi { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; flex: none; }
+  .at small { display: block; font-size: 14px; line-height: 18px; font-weight: 400; }
+  .at.on { background: var(--on); border: 1px solid var(--on-edge); font-weight: 500; } .at.on .mi { background: rgba(0,0,0,.3); }
+  .at.off { background: var(--off); border: 1px solid var(--off-edge); } .at.off .mi { border: 2px solid var(--off-edge); }
+  .at.gone { background: var(--s2); border: 1px solid var(--offline); color: var(--med); } .at.gone .mi { border: 2px solid var(--offline); }
+  .at.busy .mi { animation: spin 1.2s linear infinite; }
+
+  /* ---------- start page row */
+  .navrow { width: 1024px; padding: 8px 16px 12px; background: var(--bg); outline: 1px solid #444; }
+  .navrow .lab { font-size: 12px; letter-spacing: .08em; color: var(--med); margin-bottom: 8px; text-transform: uppercase; }
+  .navrow .r { display: flex; gap: 8px; }
+  .lt { flex: 1; height: 60px; border: 1px solid var(--border); border-radius: 8px; background: var(--s1); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; line-height: 16px; min-width: 0; }
+  .lt .mi { font-size: 22px; color: var(--hl); } .lt span { color: var(--med); } .lt span.on { color: var(--on-edge); }
+  .lt.new { border-color: var(--hl); }
+  .lt.gear { flex: 0 0 56px; } .lt.gear .mi { color: var(--hi); }
+  .navrow .at { flex: 1; height: 60px; font-size: 14px; line-height: 16px; padding: 0 8px; gap: 8px; } .navrow .at .mi { width: 32px; height: 32px; font-size: 20px; }
+
+  /* ---------- vacuum page */
+  .vac { position: absolute; inset: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .vtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; }
+  .vt { height: 72px; border-radius: 8px; border: 1px solid var(--border); background: var(--s1); display: flex; align-items: center; gap: 12px; padding: 0 20px; position: relative; min-width: 0; }
+  .vt .mi { font-size: 32px; flex: none; } .vt .two { display: flex; flex-direction: column; min-width: 0; } .vt .two b { font-size: 20px; line-height: 24px; font-weight: 400; } .vt .two span { font-size: 14px; line-height: 18px; color: var(--med); white-space: nowrap; }
+  .vt.out .mi { color: var(--on-edge); } .vt.in .mi { color: var(--off-edge); } .vt.gone .mi { color: var(--med); }
+  .vt.act { background: var(--sel); border-color: var(--sel); color: #fff; } .vt.act .two b { font-weight: 500; } .vt.act .two span, .vt.act .mi { color: #fff; }
+  .vt.act::after { content: ''; position: absolute; left: 20px; right: 20px; bottom: 6px; height: 3px; border-radius: 9999px; background: #fff; }
+  .vac > .vc { flex: 1; }
+  .vac .at { height: 128px; font-size: 28px; line-height: 32px; gap: 16px; padding: 0 20px; } .vac .at .mi { width: 56px; height: 56px; font-size: 32px; } .vac .at small { font-size: 16px; line-height: 22px; }
+  .vac .vc { gap: 16px; padding: 20px; } .vac .vs { font-size: 24px; height: 48px; } .vac .vs .mi { font-size: 36px; } .vac .vr .btn { height: 64px; font-size: 20px; }
+  .vc { background: var(--s1); border: 1px solid var(--div); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .vh { display: flex; align-items: baseline; gap: 12px; } .vh b { font-size: 24px; font-weight: 500; } .vh span { font-size: 14px; color: var(--med); }
+  .vs { display: flex; align-items: center; gap: 10px; font-size: 20px; height: 40px; } .vs .mi { font-size: 28px; }
+  .vs.out { color: #fff; } .vs.out .mi { color: var(--on-edge); } .vs.in .mi { color: var(--off-edge); } .vs.gone { color: var(--med); } .vs small { font-size: 14px; color: var(--med); margin-left: auto; }
+  .vr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; } .vr .btn { height: 56px; }
+  .phone .vac { inset: 12px; } .phone .vac > .vc { flex: none; } .phone .vt { height: 64px; padding: 0 10px; gap: 8px; } .phone .vt .mi { font-size: 24px; } .phone .vt .two b { font-size: 16px; line-height: 20px; } .phone .vac .vc { padding: 12px; gap: 8px; } .phone .vh b { font-size: 20px; } .phone .vac .vr .btn { height: 48px; padding: 0 8px; font-size: 14px; } .phone .vac .at { height: 78px; font-size: 20px; line-height: 22px; padding: 0 16px; gap: 12px; } .phone .vac .at .mi { width: 40px; height: 40px; font-size: 24px; } .phone .vac .at small { font-size: 14px; line-height: 18px; } .phone .vac .vs { font-size: 20px; height: 40px; } .phone .vac .vs .mi { font-size: 28px; }
+  .snack { position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%); background: #323232; color: #fff; border-radius: 4px; padding: 12px 16px; font-size: 14px; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.6); }
+  .vstates { display: grid; grid-template-columns: repeat(3, 330px); gap: 12px; }
+
+  /* ---------- wake alarm: map */
+  .plan { position: absolute; left: 12px; top: 124px; width: 1000px; } .plan img { display: block; width: 100%; opacity: .45; }
+  .rm { position: absolute; border: 2px solid var(--hl); border-radius: 4px; background: rgba(79,195,247,.16); }
+  .rm.ring { border-color: var(--on-edge); background: rgba(112,112,0,.55); }
+  .wl { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; background: rgba(0,0,0,.82); border-radius: 8px; padding: 6px 12px; white-space: nowrap; text-align: center; }
+  .wl b { font-size: 28px; line-height: 32px; font-weight: 500; color: #fff; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; } .wl b .mi { font-size: 22px; color: var(--med); }
+  .wl span { font-size: 14px; line-height: 18px; color: var(--hi); } .wl i.more { font-style: normal; font-size: 14px; color: var(--med); }
+  .wl.offs b { color: var(--med); text-decoration: line-through; }
+  .wl.plus { padding: 8px; border: 1px solid var(--border); } .wl.plus .mi { font-size: 32px; color: var(--hl); }
+  .stop { position: absolute; transform: translate(-50%, -50%); height: 72px; padding: 0 24px; border-radius: 8px; background: var(--on); border: 2px solid var(--on-edge); color: #fff; font-size: 24px; font-weight: 500; display: flex; align-items: center; gap: 10px; white-space: nowrap; } .stop .mi { font-size: 32px; }
+  .hint { position: absolute; left: 16px; right: 16px; top: 88px; height: 32px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--med); }
+  .hint.warn { color: var(--warn); } .hint .mi { font-size: 20px; }
+  .mapstates { display: flex; gap: 12px; flex-wrap: wrap; } .ms { width: 230px; height: 130px; background: var(--bg); outline: 1px solid #444; position: relative; } .ms .rm { inset: 12px 30px; } .ms .wl, .ms .stop { left: 50%; top: 50%; }
+
+  /* ---------- wake alarm: popups */
+  .pop { position: absolute; left: 32px; right: 32px; top: 40px; bottom: 8px; background: var(--s1); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.6); display: flex; flex-direction: column; overflow: hidden; }
+  .phone .pop { inset: 32px 0 0 0; border-radius: 0; }
+  .phead { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 24px; border-bottom: 1px solid var(--div); flex: none; }
+  .phead b { font-size: 20px; font-weight: 500; } .phead .sp { flex: 1; } .phead span { font-size: 14px; color: var(--med); }
+  .phone .phead { padding-left: 16px; }
+  .ar { height: 76px; display: flex; align-items: center; gap: 16px; padding: 0 12px 0 24px; border-bottom: 1px solid var(--div); flex: none; }
+  .ar .t { font-size: 28px; font-weight: 500; font-variant-numeric: tabular-nums; width: 96px; flex: none; }
+  .ar .two { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ar .two b { font-weight: 400; font-size: 16px; } .ar .two span { font-size: 14px; color: var(--med); } .ar .two b, .ar .two span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ar.offr .t, .ar.offr .two b { color: var(--dis); }
+  .ib { width: 48px; height: 48px; border-radius: 8px; display: grid; place-items: center; flex: none; color: var(--hi); } .ib.act { color: var(--warn); }
+  .sw { width: 56px; height: 32px; border-radius: 9999px; background: var(--s3); border: 1px solid var(--border); position: relative; flex: none; margin: 0 4px; }
+  .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--med); }
+  .sw.on { background: var(--on); border-color: var(--on-edge); } .sw.on::after { left: 27px; background: #fff; }
+  .pfoot { margin-top: auto; padding: 12px 24px; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--div); flex: none; } .pfoot .sp { flex: 1; } .pfoot span { font-size: 14px; color: var(--med); }
+  .phone .ar { padding: 0 4px 0 16px; gap: 8px; height: 72px; } .phone .ar .t { font-size: 28px; width: 80px; } .phone .pfoot { padding: 12px 16px; gap: 8px; } .phone .pfoot .btn { padding: 0 12px; }
+
+  /* editor */
+  .ed { flex: 1; display: grid; grid-template-columns: 300px 1fr; min-height: 0; }
+  .ed > div { padding: 16px 24px; display: flex; flex-direction: column; } .ed > div + div { border-left: 1px solid var(--div); gap: 10px; }
+  .wheels { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; }
+  .wh { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .wh .pm { width: 96px; height: 44px; border: 1px solid var(--border); border-radius: 8px; display: grid; place-items: center; }
+  .wh .win { width: 96px; height: 168px; border-radius: 8px; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; font-variant-numeric: tabular-nums; }
+  .wh .win span { font-size: 24px; line-height: 48px; color: var(--dis); } .wh .win b { font-size: 48px; line-height: 64px; font-weight: 500; color: #fff; width: 100%; text-align: center; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .colon { font-size: 48px; font-weight: 500; }
+  .fl { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--med); margin-top: 2px; }
+  .days { display: flex; gap: 8px; } .dy { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border); display: grid; place-items: center; font-size: 16px; }
+  .dy.on { background: var(--on); border-color: var(--on-edge); color: #fff; font-weight: 500; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; } .ch { height: 48px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 8px; font-size: 16px; }
+  .ch.on { background: var(--on); border-color: var(--on-edge); color: #fff; font-weight: 500; } .ch .mi { font-size: 20px; }
+  .sl { height: 44px; display: grid; grid-template-columns: 1fr 96px; align-items: center; gap: 16px; }
+  .sl .tr { height: 6px; border-radius: 9999px; background: rgba(255,255,255,.35); position: relative; }
+  .sl .tr::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: 9999px; background: var(--hl); }
+  .sl .tr::after { content: ''; position: absolute; left: var(--p); top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--hl); }
+  .sl b { font-weight: 500; text-align: right; }
+  .phone .ed { grid-template-columns: 1fr; overflow: hidden; } .phone .ed > div { padding: 12px 16px; } .phone .ed > div + div { border-left: 0; border-top: 1px solid var(--div); gap: 8px; }
+  .phone .wh .win { height: 120px; } .phone .wh .win span { line-height: 28px; font-size: 20px; } .phone .dy { width: 44px; height: 44px; } .phone .days { gap: 6px; } .phone .ch { padding: 0 12px; }
+
+  /* phone alarm page */
+  .pfloor { position: absolute; left: 0; right: 0; top: 80px; height: 290px; overflow: hidden; }
+  .pfloor img { position: absolute; left: -779px; top: 0; width: 1170px; opacity: .45; }
+  .plist { position: absolute; left: 0; right: 0; top: 370px; bottom: 60px; background: var(--s1); border-top: 1px solid var(--div); display: flex; flex-direction: column; }
+  .plist .lh { height: 44px; display: flex; align-items: center; padding: 0 16px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--med); flex: none; }
+</style>
+</head>
+<body>
+
+<h1>Saugroboter und Wecker</h1>
+<p>Stand 2026-12-27. Zwei neue Kiosk-Seiten zu den OpenSpec-Changes <code>kiosk-vacuum-page</code> und <code>kiosk-wake-alarm</code> (beide vom 26.12., noch nicht gebaut). Die Auskunft des Server-Claude von heute, der Schalter für den Roboter und die acht Entscheidungen unten sind am 27.12. in beide Changes eingearbeitet. Welt und Bauteile sind die bestehenden; alle Zeiten, Namen und Zustände in den Bildern sind erfunden.</p>
+<p class="toc"><a href="#server">Vom Server</a> · <a href="#offen">Entschieden</a> · <a href="#start">Startseite</a> · <a href="#sauger">A Saugroboter</a> · <a href="#wecker">B Wecker</a> · <a href="#handy">C Handy</a> · <a href="#spec">Was sich an den Specs geändert hat</a></p>
+
+<h2 id="server">Vom Server (Auskunft 27.12.)</h2>
+<div class="cols" style="grid-template-columns:1fr 1fr">
+  <div><h3>Saugroboter: nur Lesen ist fertig</h3><ul>
+    <li><b>Kein Befehl ist gebaut.</b> <code>vacuum-commands</code> ist nur geplant; ob der Deebot dem Adapter überhaupt gehorcht, ist unbewiesen. Der erste Schritt am Server ist ein Versuch mit dir.</li>
+    <li>Geplant: <code>clean</code>, <code>cleanEntrance</code> (nur EG), <code>pause</code>, <code>resume</code>, <code>dock</code> über <code>POST /execute</code>.</li>
+    <li>222 „Saugroboter EG“ (Deebot), 221 „Saugroboter OG“ (Dreame). Der Stock steht im Tag, nicht in einem Feld.</li>
+    <li>Zustand heute live: <code>activity</code> docked / stopped / active oder fehlt, <code>connected</code>. <code>paused</code> kommt erst mit den Befehlen. Akku, Fehlertext, Raum, Dauer gibt es nicht.</li>
+    <li><b>Schalter:</b> am Server gibt es kein Ein/Aus und soll auch keines nachgebaut werden. Die GUI kann den Schalter über die Befehle zeichnen: an → <code>clean</code>, aus → <code>dock</code>.</li>
+    <li><b>Träge:</b> der Zustand folgt nach Sekunden bis Minuten (Dreame im schlimmsten Fall 5 Min). Die Seite muss „gesendet, warte“ zeigen.</li>
+    <li>Der Deebot meldet keine Pause: pausiert, hochgehoben oder festgefahren liest er sich als „unterwegs“.</li>
+  </ul></div>
+  <div><h3>Wecker: fertig und am Server live</h3><ul>
+    <li>Routen stehen: <code>/wakealarms</code> (anlegen, ändern, löschen), <code>/wakealarm/state</code> und das Ereignis <code>wake-alarm</code>, Stopp und Vorschau je Raum, Themenliste.</li>
+    <li>Kein Wecker ist angelegt. Live gelaufen ist bisher eine Vorschau; ein echter Wecker noch nie.</li>
+    <li><b>Die Weckzeit ist der Zeitpunkt voller Stärke.</b> Der Ton beginnt immer 2 Min davor, das Licht „Vorlauf“ Minuten davor (1 bis 45, Standard 2). 8 Min nach der Weckzeit endet er von selbst, die Lampen bleiben an.</li>
+    <li><b>Drei Themen:</b> Ocean Breeze, Jungle, Rainy Morning. „Leuchtturm“ gibt es nicht mehr. Deutsche Namen sind Sache der GUI.</li>
+    <li>Nur das Schlafzimmer nimmt Wecker an (braucht Lautsprecher und Farblampe); höchstens 5 je Raum.</li>
+    <li>Ein Wecker ohne Wochentage läutet einmal, ist danach aus und bleibt in der Liste.</li>
+    <li>„Läuft“ wird schon gut 2 Min vor dem ersten Licht gemeldet; auch eine Vorschau (etwa 40 s) läuft und lässt sich stoppen.</li>
+    <li>Alle weg: <code>suspended</code>, nichts läutet.</li>
+  </ul></div>
+</div>
+
+<h2 id="offen">Entschieden (2026-12-27)</h2>
+<table class="dec">
+  <tr><th>Nr.</th><th>Frage</th><th>Entscheidung</th></tr>
+  <tr><td>1 Schalter</td><td>Roboter als Schalter: wo und wie viel?</td><td><span class="rec">A1:</span> eigene Seite mit <b>einem Reiter je Stock</b>, darin <b>ein großer Schalter</b> als Hauptknopf (an = saugt den Stock, aus = zurück zur Station), darunter klein „Eingangsbereich“ und „Pause“. A2 (nur Schalter auf der Startseite) spart ein Tippen, verliert aber Pause, Eingang und „nicht erreichbar“.</td></tr>
+  <tr><td>2 „Steht“</td><td>Roboter steht außerhalb der Station (festgefahren, pausiert in der App)</td><td><span class="rec">Schalter bleibt „an“,</span> der Text sagt „Steht“. Aus heißt nur: in der Station.</td></tr>
+  <tr><td>3 Reihenfolge</td><td>Welche Seite zuerst? Die Changes sagen: Sauger zuerst.</td><td><span class="rec">Wecker zuerst.</span> Sein Server ist fertig; der Sauger wartet auf <code>vacuum-commands</code> und den Versuch mit dem Deebot. Die Kachel „Saugroboter“ kann schon vorher mit ihrem Stand erscheinen.</td></tr>
+  <tr><td>4 Themen</td><td>Namen der Weck-Themen</td><td><span class="rec">Deutsch und kurz:</span> „Meer“, „Dschungel“, „Regen“</td></tr>
+  <tr><td>5 Handy</td><td>Wecker am Handy: Karte aller Stockwerke oder gleich die Liste?</td><td><span class="rec">Nur der Stock mit Weck-Räumen, darunter sofort die Liste</span> des Raums (ein Tippen weniger im Bett). Am Tablet bleibt die Karte mit Popup.</td></tr>
+  <tr><td>6 Vorlauf</td><td>„Licht beginnt … Min vorher“ (1 bis 45)</td><td><span class="rec">Schieber</span> wie die Lautstärke, mit dem Wert als Satz daneben</td></tr>
+  <tr><td>7 Karte</td><td>Heute hat nur das Schlafzimmer einen Wecker; die Karte ist fast leer.</td><td><span class="rec">Karte bleiben lassen</span> (so am 26.12. gewählt; sie trägt weitere Räume ohne Umbau). </td></tr>
+  <tr><td>8 Ziffern</td><td>Die Ziffern im Zeit-Rad sind 48 px; die Schrift-Skala endet bei 28 px.</td><td><span class="rec">Eine Stufe 48 px in die Skala aufnehmen,</span> nur für Zeit-Eingaben. Sonst bleibt alles auf der Skala.</td></tr>
+</table>
+
+<h2 id="start">Startseite · Reihe „Haus und Garten“</h2>
+<span class="tag">Neu · sieben Kacheln je 125 px (1024 px, ohne Debug)</span>
+<div class="navrow"><div class="lab">Haus und Garten</div><div class="r" id="nav1"></div></div>
+<p class="cap">Zwei Verweis-Kacheln mehr, jede mit ihrem Stand: „fährt“ / „steht“ / „in Station“ und die nächste Weckzeit („läutet“, „aus“). Mit Debug sind es neun Kacheln je 96 px; „Fenster / Klima“ und „Saugroboter“ passen dann nur knapp, das wird beim Bauen gemessen.</p>
+<span class="tag">Variante A2 · Roboter nur als zwei Schalter in dieser Reihe</span>
+<div class="navrow"><div class="lab">Haus und Garten</div><div class="r" id="nav2"></div></div>
+<p class="cap">Ein Tippen statt zwei. Preis: Schalter-Kacheln in der Reihe der Verweise (sie ist für Wege gedacht, die Schalter stehen unter „Häufig“, und dort ist kein Platz frei), sechs Verweise werden 93 px schmal, und es gibt weder Pause noch Eingangsbereich noch „gesendet, warte“ in Worten.</p>
+
+<h2 id="sauger">A · Saugroboter (Variante A1, empfohlen)</h2>
+<span class="tag">Tablet 1024 × 600 · Reiter Erdgeschoß (in der Station)</span>
+<div class="screen" id="v1"></div>
+<span class="tag">Tablet · Reiter 1. Stock (unterwegs)</span>
+<div class="screen" id="v2"></div>
+<ul style="margin-top:12px">
+  <li><b>Zwei Reiter statt zwei Karten nebeneinander</b> (so am 27.12. gewünscht: die halbe Breite reicht nicht für zwei Knöpfe). Die Seite öffnet mit dem Erdgeschoß. Jeder Reiter zeigt Symbol und Zustand seines Roboters, auch wenn er nicht gewählt ist; der gewählte ist blau mit Strich, wie das Werkzeug in der Plan-Leiste.</li>
+  <li><b>Der Schalter ist die bekannte Schalter-Kachel</b> (blau mit Rand = aus, gelb = an, Symbol links). Niemand muss etwas Neues lernen: an schickt den Roboter los, aus holt ihn zurück.</li>
+  <li><b>Der Zustand steht in Worten darüber,</b> mit Symbol: „In der Station“, „Unterwegs“, „Pausiert“, „Steht“, „Nicht erreichbar“.</li>
+  <li><b>Zwei Nebenknöpfe je Reiter,</b> immer am selben Platz, blass wenn gerade nicht möglich: „Eingangsbereich“ (nur Erdgeschoß, nur aus der Station) und „Pause“ / „Weiter“.</li>
+  <li>Kein Knopf für beide, keine Rückfrage: jedes Tippen lässt sich mit einem Tippen zurücknehmen.</li>
+</ul>
+<span class="tag">Zustände eines Reiters (hier schmal gezeichnet)</span>
+<div class="vstates" id="vst"></div>
+<p class="cap">Links: nach dem Tippen dreht das Symbol, der Schalter nimmt nichts an, bis der Zustand folgt. Nach 30 s ohne Reaktion kommt die Meldung „Saugroboter EG hat nicht reagiert“ und der Schalter ist wieder frei. Der Dreame kann länger brauchen; ob 30 s reichen, zeigt der Versuch am Server. Mitte: pausiert (nur wenn die Pause von uns kam). Rechts: nicht erreichbar, Offline-Grau mit <code>link_off</code>, nie Rot.</p>
+
+<h2 id="wecker">B · Wecker</h2>
+<span class="tag">Tablet 1024 × 600 · Karte, 22:38</span>
+<div class="screen" id="w1"></div>
+<ul style="margin-top:12px">
+  <li>Räume mit Wecker sind hell umrandet, alle anderen bleiben blasse Karte und reagieren nicht.</li>
+  <li>Im Raum: nächste Weckzeit in 28 px, darunter die Zeit bis dahin, „+1“ für weitere Wecker. Das Schild darf über den Raum hinausragen (das Schlafzimmer ist 104 px breit).</li>
+  <li>Ein Tippen auf den Raum öffnet immer seine Liste.</li>
+</ul>
+<span class="tag">Zustände des Raums</span>
+<div class="mapstates" id="wst"></div>
+<p class="cap">Von links: nur Licht (Glocke durchgestrichen) · alle aus (früheste Zeit durchgestrichen und grau) · kein Wecker (Plus) · läuft: großer Knopf „Stopp“, schon ab der Vorbereitung vor dem ersten Licht und auch bei einer Vorschau. Gelb, nicht Rot: ein Wecker ist kein Alarm.</p>
+
+<span class="tag">Tablet · Liste des Raums (Popup über der Seite)</span>
+<div class="screen" id="w2"></div>
+<ul style="margin-top:12px">
+  <li>Je Zeile: Zeit (Tippen öffnet die Einstellungen), Tage und Thema, Glocke (nur Licht), Schalter an/aus, Löschen (fragt einmal nach).</li>
+  <li>Der einmalige Wecker von 08:30 hat geläutet: er steht ausgeschaltet in der Liste und kann wieder eingeschaltet werden.</li>
+  <li>Bei fünf Weckern wird „Wecker hinzufügen“ blass und daneben steht „Höchstens fünf je Raum“.</li>
+</ul>
+
+<span class="tag">Tablet · Wecker einstellen</span>
+<div class="screen" id="w3"></div>
+<ul style="margin-top:12px">
+  <li>Ohne Tastatur: zwei Räder (Wischen = Schritte von 5 Minuten), Plus und Minus für einzelne Schritte.</li>
+  <li>Sieben runde Tagesknöpfe, Montag zuerst; keiner gewählt = „einmal“, das steht dann als Satz darunter.</li>
+  <li>Der Satz unter dem Vorlauf erklärt die neue Server-Regel in Uhrzeiten: wann das Licht beginnt, wann der Ton.</li>
+  <li>„Vorschau im Schlafzimmer“ nennt den Raum, damit niemand versehentlich jemanden weckt. Nach dem Speichern meldet die Seite „Läutet in 7 Std 12 Min“.</li>
+</ul>
+
+<span class="tag">Tablet · alle weg</span>
+<div class="screen" id="w4"></div>
+<p class="cap">Zeile über der Karte in Warnfarbe mit Symbol; die Weckzeit bleibt stehen, die Zeit bis dahin entfällt.</p>
+
+<h2 id="handy">C · Handy 390 × 844</h2>
+<div class="pair">
+  <div><span class="tag">Wecker · Stock und Liste</span><div class="screen phone" id="p1"></div></div>
+  <div><span class="tag">Wecker einstellen · ganze Seite</span><div class="screen phone" id="p2"></div></div>
+  <div><span class="tag">Saugroboter</span><div class="screen phone" id="p3"></div></div>
+</div>
+<ul style="margin-top:12px">
+  <li><b>Wecker:</b> Löschen steht am Handy in den Einstellungen des Weckers statt in der Zeile (Platz). Oben nur der 1. Stock mit dem Schlafzimmer, darunter gleich dessen Liste. Im Bett mit einer Hand: Zeit antippen, Rad drehen, speichern. Gibt es später Räume in mehreren Stockwerken, stehen die Stockwerke untereinander und die Liste folgt dem angetippten Raum.</li>
+  <li><b>Saugroboter:</b> dieselben zwei Reiter, nichts fällt weg.</li>
+</ul>
+
+<h2 id="spec">Was sich an den Specs geändert hat</h2>
+<ul>
+  <li><b>kiosk-vacuum-page:</b> ein Reiter je Stock statt zwei Karten, das Erdgeschoß zuerst; Hauptknopf ist ein Schalter (an = saugen, aus = zurück zur Station) statt „… saugen“ und „Abbrechen und laden“ als zwei Knöpfe; an gilt für „unterwegs“, „pausiert“ und „steht“. Voraussetzung bleibt <code>vacuum-commands</code> am Server.</li>
+  <li><b>kiosk-wake-alarm:</b> „Leuchtturm“ raus, drei Themen mit deutschen Namen; Vorlauf-Standard 2 Min und die Regel „Weckzeit = volle Stärke“; „Stopp“ ab der Vorbereitung und bei Vorschau; einmaliger Wecker bleibt ausgeschaltet stehen; am Handy Liste unter dem Stock.</li>
+  <li><b>Reihenfolge:</b> Wecker vor Sauger (Entscheidung 3); die Texte zu den Kacheln werden entsprechend umgestellt.</li>
+</ul>
+
+<script>
+// Mock data only: times, names and states are invented.
+function $ (id) { return document.getElementById(id) }
+function mi (n) { return '<i class="mi">' + n + '</i>' }
+function frame (title, body, time) {
+  return '<div class="info">' + (time || 'So 27.12. 22:38') + '</div><div class="head"><span class="back">' + mi('arrow_back') + '</span><b>' + title + '</b><span class="back">' + mi('settings') + '</span></div>' + body +
+    '<div class="abar">' + mi('speaker_group') + 'Hauptgruppe<span class="sp"></span>' + mi('play_arrow') + '<span class="sp"></span>' + mi('volume_up') + mi('radio') + mi('menu_book') + '</div>'
+}
+
+// ---- start page row
+var NAV = [['map', 'Überblick'], ['lightbulb', 'Licht', '7 an', 'on'], ['power', 'Steckdosen', '3 an', 'on'], ['sensor_window', 'Fenster / Klima', 'alle zu'], ['sensors', 'Melder', 'ruhig']]
+function lt (n, cls) { return '<div class="lt ' + (cls || '') + '">' + mi(n[0]) + n[1] + (n[2] ? '<span class="' + (n[3] || '') + '">' + n[2] + '</span>' : '') + '</div>' }
+var gear = '<div class="lt gear">' + mi('settings') + '</div>'
+$('nav1').innerHTML = NAV.map(function (n) { return lt(n) }).join('') + lt(['cleaning_services', 'Saugroboter', 'fährt', 'on'], 'new') + lt(['alarm', 'Wecker', '05:50'], 'new') + gear
+$('nav2').innerHTML = NAV.map(function (n) { return lt(n) }).join('') +
+  '<div class="at off">' + mi('cleaning_services') + '<span>Saugen Erdgeschoß</span></div><div class="at on">' + mi('cleaning_services') + '<span>Saugen 1. Stock</span></div>' + lt(['alarm', 'Wecker', '05:50'], 'new') + gear
+
+// ---- vacuum
+var VS = {
+  docked: ['in', 'battery_charging_full', 'In der Station'], active: ['out', 'cleaning_services', 'Unterwegs'], paused: ['out', 'pause_circle', 'Pausiert'],
+  stopped: ['out', 'report_problem', 'Steht'], gone: ['gone', 'link_off', 'Nicht erreichbar'], wait: ['in', 'battery_charging_full', 'In der Station']
+}
+function vcard (floor, name, st, entrance, tab) {
+  var s = VS[st], out = s[0] === 'out', gone = st === 'gone', wait = st === 'wait'
+  var sw = gone ? '<div class="at gone">' + mi('power_settings_new') + '<span>' + floor + ' saugen</span></div>'
+    : wait ? '<div class="at off busy">' + mi('autorenew') + '<span>' + floor + ' saugen<small>gesendet, warte auf den Roboter</small></span></div>'
+      : out ? '<div class="at on">' + mi('power_settings_new') + '<span>' + floor + ' saugen<small>an · tippen: zurück zur Station</small></span></div>'
+        : '<div class="at off">' + mi('power_settings_new') + '<span>' + floor + ' saugen<small>aus</small></span></div>'
+  var ent = entrance ? '<span class="btn' + (st === 'docked' ? '' : ' dis') + '">' + mi('door_front') + 'Eingangsbereich</span>' : '<span></span>'
+  var pz = st === 'paused' || st === 'stopped' ? '<span class="btn">' + mi('play_arrow') + 'Weiter</span>' : '<span class="btn' + (st === 'active' ? '' : ' dis') + '">' + mi('pause') + 'Pause</span>'
+  return '<div class="vc">' + (tab ? '' : '<div class="vh"><b>' + floor + '</b><span>' + name + '</span></div>') + '<div class="vs ' + s[0] + '">' + mi(s[1]) + s[2] + (tab ? '<small>' + name + '</small>' : '') + '</div>' + sw + '<div class="vr">' + ent + pz + '</div></div>'
+}
+var EG = ['Erdgeschoß', 'Saugroboter EG'], OG = ['1. Stock', 'Saugroboter OG']
+function vtab (floor, st, act) { var x = VS[st]; return '<div class="vt ' + x[0] + (act ? ' act' : '') + '">' + mi(x[1]) + '<span class="two"><b>' + floor + '</b><span>' + x[2] + '</span></span></div>' }
+function vpage (act, eg, og) { return '<div class="body"><div class="vac"><div class="vtabs">' + vtab(EG[0], eg, act === 0) + vtab(OG[0], og, act === 1) + '</div>' + (act === 0 ? vcard(EG[0], EG[1], eg, 1, 1) : vcard(OG[0], OG[1], og, 0, 1)) + '</div></div>' }
+$('v1').innerHTML = frame('Saugroboter', vpage(0, 'docked', 'active'), 'So 27.12. 10:14')
+$('v2').innerHTML = frame('Saugroboter', vpage(1, 'docked', 'active'), 'So 27.12. 10:14')
+$('vst').innerHTML = vcard(EG[0], EG[1], 'wait', 1) + vcard(EG[0], EG[1], 'paused', 1) + vcard(OG[0], OG[1], 'gone')
+$('p3').innerHTML = frame('Saugroboter', vpage(0, 'docked', 'active'), 'So 27.12. 10:14')
+
+// ---- wake alarm map; bedroom box in px of the 1000 px plan
+var BED = { l: 879, t: 205, w: 104, h: 108 }
+function room (cls) { return '<div class="rm ' + (cls || '') + '" style="left:' + BED.l + 'px;top:' + BED.t + 'px;width:' + BED.w + 'px;height:' + BED.h + 'px"></div>' }
+function pos () { return 'left:' + (BED.l + BED.w / 2) + 'px;top:' + (BED.t + BED.h / 2) + 'px' }
+function label (h, style) { return '<div class="wl ' + (h.cls || '') + '" style="' + style + '">' + h.html + '</div>' }
+var L = {
+  next: { html: '<b>05:50</b><span>in 7 Std 12 Min</span><i class="more">+1</i>' },
+  muted: { html: '<b>05:50' + mi('notifications_off') + '</b><span>in 7 Std 12 Min</span>' },
+  off: { cls: 'offs', html: '<b>05:50</b><span>aus</span>' },
+  none: { cls: 'plus', html: mi('alarm_add') },
+  away: { html: '<b>05:50</b><span>pausiert</span>' }
+}
+function map (l, hint) {
+  return '<div class="hint' + (hint ? ' warn' : '') + '">' + (hint ? mi('directions_walk') + hint : mi('touch_app') + 'Raum antippen, um seine Wecker zu sehen') + '</div>' +
+    '<div class="plan"><img src="../../src/assets/plan.png" alt="">' + room() + label(l, pos()) + '</div>'
+}
+$('w1').innerHTML = frame('Wecker', map(L.next))
+$('w4').innerHTML = frame('Wecker', map(L.away, 'Alle weg: Wecker pausiert'))
+$('wst').innerHTML = [L.muted, L.off, L.none].map(function (l) { return '<div class="ms"><div class="rm"></div>' + label(l, '') + '</div>' }).join('') +
+  '<div class="ms"><div class="rm ring"></div><div class="stop">' + mi('alarm_off') + 'Stopp</div></div>'
+
+// ---- alarm list
+var AL = [['05:50', 'Mo bis Fr', 'Meer', 1, 0], ['07:30', 'Sa, So', 'Dschungel', 1, 1], ['08:30', 'einmal', 'Regen · hat geläutet', 0, 0]]
+function arow (a, phone) {
+  return '<div class="ar' + (a[3] ? '' : ' offr') + '"><span class="t">' + a[0] + '</span><span class="two"><b>' + a[1] + '</b><span>' + a[2] + (a[4] ? ' · nur Licht' : '') + '</span></span>' +
+    '<span class="ib' + (a[4] ? ' act' : '') + '">' + mi(a[4] ? 'notifications_off' : 'notifications') + '</span><span class="sw' + (a[3] ? ' on' : '') + '"></span>' + (phone ? '' : '<span class="ib">' + mi('delete') + '</span>') + '</div>'
+}
+var listFoot = '<div class="pfoot"><span class="btn">' + mi('alarm_add') + 'Wecker hinzufügen</span><span class="sp"></span><span>3 von 5</span></div>'
+$('w2').innerHTML = frame('Wecker', map(L.next)) + '<div class="dimmed"></div><div class="pop"><div class="phead"><b>Wecker · Schlafzimmer</b><span>nächster in 7 Std 12 Min</span><span class="sp"></span><span class="x">' + mi('close') + '</span></div>' + AL.map(arow).join('') + listFoot + '</div>'
+
+// ---- editor
+function wheel (a, b, c) { return '<div class="wh"><span class="pm">' + mi('add') + '</span><div class="win"><span>' + a + '</span><b>' + b + '</b><span>' + c + '</span></div><span class="pm">' + mi('remove') + '</span></div>' }
+function editor (phone) {
+  var days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(function (d, i) { return '<span class="dy' + (i < 5 ? ' on' : '') + '">' + d + '</span>' }).join('')
+  var themes = [['Meer', 'waves', 1], ['Dschungel', 'forest'], ['Regen', 'water_drop']].map(function (t) { return '<span class="ch' + (t[2] ? ' on' : '') + '">' + mi(t[1]) + t[0] + '</span>' }).join('')
+  return '<div class="pop"><div class="phead"><b>Wecker einstellen</b>' + (phone ? '' : '<span>Schlafzimmer</span>') + '<span class="sp"></span><span class="x">' + mi('close') + '</span></div>' +
+    '<div class="ed"><div><div class="wheels">' + wheel('05', '06', '07') + '<span class="colon">:</span>' + wheel('05', '10', '15') + '</div></div>' +
+    '<div><span class="fl">Tage</span><div class="days">' + days + '</div>' +
+    '<span class="fl">Thema</span><div class="chips">' + themes + '</div>' +
+    '<span class="fl">Lautstärke</span><div class="sl" style="--p:30%"><span class="tr"></span><b>30</b></div>' +
+    '<span class="fl">Licht vorher</span><div class="sl" style="--p:20%"><span class="tr"></span><b>10 Min</b></div>' +
+    '<span style="font-size:14px;color:var(--med)">Licht ab 06:00, Ton ab 06:08, volle Stärke um 06:10</span></div></div>' +
+    '<div class="pfoot"><span class="btn">' + mi('play_arrow') + (phone ? 'Vorschau' : 'Vorschau im Schlafzimmer') + '</span>' + (phone ? '<span class="btn">' + mi('delete') + 'Löschen</span>' : '') + '<span class="sp"></span><span class="btn prim">Speichern</span></div></div>'
+}
+$('w3').innerHTML = frame('Wecker', map(L.next)) + '<div class="dimmed"></div>' + editor()
+$('p2').innerHTML = '<div class="info">So 27.12. 22:38</div>' + editor(true)
+
+// ---- phone alarm page: upper floor crop, list below
+$('p1').innerHTML = frame('Wecker', '<div class="pfloor"><img src="../../src/assets/plan.png" alt="">' +
+  '<div class="rm" style="left:249px;top:240px;width:122px;height:126px;top:158px;height:118px"></div>' + label(L.next, 'left:310px;top:217px') + '</div>' +
+  '<div class="plist"><div class="lh">Schlafzimmer</div>' + AL.map(function (a) { return arow(a, true) }).join('') + listFoot + '</div>')
+</script>
+</body>
+</html>
