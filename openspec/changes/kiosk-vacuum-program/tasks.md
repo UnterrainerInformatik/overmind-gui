@@ -3,7 +3,7 @@
 - [x] 1.1 Compare with the final contract in the server's `ai/draft-robot-vacuum-for-frontend.md`: every row of the
       table "What depends on the final contract" in `design.md`; change proposal, design, spec and mock where it
       differs, before anything is built
-- [ ] 1.2 Gerald has seen the mock `ai/mocks/kiosk-vacuum-program.html` and the list "Own choices, not confirmed by
+- [x] 1.2 Gerald has seen the mock `ai/mocks/kiosk-vacuum-program.html` and the list "Own choices, not confirmed by
       Gerald"; his answers are worked into design and spec
 - [x] 1.3 The server's `vacuum-programs` is live and `GET /vacuumprograms` answers (read only; no `PUT` without
       Gerald's go)
@@ -33,7 +33,7 @@
       confirmation, limit of 14, no save without a day, first time with `enabled: true`, message after saving
 - [ ] 4.4 Texts in `de-AT.json` and `en-US.json`
 
-## 5. Time wheel (only with Gerald's go, see design D8 and own choice 10)
+## 5. Time wheel (Gerald's go 2026-12-27: "das rad gemeinsam"; see design D8 and own choice 10)
 
 - [ ] 5.1 `AlarmTimeWheel.vue`: "−" above and "+" below, a held button repeats; both editors
 - [ ] 5.2 A tap beside the popup does not close a time that is being set; decide with Gerald whether the wake alarm

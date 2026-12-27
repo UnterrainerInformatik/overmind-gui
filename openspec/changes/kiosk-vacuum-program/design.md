@@ -167,7 +167,11 @@ time view that a tap beside it does not close (the list view still closes), and 
 always there. 1 and 2 are properties of the shared `AlarmTimeWheel`, so they would change the wake alarm editor too;
 see "Own choices".
 
-## Own choices, not confirmed by Gerald
+## Own choices, confirmed by Gerald on 2026-12-27
+
+Gerald saw the mock and this list on 2026-12-27: "die Entscheidungen passen. das rad gemeinsam." So all twelve
+stand, and the wheel changes for both editors: "−" above, "+" below, a held button repeats, also in the wake alarm
+editor. Not said by him: whether the wake alarm editor also stops closing on a tap beside it (task 5.2).
 
 1. Place: beside the controls on the tablet and PC, below them on the phone (D1).
 2. The switch as a quiet row with the words "ein" / "aus" (his words), not a second switch tile (D2).
