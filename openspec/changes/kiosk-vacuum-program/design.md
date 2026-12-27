@@ -11,13 +11,25 @@
   locked until the server answered".
 - Mock: `ai/mocks/kiosk-vacuum-program.html`.
 
-### The server's planned contract (2026-12-27, change `vacuum-programs`, design D2 to D7; not built, may change)
+### The server's contract (live since 2026-12-27; `ai/draft-robot-vacuum-for-frontend.md` in `java-overmind-server`, section "Programs")
+
+Compared on 2026-12-27 (task 1.1): the final contract is what was planned, and it answers what was open. Read
+live the same day: 221 has no slots and no `programEnabled`, 222 has the start values and `programEnabled: true`.
 
 - `GET /vacuumprograms`: one entry per robot vacuum, also without a program:
   `{"applianceId":222,"enabled":true,"slots":[{"time":"09:00","days":"MON,TUE,WED,THU,FRI"}],"suspended":false,"nextStart":<epoch ms or null>}`.
   Days in the format of `/wakealarms`, at least one per slot, up to 14 slots. `time` is local time in Vienna.
 - `PUT /vacuumprograms/:applianceId` with `enabled`, `slots` or both; a missing field stays unchanged. It creates the
-  program if there is none and answers with the stored entry, 400 with `{"reason":...}`, or 404. No `/execute` command.
+  program if there is none and answers with the stored entry. A new program is off until `enabled` is sent; `slots`
+  and `enabled` in one body are fine. `[]` removes the times. No `/execute` command.
+- Refusals change nothing and carry `{"reason":"…"}`: 400 `body must be a JSON object`, `enabled or slots is needed`,
+  `enabled must be true or false`, `slots must be a list of at most 14 times`, `time must be HH:mm`,
+  `days must be a list of at least one of MON, TUE, WED, THU, FRI, SAT and SUN`; 404 `[<applianceId>] is no robot
+  vacuum`. 503 `the vacuum programs are busy` or `interrupted` means the outcome is not known: read again.
+- The server keeps the order of `slots` as sent and only orders `days` by the week. Two slots with the same time and
+  overlapping days are allowed and stored as sent; the vacuum starts once.
+- A time is skipped without a message to the client while the vacuum is `active` or paused. If only the times change
+  on another kiosk, nothing tells this one.
 - State field `programEnabled` (boolean) on both vacuums, missing while the program has no times. It follows right
   after the `PUT`. To be added to `COMPACT_PATHS`.
 - The times are not in the state: read them by route, again when `programEnabled` changes or the editor opens.
@@ -37,9 +49,9 @@
 | Vacation line | the field `suspended`; that it is not in the state (D6 exists only because of this) |
 | One `PUT` for a list change | the whole `slots` array replaces the stored one; a missing `enabled` stays |
 | First time switches on | `PUT` with `slots` and `enabled: true` in one body creates the program |
-| Limits in the editor | 14 slots, at least one day; whether two slots may share a time and a day (unknown) |
-| Refusal message | `reason` in English, as for wake alarms; which reasons exist (unknown) |
-| Order of the list | whether the server keeps the order sent (the GUI sorts by time either way) |
+| Limits in the editor | 14 slots, at least one day; two slots may share a time and a day |
+| Refusal message | the fixed English `reason` texts listed above; 503 means "not known, read again" |
+| Order of the list | the server keeps the order sent; the GUI sorts by time for display and sends that order |
 
 ## Goals / Non-Goals
 
@@ -107,7 +119,10 @@ no unsaved draft of the list and no second "Speichern". The first time of a vacu
 sets a time wants it to run (as saving a wake alarm switches it on). Deleting the last time sends an empty list; the
 switch then disappears with `programEnabled`. After a save the message reads "Gespeichert · nächster Start morgen
 09:00". A refusal shows "<floor>: Das Programm wurde nicht geändert." with a German sentence for the reasons the GUI
-knows and the server's `reason` otherwise, and the editor keeps its values.
+knows and the server's `reason` otherwise, and the editor keeps its values. The reasons a user can cause get a German
+sentence (too many times, no day, wrong time, no robot vacuum); the others show the server's text. After a 503 or a
+failed request the outcome is not known: the GUI reads `GET /vacuumprograms` again, shows what is stored, and the
+message says that the change may not have been saved.
 
 ### D6: When the route is read
 
@@ -178,13 +193,12 @@ see "Own choices".
   room (measured in the mock); the two buttons keep 20 px type.
 - [Two kiosks edit the list at once] → the last `PUT` wins, since it carries the whole list; the other kiosk reads
   the result when `programEnabled` changes or within a minute. Accepted for one household.
-- [Server validation the GUI does not know, e.g. the same time twice] → shown as the server's reason.
+- [The same time twice in the list] → the server allows it and starts once; the GUI lets it through.
 - [Moving styles and the weekday buttons breaks the alarm page] → its Puppeteer checks and screenshots are repeated.
 
 ## Open Questions
 
-For the server side, none of them blocks the mock:
-
-- Are `reason` texts fixed strings the GUI can map (as `WakeAlarmRules`), and which exist?
-- May two slots share a time and a day? The GUI would otherwise let it through and show the refusal.
-- Could `suspended` (or a `vacuum-programs` event) come over SSE, so the vacation line follows at once?
+None for the server any more (answered by the final contract, 2026-12-27): the `reason` texts are fixed and listed,
+two slots may share a time and a day, and `suspended` stays in the route only, so the vacation line follows after at
+most one minute. The "Urlaub" button is on the overview, so the vacuum page reads the route anyway when it is opened
+after vacation was switched.

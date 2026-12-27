@@ -31,10 +31,10 @@ none
 
 ## Impact
 
-- **Server first:** `java-overmind-server`, change `vacuum-programs` (proposed 2026-12-27, not built): routes
+- **Server:** `java-overmind-server`, change `vacuum-programs`, live since 2026-12-27: routes
   `GET /vacuumprograms` and `PUT /vacuumprograms/:applianceId`, state field `programEnabled`, `suspended` during
-  vacation. Nothing here is built before the final contract stands in the server's
-  `ai/draft-robot-vacuum-for-frontend.md`; `design.md` lists what depends on it.
+  vacation. The final contract is in the server's `ai/draft-robot-vacuum-for-frontend.md` and was compared on
+  2026-12-27; `design.md` lists what depends on it.
 - `src/views/KioskVacuum.vue`, `src/components/KioskVacuumPanel.vue` (unchanged inside, narrower on the tablet), a new
   program card and a new editor popup, `src/utils/vacuumLive.ts` (one more path, the programs), a new
   `vacuumProgram.ts` with tests, a new web service, `overmindUtils.ts` (`COMPACT_PATHS`), both locale files.

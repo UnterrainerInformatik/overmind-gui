@@ -1,17 +1,17 @@
 ## 1. Preconditions
 
-- [ ] 1.1 Compare with the final contract in the server's `ai/draft-robot-vacuum-for-frontend.md`: every row of the
+- [x] 1.1 Compare with the final contract in the server's `ai/draft-robot-vacuum-for-frontend.md`: every row of the
       table "What depends on the final contract" in `design.md`; change proposal, design, spec and mock where it
       differs, before anything is built
 - [ ] 1.2 Gerald has seen the mock `ai/mocks/kiosk-vacuum-program.html` and the list "Own choices, not confirmed by
       Gerald"; his answers are worked into design and spec
-- [ ] 1.3 The server's `vacuum-programs` is live and `GET /vacuumprograms` answers (read only; no `PUT` without
+- [x] 1.3 The server's `vacuum-programs` is live and `GET /vacuumprograms` answers (read only; no `PUT` without
       Gerald's go)
 
 ## 2. Data
 
 - [ ] 2.1 `vacuumProgramService.ts`: `GET /vacuumprograms`, `PUT /vacuumprograms/:id` with the refusal's `reason` on
-      the error
+      the error; a 503 or a failed request counts as "outcome not known" and is followed by a read
 - [ ] 2.2 `src/utils/vacuumProgram.ts`: normalise an entry, sort slots, lines of the card (four, or three and
       "+ n"), next-start text ("heute" / "morgen" / weekday), which line is shown (design D3), limits, refusal key;
       unit tests
