@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overmind Kiosk – Saugroboter: Programm</title>
+<link rel="stylesheet" href="../../node_modules/typeface-roboto/index.css">
+<link rel="stylesheet" href="../../node_modules/material-design-icons-iconfont/dist/material-design-icons.css">
+<style>
+  /* Mock only. Values are the tokens of src/styles/tokens.
+     Without "?app" this file is the plan page; with it, the tappable kiosk page
+     (the plan page shows it in frames). Parameters: s = scenario, tab = 222 | 221. */
+  :root {
+    --bg: #121212; --s1: #1e1e1e; --s2: #2a2a2a; --s3: #3a3a3a; --div: rgba(255,255,255,.12); --border: #8a8a8a;
+    --hi: rgba(255,255,255,.87); --med: #bdbdbd; --dis: #8a8a8a; --hover: rgba(255,255,255,.08);
+    --on: #707000; --on-strong: #5a5a00; --on-edge: #c8b400; --off: #18306f; --off-edge: #5c7ce0; --offline: #616161;
+    --sel: #1976d2; --hl: #4fc3f7; --warn: #ffb300; --ok-text: #66bb6a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: #050505; color: var(--hi); font: 16px/1.4 Roboto, "Segoe UI", Arial, sans-serif; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: inherit; cursor: pointer; }
+  button:disabled { cursor: default; }
+  button:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
+  .mi { font-family: 'Material Icons'; font-style: normal; font-weight: 400; font-size: 24px; line-height: 1; display: inline-block; vertical-align: middle; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { animation: spin 1.2s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+  /* ================= plan page ================= */
+  body.doc { padding: 24px; background: #050505; }
+  body.doc #app { display: none; }
+  body.app #doc { display: none; }
+  #doc h1 { font-size: 28px; font-weight: 500; margin: 0 0 4px; }
+  #doc h2 { font-size: 24px; font-weight: 500; margin: 48px 0 4px; padding-top: 16px; border-top: 1px solid var(--div); max-width: 1024px; }
+  #doc p { margin: 0 0 12px; max-width: 76ch; color: var(--med); }
+  #doc p b, #doc li b { color: var(--hi); font-weight: 500; }
+  #doc a { color: var(--hl); }
+  #doc code { font-size: 14px; color: var(--hi); }
+  #doc ul { margin: 0 0 12px; padding-left: 20px; color: var(--med); max-width: 76ch; } #doc li { margin: 4px 0; }
+  #doc .toc { font-size: 14px; }
+  #doc .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 1024px; margin: 16px 0; }
+  #doc .cols > div { background: var(--s1); border: 1px solid var(--div); border-radius: 8px; padding: 12px 16px; }
+  #doc .cols h3 { color: var(--hi); margin: 0 0 8px; font-size: 16px; font-weight: 500; }
+  #doc table { border-collapse: collapse; max-width: 1024px; width: 100%; font-size: 14px; margin: 12px 0; }
+  #doc th, #doc td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--div); color: var(--med); }
+  #doc th { color: var(--dis); font-weight: 400; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  #doc td:first-child { color: var(--hi); font-weight: 500; white-space: nowrap; } #doc td b { color: var(--hi); font-weight: 500; }
+  #doc .rec { color: var(--ok-text); }
+  #doc .tag { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--hl); margin: 20px 0 4px; }
+  #doc .cap { font-size: 14px; color: var(--med); margin: 6px 0 16px; max-width: 76ch; }
+  #doc .pair { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  #doc iframe { display: block; border: 0; outline: 1px solid #444; background: var(--bg); }
+  #doc iframe.tab { width: 1024px; height: 600px; }
+  #doc iframe.ph { width: 390px; height: 844px; }
+  #doc .pc { width: 960px; height: 540px; overflow: hidden; outline: 1px solid #444; }
+  #doc .pc iframe { width: 1920px; height: 1080px; transform: scale(.5); transform-origin: 0 0; outline: 0; }
+
+  /* ================= kiosk page ================= */
+  body.app { background: var(--bg); overflow: hidden; }
+  .info { position: fixed; inset: 0 0 auto 0; height: 32px; background: var(--s2); display: flex; align-items: center; gap: 12px; padding: 0 12px; font-size: 14px; color: var(--med); }
+  .info .sp { flex: 1; }
+  .head { position: fixed; inset: 32px 0 auto 0; height: 48px; background: var(--s1); border-bottom: 1px solid var(--div); display: flex; align-items: center; }
+  .head .back { width: 56px; height: 100%; display: grid; place-items: center; flex: none; }
+  .head b { font-size: 20px; font-weight: 500; flex: 1; }
+  .abar { position: fixed; inset: auto 0 0 0; height: 60px; background: var(--s1); border-top: 2px solid #2c3aa8; display: flex; align-items: center; gap: 12px; padding: 0 16px; color: var(--med); font-size: 14px; }
+  .abar .sp { flex: 1; }
+
+  .vac { position: fixed; inset: 80px 0 60px 0; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; }
+  .vtabs, .vwrap { width: 100%; max-width: 992px; margin: 0 auto; }
+  .vtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; }
+  .vt { height: 72px; border-radius: 8px; border: 1px solid var(--border); background: var(--s1); display: flex; align-items: center; gap: 12px; padding: 0 20px; position: relative; min-width: 0; }
+  .vt .mi { font-size: 28px; flex: none; color: var(--on-edge); }
+  .vt .two { display: flex; flex-direction: column; min-width: 0; } .vt .two b { font-size: 20px; line-height: 24px; font-weight: 400; } .vt .two span { font-size: 14px; line-height: 18px; color: var(--med); white-space: nowrap; }
+  .vt.docked .mi { color: var(--off-edge); } .vt.gone .mi { color: var(--med); }
+  .vt.act { background: var(--sel); border-color: var(--sel); color: #fff; } .vt.act .two b { font-weight: 500; } .vt.act .two span, .vt.act .mi { color: #fff; }
+  .vt.act::after { content: ''; position: absolute; left: 20px; right: 20px; bottom: 6px; height: 3px; border-radius: 9999px; background: #fff; }
+
+  /* the tab's content: the vacuum's controls and, beside them, its program */
+  .vwrap { flex: 0 1 372px; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 12px; }
+  .vc { background: var(--s1); border: 1px solid var(--div); border-radius: 8px; padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; }
+  .vs { display: flex; align-items: center; gap: 12px; font-size: 24px; line-height: 28px; min-height: 32px; margin: 0; flex: none; }
+  .vs .mi { font-size: 28px; color: var(--on-edge); } .vs.docked .mi { color: var(--off-edge); } .vs.gone, .vs.gone .mi { color: var(--med); }
+  .vs small { font-size: 14px; color: var(--med); margin-left: auto; white-space: nowrap; }
+  .at { flex: 0 1 128px; min-height: 78px; border-radius: 8px; display: flex; align-items: center; gap: 16px; padding: 0 20px; color: #fff; }
+  .at .av { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; flex: none; border: 2px solid currentColor; } .at .av .mi { font-size: 28px; }
+  .at .two { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .at .two b { font-size: 28px; line-height: 32px; font-weight: 400; } .at .two span { font-size: 16px; line-height: 20px; }
+  .at.on { background: var(--on); border: 1px solid var(--on-edge); } .at.on .av { background: var(--on-strong); border-color: transparent; } .at.on .two b { font-weight: 500; }
+  .at.off { background: var(--off); border: 1px solid var(--off-edge); }
+  .at.unknown { background: var(--s2); border: 1px solid var(--offline); color: var(--med); } .at.unknown .av { border-color: var(--offline); }
+  .vnote { flex: none; min-height: 20px; margin: auto 0 -8px; font-size: 14px; line-height: 20px; color: var(--med); text-align: right; }
+  .vr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 16px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; color: var(--hi); background: var(--s1); white-space: nowrap; }
+  .btn:hover { background: var(--hover); }
+  .btn:disabled { color: var(--dis); border-color: var(--div); background: var(--s1); }
+  .btn.prim { background: var(--sel); border-color: var(--sel); color: #fff; font-weight: 500; }
+  .btn.prim:disabled { background: var(--s1); border-color: var(--div); color: var(--dis); font-weight: 400; }
+  .vr .btn, .pg .pedit { height: 64px; font-size: 20px; }
+
+  /* ---------- the program */
+  .pg { gap: 12px; padding: 16px; }
+  /* the switch: one row to tap, the alarm list's switch drawn at its end */
+  .psw { flex: none; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 12px 0 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--s2); }
+  .psw:hover { background: var(--s3); }
+  .psw > .mi { font-size: 28px; color: var(--med); flex: none; }
+  .psw .two { flex: 1; display: flex; flex-direction: column; min-width: 0; } .psw .two b { font-size: 20px; line-height: 24px; font-weight: 400; } .psw .two span { font-size: 14px; line-height: 18px; color: var(--med); }
+  .psw.on { border-color: var(--on-edge); } .psw.on .two b { font-weight: 500; } .psw.on > .mi { color: var(--on-edge); }
+  .psw.plain { border-color: var(--div); background: none; cursor: default; }
+  .sw { width: 56px; height: 32px; border-radius: 9999px; background: var(--s3); border: 1px solid var(--border); position: relative; flex: none; }
+  .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--med); transition: left .15s ease-out; }
+  .sw.on { background: var(--on); border-color: var(--on-edge); } .sw.on::after { left: 27px; background: #fff; }
+  /* the next start, or why there is none: symbol and words */
+  .pnext { flex: none; display: flex; align-items: center; gap: 12px; min-height: 52px; margin: 0; padding: 0 4px; }
+  .pnext > .mi { font-size: 28px; color: var(--hl); flex: none; }
+  .pnext .two { display: flex; flex-direction: column; min-width: 0; }
+  .pnext .two small { font-size: 14px; line-height: 18px; color: var(--med); }
+  .pnext .two b { font-size: 24px; line-height: 28px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .pnext.quiet > .mi { color: var(--med); } .pnext.quiet .two b { font-size: 20px; line-height: 24px; font-weight: 400; }
+  .pnext.hold > .mi { color: var(--warn); } .pnext.hold .two b { font-size: 20px; line-height: 24px; }
+  /* the times, to read only; "Zeiten ändern" opens the editor */
+  .ptimes { flex: 1 1 auto; min-height: 0; overflow: hidden; list-style: none; margin: 0; padding: 0 4px; display: flex; flex-direction: column; justify-content: flex-start; }
+  .ptimes li { display: flex; align-items: baseline; gap: 12px; height: 26px; font-size: 16px; white-space: nowrap; }
+  .ptimes li b { width: 52px; font-weight: 500; font-variant-numeric: tabular-nums; } .ptimes li span { color: var(--med); overflow: hidden; text-overflow: ellipsis; }
+  .ptimes li.more { color: var(--med); font-size: 14px; }
+  .ptimes.offs li b { color: var(--dis); font-weight: 400; } .ptimes.offs li span { color: var(--dis); }
+  .ptimes.none { justify-content: center; color: var(--med); font-size: 16px; }
+  .pg .pedit { flex: none; width: 100%; }
+
+  .snack { position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); background: #323232; color: #fff; border-radius: 4px; padding: 12px 16px; font-size: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.6); display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); z-index: 30; }
+  .snack .mi { font-size: 20px; color: var(--warn); flex: none; } .snack.ok .mi { color: var(--ok-text); }
+
+  /* ---------- popups: the alarm page's (list rows, wheels, round days, foot) */
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; z-index: 20; }
+  .pop { width: min(960px, calc(100vw - 64px)); max-height: calc(100vh - 16px); background: var(--s1); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.6); display: flex; flex-direction: column; overflow: hidden; }
+  .pop.small { width: min(440px, calc(100vw - 32px)); }
+  .phead { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 24px; border-bottom: 1px solid var(--div); flex: none; }
+  .phead.hasback { padding-left: 4px; gap: 4px; }
+  .phead b { font-size: 20px; font-weight: 500; white-space: nowrap; } .phead .sp { flex: 1; } .phead span.sub { font-size: 14px; color: var(--med); white-space: nowrap; margin-left: 8px; overflow: hidden; text-overflow: ellipsis; }
+  .x { width: 48px; height: 48px; display: grid; place-items: center; flex: none; border-radius: 50%; } .x:hover { background: var(--hover); }
+  .rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  .ar { height: 76px; display: flex; align-items: center; gap: 16px; padding: 0 12px 0 0; border-bottom: 1px solid var(--div); }
+  .ar .main { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 16px; padding-left: 24px; } .ar .main:hover { background: var(--hover); }
+  .ar .t { font-size: 28px; font-weight: 500; font-variant-numeric: tabular-nums; width: 96px; flex: none; }
+  .ar .d { flex: 1; min-width: 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ar .main > .mi { color: var(--med); font-size: 20px; margin-right: 8px; }
+  .ib { width: 48px; height: 48px; border-radius: 8px; display: grid; place-items: center; flex: none; color: var(--hi); } .ib:hover { background: var(--hover); }
+  .empty { margin: 0; padding: 20px 24px; color: var(--med); }
+  .pfoot { padding: 12px 24px; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--div); flex: none; } .pfoot .sp { flex: 1; } .pfoot span.cnt { font-size: 14px; color: var(--med); margin-left: auto; }
+  .ed { flex: 1 1 auto; display: grid; grid-template-columns: 300px 1fr; min-height: 0; }
+  .ed > div { padding: 16px 24px; display: flex; flex-direction: column; min-width: 0; } .ed > div + div { border-left: 1px solid var(--div); gap: 10px; }
+  .wheels { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; }
+  .wh { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .wh .pm { width: 96px; height: 44px; border: 1px solid var(--border); border-radius: 8px; display: grid; place-items: center; } .wh .pm:hover { background: var(--hover); }
+  .wh .win { width: 96px; height: 168px; border-radius: 8px; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+  .wh .win button { font-size: 24px; line-height: 48px; color: var(--dis); width: 100%; text-align: center; } .wh .win b { font-size: 48px; line-height: 64px; font-weight: 500; color: #fff; width: 100%; text-align: center; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .colon { font-size: 28px; font-weight: 500; }
+  .fl { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--med); margin-top: 2px; }
+  .days { display: flex; gap: 8px; } .dy { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border); display: grid; place-items: center; font-size: 16px; } .dy:hover { background: var(--hover); }
+  .dy.on { background: var(--on); border-color: var(--on-edge); color: #fff; font-weight: 500; }
+  .enote { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--med); min-height: 24px; margin: 0; } .enote .mi { font-size: 20px; flex: none; } .enote.warn { color: var(--warn); }
+  .ctext { margin: 0; padding: 20px 24px; font-size: 16px; }
+
+  /* ---------- phone: one column, the program below the controls */
+  @media (max-width: 599px) {
+    .vac { padding: 12px; }
+    .vt { height: 64px; padding: 0 12px; gap: 8px; } .vt .mi { font-size: 24px; } .vt .two b { font-size: 16px; line-height: 20px; }
+    .vwrap { flex: none; grid-template-columns: 1fr; }
+    .vc { padding: 12px; gap: 8px; }
+    .vs { font-size: 20px; line-height: 24px; }
+    .at { flex: none; gap: 12px; padding: 8px 16px; } .at .av { width: 40px; height: 40px; } .at .av .mi { font-size: 24px; } .at .two b { font-size: 20px; line-height: 22px; } .at .two span { font-size: 14px; line-height: 18px; }
+    .vnote { margin: 0; }
+    .vr .btn { height: 48px; padding: 0 8px; font-size: 14px; }
+    .pg { gap: 8px; }
+    .psw { min-height: 56px; }
+    .pnext { min-height: 48px; }
+    .ptimes { flex: none; } .ptimes.none { min-height: 26px; }
+    .pg .pedit { height: 48px; font-size: 16px; }
+    .scrim { place-items: stretch; }
+    .pop { width: 100vw; max-height: none; height: 100vh; border-radius: 0; } .pop.small { width: auto; height: auto; margin: auto 16px; border-radius: 12px; }
+    .phead { padding-left: 16px; } .phead span.sub { display: none; }
+    .ar { gap: 8px; height: 72px; padding-right: 4px; } .ar .main { gap: 8px; padding-left: 16px; } .ar .t { width: 80px; }
+    .pfoot { padding: 12px 16px; gap: 8px; } .pfoot .btn { padding: 0 12px; }
+    .ed { grid-template-columns: 1fr; align-content: start; } .ed > div { padding: 12px 16px; } .ed > div + div { border-left: 0; border-top: 1px solid var(--div); gap: 8px; }
+    .wh .win { height: 120px; } .wh .win button { line-height: 28px; font-size: 20px; }
+    .days { gap: 6px; } .dy { flex: 0 1 44px; width: auto; min-width: 0; height: 44px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ plan page -->
+<div id="doc">
+<h1>Saugroboter: Programm aus/ein und Zeiten</h1>
+<p>Stand 2026-12-27. Mock zum OpenSpec-Change <code>kiosk-vacuum-program</code>. Der Server-Change <code>vacuum-programs</code> ist vorgeschlagen und noch nicht gebaut; was davon abhängt, steht unten. Alle Zeiten und Zustände in den Bildern sind erfunden („jetzt“ ist im Mock Sonntag, 18:40). Die Bilder sind echte Seiten zum Tippen: Schalter, „Zeiten ändern“, Räder, Tage, Speichern und Löschen arbeiten, geschrieben wird nirgends hin.</p>
+<p class="toc"><a href="#wunsch">Wunsch und Vertrag</a> · <a href="#wahl">Eigene Entscheidungen</a> · <a href="#tablet">Tablet</a> · <a href="#zeiten">Zeiten ändern</a> · <a href="#handy">Handy</a> · <a href="#pc">PC</a> · <a href="?app&amp;s=ein">Seite allein öffnen</a></p>
+
+<h2 id="wunsch">Wunsch und geplanter Vertrag</h2>
+<div class="cols">
+  <div><h3>Gerald, 2026-12-27</h3><ul>
+    <li>„ich will bei den Staubsaugern noch sagen können: Programm aus/ein“</li>
+    <li>Der Server hält die Programme für beide Roboter (der Deebot-Plan lässt sich über ioBroker nur lesen).</li>
+    <li>Die GUI ändert auch die Zeiten mit ihren Wochentagen.</li>
+    <li>Im Urlaub startet kein Programm; der Schalter bleibt, wie er ist, und danach geht es von selbst weiter. „Alle weg“ hält das Programm nicht an.</li>
+  </ul></div>
+  <div><h3>Vom Server geplant (kann sich ändern)</h3><ul>
+    <li><code>GET /vacuumprograms</code>: je Roboter <code>enabled</code>, <code>slots</code> (Zeit + Tage, höchstens 14, je mindestens ein Tag), <code>suspended</code> (Urlaub), <code>nextStart</code>.</li>
+    <li><code>PUT /vacuumprograms/:id</code> mit <code>enabled</code>, <code>slots</code> oder beidem; antwortet mit dem gespeicherten Stand oder 400 mit <code>reason</code>.</li>
+    <li>Im Zustand des Roboters: <code>programEnabled</code>, fehlt ohne Zeiten. Die Zeiten selbst und <code>suspended</code> stehen nicht im Zustand.</li>
+    <li>Aus berührt eine laufende Fahrt nie. Start: 222 Mo bis Fr 09:00, Sa und So 10:00; 221 ohne Zeiten.</li>
+  </ul></div>
+</div>
+
+<h2 id="wahl">Eigene Entscheidungen (von Gerald nicht bestätigt)</h2>
+<table>
+  <tr><th>Nr.</th><th>Frage</th><th>Gewählt</th></tr>
+  <tr><td>1 Platz</td><td>Wo steht das Programm, ohne dass die Seite rollt?</td><td><span class="rec">Neben den Knöpfen des Roboters,</span> im selben Reiter: links wie bisher Zustand, Schalter, „Eingangsbereich“, „Pause“; rechts das Programm. Am Handy darunter. Kein Tippen mehr als heute.</td></tr>
+  <tr><td>2 Schalter</td><td>Wie sieht „Programm aus/ein“ aus?</td><td><span class="rec">Eine Zeile zum Tippen</span> mit dem Schalter der Wecker-Liste und den Worten „ein“ / „aus“. Bewusst leiser als die große Schalter-Kachel: die schickt den Roboter sofort los, das Programm nicht.</td></tr>
+  <tr><td>3 Zeiten</td><td>Zeiten auf der Seite oder im Popup ändern?</td><td><span class="rec">Auf der Seite nur lesen</span> (bis zu vier Zeilen; bei mehr drei und „+ n weitere“), ein Knopf „Zeiten ändern“ öffnet die Liste. So bleibt die Seite ohne Rollen, auch mit 14 Zeiten.</td></tr>
+  <tr><td>4 Speichern</td><td>Wann wird geschrieben?</td><td><span class="rec">Jede Änderung sofort,</span> wie bei den Weckern: „Speichern“ einer Zeit und „Löschen“ schicken die ganze Liste. Es gibt keinen ungespeicherten Entwurf der Liste.</td></tr>
+  <tr><td>5 Urlaub</td><td>Was steht statt des nächsten Starts?</td><td><span class="rec">Koffer-Symbol und „Urlaub: Programm pausiert“,</span> darunter „geht danach von selbst weiter“. Der Schalter zeigt weiter „ein“ und lässt sich bedienen. Ist das Programm aus, steht nur „Programm aus“.</td></tr>
+  <tr><td>6 Nachlesen</td><td>Wann liest die Seite die Route neu?</td><td>Beim Öffnen, jede Minute mit der Geräteliste, wenn <code>programEnabled</code> sich ändert, wenn der nächste Start vorbei ist, wenn die Seite wieder sichtbar wird, wenn „Zeiten ändern“ aufgeht. „Urlaub“ folgt so nach spätestens einer Minute.</td></tr>
+  <tr><td>7 Nicht erreichbar</td><td>Roboter antwortet nicht</td><td><span class="rec">Das Programm bleibt bedienbar,</span> es liegt am Server. Die Knöpfe des Roboters sind grau wie bisher.</td></tr>
+  <tr><td>8 Ohne Zeiten</td><td>Roboter ohne Programm (221)</td><td>Kein Schalter, „Keine Zeiten eingestellt“, der Knopf heißt „Zeit hinzufügen“ und öffnet gleich die Zeit-Eingabe. Die erste gespeicherte Zeit schaltet das Programm ein.</td></tr>
+  <tr><td>9 Neue Zeit</td><td>Startwert einer neuen Zeit</td><td>09:00, Montag bis Freitag. Ohne Tag gibt es kein „Speichern“ (der Server verlangt mindestens einen).</td></tr>
+  <tr><td>10 Worte</td><td>„ein“ oder „an“?</td><td>„ein“ / „aus“, wie Gerald es gesagt hat. Der große Schalter behält „an“ / „aus“.</td></tr>
+  <tr><td>11 Räder</td><td>Was vom Wecker nicht übernommen wird</td><td>Im Wecker steht Plus über dem Rad, direkt bei der <b>kleineren</b> Nachbarzahl; ein gehaltener Knopf zählt nur einmal; ein Tippen neben das Popup verwirft die Eingabe ohne Frage. Hier: <span class="rec">Minus oben, Plus unten, Halten zählt weiter, daneben Tippen schließt nur die Liste.</span> Das Rad ist ein gemeinsames Bauteil: der Wecker bekäme dasselbe.</td></tr>
+</table>
+
+<h2 id="tablet">Tablet 1024 × 600</h2>
+<span class="tag">Erdgeschoß · Programm ein</span>
+<iframe class="tab" data-src="?app&amp;s=ein" title="Tablet, Programm ein"></iframe>
+<p class="cap">Links unverändert. Rechts: der Schalter „Programm“, der nächste Start mit der Zeit bis dahin, die Zeiten zum Lesen, „Zeiten ändern“. Ein Tippen auf die Zeile schaltet; die Zeile zeigt sofort den neuen Stand und nimmt nichts an, bis der Server geantwortet hat.</p>
+
+<span class="tag">Programm aus</span>
+<iframe class="tab" data-src="?app&amp;s=aus" title="Tablet, Programm aus"></iframe>
+<p class="cap">Schalter links, Wort „aus“, Symbol „kein Termin“ und „Startet nicht von selbst“; die Zeiten bleiben stehen, blass. Der große Schalter und seine Knöpfe arbeiten wie immer.</p>
+
+<span class="tag">Urlaub</span>
+<iframe class="tab" data-src="?app&amp;s=urlaub" title="Tablet, Urlaub"></iframe>
+<p class="cap">Statt des nächsten Starts: Koffer (das Symbol des Knopfs „Urlaub“ der Startseite) und „Urlaub: Programm pausiert“. Der Schalter bleibt „ein“ und bedienbar, die Zeiten lassen sich ändern.</p>
+
+<span class="tag">1. Stock · noch keine Zeiten</span>
+<iframe class="tab" data-src="?app&amp;s=keine&amp;tab=221" title="Tablet, keine Zeiten"></iframe>
+<p class="cap"><code>programEnabled</code> fehlt: kein Schalter, aber „Zeit hinzufügen“.</p>
+
+<span class="tag">Roboter nicht erreichbar · vom Server abgelehnt</span>
+<iframe class="tab" data-src="?app&amp;s=weg" title="Tablet, nicht erreichbar"></iframe>
+<p class="cap">Hier lehnt der Mock das nächste Schreiben ab: einmal auf „Programm“ tippen. Die Meldung nennt den Stock und den Grund des Servers, und der Schalter zeigt wieder den gespeicherten Stand. Ob der Server seine Gründe deutsch oder englisch schickt, ist offen; bekannte Gründe bekommen einen deutschen Satz der GUI.</p>
+
+<h2 id="zeiten">Zeiten ändern</h2>
+<span class="tag">Liste der Zeiten (Popup über der Seite)</span>
+<iframe class="tab" data-src="?app&amp;s=liste" title="Tablet, Liste der Zeiten"></iframe>
+<p class="cap">Zeilen wie in der Wecker-Liste: Zeit groß, Tage daneben, Tippen öffnet die Zeit; „Löschen“ fragt einmal nach. Unten „Zeit hinzufügen“ und „2 von 14“. Bei 14 wird der Knopf blass und es steht „Höchstens 14 Zeiten“.</p>
+
+<span class="tag">Eine Zeit einstellen</span>
+<iframe class="tab" data-src="?app&amp;s=zeit" title="Tablet, Zeit einstellen"></iframe>
+<p class="cap">Dieselben Räder und runden Tagesknöpfe wie beim Wecker, am selben Platz. Der Satz darunter sagt, was die Zeit bewirkt. Der Pfeil führt ohne Speichern zurück zur Liste. Drei Dinge sind hier anders als im Wecker heute, weil sie dort beim Durchklicken gestört haben (Entscheidung 11): Minus steht oben bei der kleineren Zahl und Plus unten bei der größeren; ein gehaltener Knopf zählt weiter; ein Tippen neben das Popup schließt die Zeit-Eingabe nicht.</p>
+
+<span class="tag">Kein Tag gewählt</span>
+<iframe class="tab" data-src="?app&amp;s=ohnetag" title="Tablet, kein Tag"></iframe>
+<p class="cap">Anders als beim Wecker gibt es kein „einmal“: ohne Tag ist „Speichern“ blass und der Satz sagt, warum.</p>
+
+<span class="tag">14 Zeiten</span>
+<iframe class="tab" data-src="?app&amp;s=viele" title="Tablet, 14 Zeiten"></iframe>
+<p class="cap">Die Seite zeigt drei Zeilen und „+ 11 weitere“ und rollt nicht; die Liste im Popup rollt.</p>
+
+<h2 id="handy">Handy 390 × 844</h2>
+<div class="pair">
+  <div><span class="tag">Seite</span><iframe class="ph" data-src="?app&amp;s=ein" title="Handy, Seite"></iframe></div>
+  <div><span class="tag">Urlaub</span><iframe class="ph" data-src="?app&amp;s=urlaub" title="Handy, Urlaub"></iframe></div>
+  <div><span class="tag">Liste der Zeiten</span><iframe class="ph" data-src="?app&amp;s=liste" title="Handy, Liste"></iframe></div>
+  <div><span class="tag">Zeit einstellen</span><iframe class="ph" data-src="?app&amp;s=zeit" title="Handy, Zeit"></iframe></div>
+</div>
+<p class="cap">Das Programm steht unter den Knöpfen, die Seite rollt nicht. Die Popups füllen den Schirm; „Löschen“ steht dort in der Zeit-Eingabe statt in der Zeile, wie beim Wecker.</p>
+
+<h2 id="pc">PC 1920 × 1080 (hier halb so groß)</h2>
+<div class="pc"><iframe data-src="?app&amp;s=ein" title="PC, Seite"></iframe></div>
+<p class="cap">Wie am Tablet, 992 px breit in der Mitte, so wie die Seite heute.</p>
+</div>
+
+<!-- ============================================================ kiosk page -->
+<div id="app"></div>
+
+<script>
+(function () {
+  var Q = new URLSearchParams(location.search)
+  if (!Q.has('app')) {
+    // the frames get their page only here: inside a frame this part is never loaded again
+    document.body.className = 'doc'
+    Array.prototype.forEach.call(document.querySelectorAll('iframe[data-src]'), function (f) { f.src = f.dataset.src })
+    return
+  }
+  document.body.className = 'app'
+
+  // ---------- the mock's world (invented)
+  var NOW = new Date(2026, 11, 27, 18, 40) // a Sunday
+  var S = Q.get('s') || 'ein'
+  var DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
+  var DE = { MON: 'Mo', TUE: 'Di', WED: 'Mi', THU: 'Do', FRI: 'Fr', SAT: 'Sa', SUN: 'So' }
+  var LONG = { MON: 'Montag', TUE: 'Dienstag', WED: 'Mittwoch', THU: 'Donnerstag', FRI: 'Freitag', SAT: 'Samstag', SUN: 'Sonntag' }
+  var MAX = 14
+  var ICON = { docked: 'battery_charging_full', active: 'cleaning_services', paused: 'pause_circle', gone: 'link_off' }
+  var WORD = { docked: 'In der Station', active: 'Unterwegs', paused: 'Pausiert', gone: 'Nicht erreichbar' }
+
+  var st = {
+    tab: Number(Q.get('tab')) || 222,
+    vac: {
+      222: { name: 'Saugroboter EG', floor: 'Erdgeschoß', whole: 'das ganze Erdgeschoß', shown: S === 'weg' ? 'gone' : 'docked', entrance: true },
+      221: { name: 'Saugroboter OG', floor: '1. Stock', whole: 'den ganzen 1. Stock', shown: 'docked', entrance: false }
+    },
+    // what the server holds
+    prog: {
+      222: { enabled: S !== 'aus', slots: [{ time: '09:00', days: 'MON,TUE,WED,THU,FRI' }, { time: '10:00', days: 'SAT,SUN' }] },
+      221: { enabled: false, slots: [] }
+    },
+    vacation: S === 'urlaub',
+    refuseNext: S === 'weg',
+    busy: {},   // id -> the fields on their way
+    wait: {},   // id -> the vacuum's own switch waits
+    pop: null,  // { view: 'list' | 'slot' | 'confirm', index, draft }
+    note: null
+  }
+  if (S === 'viele') {
+    st.prog[222].slots = []
+    for (var i = 0; i < MAX; i++) st.prog[222].slots.push({ time: pad(6 + i) + ':00', days: i % 2 ? 'SAT,SUN' : 'MON,TUE,WED,THU,FRI' })
+  }
+  if (S === 'liste') st.pop = { view: 'list' }
+  if (S === 'zeit') st.pop = slotPop(0)
+  if (S === 'ohnetag') { st.pop = slotPop(0); st.pop.draft.days = '' }
+
+  function pad (n) { return (n < 10 ? '0' : '') + n }
+  function esc (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
+  function parseDays (d) { return d ? d.split(',').filter(function (x) { return DAYS.indexOf(x) >= 0 }) : [] }
+  function formatDays (list) { return DAYS.filter(function (d) { return list.indexOf(d) >= 0 }).join(',') }
+  function sorted (slots) { return slots.slice().sort(function (a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0 }) }
+
+  /** "Mo bis Fr", "Sa, So", "täglich": the wake alarm's wording. */
+  function daysLabel (days) {
+    var list = parseDays(days)
+    if (list.length === 7) return 'täglich'
+    var idx = list.map(function (d) { return DAYS.indexOf(d) })
+    var run = idx.length >= 3 && idx.every(function (v, i) { return i === 0 || v === idx[i - 1] + 1 })
+    if (run) return DE[list[0]] + ' bis ' + DE[list[list.length - 1]]
+    return list.map(function (d) { return DE[d] }).join(', ')
+  }
+
+  /** What `GET /vacuumprograms` would answer for one vacuum. */
+  function entry (id) {
+    var p = st.prog[id]
+    var next = null
+    if (p.enabled && !st.vacation) {
+      p.slots.forEach(function (s) {
+        var hm = s.time.split(':')
+        for (var add = 0; add < 8; add++) {
+          var at = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() + add, Number(hm[0]), Number(hm[1]))
+          if (at > NOW && parseDays(s.days).indexOf(DAYS[(at.getDay() + 6) % 7]) >= 0) {
+            if (next === null || at.getTime() < next) next = at.getTime()
+            break
+          }
+        }
+      })
+    }
+    return { applianceId: id, enabled: p.enabled, slots: p.slots, suspended: st.vacation, nextStart: next }
+  }
+
+  function whenText (ms) {
+    var at = new Date(ms)
+    var days = Math.round((new Date(at.getFullYear(), at.getMonth(), at.getDate()) - new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate())) / 864e5)
+    var day = days === 0 ? 'heute' : days === 1 ? 'morgen' : DE[DAYS[(at.getDay() + 6) % 7]]
+    return day + ' ' + pad(at.getHours()) + ':' + pad(at.getMinutes())
+  }
+  function leftText (ms) {
+    var min = Math.round((ms - NOW.getTime()) / 6e4)
+    var d = Math.floor(min / 1440); var h = Math.floor(min % 1440 / 60); var m = min % 60
+    if (d > 0) return h ? 'in ' + d + ' Tg ' + h + ' Std' : 'in ' + d + ' Tg'
+    if (h > 0) return m ? 'in ' + h + ' Std ' + m + ' Min' : 'in ' + h + ' Std'
+    return 'in ' + m + ' Min'
+  }
+
+  function slotPop (index) {
+    var slots = sorted(st.prog[st.tab].slots)
+    var s = index === null ? { time: '09:00', days: 'MON,TUE,WED,THU,FRI' } : slots[index]
+    return { view: 'slot', index: index, draft: { time: s.time, days: s.days } }
+  }
+
+  /** The mock's `PUT /vacuumprograms/:id`: answers after a moment with the stored entry, or refuses. */
+  function put (id, body, after) {
+    st.busy[id] = body
+    render()
+    setTimeout(function () {
+      delete st.busy[id]
+      var reason = null
+      if (st.refuseNext) { reason = 'program is locked by another client'; st.refuseNext = false }
+      if (!reason && body.slots) {
+        if (body.slots.length > MAX) reason = 'at most 14 slots'
+        if (body.slots.some(function (s) { return parseDays(s.days).length === 0 })) reason = 'a slot needs at least one day'
+      }
+      if (reason) {
+        tell(st.vac[id].floor + ': Das Programm wurde nicht geändert. (' + reason + ')', false)
+      } else {
+        if ('enabled' in body) st.prog[id].enabled = body.enabled
+        if (body.slots) st.prog[id].slots = body.slots
+        if (after) after(entry(id))
+      }
+      render()
+    }, 700)
+  }
+
+  function tell (text, ok) {
+    st.note = { text: text, ok: ok }
+    clearTimeout(tell.timer)
+    tell.timer = setTimeout(function () { st.note = null; render() }, 8000)
+  }
+
+  // ---------- drawing
+  function tabHtml (id) {
+    var v = st.vac[id]
+    return '<button type="button" role="tab" class="vt ' + v.shown + (id === st.tab ? ' act' : '') + '" aria-selected="' + (id === st.tab) + '" data-act="tab" data-id="' + id + '">' +
+      '<span class="mi" aria-hidden="true">' + ICON[v.shown] + '</span><span class="two"><b>' + v.floor + '</b><span>' + WORD[v.shown] + '</span></span></button>'
+  }
+
+  function panelHtml (id) {
+    var v = st.vac[id]
+    var gone = v.shown === 'gone'
+    var wait = !!st.wait[id]
+    var sw = gone ? 'unknown' : v.shown === 'docked' ? 'off' : 'on'
+    var note = gone ? '' : wait ? 'gesendet, warte auf den Roboter' : sw === 'on' ? 'an · tippen: zurück zur Station' : 'aus'
+    var dis = gone || wait ? ' disabled' : ''
+    return '<div class="vc">' +
+      '<p class="vs ' + v.shown + '"><span class="mi" aria-hidden="true">' + ICON[v.shown] + '</span><span>' + WORD[v.shown] + '</span><small>' + v.name + '</small></p>' +
+      '<button type="button" role="switch" aria-checked="' + (sw === 'on') + '" class="at ' + sw + '" data-act="vacuum"' + dis + '>' +
+        '<span class="av" aria-hidden="true"><span class="mi' + (wait ? ' spin' : '') + '">' + (gone ? 'link_off' : wait ? 'autorenew' : 'power_settings_new') + '</span></span>' +
+        '<span class="two"><b>' + v.floor + ' saugen</b>' + (note ? '<span>' + note + '</span>' : '') + '</span></button>' +
+      '<p class="vnote" role="status"></p>' +
+      '<div class="vr">' +
+        (v.entrance ? '<button type="button" class="btn" ' + (gone || wait || v.shown !== 'docked' ? 'disabled' : '') + ' data-act="vacuum"><span class="mi" aria-hidden="true">door_front</span>Eingangsbereich</button>' : '<span></span>') +
+        '<button type="button" class="btn" ' + (gone || wait || v.shown === 'docked' ? 'disabled' : '') + ' data-act="pause"><span class="mi" aria-hidden="true">' + (v.shown === 'paused' ? 'play_arrow' : 'pause') + '</span>' + (v.shown === 'paused' ? 'Weiter' : 'Pause') + '</button>' +
+      '</div></div>'
+  }
+
+  function programHtml (id) {
+    var e = entry(id)
+    var busy = st.busy[id]
+    var has = e.slots.length > 0 // `programEnabled` is in the state only then
+    var on = busy && 'enabled' in busy ? busy.enabled : e.enabled
+    var slots = sorted(e.slots)
+    var h = '<section class="vc pg" aria-label="Programm ' + st.vac[id].floor + '">'
+
+    if (has) {
+      h += '<button type="button" role="switch" class="psw' + (on ? ' on' : '') + '" aria-checked="' + on + '"' + (busy ? ' aria-busy="true" disabled' : '') + ' data-act="program">' +
+        '<span class="mi' + (busy ? ' spin' : '') + '" aria-hidden="true">' + (busy ? 'autorenew' : on ? 'event_repeat' : 'event_busy') + '</span>' +
+        '<span class="two"><b>Programm</b><span>' + (busy ? 'gesendet' : on ? 'ein' : 'aus') + '</span></span>' +
+        '<i class="sw' + (on ? ' on' : '') + '" aria-hidden="true"></i></button>'
+      if (!on) {
+        h += '<p class="pnext quiet"><span class="mi" aria-hidden="true">event_busy</span><span class="two"><b>Programm aus</b><small>Startet nicht von selbst</small></span></p>'
+      } else if (e.suspended) {
+        h += '<p class="pnext hold"><span class="mi" aria-hidden="true">luggage</span><span class="two"><b>Urlaub: Programm pausiert</b><small>geht danach von selbst weiter</small></span></p>'
+      } else if (e.nextStart) {
+        h += '<p class="pnext"><span class="mi" aria-hidden="true">schedule</span><span class="two"><small>Nächster Start ' + leftText(e.nextStart) + '</small><b>' + whenText(e.nextStart) + '</b></span></p>'
+      } else {
+        h += '<p class="pnext quiet"><span class="mi" aria-hidden="true">schedule</span><span class="two"><b>Kein Start geplant</b></span></p>'
+      }
+      h += '<ul class="ptimes' + (on ? '' : ' offs') + '" aria-label="Zeiten">'
+      var show = slots.length > 4 ? 3 : slots.length
+      for (var i = 0; i < show; i++) h += '<li><b>' + slots[i].time + '</b><span>' + daysLabel(slots[i].days) + '</span></li>'
+      if (slots.length > show) h += '<li class="more">+ ' + (slots.length - show) + ' weitere</li>'
+      h += '</ul>'
+      h += '<button type="button" class="btn pedit" data-act="list"><span class="mi" aria-hidden="true">edit_calendar</span>Zeiten ändern</button>'
+    } else {
+      h += '<p class="pnext quiet"><span class="mi" aria-hidden="true">event_busy</span><span class="two"><b>Keine Zeiten eingestellt</b><small>Startet nicht von selbst</small></span></p>'
+      h += '<div class="ptimes none"></div>'
+      h += '<button type="button" class="btn pedit" data-act="add"' + (busy ? ' disabled' : '') + '><span class="mi" aria-hidden="true">more_time</span>Zeit hinzufügen</button>'
+    }
+    return h + '</section>'
+  }
+
+  function popHtml () {
+    var p = st.pop
+    if (!p) return ''
+    var id = st.tab
+    var v = st.vac[id]
+    var e = entry(id)
+    var busy = !!st.busy[id]
+    var slots = sorted(e.slots)
+    var phone = window.innerWidth < 600
+    var h = '<div class="scrim" data-act="scrim">'
+    if (p.view === 'list') {
+      var sub = !e.enabled ? 'Programm aus' : e.suspended ? 'Urlaub: pausiert' : e.nextStart ? 'Nächster Start ' + whenText(e.nextStart) : ''
+      h += '<div class="pop" role="dialog" aria-modal="true" aria-labelledby="pop-title">' +
+        '<div class="phead"><b id="pop-title">Programm ' + v.floor + '</b><span class="sub">' + sub + '</span><span class="sp"></span><button type="button" class="x" aria-label="Schließen" data-act="close"><span class="mi" aria-hidden="true">close</span></button></div>' +
+        '<div class="rows">'
+      if (slots.length === 0) h += '<p class="empty">Keine Zeiten eingestellt.</p>'
+      slots.forEach(function (s, i) {
+        h += '<div class="ar"><button type="button" class="main" aria-label="' + s.time + ' ändern" data-act="slot" data-i="' + i + '"><span class="t">' + s.time + '</span><span class="d">' + daysLabel(s.days) + '</span><span class="mi" aria-hidden="true">chevron_right</span></button>' +
+          (phone ? '' : '<button type="button" class="ib" aria-label="' + s.time + ' löschen" data-act="ask" data-i="' + i + '"' + (busy ? ' disabled' : '') + '><span class="mi" aria-hidden="true">delete</span></button>') + '</div>'
+      })
+      var full = slots.length >= MAX
+      h += '</div><div class="pfoot">' +
+        (phone && full ? '' : '<button type="button" class="btn" data-act="add"' + (full || busy ? ' disabled' : '') + '><span class="mi" aria-hidden="true">more_time</span>Zeit hinzufügen</button>') +
+        '<span class="cnt">' + (full ? 'Höchstens 14 Zeiten' : slots.length + ' von ' + MAX) + '</span></div></div>'
+    } else if (p.view === 'slot') {
+      var hm = p.draft.time.split(':'); var hh = Number(hm[0]); var mm = Number(hm[1])
+      var chosen = parseDays(p.draft.days)
+      var noDay = chosen.length === 0
+      var near = function (unit, value, by, count) {
+        var n = by > 0 ? Math.floor(value / Math.abs(by)) * Math.abs(by) + by : Math.ceil(value / Math.abs(by)) * Math.abs(by) + by
+        n = (n + count) % count
+        return '<button type="button" tabindex="-1" aria-hidden="true" data-act="wheel" data-unit="' + unit + '" data-to="' + n + '">' + pad(n) + '</button>'
+      }
+      var wheel = function (unit, label, value, step, count) {
+        return '<div class="wh"><button type="button" class="pm" aria-label="' + label + ' verringern" data-act="wheel" data-hold="-1" data-unit="' + unit + '" data-to="' + (value + count - 1) % count + '"><span class="mi" aria-hidden="true">remove</span></button>' +
+          '<div class="win" role="spinbutton" tabindex="0" aria-label="' + label + '" aria-valuenow="' + value + '" aria-valuemin="0" aria-valuemax="' + (count - 1) + '">' + near(unit, value, -step, count) + '<b>' + pad(value) + '</b>' + near(unit, value, step, count) + '</div>' +
+          '<button type="button" class="pm" aria-label="' + label + ' erhöhen" data-act="wheel" data-hold="1" data-unit="' + unit + '" data-to="' + (value + 1) % count + '"><span class="mi" aria-hidden="true">add</span></button></div>'
+      }
+      h += '<div class="pop" role="dialog" aria-modal="true" aria-labelledby="pop-title">' +
+        '<div class="phead hasback"><button type="button" class="x" aria-label="Zurück" data-act="back"><span class="mi" aria-hidden="true">arrow_back</span></button><b id="pop-title">' + (p.index === null ? 'Neue Zeit' : 'Zeit einstellen') + '</b><span class="sub">' + v.floor + '</span><span class="sp"></span><button type="button" class="x" aria-label="Schließen" data-act="close"><span class="mi" aria-hidden="true">close</span></button></div>' +
+        '<div class="ed"><div><div class="wheels">' + wheel('h', 'Stunden', hh, 1, 24) + '<span class="colon" aria-hidden="true">:</span>' + wheel('m', 'Minuten', mm, 5, 60) + '</div></div>' +
+        '<div><span class="fl" id="ed-days">Tage</span><div class="days" role="group" aria-labelledby="ed-days">'
+      DAYS.forEach(function (d) {
+        var on = chosen.indexOf(d) >= 0
+        h += '<button type="button" class="dy' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="' + LONG[d] + '" data-act="day" data-day="' + d + '">' + DE[d] + '</button>'
+      })
+      h += '</div>' + (noDay
+        ? '<p class="enote warn"><span class="mi" aria-hidden="true">info</span><span>Mindestens einen Tag wählen.</span></p>'
+        : '<p class="enote"><span class="mi" aria-hidden="true">cleaning_services</span><span>Saugt ' + daysLabel(p.draft.days) + ' um ' + p.draft.time + ' ' + v.whole + '.</span></p>') +
+        '</div></div>' +
+        '<div class="pfoot">' + (phone && p.index !== null ? '<button type="button" class="btn" data-act="ask" data-i="' + p.index + '"' + (busy ? ' disabled' : '') + '><span class="mi" aria-hidden="true">delete</span>Löschen</button>' : '') +
+        '<span class="sp"></span><button type="button" class="btn prim" data-act="save"' + (noDay || busy ? ' disabled' : '') + '>Speichern</button></div></div>'
+    } else {
+      var s = slots[p.index]
+      h += '<div class="pop small" role="alertdialog" aria-modal="true" aria-labelledby="pop-title">' +
+        '<p class="ctext" id="pop-title">Zeit ' + s.time + ' (' + daysLabel(s.days) + ') löschen?</p>' +
+        '<div class="pfoot"><span class="sp"></span><button type="button" class="btn" data-act="list">Abbrechen</button><button type="button" class="btn prim" data-act="delete" data-i="' + p.index + '">Löschen</button></div></div>'
+    }
+    return h + '</div>'
+  }
+
+  function render () {
+    var id = st.tab
+    document.getElementById('app').innerHTML =
+      '<div class="info"><span>So 27.12.</span><span>18:40</span><span class="sp"></span><span>Mock</span></div>' +
+      '<div class="head"><span class="back"><span class="mi" aria-hidden="true">arrow_back</span></span><b>Saugroboter</b></div>' +
+      '<main class="vac"><div class="vtabs" role="tablist" aria-label="Stockwerke">' + tabHtml(222) + tabHtml(221) + '</div>' +
+      '<div class="vwrap" role="tabpanel">' + panelHtml(id) + programHtml(id) + '</div></main>' +
+      '<div class="abar"><span class="mi" aria-hidden="true">music_note</span><span>Audio-Leiste</span><span class="sp"></span></div>' +
+      (st.note ? '<div class="snack' + (st.note.ok ? ' ok' : '') + '" role="status"><span class="mi" aria-hidden="true">' + (st.note.ok ? 'check_circle' : 'warning') + '</span><span>' + esc(st.note.text) + '</span></div>' : '') +
+      popHtml()
+  }
+
+  // ---------- taps
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-act]')
+    if (!el || el.disabled) return
+    var act = el.dataset.act
+    var id = st.tab
+    var p = st.pop
+    if (held) { held = false; return } // the hold already counted
+    if (act === 'scrim') {
+      // a tap beside the list closes it; a time that is being set is kept
+      if (ev.target !== el || (p && p.view !== 'list')) return
+      st.pop = null
+    } else if (act === 'tab') {
+      st.tab = Number(el.dataset.id)
+    } else if (act === 'vacuum') {
+      st.wait[id] = true
+      setTimeout(function () { delete st.wait[id]; st.vac[id].shown = st.vac[id].shown === 'docked' ? 'active' : 'docked'; render() }, 900)
+    } else if (act === 'pause') {
+      st.vac[id].shown = st.vac[id].shown === 'paused' ? 'active' : 'paused'
+    } else if (act === 'program') {
+      put(id, { enabled: !st.prog[id].enabled })
+      return
+    } else if (act === 'list') {
+      st.pop = { view: 'list' }
+    } else if (act === 'add') {
+      st.pop = slotPop(null)
+    } else if (act === 'slot') {
+      st.pop = slotPop(Number(el.dataset.i))
+    } else if (act === 'back') {
+      st.pop = st.prog[id].slots.length ? { view: 'list' } : null
+    } else if (act === 'close') {
+      st.pop = null
+    } else if (act === 'wheel') {
+      var hm = p.draft.time.split(':')
+      if (el.dataset.unit === 'h') hm[0] = pad(Number(el.dataset.to)); else hm[1] = pad(Number(el.dataset.to))
+      p.draft.time = hm.join(':')
+    } else if (act === 'day') {
+      var list = parseDays(p.draft.days); var at = list.indexOf(el.dataset.day)
+      if (at >= 0) list.splice(at, 1); else list.push(el.dataset.day)
+      p.draft.days = formatDays(list)
+    } else if (act === 'save') {
+      var slots = sorted(st.prog[id].slots)
+      var first = slots.length === 0
+      if (p.index === null) slots.push(p.draft); else slots[p.index] = p.draft
+      var body = { slots: sorted(slots) }
+      if (first) body.enabled = true // the first time switches the program on
+      put(id, body, function (e) {
+        st.pop = { view: 'list' }
+        tell(e.nextStart ? 'Gespeichert · nächster Start ' + whenText(e.nextStart) : 'Gespeichert', true)
+      })
+      return
+    } else if (act === 'ask') {
+      st.pop = { view: 'confirm', index: Number(el.dataset.i) }
+    } else if (act === 'delete') {
+      var rest = sorted(st.prog[id].slots); rest.splice(Number(el.dataset.i), 1)
+      st.pop = rest.length ? { view: 'list' } : null
+      put(id, { slots: rest })
+      return
+    }
+    render()
+  })
+  // a held plus or minus goes on counting
+  var held = false; var holdTimer = null
+  function turn (unit, by) {
+    var hm = st.pop.draft.time.split(':').map(Number)
+    if (unit === 'h') hm[0] = (hm[0] + by + 24) % 24; else hm[1] = (hm[1] + by + 60) % 60
+    st.pop.draft.time = pad(hm[0]) + ':' + pad(hm[1])
+    render()
+  }
+  function release () { clearTimeout(holdTimer); clearInterval(holdTimer); holdTimer = null }
+  document.addEventListener('pointerdown', function (ev) {
+    var el = ev.target.closest('[data-hold]')
+    if (!el) return
+    var unit = el.dataset.unit; var by = Number(el.dataset.hold)
+    held = false
+    release()
+    holdTimer = setTimeout(function () {
+      held = true
+      turn(unit, by)
+      holdTimer = setInterval(function () { turn(unit, by) }, 150)
+    }, 450)
+  })
+  document.addEventListener('pointerup', function () { release(); setTimeout(function () { held = false }, 50) })
+  document.addEventListener('pointercancel', release)
+  window.addEventListener('resize', render)
+  render()
+})()
+</script>
+</body>
+</html>

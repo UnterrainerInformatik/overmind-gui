@@ -7,7 +7,8 @@ this.
 
 **Answered 2026-12-27:** the server proposed its change `vacuum-programs`. Gerald decided there that the server
 holds the programs for both vacuums and that the GUI edits the times too, so the parts below about the vendors'
-schedules and "times are not edited" no longer hold. The planned contract is in `ai/open-proposals.md`.
+schedules and "times are not edited" no longer hold. The planned contract is in the GUI change
+`kiosk-vacuum-program` (`openspec/changes/kiosk-vacuum-program/design.md`).
 
 ## Why
 
