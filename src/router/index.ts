@@ -57,6 +57,13 @@ const routes: Array<RouteConfig> = [
     meta: { kiosk: true }
   },
   {
+    // the wake alarms (openspec change `kiosk-wake-alarm`)
+    path: '/app/kioskalarm',
+    name: 'kioskAlarm',
+    component: () => import('../views/KioskWakeAlarm.vue'),
+    meta: { kiosk: true }
+  },
+  {
     path: '/app/kioskpersonen',
     name: 'kioskPersonen',
     component: () => import('../views/KioskPersonen.vue'),

@@ -201,6 +201,89 @@
 				"refused": "Die Wärmepumpe hat den Befehl abgelehnt: {reason}"
 			},
 			"audioNotConfigured": "Audio ist nicht konfiguriert.",
+			"alarm": {
+				"hint": "Raum antippen, um seine Wecker zu sehen",
+				"suspended": "Alle weg: Wecker pausiert",
+				"paused": "pausiert",
+				"off": "aus",
+				"unavailable": "Die Wecker sind gerade nicht erreichbar.",
+				"noRooms": "Kein Raum kann Wecker haben.",
+				"map": "Räume mit Weckern",
+				"left": {
+					"days": "in {d} Tg {h} Std",
+					"hours": "in {h} Std {m} Min",
+					"daysOnly": "in {d} Tg",
+					"hoursOnly": "in {h} Std",
+					"minutes": "in {m} Min"
+				},
+				"rings": "Läutet {left}",
+				"saved": "Gespeichert",
+				"next": "nächster {left}",
+				"stop": "Stopp",
+				"stopRoom": "Wecker stoppen: {room}",
+				"roomNone": "kein Wecker",
+				"add": "Wecker hinzufügen",
+				"count": "{n} von {max}",
+				"limit": "Höchstens fünf je Raum",
+				"listTitle": "Wecker · {room}",
+				"empty": "Noch kein Wecker",
+				"lightOnly": "nur Licht",
+				"days": {
+					"once": "einmal",
+					"daily": "täglich",
+					"range": "{from} bis {to}"
+				},
+				"day": {
+					"MON": "Mo",
+					"TUE": "Di",
+					"WED": "Mi",
+					"THU": "Do",
+					"FRI": "Fr",
+					"SAT": "Sa",
+					"SUN": "So"
+				},
+				"dayLong": {
+					"MON": "Montag",
+					"TUE": "Dienstag",
+					"WED": "Mittwoch",
+					"THU": "Donnerstag",
+					"FRI": "Freitag",
+					"SAT": "Samstag",
+					"SUN": "Sonntag"
+				},
+				"theme": {
+					"sea": "Meer",
+					"jungle": "Dschungel",
+					"rain": "Regen"
+				},
+				"alarmAt": "Wecker {time}",
+				"edit": "Wecker {time} einstellen",
+				"mute": "Wecker {time}: nur Licht, ohne Ton",
+				"delete": "Löschen",
+				"deleteAlarm": "Wecker {time} löschen",
+				"deleteAsk": "Wecker {time} löschen?",
+				"editorTitle": "Wecker einstellen",
+				"hours": "Stunden",
+				"minutes": "Minuten",
+				"stepUp": "{unit} erhöhen",
+				"stepDown": "{unit} verringern",
+				"fieldDays": "Tage",
+				"fieldTheme": "Thema",
+				"fieldVolume": "Lautstärke",
+				"fieldLead": "Licht vorher",
+				"leadValue": "{n} Min",
+				"leadSentence": "Licht ab {light}, Ton ab {sound}, volle Stärke um {full}",
+				"onceSentence": "Kein Tag gewählt: läutet einmal",
+				"preview": "Vorschau",
+				"previewRoom": "Vorschau im {room}",
+				"save": "Speichern",
+				"refused": {
+					"limit": "Dieser Raum hat schon fünf Wecker.",
+					"room": "Dieser Raum kann keine Wecker haben.",
+					"running": "In diesem Raum läuft gerade ein Wecker.",
+					"other": "Das hat nicht geklappt."
+				}
+			},
 			"audioPlaylists": "Playlists",
 			"audio": {
 				"nothingPlaying": "Es läuft nichts",
@@ -797,8 +880,12 @@
 				"frequent": "Häufig",
 				"house": "Haus und Garten"
 			},
+			"linkAlarm": "Wecker",
 			"linkOverview": "Überblick",
 			"tileState": {
+				"alarmRinging": "läutet",
+				"alarmSuspended": "pausiert",
+				"alarmOff": "aus",
 				"active": "{n} aktiv",
 				"allClosed": "alle zu",
 				"allOff": "alle aus",
@@ -896,6 +983,7 @@
 	"pageTitle": {
 		"about": "Über uns",
 		"appliances": "Geräte",
+		"kioskAlarm": "Wecker",
 		"kioskAudio": "Audio",
 		"kioskCamera": "Kamera",
 		"kioskCameras": "Kameras",

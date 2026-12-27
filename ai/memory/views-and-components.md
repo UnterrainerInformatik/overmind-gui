@@ -20,6 +20,7 @@ views/
 ├── KioskOverview.vue    # /app/kioskoverview  — the main kiosk dashboard
 ├── KioskPlugs.vue       # /app/kioskplugs
 ├── KioskVideo.vue       # /app/kioskvideo
+├── KioskWakeAlarm.vue   # /app/kioskalarm — the wake alarms ("Wecker"), see below
 ├── page404.vue          # /:catchAll(.*)
 ├── Plans.vue            # /app/plans
 ├── Switches.vue         # /app/switches       (default landing page)
@@ -51,6 +52,32 @@ All prefixed `Kiosk*.vue`:
 - **KioskVideoStreamPanel**, **VideoStream** — RTSP/HLS feeds
 - **KioskPanel**, **KioskLinkPanel** — layout primitives
 - **KioskInfoBar** — the permanent top bar of every kiosk page (empty, or the first of its messages, with confirm button and scrolling text); **KioskFloodAlarm**, **KioskWindowAlerts**, **KioskIntrusionAlarm** — renderless producers of the water alarm, the open-window message and the intrusion alarm (with tone). See `kiosk-mode.md`.
+
+### Wake alarm (`components/alarm/`, openspec change `kiosk-wake-alarm`)
+
+`KioskWakeAlarm.vue` is the page; it alone writes (every change is a `PUT` of
+the whole alarm) and reads the state again after each write. Its parts only
+show and emit:
+
+- **AlarmRoomMap.vue** — the pale house plan (`plan.png`, not `Floorplan`)
+  with the rooms the server's state names, drawn from the Audio tool's room
+  areas (`audioPlanGeometry.ts`). From 600 px on the whole plan fitted into
+  the page, below that only the floors holding such a room. Rooms without an
+  area become a row of named marks.
+- **AlarmRoomMark.vue** — a room's centre: next wake time (28 px) with the
+  time left and "+n", crossed bell, struck through "aus", plus sign, or the
+  button "Stopp" (On colour, not red) while an alarm or preview runs.
+- **AlarmList.vue** — a room's alarms: time/days/theme (tap = editor), bell
+  (light only), on/off switch, delete; `compact` (phone) has no delete.
+- **AlarmEditor.vue** with **AlarmTimeWheel.vue** — time wheels (swipe = 5 min
+  steps, plus/minus = single steps), weekday buttons, themes, volume and
+  lead-time sliders, preview. The wheel's chosen digits are the only text in
+  48 px (`--fs-48`; `scripts/check-tokens.js` allows it in that file only).
+- **alarmText.js** — "in 7 Std 12 Min", "Mo bis Fr", theme names and icons.
+
+Rules without Vue are in `src/utils/wakeAlarm.ts` (unit-tested), the shared
+live state in `src/utils/wakeAlarmState.ts`. The overview's tile "Wecker"
+reads the same state (`tileLine()`).
 
 ### Floorplan
 

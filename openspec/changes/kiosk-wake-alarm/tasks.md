@@ -6,23 +6,23 @@
 
 ## 2. Implementation
 
-- [ ] 2.1 Type scale: `--fs-48`, lint rule, `DESIGN.md`
-- [ ] 2.2 `wakeAlarmService.ts` and the live state (event `wake-alarm`, read after every connect)
-- [ ] 2.3 `wakeAlarm.ts`: next alarm of a room, time left, days as text, the three clock times of the lead; unit tests,
+- [x] 2.1 Type scale: `--fs-48`, lint rule, `DESIGN.md`
+- [x] 2.2 `wakeAlarmService.ts` and the live state (event `wake-alarm`, read after every connect)
+- [x] 2.3 `wakeAlarm.ts`: next alarm of a room, time left, days as text, the three clock times of the lead; unit tests,
       also across a clock change
-- [ ] 2.4 Page with room map, route, title, both locale files
-- [ ] 2.5 List: on/off and mute as a `PUT` of the whole alarm, delete, limit of five, refusals
-- [ ] 2.6 Editor: time wheels, days, theme with German names, volume, lead time, preview
-- [ ] 2.7 Stop button for alarm and preview; notice while away
-- [ ] 2.8 Phone: floors with alarm rooms, list below, delete in the editor
-- [ ] 2.9 Tile on the overview with the next ring
+- [x] 2.4 Page with room map, route, title, both locale files
+- [x] 2.5 List: on/off and mute as a `PUT` of the whole alarm, delete, limit of five, refusals
+- [x] 2.6 Editor: time wheels, days, theme with German names, volume, lead time, preview
+- [x] 2.7 Stop button for alarm and preview; notice while away
+- [x] 2.8 Phone: floors with alarm rooms, list below, delete in the editor
+- [x] 2.9 Tile on the overview with the next ring
 
 ## 3. Checks
 
-- [ ] 3.1 Puppeteer tests with mocked states and blocked writes for every scenario
-- [ ] 3.2 Overview at 1024 px with the debug mode on and off: one row, every label readable
-- [ ] 3.3 Screenshots at 1024x600, 390x844 and 1920x1080 and the design detector, as required by `CLAUDE.md`
-- [ ] 3.4 Update `ai/memory/kiosk-mode.md`, `views-and-components.md` and `webservices-layer.md`
+- [x] 3.1 Puppeteer tests with mocked states and blocked writes for every scenario
+- [x] 3.2 Overview at 1024 px with the debug mode on and off: one row, every label readable
+- [x] 3.3 Screenshots at 1024x600, 390x844 and 1920x1080 and the design detector, as required by `CLAUDE.md`
+- [x] 3.4 Update `ai/memory/kiosk-mode.md`, `views-and-components.md` and `webservices-layer.md`
 
 ## 4. Live check (with Gerald)
 

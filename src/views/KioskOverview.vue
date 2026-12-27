@@ -67,14 +67,21 @@ import { acquire as acquireHouseState, release as releaseHouseState, COUNTED_TOO
 import { entryDelayRuns } from '@/utils/intrusionAlarm'
 import { acquire as acquireIntrusionAlarm, release as releaseIntrusionAlarm, intrusionAlarmStore } from '@/utils/intrusionAlarmState'
 import { PLAN_TOOLS } from '@/utils/planTools'
+import { tileLine as alarmTileLine } from '@/utils/wakeAlarm'
+import { acquire as acquireWakeAlarm, release as releaseWakeAlarm } from '@/utils/wakeAlarmState'
 
 // The navigation row of "Haus und Garten" (openspec change `kiosk-plan-tools`):
 // "Überblick" opens the plan's site overview in the remembered tool, the tool
 // tiles open the plan in their tool. `dev` marks what is still in
 // development, shown only in debug mode (`?debug=1`).
+// "Wecker" (change `kiosk-wake-alarm`) stands after the tools of every day and
+// before those in development; its line is the next ring of all rooms.
+const TOOL_TILES = PLAN_TOOLS.filter(t => t.id !== 'audio').map(t => ({ text: t.key, route: '/app/kioskplan/' + t.id, icon: t.icon, dev: t.debugOnly, tool: t.id }))
 const NAV_TILES = [
   { text: 'page.kiosk.linkOverview', route: '/app/kioskplan?view=overview', icon: 'map' },
-  ...PLAN_TOOLS.filter(t => t.id !== 'audio').map(t => ({ text: t.key, route: '/app/kioskplan/' + t.id, icon: t.icon, dev: t.debugOnly, tool: t.id })),
+  ...TOOL_TILES.filter(t => !t.dev),
+  { text: 'page.kiosk.linkAlarm', route: '/app/kioskalarm', icon: 'alarm', alarm: true },
+  ...TOOL_TILES.filter(t => t.dev),
   { text: 'page.kiosk.linkCamera', route: '/app/kioskcamera', icon: 'videocam', dev: true }
 ]
 
@@ -523,7 +530,21 @@ export default {
     tileLine (tile) {
       return tile.tool && COUNTED_TOOLS.includes(tile.tool) ? this.houseState.lines[tile.tool] : undefined
     },
+    // the next ring of all rooms, "läutet", "pausiert" or "aus"; empty while unknown
+    alarmStatus () {
+      const line = alarmTileLine(this.wakeAlarm.state, this.wakeAlarm.now)
+      if (!line) {
+        return ''
+      }
+      if (line.kind !== 'next') {
+        return this.$t('page.kiosk.tileState.' + { ringing: 'alarmRinging', suspended: 'alarmSuspended', off: 'alarmOff' }[line.kind])
+      }
+      return line.weekday ? `${this.$t('page.kiosk.alarm.day.' + line.weekday)} ${line.time}` : line.time
+    },
     tileStatus (tile) {
+      if (tile.alarm) {
+        return this.alarmStatus()
+      }
       const line = this.tileLine(tile)
       if (line === undefined) {
         return null
@@ -612,11 +633,13 @@ export default {
 
   created () {
     this.houseState = acquireHouseState()
+    this.wakeAlarm = acquireWakeAlarm()
     acquireIntrusionAlarm()
   },
 
   beforeDestroy () {
     releaseHouseState()
+    releaseWakeAlarm()
     releaseIntrusionAlarm()
   },
 

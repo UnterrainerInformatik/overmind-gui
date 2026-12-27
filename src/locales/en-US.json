@@ -201,6 +201,89 @@
 				"refused": "The heat pump refused the command: {reason}"
 			},
 			"audioNotConfigured": "Audio is not configured.",
+			"alarm": {
+				"hint": "Tap a room to see its alarms",
+				"suspended": "Everyone away: alarms paused",
+				"paused": "paused",
+				"off": "off",
+				"unavailable": "The alarms cannot be reached right now.",
+				"noRooms": "No room can have alarms.",
+				"map": "Rooms with alarms",
+				"left": {
+					"days": "in {d} d {h} h",
+					"hours": "in {h} h {m} min",
+					"daysOnly": "in {d} d",
+					"hoursOnly": "in {h} h",
+					"minutes": "in {m} min"
+				},
+				"rings": "Rings {left}",
+				"saved": "Saved",
+				"next": "next {left}",
+				"stop": "Stop",
+				"stopRoom": "Stop the alarm: {room}",
+				"roomNone": "no alarm",
+				"add": "Add alarm",
+				"count": "{n} of {max}",
+				"limit": "At most five per room",
+				"listTitle": "Alarms · {room}",
+				"empty": "No alarm yet",
+				"lightOnly": "light only",
+				"days": {
+					"once": "once",
+					"daily": "daily",
+					"range": "{from} to {to}"
+				},
+				"day": {
+					"MON": "Mon",
+					"TUE": "Tue",
+					"WED": "Wed",
+					"THU": "Thu",
+					"FRI": "Fri",
+					"SAT": "Sat",
+					"SUN": "Sun"
+				},
+				"dayLong": {
+					"MON": "Monday",
+					"TUE": "Tuesday",
+					"WED": "Wednesday",
+					"THU": "Thursday",
+					"FRI": "Friday",
+					"SAT": "Saturday",
+					"SUN": "Sunday"
+				},
+				"theme": {
+					"sea": "Sea",
+					"jungle": "Jungle",
+					"rain": "Rain"
+				},
+				"alarmAt": "Alarm {time}",
+				"edit": "Set the alarm of {time}",
+				"mute": "Alarm {time}: light only, no sound",
+				"delete": "Delete",
+				"deleteAlarm": "Delete the alarm of {time}",
+				"deleteAsk": "Delete the alarm of {time}?",
+				"editorTitle": "Set alarm",
+				"hours": "Hours",
+				"minutes": "Minutes",
+				"stepUp": "{unit} up",
+				"stepDown": "{unit} down",
+				"fieldDays": "Days",
+				"fieldTheme": "Theme",
+				"fieldVolume": "Volume",
+				"fieldLead": "Light before",
+				"leadValue": "{n} min",
+				"leadSentence": "Light from {light}, sound from {sound}, full strength at {full}",
+				"onceSentence": "No day chosen: rings once",
+				"preview": "Preview",
+				"previewRoom": "Preview in {room}",
+				"save": "Save",
+				"refused": {
+					"limit": "This room has five alarms already.",
+					"room": "This room cannot have alarms.",
+					"running": "An alarm is running in this room.",
+					"other": "That did not work."
+				}
+			},
 			"audioPlaylists": "Playlists",
 			"audio": {
 				"nothingPlaying": "Nothing playing",
@@ -797,8 +880,12 @@
 				"frequent": "Frequent",
 				"house": "House and garden"
 			},
+			"linkAlarm": "Wake alarm",
 			"linkOverview": "Overview",
 			"tileState": {
+				"alarmRinging": "ringing",
+				"alarmSuspended": "paused",
+				"alarmOff": "off",
 				"active": "{n} active",
 				"allClosed": "all closed",
 				"allOff": "all off",
@@ -896,6 +983,7 @@
 	"pageTitle": {
 		"about": "About",
 		"appliances": "Devices",
+		"kioskAlarm": "Wake alarm",
 		"kioskAudio": "Audio",
 		"kioskCamera": "Camera",
 		"kioskCameras": "Cameras",

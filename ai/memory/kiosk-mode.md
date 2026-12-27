@@ -155,6 +155,33 @@ dialogs still show the raw value.
 
 Open/tilted is defined once, in `src/utils/contactState.ts`.
 
+## Wake alarm page (`/app/kioskalarm`, openspec change `kiosk-wake-alarm`)
+
+A page of its own, not a tool of the plan, opened by the overview's tile
+"Wecker" (after "Melder"; its state line is the next ring of all rooms,
+"läutet", "pausiert" or "aus"). It shows the house with the rooms the server
+says accept alarms (today the bedroom only; never a list in the GUI).
+
+- Tablet and PC: a tap on a room always opens its list as a popup; a tap on a
+  row opens the editor over it.
+- Phone (below 600 px): only the floors with alarm rooms and, below, the list
+  of the room with the next ring, without a tap; delete is in the editor.
+- A running alarm or preview turns the room's mark into "Stopp" as soon as the
+  server lists it in `running`. While the house is away (`suspended`) the page
+  says "Alle weg: Wecker pausiert" and shows no time left.
+- Saving in the editor switches the alarm on and answers with "Läutet in …",
+  taken from the state read after the write.
+- Messages of the page (saved, refused) are a `v-snackbar` moved to the
+  application element in `mounted()`: inside the page it would be drawn below
+  the scrim of the page's own popups.
+- With "Wecker" the row "Haus und Garten" has eight tiles in debug mode, 109 px
+  each at 1024 px; `KioskLinkPanel` has 1 px side padding so "Fenster / Klima"
+  stays on one line (two lines plus the state line do not fit 78 px). A ninth
+  tile needs another answer.
+
+Parts and rules: `views-and-components.md`, "Wake alarm"; the server contract:
+`webservices-layer.md`, "Wake alarms".
+
 ## Kiosk data sources
 
 - `KioskOverview.vue` has **hardcoded appliance IDs inline** (ids 12, 22,

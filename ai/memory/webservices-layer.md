@@ -23,6 +23,7 @@ src/utils/
     ├── localizedDataService.ts
     ├── plansService.ts               # + execute, getOrderedPlans, isPlanEnabled
     ├── sunRiseSetService.ts
+    ├── wakeAlarmService.ts           # wake alarms: state, CRUD, themes, stop, preview (not a BaseService)
     └── systemService.ts
 ```
 
@@ -78,6 +79,26 @@ rest/config/endpoint = {
 Services reference endpoints **by key string**, not by hard-coded paths. To
 add a new endpoint, extend `rest.ts` AND pass the key into the service
 constructor or ad-hoc call.
+
+## Wake alarms (`wakeAlarmService.ts`, openspec change `kiosk-wake-alarm`)
+
+Endpoint keys `wakeAlarmState`, `wakeAlarms`, `wakeAlarmThemes`,
+`wakeAlarmStop` and `wakeAlarmPreview` (the last two carry `{roomId}`). The
+contract is in the file's head and in java-overmind-server's
+`ai/primer/endpoints.md`, "Wake alarm". What to know:
+
+- The state (`GET /wakealarm/state`) also comes as the SSE event `wake-alarm`,
+  to every connection without registration and **not on connect**:
+  `wakeAlarmState.ts` reads it on first use, on every SSE `connected` and when
+  the display wakes up. An answer that an event overtook is dropped.
+- A write's answer has no `nextRingAt`: read the state afterwards.
+- There are no routes for on/off and mute. `PUT /wakealarms/<id>` takes the
+  whole alarm; volume and lead time left out fall back to the defaults, so
+  always build the body with `bodyOf()` (`src/utils/wakeAlarm.ts`).
+- A refusal is 400 (preview: 409) with `{ reason }` in English, on the error
+  as `serverReason`; `refusalKey()` maps the known ones to German sentences.
+- `time` is a clock time of the house (Europe/Vienna) and is shown as sent;
+  only the time left is counted on the device, from `nextRingAt` (UTC).
 
 ## Auth
 

@@ -86,6 +86,15 @@ export default {
   .normal-text {
     height: 100%;
   }
+
+  // 1 px at the sides instead of 4: with eight tiles in the row at 1024 px
+  // (debug mode, change `kiosk-wake-alarm`) a tile is 109 px wide and
+  // "Fenster / Klima" needs 102 px to stay on one line; two lines and the
+  // state line do not fit the tile's height
+  .v-card__text {
+    padding-left: 1px !important;
+    padding-right: 1px !important;
+  }
 }
 
 .kiosk-link-panel-stack {

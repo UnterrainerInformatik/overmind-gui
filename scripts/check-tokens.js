@@ -2,7 +2,9 @@
 // Guards the design tokens (openspec change `design-tokens-and-readability`,
 // design D11). Counts per file under src/:
 //   colour   hex, rgb(a)() and hsl(a)() literals
-//   font     font sizes off the scale (12, 14, 16, 20, 24, 28 px or var(--fs-*))
+//   font     font sizes off the scale (12, 14, 16, 20, 24, 28 px or var(--fs-*));
+//            48 px (var(--fs-48)) only in the files of FS_48_FILES: the chosen
+//            digits of a time entry (openspec change `kiosk-wake-alarm`)
 //   layer    z-index numbers of 10 and above
 //   theme    `theme.dark` branches
 // and compares them with scripts/check-tokens.baseline.json. It fails when a
@@ -35,6 +37,9 @@ const ALLOW = [
 ]
 
 const FS_OK = new Set(['12px', '14px', '16px', '20px', '24px', '28px', 'inherit', 'initial', 'unset', '0'])
+const FS_TOKENS = new Set(['12', '14', '16', '20', '24', '28'])
+// The step of 48 px is for the chosen digits of a time entry only.
+const FS_48_FILES = ['src/components/alarm/AlarmTimeWheel.vue']
 
 const RULES = {
   colour: line => {
@@ -50,13 +55,21 @@ const RULES = {
     }
     return hits
   },
-  font: line => {
+  font: (line, rel) => {
     const hits = []
     const re = /(font-size\s*:|fontSize\s*:)\s*['"`]?([^;'"`}\n,]+)/g
     let m
     while ((m = re.exec(line))) {
       const v = m[2].trim().replace(/\s*!important$/, '')
-      if (FS_OK.has(v) || /^var\(--fs-\d+\)$/.test(v)) {
+      const tokenStep = (/^var\(--fs-(\d+)\)$/.exec(v) || [])[1]
+      if (FS_OK.has(v) || FS_TOKENS.has(tokenStep)) {
+        continue
+      }
+      if ((tokenStep === '48' || v === '48px') && FS_48_FILES.includes(rel)) {
+        continue
+      }
+      if (tokenStep !== undefined) {
+        hits.push(v)
         continue
       }
       // Only literals and template strings; an expression (a token read at
@@ -112,7 +125,7 @@ function count () {
         return
       }
       for (const [rule, fn] of Object.entries(RULES)) {
-        const hits = fn(line)
+        const hits = fn(line, rel)
         if (hits.length) {
           result[rel] = result[rel] || {}
           result[rel][rule] = (result[rel][rule] || 0) + hits.length

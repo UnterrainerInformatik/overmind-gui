@@ -113,6 +113,13 @@ const store = {
         migrations: '/reconciliation',
         migrationsRetry: '/reconciliation/retry',
         migrationsRetryErrors: '/reconciliation/retry/errors',
+        // Wake alarms (openspec change `kiosk-wake-alarm`; java-overmind-server
+        // change `wake-alarm`); the shapes are in wakeAlarmService.ts.
+        wakeAlarmState: '/wakealarm/state',
+        wakeAlarms: '/wakealarms',
+        wakeAlarmThemes: '/wakealarm/themes',
+        wakeAlarmStop: '/wakealarm/rooms/{roomId}/stop',
+        wakeAlarmPreview: '/wakealarm/rooms/{roomId}/preview',
         // House audio through Music Assistant (openspec change `kiosk-audio-bar`).
         // The contract is java-overmind-server's change
         // `audio-music-assistant-bridge` - its specs are authoritative; see
