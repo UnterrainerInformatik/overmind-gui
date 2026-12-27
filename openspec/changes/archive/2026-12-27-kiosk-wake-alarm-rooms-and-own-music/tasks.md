@@ -28,4 +28,4 @@
 
 ## 4. Live check (with Gerald)
 
-- [ ] 4.1 An alarm in a room with a dimmer and in one with a switched light; an alarm with a song; preview of a song
+- [x] 4.1 An alarm in a room with a dimmer and in one with a switched light; an alarm with a song; preview of a song
