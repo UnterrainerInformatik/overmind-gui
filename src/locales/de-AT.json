@@ -224,7 +224,61 @@
 				"pause": "Pause",
 				"resume": "Weiter",
 				"noReaction": "{name} hat nicht reagiert.",
-				"refused": "{name}: Der Befehl wurde nicht gesendet."
+				"refused": "{name}: Der Befehl wurde nicht gesendet.",
+				"program": {
+					"aria": "Programm {floor}",
+					"title": "Programm",
+					"on": "ein",
+					"off": "aus",
+					"sent": "gesendet",
+					"nextIn": "Nächster Start {left}",
+					"next": "Nächster Start",
+					"today": "heute",
+					"tomorrow": "morgen",
+					"when": "{day} {time}",
+					"line": {
+						"vacation": "Urlaub: Programm pausiert",
+						"off": "Programm aus",
+						"unplanned": "Kein Start geplant",
+						"none": "Keine Zeiten eingestellt",
+						"unloaded": "Zeiten nicht geladen"
+					},
+					"vacationNote": "geht danach von selbst weiter",
+					"notSelf": "Startet nicht von selbst",
+					"times": "Zeiten",
+					"more": "+ {n} weitere",
+					"edit": "Zeiten ändern",
+					"add": "Zeit hinzufügen",
+					"reload": "Neu laden",
+					"listTitle": "Programm {floor}",
+					"subVacation": "Urlaub: pausiert",
+					"subNext": "Nächster Start {when}",
+					"empty": "Keine Zeiten eingestellt.",
+					"editSlot": "{time} ändern",
+					"deleteSlot": "{time} löschen",
+					"limit": "Höchstens {max} Zeiten",
+					"newTitle": "Neue Zeit",
+					"slotTitle": "Zeit einstellen",
+					"sentence": "Saugt {days} um {time} {whole}.",
+					"sentenceNoFloor": "Saugt {days} um {time}.",
+					"whole": {
+						"ground": "das ganze Erdgeschoß",
+						"first": "den ganzen 1. Stock"
+					},
+					"noDay": "Mindestens einen Tag wählen.",
+					"deleteAsk": "Zeit {time} ({days}) löschen?",
+					"saved": "Gespeichert",
+					"savedNext": "Gespeichert · nächster Start {when}",
+					"refused": "{floor}: Das Programm wurde nicht geändert.",
+					"refusedWhy": "{floor}: Das Programm wurde nicht geändert. {reason}",
+					"unknown": "{floor}: Die Änderung wurde vielleicht nicht gespeichert.",
+					"reason": {
+						"limit": "Mehr als 14 Zeiten gehen nicht.",
+						"days": "Jede Zeit braucht mindestens einen Tag.",
+						"time": "Die Uhrzeit ist ungültig.",
+						"noVacuum": "Der Server kennt diesen Saugroboter nicht."
+					}
+				}
 			},
 			"alarm": {
 				"hint": "Raum antippen, um seine Wecker zu sehen",

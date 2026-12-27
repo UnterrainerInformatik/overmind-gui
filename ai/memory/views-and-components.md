@@ -73,8 +73,11 @@ show and emit:
 - **AlarmList.vue** — a room's alarms: time/days/theme or the song's title (tap = editor), bell
   (light only), on/off switch, delete; `compact` (phone) has no delete.
 - **AlarmEditor.vue** with **AlarmTimeWheel.vue** — time wheels (swipe = 5 min
-  steps, plus/minus = single steps), weekday buttons, themes, volume and
-  lead-time sliders, preview. The wheel's chosen digits are the only text in
+  steps, plus/minus = single steps; "−" above, "+" below, a held one goes on
+  counting), weekday buttons (`components/kiosk/KioskWeekdays.vue`, `v-model`
+  on the `MON,TUE,…` text, shared with the vacuum's editor), themes, volume and
+  lead-time sliders, preview. A tap beside the editor does not close it
+  (`persistent`); the X and Escape do. The wheel's chosen digits are the only text in
   48 px (`--fs-48`; `scripts/check-tokens.js` allows it in that file only).
   Change `kiosk-wake-alarm-rooms-and-own-music`: the row "Ton" has the themes
   and "Eigene Musik"; that chip opens the song search in the editor's place
@@ -91,6 +94,16 @@ show and emit:
 Rules without Vue are in `src/utils/wakeAlarm.ts` (unit-tested), the shared
 live state in `src/utils/wakeAlarmState.ts`. The overview's tile "Wecker"
 reads the same state (`tileLine()`).
+
+**`src/styles/_time-list.scss`** holds the global styles the alarm page shares
+with the vacuum page: the list (`.alarm-list*`, `.alarm-row*`), the switch
+(`.alarm-switch`), the buttons (`.alarm-button`), the popups (`.alarm-popup*`)
+and the frame of an editor of one time (`.alarm-editor`, `-body`, `-time`,
+`-fields`, `-label`, `-note`, `-foot`, and their phone form
+`.alarm-editor--compact`). Each of the two **pages** imports it once
+(`KioskWakeAlarm.vue`, `KioskVacuum.vue`); the parts keep only what is their
+own. A paragraph or list inside `.v-application` needs two classes to lose
+Vuetify's margin and padding.
 
 ### Vacuum (openspec change `kiosk-vacuum-page`)
 
@@ -114,6 +127,31 @@ every second whether a sent command was followed.
 
 State classes carry the state's name (`kiosk-vacuum-tab--active` is a vacuum
 on its way); the chosen tab is `kiosk-vacuum-tab--chosen`.
+
+The program (openspec change `kiosk-vacuum-program`); the page writes, the
+parts only show and emit:
+
+- **KioskVacuumProgram.vue** — the card beside the controls: the switch row
+  (emits `toggle`), the line with the next start or why there is none, up to
+  four lines of times, and one button (`edit`, `add` for a vacuum without
+  times, `reload` when the times could not be read). `busy` is the change on
+  its way.
+- **KioskVacuumProgramEditor.vue** — one dialog with the views `list` and
+  `slot`, built from the alarm page's classes, `AlarmTimeWheel` and
+  `KioskWeekdays`. Emits `save` (`{ index, slot }`) and `remove` (index), both
+  of the sorted list; the page calls `showList()` after a write went through.
+  `persistent` only in the time view.
+- **`src/utils/vacuumProgram.ts`** — the rules without Vue (unit-tested):
+  `normalizeEntry` / `normalizePrograms`, `sortSlots`, `cardLines`,
+  `startWhen` (day and clock time in the house's time zone), `programLine`,
+  `saveBody` / `removeBody` (the whole list; the first time with
+  `enabled: true`), `refusalKey`, `outcomeKnown`.
+- **`vacuumLive.ts`** also holds `vacuumStore.programs` (appliance id → entry
+  of the route), `programsTried` and `programBusy`; `loadPrograms()` reads the
+  route, `writeProgram(id, body)` writes and puts the answer in. It keeps
+  `state.programEnabled` of the list's objects in step with the route
+  (`syncState`): `LiveApplianceList` never ends a value, and that is how the
+  field goes away with the last time.
 
 ### Floorplan
 

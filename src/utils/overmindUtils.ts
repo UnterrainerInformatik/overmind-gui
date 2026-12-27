@@ -32,7 +32,7 @@ const COMPACT_PATHS: Record<string, string[]> = {
   OCCUPANCY_SENSOR: ['presences[0].presence', 'presences[0].objects[*].id', 'presences[0].objects[*].x', 'presences[0].objects[*].y', 'lastTimeOnline'],
   CLIMATE: ['power', 'mode', 'fan', 'setTemperature', 'roomTemperature', 'humidity', 'compressorFrequency', 'online', 'lastTimeOnline'],
   FLOOD_SENSOR: ['floods[0].flood', 'batteries[0].batteryLevel', 'lastTimeOnline'],
-  ROBOT_VACUUM: ['activity', 'paused', 'connected', 'lastTimeOnline']
+  ROBOT_VACUUM: ['activity', 'paused', 'connected', 'programEnabled', 'lastTimeOnline']
 }
 
 const DETAIL_PATHS: Record<string, string[]> = {

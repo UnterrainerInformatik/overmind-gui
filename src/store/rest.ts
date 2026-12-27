@@ -120,6 +120,9 @@ const store = {
         wakeAlarmThemes: '/wakealarm/themes',
         wakeAlarmStop: '/wakealarm/rooms/{roomId}/stop',
         wakeAlarmPreview: '/wakealarm/rooms/{roomId}/preview',
+        // The cleaning programs of the robot vacuums (openspec change
+        // `kiosk-vacuum-program`); the shapes are in vacuumProgramService.ts.
+        vacuumPrograms: '/vacuumprograms',
         // House audio through Music Assistant (openspec change `kiosk-audio-bar`).
         // The contract is java-overmind-server's change
         // `audio-music-assistant-bridge` - its specs are authoritative; see

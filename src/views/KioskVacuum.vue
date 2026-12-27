@@ -46,11 +46,47 @@
           :pending="store.pending[chosen.vacuum.id] || null"
           @command="send(chosen.vacuum, $event)"
         ></KioskVacuumPanel>
+        <!-- the vacuum's program: beside its controls, below them on the phone -->
+        <KioskVacuumProgram
+          :key="'program-' + chosen.vacuum.id"
+          :vacuum="chosen.vacuum"
+          :floor-name="chosen.floorName"
+          :entry="chosenProgram"
+          :tried="store.programsTried"
+          :busy="store.programBusy[chosen.vacuum.id] || null"
+          :now="store.now"
+          @toggle="switchProgram(chosen, $event)"
+          @edit="openEditor('list')"
+          @add="openEditor('add')"
+          @reload="reloadPrograms"
+        ></KioskVacuumProgram>
       </div>
     </template>
 
-    <v-snackbar v-model="note.shown" app bottom :timeout="8000" content-class="kiosk-vacuum-message">
-      <v-icon class="kiosk-vacuum-message-icon" aria-hidden="true">warning</v-icon>
+    <KioskVacuumProgramEditor
+      v-if="chosen"
+      ref="editor"
+      v-model="editorOpen"
+      :entry="chosenProgram"
+      :enabled="chosenEnabled"
+      :floor-name="chosen.floorName"
+      :floor="chosen.floor"
+      :start="editorStart"
+      :compact="narrow"
+      :busy="!!store.programBusy[chosen.vacuum.id]"
+      :now="store.now"
+      @save="saveSlot(chosen, $event)"
+      @remove="removeSlot(chosen, $event)"
+    ></KioskVacuumProgramEditor>
+
+    <ConfirmDialog
+      ref="confirm"
+      :confirmText="$t('page.kiosk.alarm.delete')"
+      :cancelText="$t('control.cancel')"
+    ></ConfirmDialog>
+
+    <v-snackbar ref="note" v-model="note.shown" app bottom :timeout="8000" content-class="kiosk-vacuum-message">
+      <v-icon class="kiosk-vacuum-message-icon" :class="{ 'kiosk-vacuum-message-icon--ok': note.ok }" aria-hidden="true">{{ note.ok ? 'check_circle' : 'warning' }}</v-icon>
       <span>{{ note.text }}</span>
     </v-snackbar>
   </div>
@@ -58,9 +94,14 @@
 
 <script lang="js">
 import KioskVacuumPanel from '@/components/KioskVacuumPanel.vue'
+import KioskVacuumProgram from '@/components/KioskVacuumProgram.vue'
+import KioskVacuumProgramEditor from '@/components/KioskVacuumProgramEditor.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import { daysLabel } from '@/components/alarm/alarmText'
 import { singleton as appliancesService } from '@/utils/webservices/appliancesService'
-import { acquire, release, setPending } from '@/utils/vacuumLive'
+import { acquire, release, setPending, loadPrograms, writeProgram } from '@/utils/vacuumLive'
 import { shownState, floorOf, takesCommands, pendingFor, pendingResult } from '@/utils/vacuumState'
+import { sortSlots, saveBody, removeBody, startWhen, refusalKey } from '@/utils/vacuumProgram'
 
 const STATE_ICONS = {
   docked: 'battery_charging_full',
@@ -84,20 +125,35 @@ const CHECK_MS = 1000
  * take it; so the page waits for the state to follow and says so when it does
  * not (30 s; 4 minutes for a start of the Deebot and for the way home, see
  * `vacuumState.ts`).
+ *
+ * Beside the controls stands the vacuum's weekly program (openspec change
+ * `kiosk-vacuum-program`): `KioskVacuumProgram` shows it, `KioskVacuumProgramEditor`
+ * sets its times, and this page writes. The server holds and starts the
+ * programs, so nothing of it goes to the vacuum: the switch is `PUT {enabled}`,
+ * a saved or deleted time `PUT {slots}` with the whole list, each written at
+ * once (`vacuumLive.writeProgram`), and the answer is what is shown. A
+ * refusal names the floor and the reason; when the outcome is not known the
+ * stored program has been read again and the message says so.
  */
 export default {
   name: 'kioskVacuum',
 
-  components: { KioskVacuumPanel },
+  components: { KioskVacuumPanel, KioskVacuumProgram, KioskVacuumProgramEditor, ConfirmDialog },
 
   data: () => ({
     store: null,
     // the tab the user tapped; null: the first one
     tappedId: null,
-    note: { shown: false, text: '' }
+    editorOpen: false,
+    // the view the editor opens with: `list`, or `add` for a first time
+    editorStart: 'list',
+    note: { shown: false, text: '', ok: false }
   }),
 
   computed: {
+    narrow () {
+      return this.$vuetify.breakpoint.xsOnly
+    },
     vacuums () {
       return this.store ? this.store.vacuums : []
     },
@@ -109,6 +165,7 @@ export default {
           vacuum,
           shown,
           icon: STATE_ICONS[shown],
+          floor,
           floorName: floor ? this.$t('plan.floor.' + floor) : vacuum.name
         }
       })
@@ -121,6 +178,15 @@ export default {
     },
     chosen () {
       return this.entries.find(e => e.vacuum.id === this.chosenId) || null
+    },
+    /** The chosen vacuum's program as the route sent it; null until read. */
+    chosenProgram () {
+      return (this.chosen && this.store.programs[this.chosen.vacuum.id]) || null
+    },
+    /** Its switch as the state tells it; null while the program has no times. */
+    chosenEnabled () {
+      const value = this.chosen && this.chosen.vacuum.state ? this.chosen.vacuum.state.programEnabled : undefined
+      return typeof value === 'boolean' ? value : null
     }
   },
 
@@ -149,8 +215,8 @@ export default {
         })
       }
     },
-    tell (text) {
-      this.note = { shown: true, text }
+    tell (text, ok = false) {
+      this.note = { shown: true, text, ok }
     },
     /**
      * Send one command to one vacuum. While another one is waited for nothing
@@ -174,6 +240,95 @@ export default {
       }
       this.check()
     },
+    // ---- the program
+
+    reloadPrograms () {
+      loadPrograms()
+    },
+    /** The editor shows what is stored now: another kiosk may have changed the times. */
+    openEditor (start) {
+      this.editorStart = start
+      this.editorOpen = true
+      loadPrograms()
+    },
+    /**
+     * A refused change: the floor, and the reason in German for what a user
+     * can cause, the server's own words otherwise. When the outcome is not
+     * known (503, no answer) the program was read again: say that it may not
+     * have been saved.
+     */
+    programRefused (entry, err) {
+      const floor = entry.floorName
+      if (err && err.outcomeUnknown) {
+        this.tell(this.$t('page.kiosk.vacuum.program.unknown', { floor }))
+        return
+      }
+      const reason = err && err.serverReason
+      const key = refusalKey(reason, err && err.status)
+      const why = key ? this.$t('page.kiosk.vacuum.program.reason.' + key) : reason
+      this.tell(why
+        ? this.$t('page.kiosk.vacuum.program.refusedWhy', { floor, reason: why })
+        : this.$t('page.kiosk.vacuum.program.refused', { floor }))
+    },
+    whenText (nextStart) {
+      const when = startWhen(nextStart, Date.now())
+      const day = when.day === 'today' || when.day === 'tomorrow'
+        ? this.$t('page.kiosk.vacuum.program.' + when.day)
+        : this.$t('page.kiosk.alarm.day.' + when.day)
+      return this.$t('page.kiosk.vacuum.program.when', { day, time: when.time })
+    },
+    /** One write at a time per vacuum; the card and the editor are locked meanwhile. */
+    async writeProgram (entry, body) {
+      if (this.store.programBusy[entry.vacuum.id]) {
+        return null
+      }
+      try {
+        return await writeProgram(entry.vacuum.id, body)
+      } catch (err) {
+        this.programRefused(entry, err)
+        return null
+      }
+    },
+    /** The switch "Programm": only the program, nothing goes to the vacuum. */
+    switchProgram (entry, enabled) {
+      this.writeProgram(entry, { enabled })
+    },
+    /** "Speichern" of one time: the whole list at once; the first time switches the program on. */
+    async saveSlot (entry, { index, slot }) {
+      const program = this.store.programs[entry.vacuum.id]
+      const stored = await this.writeProgram(entry, saveBody(program ? program.slots : [], index, slot))
+      if (!stored) {
+        return
+      }
+      if (this.$refs.editor) {
+        this.$refs.editor.showList()
+      }
+      this.tell(stored.nextStart !== null
+        ? this.$t('page.kiosk.vacuum.program.savedNext', { when: this.whenText(stored.nextStart) })
+        : this.$t('page.kiosk.vacuum.program.saved'), true)
+    },
+    /** Delete the time at `index` of the sorted list, after one question. */
+    removeSlot (entry, index) {
+      const program = this.store.programs[entry.vacuum.id]
+      const slot = program ? sortSlots(program.slots)[index] : null
+      if (!slot) {
+        return
+      }
+      this.$refs.confirm.open(this.$t('page.kiosk.vacuum.program.deleteAsk', { time: slot.time, days: daysLabel(this, slot.days) }), async () => {
+        // what is stored now: the list may have been read again while the question stood
+        const now = this.store.programs[entry.vacuum.id]
+        const stored = await this.writeProgram(entry, removeBody(now ? now.slots : [], index))
+        if (!stored) {
+          return
+        }
+        if (stored.slots.length === 0) {
+          this.editorOpen = false
+        } else if (this.$refs.editor) {
+          this.$refs.editor.showList()
+        }
+      })
+    },
+
     /** End the waits whose state has followed or whose time is over. */
     check () {
       if (!this.store) {
@@ -205,15 +360,30 @@ export default {
     this.checkTimer = setInterval(() => this.check(), CHECK_MS)
   },
 
+  mounted () {
+    // The message has to stand above the page's popup, which Vuetify hangs on
+    // the application element; inside the page it is drawn below its scrim.
+    const app = document.querySelector('.v-application')
+    this.noteElement = this.$refs.note ? this.$refs.note.$el : null
+    if (app && this.noteElement) {
+      app.appendChild(this.noteElement)
+    }
+  },
+
   beforeDestroy () {
     clearInterval(this.checkTimer)
     release()
+    if (this.noteElement && this.noteElement.parentNode) {
+      this.noteElement.parentNode.removeChild(this.noteElement)
+    }
   }
 }
 </script>
 
 <style lang="scss">
 @import '@/styles/_signs.scss';
+// the rows, buttons and popups of the program's editor, shared with the wake alarm page
+@import '@/styles/_time-list.scss';
 
 // between the page header and the audio bar; from 600 px on the page never scrolls
 .kiosk-vacuum {
@@ -252,10 +422,12 @@ export default {
   gap: var(--sp-2);
 }
 
+// the vacuum's controls and, beside them, its program
 .kiosk-vacuum-tabpanel {
   flex: 0 1 372px;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: var(--sp-3);
   min-height: 0;
 }
 
@@ -345,6 +517,10 @@ export default {
   margin-right: var(--sp-2);
   font-size: var(--fs-20);
   color: var(--c-warning-text);
+
+  &--ok {
+    color: var(--c-ok-text);
+  }
 }
 
 @media (max-width: 599px) {
@@ -352,8 +528,10 @@ export default {
     padding: var(--sp-3);
   }
 
+  // one column: the program below the controls
   .kiosk-vacuum-tabpanel {
     flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .kiosk-vacuum-tab {

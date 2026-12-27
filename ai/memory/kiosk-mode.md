@@ -226,6 +226,59 @@ chosen when the page opens. Nothing is listed in the GUI: 222 "Saugroboter EG"
 Parts and rules: `views-and-components.md`, "Vacuum"; the server contract:
 `ai/draft-robot-vacuum-for-frontend.md` in java-overmind-server.
 
+### The program (openspec change `kiosk-vacuum-program`)
+
+Each tab also shows the weekly cleaning program of its vacuum: beside the
+controls from 600 px on (two columns, about 59 % and 41 % of the 992 px),
+below them on the phone. The page still does not scroll at 1024x600 and
+390x844. The server holds and starts the programs (`GET /vacuumprograms`,
+`PUT /vacuumprograms/:id`); nothing of it goes to the vacuum, and it works
+while the vacuum is not reachable.
+
+- **Switch "Programm"**: a quiet row (`role="switch"`) with the alarm list's
+  switch drawn at its end, the word "ein" or "aus" and a symbol. It shows
+  `state.programEnabled`; a tap sends `PUT {enabled}`, the row shows the
+  tapped value and "gesendet" at once and takes no tap until the answer.
+  **No `programEnabled` = no times = no switch**; the button then reads
+  "Zeit hinzufügen".
+- **The line under it** (`programLine()`): "Nächster Start in 14 Std 20 Min /
+  morgen 09:00" (day and clock time in the house's time zone: "heute",
+  "morgen" or the short weekday), "Urlaub: Programm pausiert" with the
+  `luggage` symbol while the entry is `suspended`, "Programm aus", "Kein Start
+  geplant", "Keine Zeiten eingestellt", or "Zeiten nicht geladen" with the
+  button "Neu laden". Off wins over vacation.
+- **The times** are read on the page, sorted by clock time: up to four lines,
+  with more three and "+ n weitere". "Zeiten ändern" opens one popup with two
+  views: the list (tap a time to open it, delete after one question, "Zeit
+  hinzufügen", "2 von 14", at 14 "Höchstens 14 Zeiten") and one time (the wake
+  alarm's wheels and weekday buttons; at least one day, else "Speichern" is
+  disabled and the sentence reads "Mindestens einen Tag wählen."). A new time
+  starts with 09:00, Monday to Friday.
+- **Every change is written at once**: "Speichern" and a confirmed "Löschen"
+  each send `PUT {slots}` with the whole list, sorted. The first time of a
+  vacuum goes with `enabled: true`; deleting the last sends `[]` and the
+  switch disappears. There is no draft of the list.
+- **Refused**: "<Stock>: Das Programm wurde nicht geändert." with a German
+  sentence for what a user can cause (`refusalKey()`), the server's `reason`
+  otherwise; the editor keeps its values. After a 503 or a request without an
+  answer the outcome is not known: the route is read again and the message
+  says that the change may not have been saved.
+- **Vacation follows after at most a minute**: `suspended` is in no state and
+  no event, so the route is read with every load of the vacuum list, when
+  `programEnabled` changes over SSE, when a next start has passed, and when
+  the editor opens. If only the times change on another kiosk, this one sees
+  it with the next read.
+- A tap beside the popup closes the list but not a time that is being set;
+  the X and Escape close both.
+
+### Time wheel and editors (changed with `kiosk-vacuum-program`, also for the wake alarm)
+
+`AlarmTimeWheel.vue` is shared by both editors: "−" stands above the wheel
+(beside the smaller neighbour), "+" below; a held "−" or "+" goes on counting
+(after 450 ms, every 150 ms). The wake alarm's editor no longer closes on a
+tap beside it (`persistent`, with its own Escape handling); the X and Escape
+close it without saving.
+
 ## Kiosk data sources
 
 - `KioskOverview.vue` has **hardcoded appliance IDs inline** (ids 12, 22,

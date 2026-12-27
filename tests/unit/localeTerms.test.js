@@ -33,6 +33,7 @@ const SAME_IN_BOTH = [
   'page.kiosk.audio.tooltip.pause', // Pause
   'page.kiosk.vacuum.pause', // Pause
   'page.kiosk.vacuum.tab', // {floor} – {state}
+  'page.kiosk.vacuum.program.when', // {day} {time}
   'page.kiosk.audio.tooltip.seek', // Position
   'page.kiosk.audio.plan.tools.balance', // Balance
   'page.kiosk.audio.plan.tools.eq', // EQ

@@ -224,7 +224,61 @@
 				"pause": "Pause",
 				"resume": "Resume",
 				"noReaction": "{name} did not react.",
-				"refused": "{name}: the command was not sent."
+				"refused": "{name}: the command was not sent.",
+				"program": {
+					"aria": "Program {floor}",
+					"title": "Program",
+					"on": "on",
+					"off": "off",
+					"sent": "sent",
+					"nextIn": "Next start {left}",
+					"next": "Next start",
+					"today": "today",
+					"tomorrow": "tomorrow",
+					"when": "{day} {time}",
+					"line": {
+						"vacation": "Vacation: program paused",
+						"off": "Program off",
+						"unplanned": "No start planned",
+						"none": "No times set",
+						"unloaded": "Times not loaded"
+					},
+					"vacationNote": "goes on by itself afterwards",
+					"notSelf": "Does not start by itself",
+					"times": "Times",
+					"more": "+ {n} more",
+					"edit": "Change times",
+					"add": "Add time",
+					"reload": "Load again",
+					"listTitle": "Program {floor}",
+					"subVacation": "Vacation: paused",
+					"subNext": "Next start {when}",
+					"empty": "No times set.",
+					"editSlot": "Change {time}",
+					"deleteSlot": "Delete {time}",
+					"limit": "At most {max} times",
+					"newTitle": "New time",
+					"slotTitle": "Set time",
+					"sentence": "Cleans {whole} {days} at {time}.",
+					"sentenceNoFloor": "Cleans {days} at {time}.",
+					"whole": {
+						"ground": "the whole ground floor",
+						"first": "the whole first floor"
+					},
+					"noDay": "Choose at least one day.",
+					"deleteAsk": "Delete the time {time} ({days})?",
+					"saved": "Saved",
+					"savedNext": "Saved · next start {when}",
+					"refused": "{floor}: the program was not changed.",
+					"refusedWhy": "{floor}: the program was not changed. {reason}",
+					"unknown": "{floor}: the change may not have been saved.",
+					"reason": {
+						"limit": "More than 14 times are not possible.",
+						"days": "Every time needs at least one day.",
+						"time": "The clock time is not valid.",
+						"noVacuum": "The server does not know this robot vacuum."
+					}
+				}
 			},
 			"alarm": {
 				"hint": "Tap a room to see its alarms",

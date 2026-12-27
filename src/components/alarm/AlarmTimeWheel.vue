@@ -2,11 +2,17 @@
   <div class="alarm-wheel">
     <button
       type="button"
-      class="alarm-wheel-step"
-      :aria-label="$t('page.kiosk.alarm.stepUp', { unit: label })"
-      @click="single(1)"
+      class="alarm-wheel-step alarm-wheel-step--down"
+      :aria-label="$t('page.kiosk.alarm.stepDown', { unit: label })"
+      @pointerdown="hold(-1, $event)"
+      @pointerup="letGo(-1)"
+      @pointerleave="letGo(-1)"
+      @pointercancel="letGo(-1)"
+      @blur="letGo(-1)"
+      @contextmenu.prevent
+      @click="tap(-1)"
     >
-      <v-icon>add</v-icon>
+      <v-icon>remove</v-icon>
     </button>
     <div
       ref="window"
@@ -31,11 +37,17 @@
     </div>
     <button
       type="button"
-      class="alarm-wheel-step"
-      :aria-label="$t('page.kiosk.alarm.stepDown', { unit: label })"
-      @click="single(-1)"
+      class="alarm-wheel-step alarm-wheel-step--up"
+      :aria-label="$t('page.kiosk.alarm.stepUp', { unit: label })"
+      @pointerdown="hold(1, $event)"
+      @pointerup="letGo(1)"
+      @pointerleave="letGo(1)"
+      @pointercancel="letGo(1)"
+      @blur="letGo(1)"
+      @contextmenu.prevent
+      @click="tap(1)"
     >
-      <v-icon>remove</v-icon>
+      <v-icon>add</v-icon>
     </button>
   </div>
 </template>
@@ -47,6 +59,11 @@ import { wrap, wheelStep } from '@/utils/wakeAlarm'
 const STEP_PX = 32
 // a press that moved less is a tap
 const TAP_PX = 6
+// a held plus or minus goes on counting: after this long, then this often
+const HOLD_MS = 450
+const REPEAT_MS = 150
+// the click that ends a hold comes at most this long after the release
+const HOLD_CLICK_MS = 400
 
 /**
  * One wheel of a time entry (openspec change `kiosk-wake-alarm`): the chosen
@@ -54,6 +71,11 @@ const TAP_PX = 6
  * a neighbour go in steps of `step` (5 for the minutes), plus and minus and the
  * arrow keys in single steps. Works without a keyboard; smaller values are
  * above, so a swipe down counts down.
+ *
+ * "−" stands above the wheel, beside the smaller neighbour, and "+" below it,
+ * beside the larger one; a held "−" or "+" goes on counting until it is
+ * released (openspec change `kiosk-vacuum-program`, design D8). Shared by the
+ * wake alarm's editor and the editor of a vacuum's times.
  */
 export default {
   name: 'AlarmTimeWheel',
@@ -87,6 +109,52 @@ export default {
     },
     single (direction) {
       this.$emit('input', wrap(this.value, direction, this.count))
+    },
+    /** A press of plus or minus: nothing yet; held, it starts counting. */
+    hold (direction, event) {
+      if (event.button !== undefined && event.button > 0) {
+        return
+      }
+      this.release()
+      this.holding = direction
+      this.holdTimer = setTimeout(() => {
+        this.counting = true
+        this.single(direction)
+        this.holdTimer = setInterval(() => this.single(direction), REPEAT_MS)
+      }, HOLD_MS)
+    },
+    /**
+     * The button of `direction` was let go, left or lost the focus. Only its
+     * own press ends: a press on one button takes the focus from the other,
+     * whose blur must not end the press that has just begun.
+     */
+    letGo (direction) {
+      if (this.holding === direction) {
+        this.release()
+      }
+    },
+    release () {
+      // one handle for both: a timeout and an interval are cleared alike
+      clearTimeout(this.holdTimer)
+      this.holdTimer = null
+      this.holding = 0
+      if (this.counting) {
+        this.counting = false
+        this.countedAt = Date.now()
+      }
+    },
+    /**
+     * The click that ends a press counts once, unless the hold already
+     * counted. A touch reports that it left the button before its click, so
+     * the hold is known by its time, not by a flag the leaving would clear.
+     */
+    tap (direction) {
+      this.release()
+      if (Date.now() - this.countedAt < HOLD_CLICK_MS) {
+        this.countedAt = 0
+        return
+      }
+      this.single(direction)
     },
     turn (direction) {
       this.$emit('input', wheelStep(this.value, direction, this.step, this.count))
@@ -154,6 +222,18 @@ export default {
       event.preventDefault()
       this.$emit('input', wrap(this.value, steps, this.count))
     }
+  },
+
+  created () {
+    // not reactive: the timer of a held button and its direction, whether it counts, and when it last did
+    this.holdTimer = null
+    this.holding = 0
+    this.counting = false
+    this.countedAt = 0
+  },
+
+  beforeDestroy () {
+    this.release()
   }
 }
 </script>
@@ -175,6 +255,10 @@ export default {
   border-radius: var(--radius-m);
   color: var(--c-text-high);
   cursor: pointer;
+  // a held button counts on: no text selection, no menu, no scrolling from it
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
 
   .v-icon {
     color: inherit;

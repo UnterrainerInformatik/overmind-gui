@@ -23,6 +23,7 @@ src/utils/
     ├── localizedDataService.ts
     ├── plansService.ts               # + execute, getOrderedPlans, isPlanEnabled
     ├── sunRiseSetService.ts
+    ├── vacuumProgramService.ts       # cleaning programs of the robot vacuums: GET all, PUT one (not a BaseService)
     ├── wakeAlarmService.ts           # wake alarms: state, CRUD, themes, stop, preview (not a BaseService)
     └── systemService.ts
 ```
@@ -79,6 +80,27 @@ rest/config/endpoint = {
 Services reference endpoints **by key string**, not by hard-coded paths. To
 add a new endpoint, extend `rest.ts` AND pass the key into the service
 constructor or ad-hoc call.
+
+## Vacuum programs (`vacuumProgramService.ts`, openspec change `kiosk-vacuum-program`)
+
+Endpoint key `vacuumPrograms` (`/vacuumprograms`). The contract is in the
+file's head and in java-overmind-server's
+`ai/draft-robot-vacuum-for-frontend.md`, "Programs". What to know:
+
+- `GET` answers a list with one entry per robot vacuum, also without a
+  program: `{ applianceId, enabled, slots [{ time, days }], suspended,
+  nextStart }`. `nextStart` is epoch ms (not a UTC text as elsewhere), `null`
+  while off, suspended or without a time; `time` is a clock time of the house.
+- `PUT /vacuumprograms/<id>` takes `enabled`, `slots` or both; a missing field
+  stays. `slots` is always the whole list, in the order sent; `[]` removes the
+  times. The answer is the stored entry: no read needed afterwards.
+- The state field `programEnabled` is missing while there are no times, comes
+  over SSE and is in `COMPACT_PATHS`. `suspended` (vacation, plan 102) and the
+  times are in no state and no event.
+- 400 and 404 carry `{ reason }` in English and change nothing. A 503 (`the
+  vacuum programs are busy`, `interrupted`) or no answer means the outcome is
+  not known: the service marks the error `outcomeUnknown` and
+  `vacuumLive.writeProgram` reads the route again before it throws.
 
 ## Wake alarms (`wakeAlarmService.ts`, openspec change `kiosk-wake-alarm`)
 

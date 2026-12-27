@@ -314,6 +314,9 @@ export default {
 </script>
 
 <style lang="scss">
+// the rows, switches, buttons and popups this page shares with the vacuum page
+@import '@/styles/_time-list.scss';
+
 // between the page header and the audio bar; the page itself never scrolls
 // from 600 px on
 .kiosk-alarm {
@@ -387,34 +390,6 @@ export default {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--c-text-medium);
-}
-
-// The popups of the page: up to 960 px wide, 8 px to the info bar and to the
-// lower edge; as high as their content. Full screen below 600 px (the editor).
-.v-application .v-dialog.alarm-popup:not(.v-dialog--fullscreen) {
-  width: min(960px, calc(100vw - 64px));
-  max-width: none;
-  max-height: calc(100% - 16px);
-  margin: 8px 16px;
-}
-
-.alarm-popup .alarm-popup-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.alarm-popup .alarm-popup-head {
-  flex: 0 0 auto;
-  border-bottom: 1px solid var(--c-divider);
-}
-
-.alarm-popup-sub {
-  margin-left: var(--sp-3);
-  font-size: var(--fs-14);
-  font-weight: 400;
-  color: var(--c-text-medium);
-  white-space: nowrap;
 }
 
 .kiosk-alarm-note {

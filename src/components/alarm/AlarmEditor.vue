@@ -4,7 +4,9 @@
     :fullscreen="compact"
     content-class="alarm-popup alarm-popup--editor"
     scrollable
+    persistent
     @input="$emit('input', $event)"
+    @keydown="key"
   >
     <v-card
       v-if="draft"
@@ -67,19 +69,8 @@
 
         <div class="alarm-editor-fields">
           <span id="alarm-editor-days" class="alarm-editor-label">{{ $t('page.kiosk.alarm.fieldDays') }}</span>
-          <div class="alarm-editor-days" role="group" aria-labelledby="alarm-editor-days">
-            <button
-              v-for="day in days"
-              :key="day"
-              type="button"
-              class="alarm-day"
-              :class="{ 'alarm-day--on': chosenDays.includes(day) }"
-              :aria-pressed="chosenDays.includes(day) ? 'true' : 'false'"
-              :aria-label="$t('page.kiosk.alarm.dayLong.' + day)"
-              @click="toggleDay(day)"
-            >{{ $t('page.kiosk.alarm.day.' + day) }}</button>
-          </div>
-          <span v-if="chosenDays.length === 0" class="alarm-editor-note">{{ $t('page.kiosk.alarm.onceSentence') }}</span>
+          <KioskWeekdays v-model="draft.days" labelledby="alarm-editor-days" :compact="compact"></KioskWeekdays>
+          <span v-if="draft.days === ''" class="alarm-editor-note">{{ $t('page.kiosk.alarm.onceSentence') }}</span>
 
           <!-- one choice: a theme's sound or a song of the library -->
           <span id="alarm-editor-theme" class="alarm-editor-label">{{ $t('page.kiosk.alarm.fieldSound') }}</span>
@@ -211,18 +202,19 @@
 
 <script lang="js">
 import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
+import KioskWeekdays from '@/components/kiosk/KioskWeekdays.vue'
 import AlarmTimeWheel from '@/components/alarm/AlarmTimeWheel.vue'
 import AudioLibrarySearch from '@/components/audio/AudioLibrarySearch.vue'
 import { themeLabel, themeIcon } from '@/components/alarm/alarmText'
 import { volumeSliderColors } from '@/utils/audioVolumeColors'
 import {
-  DAYS, MIN_LIGHT_LEAD_MINUTES, MAX_LIGHT_LEAD_MINUTES,
-  bodyOf, newAlarm, parseDays, formatDays, leadTimes, timesKey, minutesOf, clockOf
+  MIN_LIGHT_LEAD_MINUTES, MAX_LIGHT_LEAD_MINUTES,
+  bodyOf, newAlarm, leadTimes, timesKey, minutesOf, clockOf
 } from '@/utils/wakeAlarm'
 
 /**
  * Sets one alarm (openspec change `kiosk-wake-alarm`): two wheels for the
- * time, seven round weekday buttons (none = once), the themes of the server
+ * time, seven round weekday buttons (`KioskWeekdays`; none = once), the themes of the server
  * under their German names, the volume and the lead time of the light as
  * sliders, and below the wheels the clock times that follow. Nothing but the
  * song search needs a keyboard. "Vorschau" names the room, so nobody is woken
@@ -238,13 +230,17 @@ import {
  * kind of light (`room.light`, the server's) decides the rest: a dimmer gets a
  * line that it only gets brighter, a switched light the same and no lead time.
  *
+ * A tap beside the editor does not close it, so a time that is being set is
+ * not lost by a slip (change `kiosk-vacuum-program`); the X and Escape close
+ * it without saving.
+ *
  * The editor only collects: `save` carries the whole alarm for the page to
  * write. `alarm` is null for a new one.
  */
 export default {
   name: 'AlarmEditor',
 
-  components: { KioskDialogHead, AlarmTimeWheel, AudioLibrarySearch },
+  components: { KioskDialogHead, KioskWeekdays, AlarmTimeWheel, AudioLibrarySearch },
 
   props: {
     value: { type: Boolean, default: false },
@@ -264,7 +260,6 @@ export default {
     song: null,
     // the song search stands in the editor's place
     picking: false,
-    days: DAYS,
     minLead: MIN_LIGHT_LEAD_MINUTES,
     maxLead: MAX_LIGHT_LEAD_MINUTES
   }),
@@ -288,9 +283,6 @@ export default {
       set (minute) {
         this.draft.time = clockOf(this.hour * 60 + minute)
       }
-    },
-    chosenDays () {
-      return parseDays(this.draft.days)
     },
     /** The server's themes; the alarm's own too when the server no longer lists it. */
     offered () {
@@ -338,9 +330,11 @@ export default {
   },
 
   methods: {
-    toggleDay (day) {
-      const days = this.chosenDays
-      this.draft.days = formatDays(days.includes(day) ? days.filter(d => d !== day) : [...days, day])
+    /** `persistent` also keeps Vuetify from closing on Escape, so the editor does it. */
+    key (event) {
+      if (event.key === 'Escape') {
+        this.$emit('input', false)
+      }
     },
     chooseTheme (id) {
       this.music = false
@@ -370,30 +364,6 @@ export default {
 <style lang="scss">
 @import '@/styles/_slider.scss';
 
-.alarm-editor.v-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.alarm-editor-body {
-  flex: 1 1 auto;
-  display: grid;
-  grid-template-columns: 300px 1fr;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.alarm-editor-time {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  align-content: center;
-  justify-content: center;
-  gap: var(--sp-2);
-  padding: var(--sp-4) var(--sp-5);
-}
-
 // its own line below the wheels
 .alarm-editor-lead-times {
   flex: 0 0 100%;
@@ -406,7 +376,6 @@ export default {
   display: flex;
   align-items: flex-start;
   gap: var(--sp-2);
-  color: var(--c-text-high);
 
   .v-icon {
     flex: 0 0 auto;
@@ -440,71 +409,32 @@ export default {
   color: var(--c-text-high);
 }
 
-// not 48 px: that step is for the chosen digits only
-.alarm-editor-colon {
-  font-size: var(--fs-28);
-  font-weight: 500;
-  color: var(--c-text-high);
-}
-
-.alarm-editor-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  padding: var(--sp-4) var(--sp-5);
-  border-left: 1px solid var(--c-divider);
-}
-
-.alarm-editor-label {
-  margin-top: 2px;
-  font-size: var(--fs-12);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--c-text-medium);
-}
-
-.alarm-editor-note {
-  font-size: var(--fs-14);
-  color: var(--c-text-medium);
-}
-
-.alarm-editor-days,
 .alarm-editor-themes {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-2);
 }
 
-.alarm-day,
 .alarm-theme {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--sp-2);
   height: 48px;
+  padding: 0 var(--sp-4);
   border: 1px solid var(--c-border);
+  border-radius: var(--radius-m);
   color: var(--c-text-high);
   font-size: var(--fs-16);
   cursor: pointer;
 
-  &:hover {
-    background-color: var(--c-hover);
-  }
-}
-
-.alarm-day {
-  width: 48px;
-  border-radius: var(--radius-full);
-}
-
-.alarm-theme {
-  gap: var(--sp-2);
-  padding: 0 var(--sp-4);
-  border-radius: var(--radius-m);
-
   .v-icon {
     font-size: var(--fs-20);
     color: inherit;
+  }
+
+  &:hover {
+    background-color: var(--c-hover);
   }
 }
 
@@ -558,7 +488,6 @@ export default {
 }
 
 // chosen: the On fill, its edge and bold, so not by colour alone
-.alarm-day--on,
 .alarm-theme--on {
   border-color: var(--c-on-edge);
   background-color: var(--c-on);
@@ -598,49 +527,9 @@ export default {
   color: var(--c-text-high);
 }
 
-.alarm-editor-foot {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-3) var(--sp-5);
-  border-top: 1px solid var(--c-divider);
-}
-
-.alarm-editor-fill {
-  flex: 1 1 auto;
-}
-
-// the phone: time above, the settings below, everything in one column
+// the phone: the chips wrap and a slider's label stands above it; the frame
+// of the phone's editor is in styles/_time-list.scss
 .alarm-editor--compact {
-  .alarm-editor-body {
-    grid-template-columns: 1fr;
-    align-content: start;
-  }
-
-  .alarm-editor-time {
-    padding: var(--sp-3) var(--sp-4);
-  }
-
-  .alarm-editor-fields {
-    gap: var(--sp-2);
-    padding: var(--sp-3) var(--sp-4);
-    border-left: 0;
-    border-top: 1px solid var(--c-divider);
-  }
-
-  .alarm-editor-days {
-    flex-wrap: nowrap;
-    gap: 6px;
-  }
-
-  .alarm-day {
-    flex: 0 1 44px;
-    width: auto;
-    min-width: 0;
-    height: 44px;
-  }
-
   .alarm-theme {
     padding: 0 var(--sp-3);
   }
@@ -673,13 +562,5 @@ export default {
     gap: var(--sp-3);
   }
 
-  .alarm-editor-foot {
-    gap: var(--sp-2);
-    padding: var(--sp-3) var(--sp-4);
-  }
-
-  .alarm-editor-foot .alarm-button {
-    padding: 0 var(--sp-3);
-  }
 }
 </style>
