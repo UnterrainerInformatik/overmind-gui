@@ -72,10 +72,10 @@ the whole overview SHALL be visible between info bar and audio bar without scrol
 
 The section "Haus und Garten" SHALL show the navigation tiles in one row at 1024 px width, in this
 order and each with its own icon: Überblick (map), Licht (light bulb), Steckdosen (plug), Fenster /
-Klima (window sensor), Melder (sensor), Präsenz (person on a map), Kamera (camera). "Überblick"
+Klima (window sensor), Melder (sensor), Wecker (alarm clock), Präsenz (person on a map), Kamera (camera). "Überblick"
 SHALL open the plan page (capability `kiosk-plan-tools`) in the site overview with the remembered
 tool. Licht, Steckdosen, Fenster / Klima, Melder and Präsenz SHALL open the plan page in their
-tool, in the remembered view. The tiles "Präsenz" and "Kamera" lead to what is still in
+tool, in the remembered view. Wecker SHALL open the alarm page (capability `kiosk-wake-alarm`). The tiles "Präsenz" and "Kamera" lead to what is still in
 development: they SHALL be shown only while the debug mode is on (see `kiosk-frame`, "Debug
 mode"). No two tiles SHALL share an icon and none SHALL show the general link icon. A navigation
 tile SHALL show its icon above its label, on a neutral dark surface with the icon in the accent
@@ -90,12 +90,12 @@ management, the Personen page and the audio page are reached through the setting
 
 #### Scenario: Normal operation
 - **WHEN** the overview is open and the debug mode is off
-- **THEN** the navigation tiles are Überblick, Licht, Steckdosen, Fenster / Klima and Melder
+- **THEN** the navigation tiles are Überblick, Licht, Steckdosen, Fenster / Klima, Melder and Wecker
 - **AND** no tile "Präsenz", "Kamera", "Personen" or "Audio" is shown
 
 #### Scenario: Debug mode
 - **WHEN** the overview is open and the debug mode is on
-- **THEN** the tiles "Präsenz" and "Kamera" are shown after "Melder"
+- **THEN** the tiles "Präsenz" and "Kamera" are shown after "Wecker"
 
 #### Scenario: One row on the tablet
 - **WHEN** the overview is open at 1024 × 600 px, with the debug mode on or off
@@ -179,6 +179,9 @@ before (`readable-display`, "State not by colour alone").
 
 ### Requirement: Navigation tiles show the state of the house
 
+The navigation tile Wecker SHALL show, on a line below its label, the time of the next ring of all rooms, with the weekday when it is more than
+24 hours away, "läutet" while an alarm or a preview runs, "pausiert" while the alarms are suspended, or "aus" when none is due.
+
 The navigation tiles Licht, Steckdosen, Fenster / Klima and Melder SHALL show, on a line below
 their label, the state of what their tool shows over the whole site, counted as the status row of
 that tool counts it (`kiosk-plan-tools`, "Status row under the map"):
@@ -220,3 +223,7 @@ tile's accessible name. The tile SHALL stay one tap target that opens its tool.
 #### Scenario: Same number as the plan
 - **WHEN** the tile "Licht" reads "7 an" and the user opens the site overview with the tool Licht
 - **THEN** the status row there reads "an: 7"
+
+#### Scenario: Next alarm on the tile
+- **WHEN** it is 22:00 and the next alarm rings at 05:50
+- **THEN** the tile "Wecker" reads "05:50"

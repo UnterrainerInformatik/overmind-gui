@@ -26,5 +26,5 @@
 
 ## 4. Live check (with Gerald)
 
-- [ ] 4.1 Set, mute, switch off, change and delete an alarm on a panel and on the phone; stop a running one and a
+- [x] 4.1 Set, mute, switch off, change and delete an alarm on a panel and on the phone; stop a running one and a
       preview
