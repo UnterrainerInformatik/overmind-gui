@@ -26,9 +26,12 @@ the light's kind in the GUI; rooms without any light or without a speaker.
 
 - **The server decides the light's kind** per room, from its appliances. The GUI only words it. A room whose kind it
   does not know is treated as `colour`, so an older server keeps working.
-- **Theme or song, one choice.** The theme chips get one more, "Eigene Musik". Choosing it opens the song search;
-  the chosen title then stands on the chip's line with a button to change it. Rejected: a separate switch "own music"
-  above the themes, which leaves two controls for one question.
+- **Theme or song, one choice.** The theme chips get one more, "Eigene Musik", and the row is named "Ton" instead of
+  "Thema". Choosing it opens the song search. The chosen title then stands on the chip itself, cut with an ellipsis,
+  with a divided pencil at its end that opens the search again (mock variant A1, approved 2026-12-27). Chosen without
+  a song, the chip reads "Lied wählen". Rejected: a line of its own for title and artist (A2), which makes the
+  bedroom's editor scroll on the tablet; a separate switch "own music" above the themes, which leaves two controls
+  for one question.
 - **A song is a track of the library**, found by the existing search, tracks only. A tap takes it. The picker has no
   queue, no playlist tools and does not play on the audio bar's target.
 - **Listening first goes through "Vorschau"**, as with a theme: it plays in the alarm's room, named on the button.
@@ -36,14 +39,18 @@ the light's kind in the GUI; rooms without any light or without a speaker.
   the editor shows a second row "Farben" with the three themes; the one chosen before stays chosen. In a room with a
   dimmer or a switched light the row is left out.
 - **A switched light goes on at the wake time**, when the sound is at full strength (Gerald, 2026-12-27).
-- **A song plays to the alarm's end**, 8 min after the wake time, or to "Stopp"; a shorter song starts again. A song
-  that ends by itself after three minutes does not wake reliably, and a long one would play on (proposed 2026-12-27,
-  Gerald asked for a recommendation).
-- **The volume slider is the end of the rise**, as today. The editor says where it starts: "leise ab 06:08".
-- **One sentence per kind of light** below the lead time, in clock times:
+- **A song plays to the alarm's end**, 8 min after the wake time, or to "Stopp"; a shorter song starts again
+  (Gerald, 2026-12-27: "bis Stopp und loopen"). A song that ends by itself after three minutes does not wake
+  reliably.
+- **The volume slider is the end of the rise**, as today.
+- **One sentence per kind of light**, in clock times; with a song "Ton ab" reads "Lied leise ab":
   - colour or dimmer: "Licht ab 06:00, Ton ab 06:08, volle Stärke um 06:10";
   - switch: "Ton ab 06:08, Licht an um 06:10".
-- **A line above it names what the room can do** when it is less than colours: "Dieser Raum hat einen Dimmer: das
+- **The sentence stands below the time wheels**, in every room, not below the lead time: it belongs to the time,
+  stays in view, and frees the row that "Farben" needs. In the mock the bedroom's editor with a song then fits
+  1024x600 with 7 px to spare. If the built editor does not fit, the two sliders' labels go before them on the tablet
+  (58 px). On the phone it scrolls by about 36 px.
+- **A line in the fields names what the room can do** when it is less than colours: "Dieser Raum hat einen Dimmer: das
   Licht wird heller, ohne Farben." / "Dieser Raum hat ein geschaltetes Licht: es geht an, wenn der Ton voll da ist."
 - **No lead time in a switch room**: the slider is left out, and the stored value is sent unchanged.
 - **Mute in a switch room** stays: the light is switched on at the wake time, without sound.
@@ -62,4 +69,4 @@ the light's kind in the GUI; rooms without any light or without a speaker.
 
 ## Open Questions
 
-- Gerald confirms that a song plays to the alarm's end and starts again when it is shorter.
+none

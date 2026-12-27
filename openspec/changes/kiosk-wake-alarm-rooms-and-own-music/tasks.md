@@ -1,12 +1,12 @@
 ## 1. Preconditions
 
-- [ ] 1.1 Gerald confirms that a song plays to the alarm's end and starts again when it is shorter (the light at the
+- [x] 1.1 Gerald confirms that a song plays to the alarm's end and starts again when it is shorter (the light at the
       wake time and a theme's colours with a song are decided, 2026-12-27)
-- [ ] 1.2 Archive `kiosk-wake-alarm`
+- [x] 1.2 Archive `kiosk-wake-alarm`
 - [ ] 1.3 Hand `ai/draft-wake-alarm-rooms-and-music-for-server.md` to the server session; its answer names the fields
 - [ ] 1.4 The server part is live; update `design.md` and the head of `wakeAlarmService.ts` with the real contract
-- [ ] 1.5 Mock of the editor with "Eigene Musik", the song search and the three kinds of light at 1024x600 and
-      390x844; approved by Gerald
+- [x] 1.5 Mock of the editor with "Eigene Musik", the song search and the three kinds of light at 1024x600 and
+      390x844; approved by Gerald (2026-12-27, `ai/mocks/kiosk-wake-alarm-music.html`)
 
 ## 2. Implementation
 

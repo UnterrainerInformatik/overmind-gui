@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overmind Kiosk – Wecker: weitere Räume und eigene Musik</title>
+<link rel="stylesheet" href="../../node_modules/typeface-roboto/index.css">
+<link rel="stylesheet" href="../../node_modules/material-design-icons-iconfont/dist/material-design-icons.css">
+<style>
+  /* Mock only. Values are the tokens of DESIGN.md (src/styles/tokens). */
+  :root {
+    --bg: #121212; --s1: #1e1e1e; --s2: #2a2a2a; --s3: #3a3a3a; --div: rgba(255,255,255,.12); --border: #8a8a8a;
+    --hi: rgba(255,255,255,.87); --med: #bdbdbd; --dis: #8a8a8a;
+    --on: #707000; --on-edge: #c8b400; --sel: #1976d2; --hl: #4fc3f7; --warn: #ffb300; --ok-text: #66bb6a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #050505; color: var(--hi); font: 16px/1.4 Roboto, "Segoe UI", Arial, sans-serif; }
+  h1 { font-size: 28px; font-weight: 500; margin: 0 0 4px; }
+  h2 { font-size: 24px; font-weight: 500; margin: 48px 0 4px; padding-top: 16px; border-top: 1px solid var(--div); max-width: 1024px; }
+  p { margin: 0 0 12px; max-width: 76ch; color: var(--med); } p b, li b { color: var(--hi); font-weight: 500; }
+  a { color: var(--hl); }
+  code { font-size: 14px; color: var(--hi); }
+  .toc { font-size: 14px; }
+  .mi { font-family: 'Material Icons'; font-style: normal; font-weight: 400; font-size: 24px; line-height: 1; display: inline-block; vertical-align: middle; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  ul { margin: 0; padding-left: 20px; color: var(--med); max-width: 76ch; } li { margin: 4px 0; }
+  table.dec { border-collapse: collapse; max-width: 1024px; width: 100%; font-size: 14px; margin: 12px 0; }
+  .dec th, .dec td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--div); color: var(--med); }
+  .dec th { color: var(--dis); font-weight: 400; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .dec td:first-child { color: var(--hi); font-weight: 500; white-space: nowrap; } .dec td b { color: var(--hi); font-weight: 500; }
+  .rec { color: var(--ok-text); } .open { color: var(--warn); }
+  .pair { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .tag { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--hl); margin: 16px 0 4px; }
+  .cap { font-size: 14px; color: var(--med); margin: 4px 0 16px; max-width: 76ch; }
+
+  /* ---------- frame */
+  .screen { width: 1024px; height: 600px; position: relative; background: var(--bg); overflow: hidden; outline: 1px solid #444; flex: none; }
+  .screen.phone { width: 390px; height: 844px; }
+  .info { position: absolute; inset: 0 0 auto 0; height: 32px; background: var(--s2); display: flex; align-items: center; padding: 0 12px; }
+  .dimmed { position: absolute; inset: 0; background: rgba(0,0,0,.6); }
+
+  /* ---------- shared controls */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 16px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; color: var(--hi); background: var(--s1); white-space: nowrap; }
+  .btn .mi { font-size: 22px; }
+  .btn.dis { color: var(--dis); border-color: var(--div); }
+  .btn.prim { background: var(--sel); border-color: var(--sel); color: #fff; font-weight: 500; }
+  .btn.prim.dis { background: var(--s2); border-color: var(--div); color: var(--dis); }
+  .x { width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+
+  /* ---------- popup: the real one is 960 px wide and leaves 8 px above and below */
+  .pop { position: absolute; left: 32px; right: 32px; top: 8px; bottom: 8px; background: var(--s1); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.6); display: flex; flex-direction: column; overflow: hidden; }
+  .phone .pop { inset: 0; border-radius: 0; }
+  .phead { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 24px; border-bottom: 1px solid var(--div); flex: none; }
+  .phead b { font-size: 20px; font-weight: 500; } .phead .sp { flex: 1; } .phead span { font-size: 14px; color: var(--med); }
+  .phead.back { padding-left: 4px; gap: 4px; }
+  .phone .phead { padding-left: 16px; } .phone .phead.back { padding-left: 4px; }
+  .pfoot { margin-top: auto; padding: 12px 24px; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--div); flex: none; } .pfoot .sp { flex: 1; } .pfoot span { font-size: 14px; color: var(--med); }
+  .phone .pfoot { padding: 12px 16px; gap: 8px; } .phone .pfoot .btn { padding: 0 12px; }
+
+  /* list rows */
+  .ar { height: 76px; display: flex; align-items: center; gap: 16px; padding: 0 12px 0 24px; border-bottom: 1px solid var(--div); flex: none; }
+  .ar .t { font-size: 28px; font-weight: 500; font-variant-numeric: tabular-nums; width: 96px; flex: none; }
+  .ar .two { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ar .two b { font-weight: 400; font-size: 16px; } .ar .two span { font-size: 14px; color: var(--med); } .ar .two b, .ar .two span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ib { width: 48px; height: 48px; border-radius: 8px; display: grid; place-items: center; flex: none; color: var(--hi); }
+  .sw { width: 56px; height: 32px; border-radius: 9999px; background: var(--s3); border: 1px solid var(--border); position: relative; flex: none; margin: 0 4px; }
+  .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--med); }
+  .sw.on { background: var(--on); border-color: var(--on-edge); } .sw.on::after { left: 27px; background: #fff; }
+  .phone .ar { padding: 0 4px 0 16px; gap: 8px; height: 72px; } .phone .ar .t { width: 80px; }
+
+  /* editor */
+  .ed { flex: 1; display: grid; grid-template-columns: 300px 1fr; min-height: 0; overflow-y: auto; }
+  .ed > div { padding: 16px 24px; display: flex; flex-direction: column; min-width: 0; } .ed > div + div { border-left: 1px solid var(--div); gap: 10px; }
+  .ed > div:first-child { justify-content: center; gap: 16px; }
+  .wheels { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .times { font-size: 14px; color: var(--med); text-align: center; text-wrap: balance; }
+  .times b { color: var(--hi); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .srow { display: grid; grid-template-columns: 1fr; gap: 10px; flex: none; } .phone .srow { gap: 8px; }
+  .chips.ton { flex-wrap: nowrap; } .phone .chips.ton { flex-wrap: wrap; }
+  .wh { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .wh .pm { width: 96px; height: 44px; border: 1px solid var(--border); border-radius: 8px; display: grid; place-items: center; }
+  .wh .win { width: 96px; height: 168px; border-radius: 8px; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+  .wh .win span { font-size: 24px; line-height: 48px; color: var(--dis); } .wh .win b { font-size: 48px; line-height: 64px; font-weight: 500; color: #fff; width: 100%; text-align: center; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .colon { font-size: 28px; font-weight: 500; }
+  .fl { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--med); margin-top: 2px; }
+  .note { font-size: 14px; color: var(--med); }
+  .note.room { display: flex; align-items: flex-start; gap: 8px; color: var(--hi); } .note.room .mi { font-size: 20px; color: var(--med); flex: none; }
+  .days { display: flex; gap: 8px; } .dy { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border); display: grid; place-items: center; font-size: 16px; flex: none; }
+  .dy.on { background: var(--on); border-color: var(--on-edge); color: #fff; font-weight: 500; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .ch { height: 48px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 8px; font-size: 16px; min-width: 0; flex: none; }
+  .ch.on { background: var(--on); border-color: var(--on-edge); color: #fff; font-weight: 500; } .ch .mi { font-size: 20px; flex: none; }
+  /* the chosen song on its chip: title, then a divided part that opens the search again */
+  .ch.song { flex: 0 1 auto; padding-right: 0; } .ch.song > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ch.song .chg { align-self: stretch; width: 48px; display: grid; place-items: center; border-left: 1px solid var(--on-edge); flex: none; }
+  /* variant 2: the song on a line of its own */
+  .songline { height: 48px; display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .songline .two { flex: 1; min-width: 0; display: flex; flex-direction: column; } .songline .two b { font-weight: 500; } .songline .two span { font-size: 14px; color: var(--med); } .songline .two b, .songline .two span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sl { height: 44px; display: grid; grid-template-columns: 1fr 96px; align-items: center; gap: 16px; flex: none; }
+  .sl .tr { height: 6px; border-radius: 9999px; background: rgba(255,255,255,.35); position: relative; }
+  .sl .tr::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: 9999px; background: var(--hl); }
+  .sl .tr::after { content: ''; position: absolute; left: var(--p); top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--hl); }
+  .sl b { font-weight: 500; text-align: right; }
+  .phone .ed { grid-template-columns: 1fr; align-content: start; } .phone .ed > div { padding: 12px 16px; } .phone .ed > div + div { border-left: 0; border-top: 1px solid var(--div); gap: 8px; }
+  .phone .wh .win { height: 120px; } .phone .wh .win span { line-height: 28px; font-size: 20px; } .phone .dy { width: auto; flex: 0 1 44px; height: 44px; } .phone .days { gap: 6px; } .phone .ch { padding: 0 12px; } .phone .ch.song { padding-right: 0; flex: 1 1 100%; } .phone .ch.song > span { flex: 1; }
+  .phone .sl { grid-template-columns: 1fr 64px; gap: 12px; }
+
+  /* song picker: the search of the playlist editor, tracks only */
+  .pick { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .field { margin: 12px 24px 4px; height: 48px; border: 2px solid var(--hl); border-radius: 4px; display: flex; align-items: center; gap: 8px; padding: 0 12px; flex: none; }
+  .field .mi { color: var(--med); } .field .caret { flex: none; width: 1px; height: 22px; background: var(--hl); margin-left: -6px; } .field .sp { flex: 1; }
+  .sect { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--med); padding: 8px 24px 0; flex: none; }
+  .tr1 { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 24px; border-bottom: 1px solid var(--div); flex: none; }
+  .tr1 .cv { width: 40px; height: 40px; border-radius: 4px; background: var(--s3); display: grid; place-items: center; flex: none; } .tr1 .cv .mi { font-size: 18px; color: var(--med); }
+  .tr1 .two { flex: 1; min-width: 0; display: flex; flex-direction: column; } .tr1 .two span { font-size: 12px; color: var(--med); } .tr1 .two b { font-weight: 400; } .tr1 .two b, .tr1 .two span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tr1.now { background: rgba(112,112,0,.35); } .tr1.now .two b { font-weight: 500; }
+  .state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--med); } .state .mi { font-size: 40px; color: var(--warn); }
+  .phone .field { margin: 12px 16px 4px; } .phone .sect { padding: 8px 16px 0; } .phone .tr1 { padding: 0 16px; }
+</style>
+</head>
+<body>
+
+<h1>Wecker: weitere Räume und eigene Musik</h1>
+<p>Stand 2026-12-27. Mock zu Aufgabe 1.5 des OpenSpec-Changes <code>kiosk-wake-alarm-rooms-and-own-music</code>: der Wecker-Editor mit „Eigene Musik“, die Liedsuche und die drei Arten von Licht. Gebaut wird erst, wenn der Server die neuen Felder liefert; heute (27.12.) nennt <code>GET /wakealarm/state</code> nur das Schlafzimmer und kennt weder die Art des Lichts noch ein Lied. Räume, Lieder und Zeiten in den Bildern sind erfunden.</p>
+<p class="toc"><a href="#offen">Offen und entschieden</a> · <a href="#lied">A Eigene Musik</a> · <a href="#suche">B Liedsuche</a> · <a href="#licht">C Licht je Raum</a> · <a href="#liste">D Liste</a> · <a href="#handy">E Handy</a></p>
+
+<h2 id="offen">Offen und entschieden</h2>
+<table class="dec">
+  <tr><th>Nr.</th><th>Frage</th><th>Stand</th></tr>
+  <tr><td>1 Liedende</td><td>Was passiert, wenn das Lied kürzer oder länger ist als der Wecker?</td><td><span class="open">Offen, Vorschlag:</span> das Lied spielt bis zum Ende des Weckers (8 Min nach der Weckzeit) oder bis „Stopp“; ein kürzeres beginnt von vorn.</td></tr>
+  <tr><td>2 Titel</td><td>Wo steht das gewählte Lied?</td><td><span class="open">Offen, Vorschlag A1:</span> <b>auf dem Chip selbst</b>, mit einem abgeteilten Stift zum Ändern. Ohne Lied heißt er „Eigene Musik“. A2 (eigene Zeile mit Interpret und Knopf „Ändern“) ist deutlicher, braucht aber eine Reihe mehr: dann rollt der Editor im Schlafzimmer, außer die Schieber bekommen ihre Beschriftung davor (Nr. 3).</td></tr>
+  <tr><td>3 Platz</td><td>Lied und Farben brauchen im Schlafzimmer eine Reihe mehr, als das Popup am Tablet hat.</td><td><span class="open">Offen, Vorschlag:</span> <b>der Satz mit den Uhrzeiten wandert unter die Zeit-Räder</b>, in allen Räumen. Er gehört zur Zeit, bleibt immer sichtbar, und rechts wird die Reihe frei. Damit passt A1 am Tablet ohne Rollen, im Mock mit 7 px Luft. Reicht das im echten Bauteil nicht, steht am Tablet die Beschriftung der zwei Schieber davor statt darüber (bringt 58 px).</td></tr>
+  <tr><td>4 Satz</td><td>Ein Satz oder zwei für Licht und „beginnt leise“?</td><td><span class="open">Offen, Vorschlag:</span> <b>ein Satz</b>: „Licht ab 06:00, Lied leise ab 06:08, volle Stärke um 06:10“. Das Wort „leise“ steht nur bei einem Lied.</td></tr>
+  <tr><td>5 Farben</td><td>Lied im Raum mit Farblampe</td><td><span class="rec">Entschieden 27.12.:</span> eine zweite Reihe „Farben“ mit den drei Themen; das zuvor gewählte bleibt gewählt.</td></tr>
+  <tr><td>6 Schaltlicht</td><td>Wann geht ein geschaltetes Licht an?</td><td><span class="rec">Entschieden 27.12.:</span> zur Weckzeit, wenn der Ton voll da ist. Kein Schieber „Licht vorher“.</td></tr>
+</table>
+
+<h2 id="lied">A · Eigene Musik im Schlafzimmer (Farblampe)</h2>
+<span class="tag">A1 (empfohlen) · Tablet 1024 × 600 · Lied gewählt, Titel auf dem Chip</span>
+<div class="screen" id="a1"></div>
+<ul style="margin-top:12px">
+  <li>Die Reihe heißt jetzt <b>„Ton“</b> statt „Thema“: Meer, Dschungel, Regen oder Eigene Musik. Eine Wahl, vier Chips.</li>
+  <li>Tippen auf „Eigene Musik“ öffnet gleich die Liedsuche. Nach der Wahl trägt der Chip den Titel; der Stift rechts öffnet die Suche wieder.</li>
+  <li><b>„Farben“</b> erscheint nur im Raum mit Farblampe und nur bei einem Lied.</li>
+  <li>Tippen auf „Regen“ in der Reihe „Ton“ nimmt das Lied wieder weg; die Reihe „Farben“ verschwindet.</li>
+  <li>„Vorschau im Schlafzimmer“ spielt das Lied dort an.</li>
+</ul>
+<span class="tag">A2 · Lied auf eigener Zeile</span>
+<div class="screen" id="a2"></div>
+<p class="cap" id="a2cap"></p>
+<span class="tag">„Eigene Musik“ gewählt, Suche ohne Wahl geschlossen</span>
+<div class="screen" id="a3"></div>
+<p class="cap">Ohne Lied gibt es nichts zu speichern und nichts anzuhören: „Speichern“ und „Vorschau“ sind blass. Der Chip heißt jetzt „Lied wählen“ und öffnet die Suche wieder; ein Tippen auf ein Thema führt zurück.</p>
+
+<h2 id="suche">B · Liedsuche</h2>
+<span class="tag">Tablet · im selben Popup, der Editor bleibt dahinter wie er war</span>
+<div class="screen" id="b1"></div>
+<ul style="margin-top:12px">
+  <li>Die Suche des Playlist-Editors, aber <b>nur Lieder</b>: keine Alben, keine Interpreten, kein Anspielen in der Zeile, keine Warteschlange.</li>
+  <li><b>Ein Tippen nimmt das Lied</b> und führt zurück zum Editor. Das gewählte Lied ist beim Wiederöffnen markiert.</li>
+  <li>Der Pfeil führt ohne Wahl zurück. Zeit, Tage, Lautstärke bleiben.</li>
+  <li>Die Suche braucht die Bildschirmtastatur, wie im Playlist-Editor; sie ist das einzige Feld des Weckers mit Tastatur.</li>
+</ul>
+<span class="tag">Musikbibliothek nicht erreichbar</span>
+<div class="screen" id="b2" style="height:300px"></div>
+
+<h2 id="licht">C · Licht je Raum</h2>
+<span class="tag">Raum mit Dimmer (hier „Kinderzimmer“) · mit Thema</span>
+<div class="screen" id="c1"></div>
+<p class="cap">Eine Zeile unter dem Schieber sagt, was der Raum kann. Der Vorlauf bleibt, die Zeiten auch. Mit Lied gäbe es hier keine Reihe „Farben“.</p>
+<span class="tag">Raum mit geschaltetem Licht (hier „Büro“) · mit Lied</span>
+<div class="screen" id="c2"></div>
+<p class="cap">Kein Schieber „Licht vorher“; der gespeicherte Wert wird unverändert mitgeschickt. Zwei Uhrzeiten: wann der Ton beginnt und wann das Licht angeht. Im Schlafzimmer steht keine solche Zeile.</p>
+
+<h2 id="liste">D · Liste des Raums</h2>
+<span class="tag">Tablet · der Titel steht, wo sonst das Thema steht</span>
+<div class="screen" id="d1" style="height:360px"></div>
+<p class="cap">Ein langer Titel endet mit „…“. „nur Licht“ steht wie bisher dahinter.</p>
+
+<h2 id="handy">E · Handy 390 × 844</h2>
+<div class="pair">
+  <div><span class="tag">Schlafzimmer · Lied und Farben</span><div class="screen phone" id="p1"></div></div>
+  <div><span class="tag">Liedsuche</span><div class="screen phone" id="p2"></div></div>
+  <div><span class="tag">Geschaltetes Licht · Thema</span><div class="screen phone" id="p3"></div></div>
+</div>
+<p class="cap" id="pcap"></p>
+
+<script>
+// Mock data only: rooms, songs and times are invented.
+function $ (id) { return document.getElementById(id) }
+function mi (n) { return '<i class="mi">' + n + '</i>' }
+var INFO = '<div class="info">So 27.12. 22:38</div>'
+var THEMES = [['Meer', 'waves'], ['Dschungel', 'forest'], ['Regen', 'water_drop']]
+function chip (t, on) { return '<span class="ch' + (on ? ' on' : '') + '">' + mi(t[1]) + t[0] + '</span>' }
+function wheel (a, b, c) { return '<div class="wh"><span class="pm">' + mi('add') + '</span><div class="win"><span>' + a + '</span><b>' + b + '</b><span>' + c + '</span></div><span class="pm">' + mi('remove') + '</span></div>' }
+
+// o: room, light (colour|dimmer|switch), theme (index), song (title | '' = none yet | undefined = a theme), line (variant 2), phone
+function editor (o) {
+  var music = o.song !== undefined, has = !!o.song
+  var days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(function (d, i) { return '<span class="dy' + (i < 5 ? ' on' : '') + '">' + d + '</span>' }).join('')
+  var sound = THEMES.map(function (t, i) { return chip(t, !music && i === o.theme) }).join('')
+  if (has && !o.line) {
+    sound += '<span class="ch on song">' + mi('music_note') + '<span>' + o.song + '</span><i class="chg">' + mi('edit') + '</i></span>'
+  } else {
+    sound += music && !has ? '<span class="ch on">' + mi('search') + 'Lied wählen</span>' : chip(['Eigene Musik', 'music_note'], false)
+  }
+  var f = '<span class="fl">Tage</span><div class="days">' + days + '</div><span class="fl">Ton</span><div class="chips ton">' + sound + '</div>'
+  if (has && o.line) {
+    f += '<div class="songline">' + mi('music_note') + '<span class="two"><b>' + o.song + '</b><span>Ramones · Leave Home</span></span><span class="btn">' + mi('search') + 'Ändern</span></div>'
+  }
+  if (music && o.light === 'colour') {
+    f += '<span class="fl">Farben</span><div class="chips">' + THEMES.map(function (t, i) { return chip(t, i === o.theme) }).join('') + '</div>'
+  }
+  f += '<div class="srow"><span class="fl">Lautstärke</span><div class="sl" style="--p:30%"><span class="tr"></span><b>30</b></div></div>'
+  var tone = (has ? 'Lied leise ab' : 'Ton ab') + ' <b>06:08</b>', times
+  if (o.light === 'switch') {
+    f += '<span class="fl">Licht</span><span class="note room">' + mi('info') + 'Dieser Raum hat ein geschaltetes Licht: es geht an, wenn der Ton voll da ist.</span>'
+    times = tone + ', Licht an um <b>06:10</b>'
+  } else {
+    f += '<div class="srow"><span class="fl">Licht vorher</span><div class="sl" style="--p:20%"><span class="tr"></span><b>10 Min</b></div></div>' +
+      (o.light === 'dimmer' ? '<span class="note room">' + mi('info') + 'Dieser Raum hat einen Dimmer: das Licht wird heller, ohne Farben.</span>' : '')
+    times = 'Licht ab <b>06:00</b>, ' + tone + ', volle Stärke um <b>06:10</b>'
+  }
+  var off = music && !has ? ' dis' : ''
+  return '<div class="pop"><div class="phead"><b>Wecker einstellen</b>' + (o.phone ? '' : '<span>' + o.room + '</span>') + '<span class="sp"></span><span class="x">' + mi('close') + '</span></div>' +
+    '<div class="ed"><div><div class="wheels">' + wheel('05', '06', '07') + '<span class="colon">:</span>' + wheel('05', '10', '15') + '</div><span class="times">' + times + '</span></div><div>' + f + '</div></div>' +
+    '<div class="pfoot"><span class="btn' + off + '">' + mi('play_arrow') + (o.phone ? 'Vorschau' : 'Vorschau im ' + o.room) + '</span>' + (o.phone ? '<span class="btn">' + mi('delete') + 'Löschen</span>' : '') + '<span class="sp"></span><span class="btn prim' + off + '">Speichern</span></div></div>'
+}
+function screen (id, o) { $(id).innerHTML = (o.phone ? '' : INFO + '<div class="dimmed"></div>') + editor(o) }
+
+screen('a1', { room: 'Schlafzimmer', light: 'colour', theme: 0, song: 'Commando' })
+screen('a2', { room: 'Schlafzimmer', light: 'colour', theme: 0, song: 'Commando', line: true })
+screen('a3', { room: 'Schlafzimmer', light: 'colour', theme: 0, song: '' })
+screen('c1', { room: 'Kinderzimmer', light: 'dimmer', theme: 1 })
+screen('c2', { room: 'Büro', light: 'switch', theme: 0, song: 'Here Comes the Sun' })
+screen('p1', { room: 'Schlafzimmer', light: 'colour', theme: 0, song: 'Commando', phone: true })
+screen('p3', { room: 'Büro', light: 'switch', theme: 2, phone: true })
+
+// ---- song picker
+var SONGS = [['Commando', 'Ramones · Leave Home', 1], ['Commando (Live)', 'Ramones · It\'s Alive'], ['Commando', 'Beispielband · Erstes Album'], ['Kommando zurück', 'Beispielband · Zweites Album'], ['Commando Theme', 'Filmmusik · Sammlung']]
+function picker (phone, failed) {
+  var body = failed
+    ? '<div class="state">' + mi('cloud_off') + '<span>Die Musikbibliothek ist nicht erreichbar.</span><span class="btn">' + mi('refresh') + 'Nochmal versuchen</span></div>'
+    : '<div class="sect">Lieder</div>' + SONGS.map(function (s) { return '<div class="tr1' + (s[2] ? ' now' : '') + '"><span class="cv">' + mi('music_note') + '</span><span class="two"><b>' + s[0] + '</b><span>' + s[1] + '</span></span>' + (s[2] ? mi('check') : '') + '</div>' }).join('')
+  return '<div class="pop"><div class="phead back"><span class="x">' + mi('arrow_back') + '</span><b>Lied wählen</b>' + (phone ? '' : '<span style="margin-left:8px">für den Wecker im Schlafzimmer</span>') + '<span class="sp"></span></div>' +
+    '<div class="pick"><div class="field">' + mi('search') + '<span>commando</span><i class="caret"></i><span class="sp"></span>' + mi('close') + '</div>' + body + '</div></div>'
+}
+$('b1').innerHTML = INFO + '<div class="dimmed"></div>' + picker()
+$('b2').innerHTML = INFO + '<div class="dimmed"></div>' + picker(false, true)
+$('p2').innerHTML = picker(true)
+
+// ---- list
+var AL = [['05:50', 'Mo bis Fr', 'Commando', 1, 0], ['07:30', 'Sa, So', 'Dschungel', 1, 1], ['08:30', 'einmal', 'The Rime of the Ancient Mariner (Live at Long Beach Arena, 2015 Remaster)', 1, 1]]
+$('d1').innerHTML = INFO + '<div class="dimmed"></div><div class="pop"><div class="phead"><b>Wecker · Schlafzimmer</b><span>nächster in 7 Std 12 Min</span><span class="sp"></span><span class="x">' + mi('close') + '</span></div>' +
+  AL.map(function (a) {
+    return '<div class="ar"><span class="t">' + a[0] + '</span><span class="two"><b>' + a[1] + '</b><span>' + a[2] + (a[4] ? ' · nur Licht' : '') + '</span></span>' +
+      '<span class="ib">' + mi(a[4] ? 'notifications_off' : 'notifications') + '</span><span class="sw on"></span><span class="ib">' + mi('delete') + '</span></div>'
+  }).join('') + '<div class="pfoot"><span class="btn">' + mi('alarm_add') + 'Wecker hinzufügen</span><span class="sp"></span><span>3 von 5</span></div></div>'
+
+// ---- what the drawings measure: does the editor's body scroll?
+function over (id) { var e = $(id).querySelector('.ed'); return Math.max(0, Math.round(e.lastElementChild.lastElementChild.getBoundingClientRect().bottom + 12 - e.getBoundingClientRect().bottom)) }
+// after the fonts: before that an icon is as wide as its name
+document.fonts.ready.then(function () {
+  window.MEASURE = ['a1', 'a2', 'a3', 'c1', 'c2', 'p1', 'p3'].map(function (id) { return id + ':' + over(id) }).join(' ')
+  $('a2cap').textContent = 'Interpret und Album haben Platz, „Ändern“ ist ein eigener Knopf. Preis: die Felder sind ' + over('a2') + ' px höher als das Popup, der Schieber „Licht vorher“ liegt halb unter dem Rand und der Editor rollt. A1 ' + (over('a1') > 0 ? 'rollt um ' + over('a1') + ' px.' : 'passt ohne Rollen.')
+  $('pcap').textContent = 'Am Handy brechen die vier Chips um; der Lied-Chip nimmt die ganze Breite. Mit Lied und Farben ' + (over('p1') > 0 ? 'rollt der Editor um ' + over('p1') + ' px' : 'passt der Editor ohne Rollen') + ', im Raum mit geschaltetem Licht ' + (over('p3') > 0 ? 'um ' + over('p3') + ' px.' : 'passt er ohne Rollen.')
+})
+</script>
+</body>
+</html>

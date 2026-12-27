@@ -24,10 +24,10 @@ dimmer or a plain switched light, and with a song of his own instead of a theme 
   - A song that is gone: refuse the write with a `reason`; at ring time fall back to something that wakes.
 - **Unchanged:** `PUT` sends the whole alarm, a refusal is 400 with `reason`, the event `wake-alarm` carries the state.
 
-## Open question
+## Decided
 
-- A song plays to the alarm's end (8 min after the wake time) or to "Stopp", and starts again when it is shorter.
-  Proposed by the GUI side; Gerald has not confirmed it yet.
+- A song plays until "Stopp" or the alarm's own end (8 min after the wake time), and starts again when it is shorter
+  (Gerald, 2026-12-27).
 
 ## What the GUI needs back
 
