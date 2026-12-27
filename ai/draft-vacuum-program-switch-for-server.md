@@ -5,6 +5,10 @@ since 2026-12-27, contract in `ai/draft-robot-vacuum-for-frontend.md`). The GUI 
 (`/app/kioskvacuum`, spec `kiosk-vacuum-page` in `overmind-gui`). Nothing in the GUI is built before the answer to
 this.
 
+**Answered 2026-12-27:** the server proposed its change `vacuum-programs`. Gerald decided there that the server
+holds the programs for both vacuums and that the GUI edits the times too, so the parts below about the vendors'
+schedules and "times are not edited" no longer hold. The planned contract is in `ai/open-proposals.md`.
+
 ## Why
 
 Gerald, 2026-12-27: "ich will bei den Staubsaugern noch sagen können: Programm aus/ein". He wants to switch a
