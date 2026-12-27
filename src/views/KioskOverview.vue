@@ -33,7 +33,7 @@
       </template>
       <section class="kiosk-overview-section">
         <h2 class="kiosk-overview-heading">{{ $t('page.kiosk.section.house') }}</h2>
-        <div class="kiosk-overview-nav">
+        <div :class="['kiosk-overview-nav', { 'kiosk-overview-nav--dense': navTiles.length > 8 }]">
           <KioskLinkPanel
             v-for="tile in navTiles"
             :key="tile.route"
@@ -69,17 +69,22 @@ import { acquire as acquireIntrusionAlarm, release as releaseIntrusionAlarm, int
 import { PLAN_TOOLS } from '@/utils/planTools'
 import { tileLine as alarmTileLine } from '@/utils/wakeAlarm'
 import { acquire as acquireWakeAlarm, release as releaseWakeAlarm } from '@/utils/wakeAlarmState'
+import { shownState as vacuumShown, tileLine as vacuumTileLine } from '@/utils/vacuumState'
+import { acquire as acquireVacuums, release as releaseVacuums } from '@/utils/vacuumLive'
 
 // The navigation row of "Haus und Garten" (openspec change `kiosk-plan-tools`):
 // "Überblick" opens the plan's site overview in the remembered tool, the tool
 // tiles open the plan in their tool. `dev` marks what is still in
 // development, shown only in debug mode (`?debug=1`).
-// "Wecker" (change `kiosk-wake-alarm`) stands after the tools of every day and
-// before those in development; its line is the next ring of all rooms.
+// "Saugroboter" (change `kiosk-vacuum-page`) and "Wecker" (change
+// `kiosk-wake-alarm`) stand after the tools of every day and before those in
+// development; their lines are the state of the vacuums and the next ring of
+// all rooms.
 const TOOL_TILES = PLAN_TOOLS.filter(t => t.id !== 'audio').map(t => ({ text: t.key, route: '/app/kioskplan/' + t.id, icon: t.icon, dev: t.debugOnly, tool: t.id }))
 const NAV_TILES = [
   { text: 'page.kiosk.linkOverview', route: '/app/kioskplan?view=overview', icon: 'map' },
   ...TOOL_TILES.filter(t => !t.dev),
+  { text: 'page.kiosk.linkVacuum', route: '/app/kioskvacuum', icon: 'cleaning_services', vacuum: true },
   { text: 'page.kiosk.linkAlarm', route: '/app/kioskalarm', icon: 'alarm', alarm: true },
   ...TOOL_TILES.filter(t => t.dev),
   { text: 'page.kiosk.linkCamera', route: '/app/kioskcamera', icon: 'videocam', dev: true }
@@ -541,9 +546,17 @@ export default {
       }
       return line.weekday ? `${this.$t('page.kiosk.alarm.day.' + line.weekday)} ${line.time}` : line.time
     },
+    // "fährt", "steht" or "in Station"; empty while a vacuum's state is missing
+    vacuumStatus () {
+      const line = vacuumTileLine(this.vacuums.vacuums.map(v => vacuumShown(v, this.vacuums.now)))
+      return line ? this.$t('page.kiosk.tileState.' + { driving: 'vacuumDriving', standing: 'vacuumStanding', docked: 'vacuumDocked' }[line]) : ''
+    },
     tileStatus (tile) {
       if (tile.alarm) {
         return this.alarmStatus()
+      }
+      if (tile.vacuum) {
+        return this.vacuumStatus()
       }
       const line = this.tileLine(tile)
       if (line === undefined) {
@@ -634,12 +647,14 @@ export default {
   created () {
     this.houseState = acquireHouseState()
     this.wakeAlarm = acquireWakeAlarm()
+    this.vacuums = acquireVacuums()
     acquireIntrusionAlarm()
   },
 
   beforeDestroy () {
     releaseHouseState()
     releaseWakeAlarm()
+    releaseVacuums()
     releaseIntrusionAlarm()
   },
 
@@ -734,6 +749,13 @@ export default {
 .kiosk-overview-nav {
   display: flex;
   align-items: stretch;
+}
+
+// Nine tiles (debug mode on, change `kiosk-vacuum-page`): a tile is 96 px wide
+// at 1024 px and "Fenster / Klima" needs 102 px at 14 px, so the labels step
+// down to 12 px. Normal operation has seven tiles and keeps 14 px.
+.kiosk-overview-nav--dense .kiosk-link-panel-stack-text {
+  font-size: var(--fs-12);
 }
 
 // Narrow screens (phone, emergency use): fewer columns, and the "Haus und

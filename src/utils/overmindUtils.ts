@@ -17,6 +17,7 @@ export type ApplianceType =
   | 'OCCUPANCY_SENSOR'
   | 'CLIMATE'
   | 'FLOOD_SENSOR'
+  | 'ROBOT_VACUUM'
   | string;
 
 const COMPACT_PATHS: Record<string, string[]> = {
@@ -30,7 +31,8 @@ const COMPACT_PATHS: Record<string, string[]> = {
   CONTACT_SENSOR: ['closures[0].open', 'closures[0].tilt', 'batteries[0].batteryLevel', 'lastTimeOnline'],
   OCCUPANCY_SENSOR: ['presences[0].presence', 'presences[0].objects[*].id', 'presences[0].objects[*].x', 'presences[0].objects[*].y', 'lastTimeOnline'],
   CLIMATE: ['power', 'mode', 'fan', 'setTemperature', 'roomTemperature', 'humidity', 'compressorFrequency', 'online', 'lastTimeOnline'],
-  FLOOD_SENSOR: ['floods[0].flood', 'batteries[0].batteryLevel', 'lastTimeOnline']
+  FLOOD_SENSOR: ['floods[0].flood', 'batteries[0].batteryLevel', 'lastTimeOnline'],
+  ROBOT_VACUUM: ['activity', 'paused', 'connected', 'lastTimeOnline']
 }
 
 const DETAIL_PATHS: Record<string, string[]> = {
@@ -44,7 +46,8 @@ const DETAIL_PATHS: Record<string, string[]> = {
   CONTACT_SENSOR: ['**'],
   OCCUPANCY_SENSOR: ['**'],
   CLIMATE: ['**'],
-  FLOOD_SENSOR: ['**']
+  FLOOD_SENSOR: ['**'],
+  ROBOT_VACUUM: ['**']
 }
 
 export function pathsForApplianceType (type: ApplianceType, usage: 'compact' | 'detail'): string[] {
@@ -252,6 +255,8 @@ class OvermindUtils {
         return 'ac_unit'
       case 'FLOOD_SENSOR':
         return 'water_drop'
+      case 'ROBOT_VACUUM':
+        return 'cleaning_services'
       case 'STATE_CHECKER':
         return 'check_circle_outline'
       default:
@@ -278,6 +283,15 @@ class OvermindUtils {
     }
 
     switch (item.type) {
+      case 'ROBOT_VACUUM':
+        // on its way is on; in its station or standing is off; unknown
+        // without an `activity` (openspec change `kiosk-vacuum-page`)
+        if (!item.state || !['active', 'docked', 'stopped'].includes(item.state.activity)) {
+          Vue.set(item, 'onOffState', 'error')
+          return
+        }
+        Vue.set(item, 'onOffState', item.state.activity === 'active' ? 'on' : 'off')
+        return
       case 'CLIMATE':
         // `online` false: the Faikout module is down or lost its S21 link to
         // the indoor unit, even though the server still hears from it.

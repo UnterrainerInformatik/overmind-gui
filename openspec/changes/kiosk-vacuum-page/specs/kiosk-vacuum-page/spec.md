@@ -44,10 +44,10 @@ end the job and send the vacuum to its station. Each tap SHALL act on that vacuu
 
 ### Requirement: Entrance area and pause
 
-The tab of a vacuum with an entrance area SHALL also offer "Eingangsbereich", which cleans only that; it SHALL be
+The tab of a vacuum with an entrance area in its configuration SHALL also offer "Eingangsbereich", which cleans only that; it SHALL be
 disabled unless the vacuum is in its station. Every tab SHALL offer "Pause" while its vacuum is on its way and "Weiter"
 in its place while it is paused or stands outside its station; the button SHALL be disabled in the station. A button
-that cannot be used SHALL stay in its place.
+that cannot be used SHALL stay in its place. The controls of a vacuum that takes no commands SHALL be disabled.
 
 #### Scenario: Entrance
 - **WHEN** the ground floor's vacuum is in its station and the user taps "Eingangsbereich"
@@ -67,10 +67,33 @@ After a tap the control SHALL show that the command was sent and is waited for, 
 ignore further taps until the state has followed. When it has not after 30 seconds, or the server refuses, a message
 SHALL name the vacuum.
 
+A vacuum that prepares in its station before it leaves (the ground floor's) SHALL get 4 minutes for a start, of its
+floor or of the entrance area. In this time a tap on its switch SHALL cancel the start; its other buttons SHALL ignore
+taps.
+
+The way back to the station SHALL get 4 minutes for every vacuum: the command is waited for until the vacuum is in its
+station.
+
 #### Scenario: Waiting
-- **WHEN** the user has tapped "Erdgeschoß saugen" and the vacuum still reports its station
+- **WHEN** the user has tapped "1. Stock saugen" and the vacuum still reports its station
 - **THEN** the switch reads "gesendet, warte auf den Roboter" and takes no tap
 
 #### Scenario: No reaction
-- **WHEN** a vacuum is still in its station 30 seconds after its start
+- **WHEN** the upper floor's vacuum is still in its station 30 seconds after its start
 - **THEN** a message says that it did not react, and the switch can be used again
+
+#### Scenario: Slow start
+- **WHEN** the ground floor's vacuum is still in its station 2 minutes after its start
+- **THEN** the switch still reads "gesendet, warte auf den Roboter" and no message is shown
+
+#### Scenario: Start cancelled
+- **WHEN** the user taps the switch of the ground floor again while its start is waited for
+- **THEN** the vacuum is sent to its station, and the switch is off and can be used again
+
+#### Scenario: On its way home
+- **WHEN** the user has switched a cleaning vacuum off and it is still on its way one minute later
+- **THEN** its switch is on, reads "gesendet, warte auf den Roboter" and no message is shown
+
+#### Scenario: Slow start without reaction
+- **WHEN** the ground floor's vacuum is still in its station 4 minutes after its start
+- **THEN** a message says that it did not react

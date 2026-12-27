@@ -19,6 +19,7 @@ views/
 ├── KioskMovement.vue    # /app/kioskmovement
 ├── KioskOverview.vue    # /app/kioskoverview  — the main kiosk dashboard
 ├── KioskPlugs.vue       # /app/kioskplugs
+├── KioskVacuum.vue      # /app/kioskvacuum — the robot vacuums ("Saugroboter"), see below
 ├── KioskVideo.vue       # /app/kioskvideo
 ├── KioskWakeAlarm.vue   # /app/kioskalarm — the wake alarms ("Wecker"), see below
 ├── page404.vue          # /:catchAll(.*)
@@ -78,6 +79,29 @@ show and emit:
 Rules without Vue are in `src/utils/wakeAlarm.ts` (unit-tested), the shared
 live state in `src/utils/wakeAlarmState.ts`. The overview's tile "Wecker"
 reads the same state (`tileLine()`).
+
+### Vacuum (openspec change `kiosk-vacuum-page`)
+
+`KioskVacuum.vue` is the page: the tabs (a `tablist`, arrow keys move between
+them), the message, and the only place that sends
+(`appliancesService.vacuumCommand(id, name)`, actor path `vacuum`). It checks
+every second whether a sent command was followed.
+
+- **KioskVacuumPanel.vue** — one vacuum's controls: state line, switch tile
+  (`role="switch"`), "Eingangsbereich" and "Pause" / "Weiter". It sends
+  nothing: a tap emits `command`, the page hands back `pending`.
+- **`src/utils/vacuumState.ts`** — the rules without Vue (unit-tested): shown
+  state, switch on/off/unknown, offered buttons, floor from the tag, how long
+  a command is waited for and when it counts as followed, the tile's line.
+- **`src/utils/vacuumLive.ts`** — the shared live state of the page and the
+  overview's tile: a `LiveApplianceList` over the type `ROBOT_VACUUM` (list
+  every minute, SSE for `activity`, `paused`, `connected`, `lastTimeOnline`)
+  published as snapshots in `vacuumStore.vacuums`, and `vacuumStore.pending`
+  (appliance id → the command waited for), which outlasts a change of tab
+  and a visit to another page.
+
+State classes carry the state's name (`kiosk-vacuum-tab--active` is a vacuum
+on its way); the chosen tab is `kiosk-vacuum-tab--chosen`.
 
 ### Floorplan
 

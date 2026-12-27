@@ -58,6 +58,7 @@
 			"MOTION_SENSOR": "Bewegungsmelder",
 			"PLAN_MANIPULATOR": "Plan-Manipulator",
 			"PLUG": "Dose",
+			"ROBOT_VACUUM": "Saugroboter",
 			"RELAY": "Relais",
 			"RELAY_DUAL": "2fach-Relais",
 			"SHUTTERS": "Rollos",
@@ -201,6 +202,30 @@
 				"refused": "Die Wärmepumpe hat den Befehl abgelehnt: {reason}"
 			},
 			"audioNotConfigured": "Audio ist nicht konfiguriert.",
+			"vacuum": {
+				"tabs": "Stockwerke",
+				"none": "Kein Saugroboter eingerichtet.",
+				"state": {
+					"docked": "In der Station",
+					"active": "Unterwegs",
+					"paused": "Pausiert",
+					"stopped": "Steht",
+					"gone": "Nicht erreichbar"
+				},
+				"tab": "{floor} – {state}",
+				"switch": "{floor} saugen",
+				"switchOff": "aus",
+				"switchOn": "an · tippen: zurück zur Station",
+				"waiting": "gesendet, warte auf den Roboter",
+				"waitingCancel": "gesendet, warte auf den Roboter · tippen: abbrechen",
+				"entranceCancel": "Eingangsbereich gesendet · tippen: abbrechen",
+				"readOnly": "nimmt keine Befehle an",
+				"entrance": "Eingangsbereich",
+				"pause": "Pause",
+				"resume": "Weiter",
+				"noReaction": "{name} hat nicht reagiert.",
+				"refused": "{name}: Der Befehl wurde nicht gesendet."
+			},
 			"alarm": {
 				"hint": "Raum antippen, um seine Wecker zu sehen",
 				"suspended": "Alle weg: Wecker pausiert",
@@ -882,6 +907,7 @@
 			},
 			"linkAlarm": "Wecker",
 			"linkOverview": "Überblick",
+			"linkVacuum": "Saugroboter",
 			"tileState": {
 				"alarmRinging": "läutet",
 				"alarmSuspended": "pausiert",
@@ -891,7 +917,10 @@
 				"allOff": "alle aus",
 				"on": "{n} an",
 				"open": "{n} offen",
-				"quiet": "ruhig"
+				"quiet": "ruhig",
+				"vacuumDocked": "in Station",
+				"vacuumDriving": "fährt",
+				"vacuumStanding": "steht"
 			}
 		},
 		"plans": {
@@ -1001,6 +1030,7 @@
 			"presence": "Präsenz",
 			"audio": "Audio"
 		},
+		"kioskVacuum": "Saugroboter",
 		"logout": "Abmelden",
 		"plans": "Pläne",
 		"preferences": "Einstellungen",

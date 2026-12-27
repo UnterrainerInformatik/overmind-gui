@@ -58,6 +58,7 @@
 			"MOTION_SENSOR": "Motion-Sensor",
 			"PLAN_MANIPULATOR": "Plan-Manipulator",
 			"PLUG": "Plug",
+			"ROBOT_VACUUM": "Robot vacuum",
 			"RELAY": "Relay",
 			"RELAY_DUAL": "2-Relay",
 			"SHUTTERS": "Shutters",
@@ -201,6 +202,30 @@
 				"refused": "The heat pump refused the command: {reason}"
 			},
 			"audioNotConfigured": "Audio is not configured.",
+			"vacuum": {
+				"tabs": "Floors",
+				"none": "No robot vacuum is set up.",
+				"state": {
+					"docked": "In its station",
+					"active": "On its way",
+					"paused": "Paused",
+					"stopped": "Stopped",
+					"gone": "Not reachable"
+				},
+				"tab": "{floor} – {state}",
+				"switch": "Vacuum {floor}",
+				"switchOff": "off",
+				"switchOn": "on · tap: back to the station",
+				"waiting": "sent, waiting for the robot",
+				"waitingCancel": "sent, waiting for the robot · tap: cancel",
+				"entranceCancel": "Entrance area sent · tap: cancel",
+				"readOnly": "takes no commands",
+				"entrance": "Entrance area",
+				"pause": "Pause",
+				"resume": "Resume",
+				"noReaction": "{name} did not react.",
+				"refused": "{name}: the command was not sent."
+			},
 			"alarm": {
 				"hint": "Tap a room to see its alarms",
 				"suspended": "Everyone away: alarms paused",
@@ -882,6 +907,7 @@
 			},
 			"linkAlarm": "Wake alarm",
 			"linkOverview": "Overview",
+			"linkVacuum": "Robot vacuums",
 			"tileState": {
 				"alarmRinging": "ringing",
 				"alarmSuspended": "paused",
@@ -891,7 +917,10 @@
 				"allOff": "all off",
 				"on": "{n} on",
 				"open": "{n} open",
-				"quiet": "quiet"
+				"quiet": "quiet",
+				"vacuumDocked": "docked",
+				"vacuumDriving": "driving",
+				"vacuumStanding": "stopped"
 			}
 		},
 		"plans": {
@@ -1001,6 +1030,7 @@
 			"presence": "Presence",
 			"audio": "Audio"
 		},
+		"kioskVacuum": "Robot vacuums",
 		"logout": "Logout",
 		"plans": "Plans",
 		"preferences": "Preferences",

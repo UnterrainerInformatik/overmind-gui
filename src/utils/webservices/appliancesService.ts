@@ -132,6 +132,23 @@ export class AppliancesService extends BaseService {
     })
   }
 
+  // One command to a robot vacuum's actor: clean, cleanEntrance, pause, resume
+  // or dock. The answer is 204 also when the vacuum did not take it.
+  public async vacuumCommand (id: number | string, name: string) {
+    return this.axiosUtils.post(this.server, 'execute', () => {
+      return {
+        applianceId: id,
+        actorPath: 'vacuum',
+        commands: [
+          {
+            name: name,
+            params: []
+          }
+        ]
+      }
+    })
+  }
+
   private async climateCommand (id: number | string, name: string, value: number | string | boolean) {
     return this.axiosUtils.post(this.server, 'execute', () => {
       return {

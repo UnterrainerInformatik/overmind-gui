@@ -176,11 +176,49 @@ says accept alarms (today the bedroom only; never a list in the GUI).
   the scrim of the page's own popups.
 - With "Wecker" the row "Haus und Garten" has eight tiles in debug mode, 109 px
   each at 1024 px; `KioskLinkPanel` has 1 px side padding so "Fenster / Klima"
-  stays on one line (two lines plus the state line do not fit 78 px). A ninth
-  tile needs another answer.
+  stays on one line (two lines plus the state line do not fit 78 px). The ninth
+  tile is "Saugroboter", see below.
 
 Parts and rules: `views-and-components.md`, "Wake alarm"; the server contract:
 `webservices-layer.md`, "Wake alarms".
+
+## Vacuum page (`/app/kioskvacuum`, openspec change `kiosk-vacuum-page`)
+
+A page of its own, opened by the overview's tile "Saugroboter" (after
+"Melder", before "Wecker"; its state line is "fährt", "steht", "in Station" or
+empty while a vacuum's state is missing). One tab per enabled appliance of
+type `ROBOT_VACUUM`, named by the floor in its tag, the ground floor first and
+chosen when the page opens. Nothing is listed in the GUI: 222 "Saugroboter EG"
+(Deebot) and 221 "Saugroboter OG" (Dreame) come from the server.
+
+- Every tab shows symbol and state of its vacuum, chosen or not. The chosen
+  one is filled and underlined like the active tool of the plan's tool bar.
+- The main control is a switch tile: off = in the station, on = out of it
+  (on its way, paused or standing). Off → `clean`, on → `dock`. The server has
+  no on/off; the GUI draws it over the commands.
+- Two smaller buttons that never move: "Eingangsbereich" (only for a vacuum
+  with `entranceRoom` in its config, usable in the station) and "Pause", which
+  reads "Weiter" while paused or standing. A vacuum without `commandTopic` is
+  read-only: its controls are disabled.
+- Not reachable (`connected` not true, no `activity`, or silent past its
+  offline threshold): offline grey with `link_off`, never red.
+- **Sent is not obeyed:** `POST /execute` answers 204 for a lost command too.
+  The page waits for the state to follow and says "… hat nicht reagiert" when
+  it does not: 30 s; **4 minutes for a start of the Deebot** (it fills its mop
+  for about 2 minutes and reads `docked` until it leaves) **and for the way
+  home of both** (nothing in the state tells that a vacuum turned home). While
+  a command is waited for the vacuum's controls take no tap, except the
+  switch during a Deebot start: a tap there sends `dock` and cancels it.
+- The Deebot reports no pause of its own: `paused` is true only for a pause
+  sent by overmind. Paused in the Ecovacs app, lifted or stuck it reads
+  "Unterwegs" with the switch on; off still sends it home.
+- With "Saugroboter" the row "Haus und Garten" has nine tiles in debug mode,
+  96 px each at 1024 px: the labels then step down to 12 px
+  (`.kiosk-overview-nav--dense`), because "Fenster / Klima" needs 102 px at
+  14 px. Normal operation has seven tiles and keeps 14 px.
+
+Parts and rules: `views-and-components.md`, "Vacuum"; the server contract:
+`ai/draft-robot-vacuum-for-frontend.md` in java-overmind-server.
 
 ## Kiosk data sources
 

@@ -64,6 +64,13 @@ const routes: Array<RouteConfig> = [
     meta: { kiosk: true }
   },
   {
+    // the robot vacuums (openspec change `kiosk-vacuum-page`)
+    path: '/app/kioskvacuum',
+    name: 'kioskVacuum',
+    component: () => import('../views/KioskVacuum.vue'),
+    meta: { kiosk: true }
+  },
+  {
     path: '/app/kioskpersonen',
     name: 'kioskPersonen',
     component: () => import('../views/KioskPersonen.vue'),
