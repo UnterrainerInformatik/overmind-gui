@@ -171,7 +171,9 @@ see "Own choices".
 
 Gerald saw the mock and this list on 2026-12-27: "die Entscheidungen passen. das rad gemeinsam." So all twelve
 stand, and the wheel changes for both editors: "−" above, "+" below, a held button repeats, also in the wake alarm
-editor. Not said by him: whether the wake alarm editor also stops closing on a tap beside it (task 5.2).
+editor.
+Asked afterwards, the same day: the wake alarm editor also stops closing on a tap beside it ("ja, beim wecker
+auch"; task 5.2).
 
 1. Place: beside the controls on the tablet and PC, below them on the phone (D1).
 2. The switch as a quiet row with the words "ein" / "aus" (his words), not a second switch tile (D2).

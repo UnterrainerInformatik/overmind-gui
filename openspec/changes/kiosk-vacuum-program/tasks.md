@@ -36,8 +36,8 @@
 ## 5. Time wheel (Gerald's go 2026-12-27: "das rad gemeinsam"; see design D8 and own choice 10)
 
 - [ ] 5.1 `AlarmTimeWheel.vue`: "−" above and "+" below, a held button repeats; both editors
-- [ ] 5.2 A tap beside the popup does not close a time that is being set; decide with Gerald whether the wake alarm
-      editor gets the same
+- [ ] 5.2 A tap beside the popup does not close a time that is being set, in the vacuum editor and in the wake alarm
+      editor (Gerald, 2026-12-27: "ja, beim wecker auch"); the X and Escape still close
 
 ## 6. Checks
 

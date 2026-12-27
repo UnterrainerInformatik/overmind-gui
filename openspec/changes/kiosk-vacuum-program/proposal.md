@@ -28,6 +28,8 @@ none
 ### Modified Capabilities
 
 - `kiosk-vacuum-page`: three new requirements (program switch, next start and vacation, times of the program).
+- `kiosk-wake-alarm`: one new requirement for the shared time wheel ("−" above, "+" below, a held button repeats)
+  and for the editor, which a tap beside it no longer closes (Gerald, 2026-12-27).
 
 ## Impact
 
