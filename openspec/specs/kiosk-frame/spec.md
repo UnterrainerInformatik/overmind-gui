@@ -94,7 +94,7 @@ page below it.
 
 Every kiosk page SHALL have a title in the app's language that tells it apart from the others:
 the plan page the name of its active tool ("Licht", "Steckdosen", "Fenster / Klima", "Melder",
-"Präsenz", "Audio"), the other pages "Wecker", "Kamera", "Audio", "Personen", "Events", "Archiv" and, for the overview,
+"Präsenz", "Audio"), the other pages "Saugroboter", "Wecker", "Kamera", "Audio", "Personen", "Events", "Archiv" and, for the overview,
 "Übersicht". The popups SHALL have the titles "Kameras", "Migrationen", "Personen verwalten" and
 "System". On every page of the app, kiosk or classic, the document title SHALL be the page's
 title followed by " – Overmind", and SHALL follow a change of page and of language; an open popup

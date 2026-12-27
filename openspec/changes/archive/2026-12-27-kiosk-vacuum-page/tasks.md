@@ -23,4 +23,4 @@
 
 ## 4. Live check (with Gerald)
 
-- [ ] 4.1 Every button once on a wall panel
+- [x] 4.1 Every button once on a wall panel: left out (Gerald, 2026-12-27); he reports if something does not work
