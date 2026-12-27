@@ -263,13 +263,13 @@ export default {
       const left = stored ? leftText(this, stored.nextRingAt, Date.now()) : ''
       return left ? this.$t('page.kiosk.alarm.rings', { left }) : this.$t('page.kiosk.alarm.saved')
     },
-    async preview ({ theme, volume }) {
+    async preview ({ theme, mediaUri, volume }) {
       if (!this.listRoom || this.busy) {
         return
       }
       this.busy = true
       try {
-        await wakeAlarmService.preview(this.listRoom.audioRoomId, theme, volume)
+        await wakeAlarmService.preview(this.listRoom.audioRoomId, theme, volume, mediaUri)
         // the room on the map turns into "Stopp"
         this.editorOpen = false
         this.listOpen = false

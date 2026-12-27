@@ -64,16 +64,28 @@ show and emit:
   with the rooms the server's state names, drawn from the Audio tool's room
   areas (`audioPlanGeometry.ts`). From 600 px on the whole plan fitted into
   the page, below that only the floors holding such a room. Rooms without an
-  area become a row of named marks.
+  area become a row of named marks. A mark sits in the middle of the room's
+  largest area (`geometry.centroid`), not of all areas together: a room may
+  reach over a staircase into the next floor.
 - **AlarmRoomMark.vue** — a room's centre: next wake time (28 px) with the
   time left and "+n", crossed bell, struck through "aus", plus sign, or the
   button "Stopp" (On colour, not red) while an alarm or preview runs.
-- **AlarmList.vue** — a room's alarms: time/days/theme (tap = editor), bell
+- **AlarmList.vue** — a room's alarms: time/days/theme or the song's title (tap = editor), bell
   (light only), on/off switch, delete; `compact` (phone) has no delete.
 - **AlarmEditor.vue** with **AlarmTimeWheel.vue** — time wheels (swipe = 5 min
   steps, plus/minus = single steps), weekday buttons, themes, volume and
   lead-time sliders, preview. The wheel's chosen digits are the only text in
   48 px (`--fs-48`; `scripts/check-tokens.js` allows it in that file only).
+  Change `kiosk-wake-alarm-rooms-and-own-music`: the row "Ton" has the themes
+  and "Eigene Musik"; that chip opens the song search in the editor's place
+  (`picking`, **AudioLibrarySearch.vue** with `pick-only`: tracks only, a tap
+  emits `pick`, nothing is added or played) and then carries the title, with
+  a pencil to change it. With a song a room with a colour lamp gets the row
+  "Farben" (the themes). `room.light` decides the light's part: `dimmer` adds
+  a line that it only gets brighter, `switch` has no lead slider. The sentence
+  with the clock times stands below the wheels; from 600 px on the sliders'
+  labels stand before them, or the bedroom's editor with a song would scroll
+  at 1024x600. On the phone it scrolls.
 - **alarmText.js** — "in 7 Std 12 Min", "Mo bis Fr", theme names and icons.
 
 Rules without Vue are in `src/utils/wakeAlarm.ts` (unit-tested), the shared

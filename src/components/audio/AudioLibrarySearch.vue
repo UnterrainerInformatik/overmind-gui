@@ -116,22 +116,24 @@
             :key="`t-${index}-${track.uri}`"
             class="audio-search-result audio-search-track"
             :class="{
-              'audio-search-result--added': isAdded(track.uri),
+              'audio-search-result--added': !pickOnly && isAdded(track.uri),
               'audio-search-result--disabled': busy,
-              'audio-search-result--current': isCurrent(track.uri)
+              'audio-search-result--current': pickOnly ? track.uri === chosenUri : isCurrent(track.uri)
             }"
             :data-uri="track.uri"
-            @click="add(track.uri)"
+            @click="pickOnly ? pick(track) : add(track.uri)"
           >
             <v-img v-if="track.imageUrl" :src="track.imageUrl" class="audio-queue-cover audio-search-dim" width="40" height="40" contain></v-img>
             <div v-else class="audio-queue-cover audio-queue-cover--empty audio-search-dim"><v-icon small>music_note</v-icon></div>
             <div class="audio-queue-text audio-search-dim">
               <div class="audio-queue-title">{{ track.title }}</div>
               <div class="audio-queue-artist text-caption">
-                {{ isAdded(track.uri) ? $t('page.kiosk.audio.editor.alreadyAdded') : track.artist }}
+                {{ !pickOnly && isAdded(track.uri) ? $t('page.kiosk.audio.editor.alreadyAdded') : track.artist }}
               </div>
             </div>
+            <v-icon v-if="pickOnly && track.uri === chosenUri" class="ml-1 audio-search-chosen">check</v-icon>
             <v-btn
+              v-if="!pickOnly"
               icon
               class="audio-search-preview ml-1"
               :disabled="!playTarget"
@@ -141,9 +143,9 @@
             >
               <v-icon>{{ previewStops(track.uri) ? 'stop' : 'play_arrow' }}</v-icon>
             </v-btn>
-            <v-icon class="ml-1 audio-search-dim">{{ isAdded(track.uri) ? 'check' : 'add' }}</v-icon>
+            <v-icon v-if="!pickOnly" class="ml-1 audio-search-dim">{{ isAdded(track.uri) ? 'check' : 'add' }}</v-icon>
             <div
-              v-if="isCurrent(track.uri) && currentDuration"
+              v-if="!pickOnly && isCurrent(track.uri) && currentDuration"
               class="audio-row-seek-line audio-search-seek-line"
               @click.stop
             >
@@ -203,6 +205,11 @@ const emptyResults = () => ({ tracks: [], albums: [], artists: [] })
  * Tracks are rendered fifty at a time: a sentinel after the last one adds the
  * next page when it comes near the view (IntersectionObserver, or a scroll
  * listener where that is missing). Every new `results` starts collapsed again.
+ *
+ * `pickOnly` is the form that chooses one song (the wake alarm's editor,
+ * change `kiosk-wake-alarm-rooms-and-own-music`): it searches tracks only, a
+ * tap emits `pick` with the track, nothing is added or played, and the track
+ * named by `chosenUri` is marked.
  */
 export default {
   name: 'AudioLibrarySearch',
@@ -216,7 +223,11 @@ export default {
     busy: { type: Boolean, default: false },
     /** The resolved target previews play on, or null while the audio state is not loaded. */
     playTarget: { type: Object, default: null },
-    showBack: { type: Boolean, default: false }
+    showBack: { type: Boolean, default: false },
+    /** choose one track: tracks only, `pick` instead of `add`, no preview */
+    pickOnly: { type: Boolean, default: false },
+    /** the track marked as chosen in `pickOnly` */
+    chosenUri: { type: String, default: null }
   },
 
   data: () => ({
@@ -373,11 +384,15 @@ export default {
         return this.search(this.artist, ['track'])
       }
       if (this.trimmed.length >= MIN_QUERY) {
-        return this.search(this.trimmed, ['track', 'album', 'artist'])
+        return this.search(this.trimmed, this.pickOnly ? ['track'] : ['track', 'album', 'artist'])
       }
     },
     search (text, types) {
-      return this.load(() => audioService.search(text, types))
+      return this.load(async () => {
+        const answer = await audioService.search(text, types)
+        // one song is chosen: whatever else a server sends is not shown
+        return this.pickOnly ? { tracks: answer.tracks, albums: [], artists: [] } : answer
+      })
     },
     /** Shows `fetch`'s answer unless a newer request was started meanwhile. */
     async load (fetch) {
@@ -456,6 +471,11 @@ export default {
       }
       // Without `shuffle`, which does not matter for a one-track queue.
       this.runAudioCommand(() => audioService.playMedia(targetId, uri), 'page.kiosk.audio.editor.playFailed')
+    },
+    pick (track) {
+      if (!this.busy) {
+        this.$emit('pick', track)
+      }
     },
     add (uri) {
       if (this.busy || this.isAdded(uri)) {

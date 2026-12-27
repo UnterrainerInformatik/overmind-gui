@@ -158,8 +158,13 @@ export default {
   },
 
   methods: {
+    /**
+     * The middle of the room's largest area, not of all its areas together:
+     * a room may reach over a staircase into the next floor (Keller/Vorraum),
+     * and the middle of that box lies in another room.
+     */
     centre (geometry) {
-      return [geometry.box.x + geometry.box.width / 2, geometry.box.y + geometry.box.height / 2]
+      return [geometry.centroid.x, geometry.centroid.y]
     },
     sheet (id, rect, label, rooms, maxHeight) {
       const size = fitInto(rect, this.width, maxHeight)

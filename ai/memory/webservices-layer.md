@@ -99,6 +99,15 @@ contract is in the file's head and in java-overmind-server's
   as `serverReason`; `refusalKey()` maps the known ones to German sentences.
 - `time` is a clock time of the house (Europe/Vienna) and is shown as sent;
   only the time left is counted on the device, from `nextRingAt` (UTC).
+- Change `kiosk-wake-alarm-rooms-and-own-music` (server:
+  `wake-alarm-rooms-and-songs`): `rooms[].light` is `colour`, `dimmer` or
+  `switch` (a missing or unknown one counts as `colour`, `lightOf()`). An
+  alarm has `mediaUri` (`library://track/<id>` or null) and `mediaName` (set
+  by the server). `theme` stays required. A `PUT` without `mediaUri` takes the
+  song away, so `bodyOf()` always carries it. `lightLeadMinutes` is stored and
+  ignored in a `switch` room: send it unchanged. The preview takes `mediaUri`
+  beside `theme`. Refusals for a song that is gone or cannot be checked have
+  their own German sentences (`refusalKey()`: `songGone`, `songUnchecked`).
 
 ## Auth
 

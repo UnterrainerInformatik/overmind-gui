@@ -160,7 +160,13 @@ Open/tilted is defined once, in `src/utils/contactState.ts`.
 A page of its own, not a tool of the plan, opened by the overview's tile
 "Wecker" (after "Melder"; its state line is the next ring of all rooms,
 "läutet", "pausiert" or "aus"). It shows the house with the rooms the server
-says accept alarms (today the bedroom only; never a list in the GUI).
+says accept alarms (never a list in the GUI). Since change
+`kiosk-wake-alarm-rooms-and-own-music` these are all rooms with a speaker and
+a light, eleven on 2026-12-27; the server names per room whether its light
+shows colours, only gets brighter (dimmer) or is switched on at the wake time,
+and the editor says so. An alarm wakes with a theme or with a song of the
+library ("Eigene Musik"), which starts quietly and repeats until "Stopp" or
+the alarm's end.
 
 - Tablet and PC: a tap on a room always opens its list as a popup; a tap on a
   row opens the editor over it.

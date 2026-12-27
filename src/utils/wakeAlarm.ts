@@ -21,9 +21,18 @@ export const SOUND_LEAD_MINUTES = 2
 /** Monday first, as the server writes them. */
 export const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
 
+/**
+ * What the light of a room does in an alarm (change
+ * `kiosk-wake-alarm-rooms-and-own-music`): `colour` shows the theme's
+ * colours, `dimmer` gets brighter without colours, `switch` goes on once, at
+ * the wake time. The server names it; the GUI only words it.
+ */
+export type WakeLight = 'colour' | 'dimmer' | 'switch'
+
 export interface WakeRoom {
   audioRoomId: number;
   name: string;
+  light: WakeLight;
 }
 
 export interface WakeAlarm {
@@ -33,7 +42,12 @@ export interface WakeAlarm {
   time: string;
   /** "MON,TUE,…", empty for once */
   days: string;
+  /** sound and colours; with a song the colours of a `colour` room and the sound to fall back to */
   theme: string;
+  /** the song that plays in place of the theme's sound (`library://track/<id>`); null for none */
+  mediaUri: string | null;
+  /** its title, as the server read it; null without a song */
+  mediaName: string | null;
   volume: number;
   lightLeadMinutes: number;
   enabled: boolean;
@@ -81,6 +95,15 @@ function numberOr (raw: unknown, fallback: number): number {
   return raw !== null && raw !== undefined && raw !== '' && isFinite(n) ? n : fallback
 }
 
+function textOrNull (raw: unknown): string | null {
+  return typeof raw === 'string' && raw !== '' ? raw : null
+}
+
+/** A room's kind of light; one the server does not name, or an unknown one, counts as `colour`. */
+export function lightOf (raw: unknown): WakeLight {
+  return raw === 'dimmer' || raw === 'switch' ? raw : 'colour'
+}
+
 export function isTime (raw: unknown): boolean {
   return typeof raw === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(raw)
 }
@@ -114,7 +137,7 @@ export function normalizeState (raw: Raw): WakeState | null {
   }
   const rooms: WakeRoom[] = list(raw.rooms)
     .filter(r => r && isFinite(Number(r.audioRoomId)))
-    .map(r => ({ audioRoomId: Number(r.audioRoomId), name: typeof r.name === 'string' ? r.name : `${r.audioRoomId}` }))
+    .map(r => ({ audioRoomId: Number(r.audioRoomId), name: typeof r.name === 'string' ? r.name : `${r.audioRoomId}`, light: lightOf(r.light) }))
   const alarms: WakeAlarm[] = list(raw.alarms)
     .filter(a => a && isFinite(Number(a.id)) && isFinite(Number(a.audioRoomId)) && isTime(a.time))
     .map(a => ({
@@ -123,6 +146,8 @@ export function normalizeState (raw: Raw): WakeState | null {
       time: a.time,
       days: formatDays(parseDays(a.days)),
       theme: typeof a.theme === 'string' ? a.theme : '',
+      mediaUri: textOrNull(a.mediaUri),
+      mediaName: textOrNull(a.mediaUri) ? textOrNull(a.mediaName) : null,
       volume: clamp(Math.round(numberOr(a.volume, DEFAULT_VOLUME)), 0, 100),
       lightLeadMinutes: clamp(Math.round(numberOr(a.lightLeadMinutes, DEFAULT_LIGHT_LEAD_MINUTES)), MIN_LIGHT_LEAD_MINUTES, MAX_LIGHT_LEAD_MINUTES),
       enabled: a.enabled !== false,
@@ -346,6 +371,15 @@ export function leadTimes (time: string, lightLeadMinutes: number): LeadTimes {
   return { light: clockOf(full - lightLeadMinutes), sound: clockOf(full - SOUND_LEAD_MINUTES), full: clockOf(full) }
 }
 
+/**
+ * The i18n key under `page.kiosk.alarm` of the sentence with the clock times:
+ * a switched light has no lead, so two times instead of three; with a song the
+ * sentence says that it starts quietly.
+ */
+export function timesKey (light: WakeLight, song: boolean): string {
+  return (light === 'switch' ? 'switchSentence' : 'leadSentence') + (song ? 'Song' : '')
+}
+
 /** `value` moved by `delta`, wrapping inside 0 … `count` − 1. */
 export function wrap (value: number, delta: number, count: number): number {
   return (((value + delta) % count) + count) % count
@@ -370,6 +404,8 @@ export interface WakeAlarmBody {
   time: string;
   days: string;
   theme: string;
+  /** null for the theme's sound */
+  mediaUri: string | null;
   volume: number;
   lightLeadMinutes: number;
   enabled: boolean;
@@ -378,7 +414,9 @@ export interface WakeAlarmBody {
 
 /**
  * The whole alarm for a `PUT`, with what changes laid over it: the server
- * resets volume and lead time that are left out, so every write sends all.
+ * resets volume and lead time that are left out and takes a missing
+ * `mediaUri` as "no song", so every write sends all. The lead time goes along
+ * unchanged in a room with a switched light, where it is stored and ignored.
  */
 export function bodyOf (alarm: WakeAlarmBody, changes: Partial<WakeAlarmBody> = {}): WakeAlarmBody {
   const a = { ...alarm, ...changes }
@@ -387,6 +425,7 @@ export function bodyOf (alarm: WakeAlarmBody, changes: Partial<WakeAlarmBody> = 
     time: a.time,
     days: a.days,
     theme: a.theme,
+    mediaUri: a.mediaUri || null,
     volume: a.volume,
     lightLeadMinutes: a.lightLeadMinutes,
     enabled: a.enabled,
@@ -402,6 +441,7 @@ export function newAlarm (roomId: number, themes: WakeTheme[]): WakeAlarmBody {
     time: '05:50',
     days: 'MON,TUE,WED,THU,FRI',
     theme: sea ? sea.id : 'ocean-breeze',
+    mediaUri: null,
     volume: DEFAULT_VOLUME,
     lightLeadMinutes: DEFAULT_LIGHT_LEAD_MINUTES,
     enabled: true,
@@ -421,6 +461,12 @@ export function refusalKey (reason: unknown, status?: unknown): string | null {
   }
   if (/cannot have alarms/.test(text)) {
     return 'room'
+  }
+  if (/the song .*does not exist/.test(text)) {
+    return 'songGone'
+  }
+  if (/song cannot be checked/.test(text)) {
+    return 'songUnchecked'
   }
   if (/alarm is running/.test(text) || status === 409) {
     return 'running'

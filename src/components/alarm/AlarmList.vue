@@ -71,7 +71,7 @@ import { daysLabel, themeLabel } from '@/components/alarm/alarmText'
 
 /**
  * The alarms of one room (openspec change `kiosk-wake-alarm`): per row the
- * time, the days and the theme (a tap opens the editor), the bell that takes
+ * time, the days and the theme or the song's title (a tap opens the editor), the bell that takes
  * away the sound only, the on/off switch and delete. It only shows and asks:
  * the page writes (`change`, `remove`) and tells through `pending` what is on
  * its way, which the row shows at once and locks until the server answered.
@@ -101,7 +101,8 @@ export default {
       return this.alarms.map(alarm => {
         const change = this.pending[alarm.id]
         const now = change ? { ...alarm, ...change } : alarm
-        const theme = themeLabel(this, alarm.theme, this.themes)
+        // a song's title stands where the theme's name would
+        const theme = alarm.mediaUri ? alarm.mediaName || this.$t('page.kiosk.alarm.ownMusic') : themeLabel(this, alarm.theme, this.themes)
         return {
           id: alarm.id,
           alarm,

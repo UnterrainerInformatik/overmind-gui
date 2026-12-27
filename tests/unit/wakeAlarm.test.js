@@ -157,15 +157,45 @@ test('wakeAlarm: wheel steps wrap and snap to the grid', () => {
 test('wakeAlarm: a write sends the whole alarm, so volume and lead time stay', () => {
   const a = alarm(1, '05:50', { volume: 45, lightLeadMinutes: 20, nextRingAt: '2026-12-28T04:50:00Z' })
   assert.deepStrictEqual(w.bodyOf(a, { enabled: false }), {
-    audioRoomId: BED, time: '05:50', days: 'MON,TUE,WED,THU,FRI', theme: 'ocean-breeze', volume: 45, lightLeadMinutes: 20, enabled: false, muted: false
+    audioRoomId: BED, time: '05:50', days: 'MON,TUE,WED,THU,FRI', theme: 'ocean-breeze', mediaUri: null, volume: 45, lightLeadMinutes: 20, enabled: false, muted: false
   })
-  assert.deepStrictEqual(Object.keys(w.bodyOf(a, { muted: true })).sort(), ['audioRoomId', 'days', 'enabled', 'lightLeadMinutes', 'muted', 'theme', 'time', 'volume'])
+  assert.deepStrictEqual(Object.keys(w.bodyOf(a, { muted: true })).sort(), ['audioRoomId', 'days', 'enabled', 'lightLeadMinutes', 'mediaUri', 'muted', 'theme', 'time', 'volume'])
+})
+
+test('wakeAlarm: a room without a named light, or with an unknown one, has a colour lamp', () => {
+  const s = state([], { rooms: [{ audioRoomId: 1, name: 'A' }, { audioRoomId: 2, name: 'B', light: 'dimmer' }, { audioRoomId: 3, name: 'C', light: 'switch' }, { audioRoomId: 4, name: 'D', light: 'laser' }] })
+  assert.deepStrictEqual(s.rooms.map(r => r.light), ['colour', 'dimmer', 'switch', 'colour'])
+})
+
+test('wakeAlarm: a song is kept with its title, and no title stands without a song', () => {
+  const s = state([
+    alarm(1, '05:50', { mediaUri: 'library://track/7', mediaName: 'Commando' }),
+    alarm(2, '06:00', { mediaUri: null, mediaName: 'left over' }),
+    alarm(3, '06:10')
+  ])
+  assert.deepStrictEqual(s.alarms.map(a => [a.mediaUri, a.mediaName]), [['library://track/7', 'Commando'], [null, null], [null, null]])
+})
+
+test('wakeAlarm: on/off and mute send the song along, and the lead time of a switch room unchanged', () => {
+  const a = alarm(1, '06:10', { mediaUri: 'library://track/7', mediaName: 'Commando', lightLeadMinutes: 17 })
+  const body = w.bodyOf(a, { muted: true })
+  assert.strictEqual(body.mediaUri, 'library://track/7')
+  assert.strictEqual(body.lightLeadMinutes, 17)
+  assert.strictEqual('mediaName' in body, false)
+  assert.strictEqual(w.bodyOf(a, { mediaUri: null }).mediaUri, null)
+})
+
+test('wakeAlarm: the sentence with the clock times by kind of light and sound', () => {
+  assert.strictEqual(w.timesKey('colour', false), 'leadSentence')
+  assert.strictEqual(w.timesKey('dimmer', true), 'leadSentenceSong')
+  assert.strictEqual(w.timesKey('switch', false), 'switchSentence')
+  assert.strictEqual(w.timesKey('switch', true), 'switchSentenceSong')
 })
 
 test('wakeAlarm: a new alarm starts with 05:50, Monday to Friday, the sea and the defaults', () => {
   const themes = [{ id: 'jungle', name: 'Jungle' }, { id: 'ocean-breeze', name: 'Ocean Breeze' }]
   assert.deepStrictEqual(w.newAlarm(BED, themes), {
-    audioRoomId: BED, time: '05:50', days: 'MON,TUE,WED,THU,FRI', theme: 'ocean-breeze', volume: 30, lightLeadMinutes: 2, enabled: true, muted: false
+    audioRoomId: BED, time: '05:50', days: 'MON,TUE,WED,THU,FRI', theme: 'ocean-breeze', mediaUri: null, volume: 30, lightLeadMinutes: 2, enabled: true, muted: false
   })
   assert.strictEqual(w.newAlarm(BED, [{ id: 'jungle', name: 'Jungle' }]).theme, 'jungle')
 })
@@ -174,6 +204,10 @@ test('wakeAlarm: known refusals get their own sentence', () => {
   assert.strictEqual(w.refusalKey('the room has 5 alarms already'), 'limit')
   assert.strictEqual(w.refusalKey('room [3] cannot have alarms: it needs a speaker and a colour lamp'), 'room')
   assert.strictEqual(w.refusalKey('an alarm is running in room [Schlafzimmer]'), 'running')
+  assert.strictEqual(w.refusalKey('room [5] cannot have alarms: it needs a speaker and a light'), 'room')
+  assert.strictEqual(w.refusalKey('the song [library://track/7] does not exist'), 'songGone')
+  assert.strictEqual(w.refusalKey('the song cannot be checked: Music Assistant does not answer'), 'songUnchecked')
+  assert.strictEqual(w.refusalKey('mediaUri must be a track of the library (library://track/<id>)'), null)
   assert.strictEqual(w.refusalKey(null, 409), 'running')
   assert.strictEqual(w.refusalKey('time must be HH:mm', 400), null)
 })

@@ -7,12 +7,18 @@ starts 2 min before `time`, the light `lightLeadMinutes` before, both at full st
 The audio library is searched with `audioService.search()`; `AudioLibrarySearch.vue` shows the results in the playlist
 editor. A track is named by its `uri`.
 
-What the server will send is not decided. This design assumes, and the primer asks for:
+The server's part is live since 2026-12-27 (`wake-alarm-rooms-and-songs`, brief:
+`ai/draft-wake-alarm-for-frontend.md` in java-overmind-server). It sends what this design assumed:
 
 - `rooms[].light`: `colour`, `dimmer` or `switch`.
 - An alarm's `mediaUri` and `mediaName`, null for a theme. `theme` stays required: without a song it is sound and
   colours, with a song it is the colours of a room with a colour lamp.
-- `POST /wakealarm/rooms/<id>/preview` takes `mediaUri` in place of `theme`.
+- `POST /wakealarm/rooms/<id>/preview` takes `mediaUri` beside `theme`, which stays required.
+- `mediaName` is set by the server; a `PUT` without `mediaUri` takes the song away. `lightLeadMinutes` is stored and
+  ignored in a `switch` room. A song that is gone at ring time is replaced by the theme's sound.
+- Refusals (400, `reason`): `room [5] cannot have alarms: it needs a speaker and a light`; `mediaUri must be a track of
+  the library (library://track/<id>)`; `the song [library://track/7] does not exist`; `the song cannot be checked: Music
+  Assistant does not answer`.
 
 ## Goals / Non-Goals
 
@@ -47,9 +53,13 @@ the light's kind in the GUI; rooms without any light or without a speaker.
   - colour or dimmer: "Licht ab 06:00, Ton ab 06:08, volle Stärke um 06:10";
   - switch: "Ton ab 06:08, Licht an um 06:10".
 - **The sentence stands below the time wheels**, in every room, not below the lead time: it belongs to the time,
-  stays in view, and frees the row that "Farben" needs. In the mock the bedroom's editor with a song then fits
-  1024x600 with 7 px to spare. If the built editor does not fit, the two sliders' labels go before them on the tablet
-  (58 px). On the phone it scrolls by about 36 px.
+  stays in view, and frees the row that "Farben" needs.
+- **From 600 px on a slider's label stands before it**, not above. The mock fitted 1024x600 without this, with 7 px to
+  spare; the built editor was 40 px too high, because the real popup starts below the info bar. On the phone the
+  labels stay above and the bedroom's editor with a song scrolls by about 84 px.
+- **A room's mark sits in the middle of its largest area.** The proposal said the map needs no change; with eleven
+  rooms it did: "Keller/Vorraum" reaches over the staircase into the ground floor, and the middle of all its areas
+  lay in another room.
 - **A line in the fields names what the room can do** when it is less than colours: "Dieser Raum hat einen Dimmer: das
   Licht wird heller, ohne Farben." / "Dieser Raum hat ein geschaltetes Licht: es geht an, wenn der Ton voll da ist."
 - **No lead time in a switch room**: the slider is left out, and the stored value is sent unchanged.
