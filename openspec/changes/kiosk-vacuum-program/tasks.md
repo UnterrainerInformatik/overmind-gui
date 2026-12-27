@@ -51,6 +51,6 @@
 
 ## 7. Live check (with Gerald)
 
-- [ ] 7.1 With his go: program of 222 off and on again from a wall panel; a second kiosk follows
-- [ ] 7.2 With his go: add a time for 221, change it, delete it; the program is as before afterwards
+- [x] 7.1 With his go: program of 222 off and on again from a wall panel; a second kiosk follows
+- [x] 7.2 With his go: add a time for 221, change it, delete it; the program is as before afterwards
 - [ ] 7.3 With his go: "Urlaub" on, the page reads "Urlaub: Programm pausiert" within a minute, "Urlaub" off again
