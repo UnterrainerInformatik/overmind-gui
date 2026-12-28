@@ -24,4 +24,4 @@
 
 ## 4. Live check (with Gerald)
 
-- [ ] 4.1 With his go: preview in a room from a wall panel; the editor stays, the button is grey until the end
+- [x] 4.1 With his go: preview in a room from a wall panel; the editor stays, the button is grey until the end
