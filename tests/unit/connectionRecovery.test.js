@@ -1,7 +1,8 @@
 const assert = require('assert')
-const { ConnectionRecovery, AUTO_RELOAD_KEY } = require('../../src/utils/connectionRecovery.ts')
+const { ConnectionRecovery, AUTO_RELOAD_KEY, RETURN_RELOAD_KEY } = require('../../src/utils/connectionRecovery.ts')
 
 function setup (opts = {}) {
+  const timers = []
   const log = { restarts: 0, healthChecks: 0, reloads: [], notices: [] }
   const store = {}
   let clock = opts.now != null ? opts.now : 1000000000
@@ -19,13 +20,32 @@ function setup (opts = {}) {
     },
     reload: (url) => { log.reloads.push(url) },
     now: () => clock,
+    setTimer: (fn, ms) => { timers.push({ fn, at: clock + ms }) },
     storage: {
       getItem: k => (k in store ? store[k] : null),
       setItem: (k, v) => { store[k] = v }
     },
     notify: n => { log.notices.push(n) }
   })
-  return { recovery, log, store, setNow: v => { clock = v } }
+  if (!opts.withoutServer) {
+    // the page has loaded its content
+    recovery.reportSuccess()
+  }
+  // lets the clock run, firing each timer at its time
+  const advance = async ms => {
+    const end = clock + ms
+    for (;;) {
+      timers.sort((a, b) => a.at - b.at)
+      if (timers.length === 0 || timers[0].at > end) {
+        break
+      }
+      const t = timers.shift()
+      clock = t.at
+      await t.fn()
+    }
+    clock = end
+  }
+  return { recovery, log, store, opts, timers, advance, setNow: v => { clock = v } }
 }
 
 test('restart helps: note, no reload', async () => {
@@ -124,4 +144,102 @@ test('restartClient throwing counts as not recovered', async () => {
   }))
   await recovery.reportStall()
   assert.deepStrictEqual(log.reloads, [undefined])
+})
+
+const T = 10000000
+const inOutage = (opts = {}) => setup({ withoutServer: true, healthy: false, now: T, lastReload: T - 2000, ...opts })
+
+test('started without the server: hint, then one reload when it is back', async () => {
+  const { recovery, log, store, opts, advance } = inOutage()
+  await recovery.reportStall()
+  assert.deepStrictEqual(log.notices, ['hint'])
+  await advance(20000)
+  assert.deepStrictEqual(log.reloads, [])
+  opts.healthy = true
+  await advance(5000)
+  assert.deepStrictEqual(log.reloads, [undefined])
+  assert.strictEqual(store[RETURN_RELOAD_KEY], String(T + 25000))
+  await advance(60000)
+  assert.strictEqual(log.reloads.length, 1)
+})
+
+test('a success before the next check does not cancel the reload', async () => {
+  const { recovery, log, opts, advance } = inOutage()
+  await recovery.reportStall()
+  opts.healthy = true
+  recovery.reportSuccess()
+  await advance(5000)
+  assert.strictEqual(log.reloads.length, 1)
+})
+
+test('several stalls in the outage: one watch, one check every 5 s', async () => {
+  const { recovery, log, timers, advance } = inOutage()
+  await recovery.reportStall()
+  await recovery.reportStall()
+  await recovery.reportStall()
+  assert.strictEqual(timers.length, 1)
+  const before = log.healthChecks
+  await advance(20000)
+  assert.strictEqual(log.healthChecks - before, 4)
+})
+
+test('a stall whose check succeeds while watching reloads too', async () => {
+  const { recovery, log, opts, store } = inOutage()
+  store[RETURN_RELOAD_KEY] = String(T - 2 * 60 * 1000)
+  await recovery.reportStall()
+  opts.healthy = true
+  await recovery.reportStall()
+  assert.strictEqual(log.reloads.length, 1)
+  assert.deepStrictEqual(log.notices, ['hint'])
+})
+
+test('server back during the first check: reload, no note', async () => {
+  const { recovery, log } = inOutage({ healthy: true })
+  await recovery.reportStall()
+  assert.deepStrictEqual(log.reloads, [undefined])
+  assert.deepStrictEqual(log.notices, [])
+})
+
+test('one call always fails: second time only the note', async () => {
+  const { recovery, log, store, advance } = inOutage({ healthy: true })
+  store[RETURN_RELOAD_KEY] = String(T - 60 * 1000)
+  await recovery.reportStall()
+  await advance(60000)
+  assert.deepStrictEqual(log.reloads, [])
+  assert.deepStrictEqual(log.notices, ['renewed'])
+})
+
+test('server away again: the next reload waits for the 60 s', async () => {
+  const { recovery, log, store, opts, advance } = inOutage()
+  store[RETURN_RELOAD_KEY] = String(T - 20000)
+  await recovery.reportStall()
+  await advance(5000)
+  opts.healthy = true
+  await advance(34999)
+  assert.deepStrictEqual(log.reloads, [])
+  await advance(1)
+  assert.strictEqual(log.reloads.length, 1)
+})
+
+test('page had its content: no reload on the return', async () => {
+  const { recovery, log, opts, timers, advance } = inOutage({ withoutServer: false })
+  await recovery.reportStall()
+  assert.deepStrictEqual(log.notices, ['hint'])
+  assert.strictEqual(timers.length, 0)
+  opts.healthy = true
+  recovery.reportSuccess()
+  await advance(60000)
+  assert.deepStrictEqual(log.reloads, [])
+  assert.deepStrictEqual(log.notices, ['hint', 'hintCleared'])
+})
+
+test('storage blocked: still reloads on the return', async () => {
+  const { recovery, log, opts, advance } = inOutage()
+  await recovery.reportStall()
+  recovery.configure(Object.assign({}, recovery.deps, {
+    storage: { getItem: () => { throw new Error('blocked') }, setItem: () => { throw new Error('blocked') } }
+  }))
+  opts.healthy = true
+  await advance(5000)
+  assert.strictEqual(log.reloads.length, 1)
 })

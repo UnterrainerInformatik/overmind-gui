@@ -13,6 +13,16 @@ export interface LoadError {
 }
 
 /**
+ * True when the server answered, whatever the status. axios 0.27 puts the
+ * request itself (status 0) into `response` on a network error, so the mere
+ * presence of `response` does not tell.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function hasAnswer (err: any): boolean {
+  return err != null && err.response != null && err.response.status !== 0
+}
+
+/**
  * The kind of a raw axios failure, as `axiosUtils.appendErrorCatcher` sees it:
  * a call the client restart cancelled, a time limit without answer, no answer
  * at all, or an answer with an error status.
@@ -25,7 +35,7 @@ export function kindOfRequestError (err: any, cancelled = false): LoadErrorKind 
   if (err == null) {
     return 'unknown'
   }
-  if (err.response != null) {
+  if (hasAnswer(err)) {
     return 'server'
   }
   if (err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT' ||

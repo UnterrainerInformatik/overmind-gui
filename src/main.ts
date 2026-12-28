@@ -57,6 +57,7 @@ recovery.configure({
     }
   },
   now: () => Date.now(),
+  setTimer: (fn, ms) => { window.setTimeout(fn, ms) },
   storage: sessionStorageOrNull(),
   notify: (notice: RecoveryNotice) => {
     if (notice === 'renewed') {

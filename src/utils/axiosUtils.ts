@@ -3,7 +3,7 @@ import axios, { AxiosInstance, AxiosRequestConfig, AxiosRequestHeaders } from 'a
 import { singleton as log } from '@/utils/loggingUtils'
 import { singleton as objectUtils } from '@/utils/objectUtils'
 import { singleton as recovery } from '@/utils/connectionRecovery'
-import { kindOfRequestError } from '@/utils/loadError'
+import { hasAnswer, kindOfRequestError } from '@/utils/loadError'
 
 /** Time limit of a call that gets no answer, unless the call names its own. */
 export const DEFAULT_TIMEOUT_MS = 10000
@@ -190,15 +190,15 @@ export class AxiosUtils {
       }
       // No answer at all (time limit, network error): the page may be stuck.
       // An HTTP error status means the server is reachable - no stall.
-      if (err != null && err.isAxiosError && !err.response) {
+      if (err != null && err.isAxiosError && !hasAnswer(err)) {
         recovery.reportStall()
       }
       let status = err
-      if (err && err.response) {
+      if (hasAnswer(err)) {
         status = err.response.status
       }
       let msg = err.message
-      const data = err != null && err.response != null ? err.response.data : null
+      const data = hasAnswer(err) ? err.response.data : null
       // `reason` first: a refused write answers `{"reason": "..."}` across
       // /setup/nodes, /setup/cameras and every route that follows the house
       // shape, and a route sending both means the reason to be the specific

@@ -1,5 +1,5 @@
 const assert = require('assert')
-const { kindOfRequestError, toLoadError, isCancelled, nextError, reasonKey, reasonText } = require('../../src/utils/loadError.ts')
+const { hasAnswer, kindOfRequestError, toLoadError, isCancelled, nextError, reasonKey, reasonText } = require('../../src/utils/loadError.ts')
 const de = require('../../src/locales/de-AT.json')
 
 // A `$t` over de-AT.json with `{name}` parameters.
@@ -14,6 +14,13 @@ test('time limit is timeout', () => {
 
 test('no answer at all is offline', () => {
   assert.strictEqual(kindOfRequestError({ isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' }), 'offline')
+})
+
+test('axios 0.27 puts the request into response on a network error', () => {
+  const err = { isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error', response: { status: 0 } }
+  assert.strictEqual(hasAnswer(err), false)
+  assert.strictEqual(kindOfRequestError(err), 'offline')
+  assert.strictEqual(hasAnswer({ response: { status: 502 } }), true)
 })
 
 test('an answer with error status is server', () => {
