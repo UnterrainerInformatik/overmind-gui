@@ -212,6 +212,12 @@ test('wakeAlarm: a new alarm starts with 05:50, Monday to Friday, the sea and th
   assert.strictEqual(w.newAlarm(BED, [{ id: 'jungle', name: 'Jungle' }]).theme, 'jungle')
 })
 
+test('wakeAlarm: "once" clears the days, a second tap brings the last ones back', () => {
+  assert.strictEqual(w.toggleOnce('MON,TUE', 'MON,TUE'), '')
+  assert.strictEqual(w.toggleOnce('', 'MON,TUE'), 'MON,TUE')
+  assert.strictEqual(w.toggleOnce('', ''), '')
+})
+
 test('wakeAlarm: known refusals get their own sentence', () => {
   assert.strictEqual(w.refusalKey('the room has 5 alarms already'), 'limit')
   assert.strictEqual(w.refusalKey('room [3] cannot have alarms: it needs a speaker and a colour lamp'), 'room')

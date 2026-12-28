@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overmind Kiosk – Wecker: Knopf „Nur einmal“</title>
+<link rel="stylesheet" href="../../node_modules/typeface-roboto/index.css">
+<link rel="stylesheet" href="../../node_modules/material-design-icons-iconfont/dist/material-design-icons.css">
+<style id="page">
+  /* Mock only. The page around the drawings. Values are the tokens of DESIGN.md (src/styles/tokens). */
+  :root {
+    --c-bg: #121212; --c-surface-1: #1e1e1e; --c-surface-2: #2a2a2a; --c-surface-3: #3a3a3a;
+    --c-divider: rgba(255,255,255,.12); --c-border: #8a8a8a; --c-hover: rgba(255,255,255,.08); --c-pressed: rgba(255,255,255,.16);
+    --c-text-high: rgba(255,255,255,.87); --c-text-medium: #bdbdbd; --c-text-disabled: #8a8a8a; --c-text-on-fill: #fff;
+    --c-on: #707000; --c-on-edge: #c8b400; --c-selected: #1976d2; --c-highlight: #4fc3f7; --c-warning-text: #ffb300; --c-ok-text: #66bb6a;
+    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+    --radius-s: 4px; --radius-m: 8px; --radius-l: 12px; --radius-full: 9999px;
+    --fs-12: 12px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px; --fs-24: 24px; --fs-28: 28px; --fs-48: 48px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #050505; color: var(--c-text-high); font: 16px/1.4 Roboto, "Segoe UI", Arial, sans-serif; }
+  h1 { font-size: 28px; font-weight: 500; margin: 0 0 4px; }
+  body > h2 { font-size: 24px; font-weight: 500; margin: 48px 0 4px; padding-top: 16px; border-top: 1px solid var(--c-divider); max-width: 1024px; }
+  p { margin: 0 0 12px; max-width: 76ch; color: var(--c-text-medium); } p b, li b { color: var(--c-text-high); font-weight: 500; }
+  a { color: var(--c-highlight); }
+  code { font-size: 14px; color: var(--c-text-high); }
+  .toc { font-size: 14px; }
+  ul { margin: 0 0 12px; padding-left: 20px; color: var(--c-text-medium); max-width: 76ch; } li { margin: 4px 0; }
+  table.dec { border-collapse: collapse; max-width: 1024px; width: 100%; font-size: 14px; margin: 12px 0; }
+  .dec th, .dec td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--c-divider); color: var(--c-text-medium); }
+  .dec th { color: var(--c-text-disabled); font-weight: 400; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .dec td:first-child { color: var(--c-text-high); font-weight: 500; }
+  .dec td.num { font-variant-numeric: tabular-nums; }
+  .rec { color: var(--c-ok-text); } .open { color: var(--c-warning-text); }
+  .pair { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .tag { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--c-highlight); margin: 16px 0 4px; }
+  .cap { font-size: 14px; color: var(--c-text-medium); margin: 4px 0 16px; max-width: 76ch; }
+  .wide { max-width: 100%; overflow-x: auto; padding: 1px; }
+  /* today's editor, drawn only to be measured */
+  .measure-only { position: absolute; left: -30000px; top: 0; visibility: hidden; }
+
+  /* ---------- frame: one screen of the kiosk, the info bar and the dimmed page behind the popup */
+  .screen { position: relative; width: 1024px; height: 600px; background: var(--c-bg); overflow: hidden; outline: 1px solid #444; flex: none; font-size: 16px; line-height: 1.5; color: var(--c-text-on-fill); }
+  .screen.phone { width: 390px; height: 844px; }
+  .screen.pc { width: 1920px; height: 1080px; }
+  .info { position: absolute; top: 0; left: 0; right: 0; height: 32px; background: var(--c-surface-2); display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; color: var(--c-text-high); }
+  .dimmed { position: absolute; top: 32px; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.6); }
+  /* the drawn slider: the real one is a v-slider in a 44 px row */
+  .mk-track { height: 6px; border-radius: 9999px; background: rgba(255,255,255,.35); position: relative; }
+  .mk-track::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: var(--p); border-radius: 9999px; background: var(--c-highlight); }
+  .mk-track::after { content: ''; position: absolute; left: var(--p); top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--c-highlight); }
+</style>
+<style id="parts">
+  /* ---------- the editor's parts: the rules of the app, copied (Vuetify's dialog and card, styles/_time-list.scss,
+     AlarmEditor.vue, AlarmTimeWheel.vue, KioskWeekdays.vue, KioskDialogHead.vue), so the sizes are the real ones */
+  /* Vuetify's reset; :where() keeps it below the rules of the parts */
+  :where(.screen) button { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; font: inherit; color: inherit; }
+  :where(.screen) h2 { margin: 0; }
+  .v-icon { display: inline-flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; letter-spacing: normal; vertical-align: middle; }
+  .v-dialog__content { position: absolute; top: 32px; left: 0; width: 100%; height: calc(100% - 32px); display: flex; align-items: center; justify-content: center; }
+  .v-dialog { display: flex; width: 960px; max-height: calc(100% - 16px); margin: 8px 16px; border-radius: var(--radius-l); overflow-y: auto; box-shadow: 0 11px 15px -7px rgba(0,0,0,.2), 0 24px 38px 3px rgba(0,0,0,.14), 0 9px 46px 8px rgba(0,0,0,.12); }
+  .v-dialog--fullscreen { width: 100%; height: 100%; max-height: 100%; margin: 0; border-radius: 0; }
+  .v-card { display: flex; flex-direction: column; flex: 1 1 100%; max-width: 100%; max-height: 100%; min-height: 0; background: var(--c-surface-1); }
+  .v-card__title { display: flex; flex: 0 0 auto; flex-wrap: nowrap; align-items: center; min-width: 0; padding: var(--sp-4) var(--sp-5) var(--sp-3); border-bottom: 1px solid var(--c-divider); font-size: 20px; font-weight: 500; letter-spacing: .0125em; line-height: 32px; }
+  .kiosk-dialog-head-title { flex: 0 1 auto; min-width: 0; font-size: inherit; font-weight: inherit; line-height: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spacer { flex-grow: 1; }
+  .kiosk-dialog-head-close { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 48px; height: 48px; margin: -6px; }
+  .alarm-popup-sub { margin-left: var(--sp-3); font-size: var(--fs-14); font-weight: 400; color: var(--c-text-medium); white-space: nowrap; }
+
+  .alarm-editor-body { flex: 1 1 auto; display: grid; grid-template-columns: 300px 1fr; min-height: 0; overflow-y: auto; }
+  .alarm-editor-time { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: var(--sp-2); padding: var(--sp-4) var(--sp-5); }
+  .alarm-editor-colon { font-size: var(--fs-28); font-weight: 500; color: var(--c-text-high); }
+  .alarm-editor-fields { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: var(--sp-4) var(--sp-5); border-left: 1px solid var(--c-divider); }
+  .alarm-editor-label { margin-top: 2px; font-size: var(--fs-12); letter-spacing: .04em; text-transform: uppercase; color: var(--c-text-medium); }
+  .alarm-editor-note { font-size: var(--fs-14); color: var(--c-text-medium); }
+  .alarm-editor-lead-times { flex: 0 0 100%; margin-top: var(--sp-2); text-align: center; }
+  .alarm-editor-foot { flex: 0 0 auto; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-5); border-top: 1px solid var(--c-divider); }
+  .alarm-editor-fill { flex: 1 1 auto; }
+  .alarm-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); height: 48px; padding: 0 var(--sp-4); border: 1px solid var(--c-border); border-radius: var(--radius-m); background-color: var(--c-surface-1); color: var(--c-text-high); font-size: var(--fs-16); white-space: nowrap; }
+  .alarm-button--primary { border-color: var(--c-selected); background-color: var(--c-selected); color: var(--c-text-on-fill); font-weight: 500; }
+
+  .alarm-wheel { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .alarm-wheel-step { display: grid; place-items: center; width: 96px; height: 44px; border: 1px solid var(--c-border); border-radius: var(--radius-m); color: var(--c-text-high); }
+  .alarm-wheel-window { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 96px; height: 168px; border-radius: var(--radius-m); background-color: var(--c-bg); font-variant-numeric: tabular-nums; }
+  .alarm-wheel-near { font-size: var(--fs-24); line-height: 48px; color: var(--c-text-disabled); }
+  .alarm-wheel-value { width: 100%; border-top: 1px solid var(--c-border); border-bottom: 1px solid var(--c-border); font-size: var(--fs-48); font-weight: 500; line-height: 64px; text-align: center; color: var(--c-text-on-fill); }
+  .alarm-wheel--short .alarm-wheel-window { height: 120px; }
+  .alarm-wheel--short .alarm-wheel-near { font-size: var(--fs-20); line-height: 28px; }
+
+  .alarm-editor-days { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .alarm-day { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 1px solid var(--c-border); border-radius: var(--radius-full); color: var(--c-text-high); font-size: var(--fs-16); cursor: pointer; }
+  .alarm-day:hover { background-color: var(--c-hover); }
+  .alarm-day--on, .alarm-day--on:hover { border-color: var(--c-on-edge); background-color: var(--c-on); color: var(--c-text-on-fill); font-weight: 500; }
+  .alarm-editor-days--compact { flex-wrap: nowrap; gap: 6px; }
+  .alarm-editor-days--compact .alarm-day { flex: 0 1 44px; width: auto; min-width: 0; height: 44px; }
+
+  .alarm-editor-themes { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .alarm-theme { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); height: 48px; padding: 0 var(--sp-4); border: 1px solid var(--c-border); border-radius: var(--radius-m); color: var(--c-text-high); font-size: var(--fs-16); cursor: pointer; }
+  .alarm-theme .v-icon { font-size: var(--fs-20); color: inherit; }
+  .alarm-theme:hover { background-color: var(--c-hover); }
+  .alarm-editor-sound { flex-wrap: nowrap; }
+  .alarm-editor-sound .alarm-theme { flex: 0 0 auto; }
+  .alarm-song { display: inline-flex; flex: 0 1 auto; min-width: 0; border: 1px solid var(--c-border); border-radius: var(--radius-m); }
+  .alarm-song .alarm-theme.alarm-song-main { flex: 0 1 auto; min-width: 0; height: 46px; border: 0; background-color: transparent; color: inherit; font-weight: inherit; }
+  .alarm-song-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .alarm-song-change { flex: 0 0 48px; display: inline-flex; align-items: center; justify-content: center; border-left: 1px solid var(--c-on-edge); color: inherit; }
+  .alarm-song-change .v-icon { font-size: var(--fs-20); }
+  .alarm-theme--on, .alarm-theme--on:hover { border-color: var(--c-on-edge); background-color: var(--c-on); color: var(--c-text-on-fill); font-weight: 500; }
+  .alarm-editor-row { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: var(--sp-2); }
+  .alarm-editor-row .alarm-editor-label { margin-top: 0; }
+  .alarm-editor-slider { display: grid; grid-template-columns: 1fr 96px; align-items: center; gap: var(--sp-4); height: 44px; }
+  .alarm-editor-value { font-size: var(--fs-16); font-weight: 500; text-align: right; color: var(--c-text-high); }
+
+  .alarm-editor--compact .alarm-editor-body { grid-template-columns: 1fr; align-content: start; }
+  .alarm-editor--compact .alarm-editor-time { padding: var(--sp-3) var(--sp-4); }
+  .alarm-editor--compact .alarm-editor-fields { gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-left: 0; border-top: 1px solid var(--c-divider); }
+  .alarm-editor--compact .alarm-editor-foot { gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); }
+  .alarm-editor--compact .alarm-editor-foot .alarm-button { padding: 0 var(--sp-3); }
+  .alarm-editor--compact .alarm-theme { padding: 0 var(--sp-3); }
+  .alarm-editor--compact .alarm-editor-sound { flex-wrap: wrap; }
+  .alarm-editor--compact .alarm-song--chosen { flex: 1 1 100%; }
+  .alarm-editor--compact .alarm-song--chosen .alarm-song-main { flex: 1 1 auto; justify-content: flex-start; }
+  .alarm-editor--compact .alarm-editor-row { grid-template-columns: 1fr; }
+  .alarm-editor--compact .alarm-editor-row .alarm-editor-label { margin-top: 2px; }
+  .alarm-editor--compact .alarm-editor-slider { grid-template-columns: 1fr 64px; gap: var(--sp-3); }
+</style>
+<style id="new">
+  /* ---------- NEW with this change: the row of the days with "Nur einmal" */
+  /* from 600 px on: the button right of the days, 16 px away (the days are 8 px apart) */
+  .alarm-editor-dayrow { display: flex; align-items: center; gap: var(--sp-4); }
+  .alarm-editor-dayrow .alarm-editor-days { flex: 0 0 auto; }
+  /* a chip like the themes of "Ton" (alarm-theme), not the circle of a day */
+  .alarm-once { flex: 0 0 auto; white-space: nowrap; }
+  /* the phone: its own line below the days, 44 px like them */
+  .alarm-editor--compact .alarm-editor-dayrow { flex-direction: column; align-items: stretch; gap: var(--sp-2); }
+  .alarm-editor--compact .alarm-editor-dayrow .alarm-editor-days { flex: 0 1 auto; }
+  .alarm-editor--compact .alarm-once { align-self: flex-start; height: 44px; }
+
+  /* ---------- PROPOSAL (section B): the note stands in the line of the label "Tage", which stays 20 px high,
+     so nothing below moves when the note comes and goes */
+  .alarm-editor-daylabel { display: flex; align-items: baseline; gap: var(--sp-3); height: 18px; margin-top: 2px; overflow: hidden; white-space: nowrap; }
+  .alarm-editor-daylabel .alarm-editor-label { margin-top: 0; line-height: 18px; }
+  .alarm-editor-daylabel .alarm-editor-note { line-height: 18px; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+
+<h1>Wecker: Knopf „Nur einmal“</h1>
+<p>Stand 2026-12-28. Mock zum OpenSpec-Change <code>kiosk-wake-alarm-once-button</code>. Heute läutet ein Wecker nur dann einmal, wenn man alle sieben Tage abwählt: bei einem neuen Wecker (Mo bis Fr) fünf Tipper, und nichts im Editor sagt das vorher. Die Knöpfe in den Bildern funktionieren. Zeiten, Lied und Raum sind erfunden.</p>
+<p class="toc"><a href="#verhalten">Verhalten</a> · <a href="#messung">Messung</a> · <a href="#tablet">A Tablet</a> · <a href="#eng">B Engster Fall</a> · <a href="#handy">C Handy</a> · <a href="#pc">D PC</a></p>
+
+<h2 id="verhalten">Verhalten</h2>
+<ul>
+  <li><b>„Nur einmal“ ist gedrückt, wenn kein Tag gewählt ist.</b> Gelb gefüllt, gelber Rand, fette Schrift, wie ein gewählter Tag. Es gibt keinen eigenen Zustand: kein Tag heißt einmal.</li>
+  <li><b>Ein Tipper auf „Nur einmal“ nimmt alle Tage weg.</b> Darunter steht dann „Läutet einmal und schaltet sich dann aus“.</li>
+  <li><b>Ein Tipper auf einen Tag löst „Nur einmal“.</b></li>
+  <li><b>Ein Tipper auf das gedrückte „Nur einmal“ bringt die Tage zurück</b>, die in diesem Dialog zuletzt gewählt waren. Gab es keine (der Wecker wurde ohne Tage geöffnet), passiert nichts.</li>
+  <li>Der Knopf ist ein Chip wie die Themen der Reihe „Ton“, kein Kreis: er ist eine andere Art von Wahl als ein Tag. Am Tablet und PC steht er rechts der sieben Tage, 16 px entfernt; am Handy auf einer eigenen Zeile darunter, 44 px hoch.</li>
+  <li>Der Editor des Saugprogramms bekommt den Knopf nicht: dort lässt sich eine Zeit ohne Tag nicht speichern.</li>
+</ul>
+
+<h2 id="messung">Messung</h2>
+<p>Gemessen in den Bildern dieser Seite: Höhe des Inhalts gegen sichtbare Höhe des Editor-Körpers (ist der Inhalt höher, rollt der Editor; „Luft“ ist, was bis dahin fehlt), und die Breite der Reihe aus Tagen und Knopf gegen den Platz der Spalte. „Heute“ ist der Editor ohne Knopf, mit dem Satz „Kein Tag gewählt: läutet einmal“.</p>
+<table class="dec" id="result">
+  <tr><th>Bild</th><th>Heute, Mo bis Fr</th><th>Heute, kein Tag</th><th>Neu, Mo bis Fr</th><th>Neu, „Nur einmal“</th><th>Reihe der Tage: Breite / Platz</th></tr>
+</table>
+<p id="verdict"></p>
+
+<h2 id="tablet">A · Tablet 1024 × 600</h2>
+<span class="tag">Mo bis Fr gewählt</span>
+<div class="screen v-application theme--dark" id="tablet-mofr"></div>
+<p class="cap">Ein neuer Wecker beginnt so. Ein Tipper auf „Nur einmal“ führt zum nächsten Bild.</p>
+<span class="tag">„Nur einmal“ gedrückt</span>
+<div class="screen v-application theme--dark" id="tablet-once"></div>
+<p class="cap">Zuvor war Mo bis Fr gewählt: ein Tipper auf das gedrückte „Nur einmal“ bringt Mo bis Fr zurück, ein Tipper auf einen Tag wählt nur diesen.</p>
+
+<h2 id="eng">B · Engster Fall: Schlafzimmer mit eigenem Lied, 1024 × 600</h2>
+<span class="tag">Wie entschieden · der Satz auf eigener Zeile unter den Tagen</span>
+<div class="screen v-application theme--dark" id="tablet-once-song"></div>
+<p class="cap" id="songcap"></p>
+<span class="tag">Vorschlag · der Satz steht neben „Tage“</span>
+<div class="screen v-application theme--dark" id="tablet-once-song-fix"></div>
+<p class="cap" id="fixcap"></p>
+
+<h2 id="handy">C · Handy 390 × 844</h2>
+<div class="pair">
+  <div><span class="tag">Mo bis Fr gewählt</span><div class="screen phone v-application theme--dark" id="phone-mofr"></div></div>
+  <div><span class="tag">„Nur einmal“ gedrückt</span><div class="screen phone v-application theme--dark" id="phone-once"></div></div>
+</div>
+<p class="cap" id="phonecap"></p>
+
+<h2 id="pc">D · PC 1920 × 1080</h2>
+<p class="cap">Das Popup ist wie am Tablet 960 px breit und so hoch wie sein Inhalt. Die Bilder sind breiter als die Seite: seitlich rollen.</p>
+<span class="tag">Mo bis Fr gewählt</span>
+<div class="wide"><div class="screen pc v-application theme--dark" id="pc-mofr"></div></div>
+<span class="tag">„Nur einmal“ gedrückt</span>
+<div class="wide"><div class="screen pc v-application theme--dark" id="pc-once"></div></div>
+
+<!-- today's editor (no button, the old sentence) in the same sizes, only to be measured -->
+<div class="measure-only" id="today" aria-hidden="true"></div>
+
+<script>
+// Mock data only: room, song and times are invented.
+function $ (id) { return document.getElementById(id) }
+function icon (n) { return '<i class="v-icon material-icons" aria-hidden="true">' + n + '</i>' }
+var DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
+var LONG = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
+var THEMES = [['Meer', 'waves'], ['Dschungel', 'forest'], ['Regen', 'water_drop']]
+var WEEK = [0, 1, 2, 3, 4]
+
+function theme (t, on) { return '<button type="button" class="alarm-theme' + (on ? ' alarm-theme--on' : '') + '">' + icon(t[1]) + '<span>' + t[0] + '</span></button>' }
+function wheel (a, b, c, short) {
+  return '<div class="alarm-wheel' + (short ? ' alarm-wheel--short' : '') + '"><button type="button" class="alarm-wheel-step" aria-label="erhöhen">' + icon('add') + '</button>' +
+    '<div class="alarm-wheel-window"><span class="alarm-wheel-near">' + a + '</span><b class="alarm-wheel-value">' + b + '</b><span class="alarm-wheel-near">' + c + '</span></div>' +
+    '<button type="button" class="alarm-wheel-step" aria-label="verringern">' + icon('remove') + '</button></div>'
+}
+function slider (label, p, value) {
+  return '<div class="alarm-editor-row"><span class="alarm-editor-label">' + label + '</span><div class="alarm-editor-slider"><span class="mk-track" style="--p:' + p + '%"></span><span class="alarm-editor-value">' + value + '</span></div></div>'
+}
+
+// s: size ('phone' | 'pc' | tablet), song (title or none), days (chosen, indexes), remembered (the days chosen last),
+//    today (the editor as it is now: no button, the old sentence), inline (proposal: the sentence beside "Tage")
+function editor (s) {
+  var compact = s.size === 'phone', once = s.days.length === 0
+  var note = once ? '<span class="alarm-editor-note alarm-editor-once-note">' + (s.today ? 'Kein Tag gewählt: läutet einmal' : 'Läutet einmal und schaltet sich dann aus') + '</span>' : ''
+  var days = '<div class="alarm-editor-days' + (compact ? ' alarm-editor-days--compact' : '') + '"' + (s.today ? ' role="group" aria-label="Tage"' : '') + '>' + DAYS.map(function (d, i) {
+    var on = s.days.indexOf(i) >= 0
+    return '<button type="button" class="alarm-day' + (on ? ' alarm-day--on' : '') + '" data-day="' + i + '" aria-pressed="' + on + '" aria-label="' + LONG[i] + '">' + d + '</button>'
+  }).join('') + '</div>'
+  var f = s.inline
+    ? '<div class="alarm-editor-daylabel"><span class="alarm-editor-label">Tage</span>' + note + '</div>'
+    : '<span class="alarm-editor-label">Tage</span>'
+  f += s.today ? days : '<div class="alarm-editor-dayrow" role="group" aria-label="Tage">' + days +
+    '<button type="button" class="alarm-theme alarm-once' + (once ? ' alarm-theme--on' : '') + '" data-once aria-pressed="' + once + '">Nur einmal</button></div>'
+  if (!s.inline) { f += note }
+
+  var sound = THEMES.map(function (t, i) { return theme(t, !s.song && i === 0) }).join('')
+  sound += s.song
+    ? '<span class="alarm-song alarm-theme--on alarm-song--chosen"><button type="button" class="alarm-theme alarm-song-main">' + icon('music_note') + '<span class="alarm-song-title">' + s.song + '</span></button><button type="button" class="alarm-song-change" aria-label="Anderes Lied wählen">' + icon('edit') + '</button></span>'
+    : '<span class="alarm-song"><button type="button" class="alarm-theme alarm-song-main">' + icon('music_note') + '<span class="alarm-song-title">Eigene Musik</span></button></span>'
+  f += '<span class="alarm-editor-label">Ton</span><div class="alarm-editor-themes alarm-editor-sound">' + sound + '</div>'
+  if (s.song) {
+    f += '<span class="alarm-editor-label">Farben</span><div class="alarm-editor-themes alarm-editor-colours">' + THEMES.map(function (t, i) { return theme(t, i === 0) }).join('') + '</div>'
+  }
+  f += slider('Lautstärke', 30, '30') + slider('Licht vorher', 20, '10 Min')
+
+  var times = 'Licht ab 06:00, ' + (s.song ? 'Lied leise ab' : 'Ton ab') + ' 06:08, volle Stärke um 06:10'
+  return '<div class="v-dialog__content"><div class="v-dialog alarm-popup alarm-popup--editor v-dialog--active v-dialog--scrollable' + (compact ? ' v-dialog--fullscreen' : '') + '">' +
+    '<div class="v-card v-sheet theme--dark alarm-editor' + (compact ? ' alarm-editor--compact' : '') + '">' +
+    '<div class="v-card__title kiosk-dialog-head alarm-popup-head"><h2 class="kiosk-dialog-head-title">Wecker einstellen</h2>' + (compact ? '' : '<span class="alarm-popup-sub">Schlafzimmer</span>') +
+    '<div class="spacer"></div><button type="button" class="v-btn v-btn--icon v-btn--round theme--dark v-size--default kiosk-dialog-head-close" aria-label="Schließen">' + icon('close') + '</button></div>' +
+    '<div class="alarm-editor-body"><div class="alarm-editor-time">' + wheel('05', '06', '07', compact) + '<span class="alarm-editor-colon">:</span>' + wheel('05', '10', '15', compact) +
+    '<span class="alarm-editor-note alarm-editor-lead-times">' + times + '</span></div><div class="alarm-editor-fields">' + f + '</div></div>' +
+    '<div class="alarm-editor-foot"><button type="button" class="alarm-button alarm-editor-preview">' + icon('play_arrow') + '<span>' + (compact ? 'Vorschau' : 'Vorschau im Schlafzimmer') + '</span></button>' +
+    (compact ? '<button type="button" class="alarm-button alarm-editor-delete">' + icon('delete') + '<span>Löschen</span></button>' : '') +
+    '<span class="alarm-editor-fill"></span><button type="button" class="alarm-button alarm-button--primary alarm-editor-save">Speichern</button></div></div></div></div>'
+}
+
+// ---- the behaviour: the step the real editor takes (design D2, D3)
+// A tap on "Nur einmal": with days it clears them; without, it brings back the days chosen last, if there were any.
+function tapOnce (s) {
+  if (s.days.length) { s.remembered = s.days; s.days = [] } else if (s.remembered.length) { s.days = s.remembered }
+}
+function tapDay (s, day) {
+  s.days = s.days.indexOf(day) >= 0 ? s.days.filter(function (d) { return d !== day }) : s.days.concat(day).sort()
+  if (s.days.length) { s.remembered = s.days }
+}
+
+var STATE = {}
+function draw (id) {
+  var s = STATE[id]
+  $(id).innerHTML = '<div class="info">Mo 28.12. 21:40</div><div class="dimmed"></div>' + editor(s)
+}
+function screen (id, s) {
+  s.remembered = s.remembered || s.days
+  STATE[id] = s
+  draw(id)
+  $(id).addEventListener('click', function (event) {
+    var day = event.target.closest('[data-day]'), once = event.target.closest('[data-once]')
+    if (!day && !once) { return }
+    if (day) { tapDay(s, +day.dataset.day) } else { tapOnce(s) }
+    var name = day ? '[data-day="' + day.dataset.day + '"]' : '[data-once]'
+    draw(id)
+    $(id).querySelector(name).focus()
+    report()
+  })
+}
+
+var SONG = 'Commando'
+screen('tablet-mofr', { days: WEEK })
+screen('tablet-once', { days: [], remembered: WEEK })
+screen('tablet-once-song', { days: [], remembered: WEEK, song: SONG })
+screen('tablet-once-song-fix', { days: [], remembered: WEEK, song: SONG, inline: true })
+screen('phone-mofr', { size: 'phone', days: WEEK })
+screen('phone-once', { size: 'phone', days: [], remembered: WEEK })
+screen('pc-mofr', { size: 'pc', days: WEEK })
+screen('pc-once', { size: 'pc', days: [], remembered: WEEK })
+
+// ---- what the drawings measure
+// today's editor and the new one, each with Mo to Fr and with no day, in every size; never shown
+var CASES = [
+  ['Tablet 1024 × 600', '', ''],
+  ['Tablet, Schlafzimmer mit Lied (engster Fall)', '', SONG],
+  ['Tablet, mit Lied, Vorschlag (Satz neben „Tage“)', '', SONG, true],
+  ['Handy 390 × 844', 'phone', ''],
+  ['Handy, mit Lied', 'phone', SONG],
+  ['PC 1920 × 1080', 'pc', '']
+]
+function probe (c, today, days) {
+  var box = document.createElement('div')
+  box.className = 'screen v-application theme--dark ' + c[1]
+  box.innerHTML = editor({ size: c[1], song: c[2], inline: c[3] && !today, today: today, days: days, remembered: WEEK })
+  $('today').appendChild(box)
+  var body = box.querySelector('.alarm-editor-body'), fields = box.querySelector('.alarm-editor-fields')
+  var row = box.querySelector(today ? '.alarm-editor-days' : '.alarm-editor-dayrow'), style = getComputedStyle(fields)
+  var out = {
+    content: body.scrollHeight,
+    visible: body.clientHeight,
+    over: body.scrollHeight - body.clientHeight,
+    // the widest line of the row: on the phone the button stands below the days
+    rowUsed: Math.round(Math.max(row.lastElementChild.getBoundingClientRect().right, row.firstElementChild.getBoundingClientRect().right) - row.firstElementChild.getBoundingClientRect().left),
+    rowRoom: Math.round(fields.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)),
+    popup: Math.round(box.querySelector('.v-dialog').getBoundingClientRect().height),
+    popupMax: box.clientHeight - 32 - 16
+  }
+  // the room left: a popup is as high as its content and may grow to 8 px from the bar and the edge; the phone's is full screen
+  out.spare = out.over > 0 ? -out.over : (c[1] === 'phone' ? out.visible - out.content : out.popupMax - out.popup)
+  box.remove()
+  return out
+}
+function cell (m) {
+  return '<td class="num">' + m.content + ' / ' + m.visible + ' px · ' + (m.over > 0 ? '<span class="open">rollt um ' + m.over + ' px</span>' : '<span class="rec">passt, ' + m.spare + ' px Luft</span>') + '</td>'
+}
+function report () {
+  var rows = CASES.map(function (c) {
+    return { name: c[0], a: probe(c, true, WEEK), b: probe(c, true, []), c: probe(c, false, WEEK), d: probe(c, false, []) }
+  })
+  window.MEASURE = rows
+  $('result').innerHTML = '<tr><th>Bild</th><th>Heute, Mo bis Fr</th><th>Heute, kein Tag</th><th>Neu, Mo bis Fr</th><th>Neu, „Nur einmal“</th><th>Reihe der Tage: Breite / Platz</th></tr>' +
+    rows.map(function (r) {
+      return '<tr><td>' + r.name + '</td>' + cell(r.a) + cell(r.b) + cell(r.c) + cell(r.d) +
+        '<td class="num">' + r.d.rowUsed + ' / ' + r.d.rowRoom + ' px' + (r.d.rowUsed > r.d.rowRoom ? ' · <span class="open">zu breit</span>' : '') + '</td></tr>'
+    }).join('')
+
+  var e = rows[1], x = rows[2], p = rows[3]
+  var same = e.d.over === e.b.over
+  $('verdict').innerHTML = 'Inhalt / sichtbar in px. ' +
+    (e.d.over > 0
+      ? '<b>Im engsten Fall rollt der Editor mit „Nur einmal“ um ' + e.d.over + ' px</b>' + (e.b.over > 0 ? (same ? ', genau wie heute ohne Tag' : '; heute ohne Tag sind es ' + e.b.over + ' px') + ': der Knopf steht in der Reihe der Tage und kostet keine Höhe, es ist die Zeile mit dem Satz.' : '; heute passt dieser Fall.') +
+        ' Mit dem Vorschlag in B ' + (x.d.over > 0 ? 'rollt er noch um ' + x.d.over + ' px.' : 'passt er, mit ' + x.d.spare + ' px Luft.')
+      : '<b>Im engsten Fall passt der Editor mit „Nur einmal“ ohne Rollen</b>, mit ' + e.d.spare + ' px Luft.') +
+    ' Die Reihe aus Tagen und Knopf braucht am Tablet ' + e.d.rowUsed + ' von ' + e.d.rowRoom + ' px.'
+  $('songcap').textContent = e.d.over > 0
+    ? 'Tage, Satz, Ton, Farben und zwei Schieber sind ' + e.d.over + ' px höher als der Körper des Popups: der Schieber „Licht vorher“ stößt an den Fuß und der Editor rollt. ' + (e.b.over > 0 ? 'Das ist heute schon so, sobald in diesem Fall kein Tag gewählt ist.' : '')
+    : 'Tage, Satz, Ton, Farben und zwei Schieber passen ohne Rollen, mit ' + e.d.spare + ' px Luft.'
+  $('fixcap').textContent = 'Der Satz steht in der Zeile der Beschriftung „Tage“, die dabei 20 px hoch bleibt. Das spart die Zeile (31 px): der Editor ' +
+    (x.d.over > 0 ? 'rollt noch um ' + x.d.over + ' px' : 'passt mit ' + x.d.spare + ' px Luft') +
+    '. Und nichts springt mehr: heute rutschen Ton, Lautstärke und Licht um 31 px nach unten, sobald der Satz erscheint, also genau beim Tipper auf „Nur einmal“.'
+  $('phonecap').textContent = 'Am Handy steht der Knopf auf eigener Zeile und kostet 52 px Höhe. Mit Mo bis Fr ' +
+    (p.c.over > 0 ? 'rollt der Editor um ' + p.c.over + ' px' : 'passt der Editor mit ' + p.c.spare + ' px Luft') + ' (heute: ' + (p.a.over > 0 ? 'rollt um ' + p.a.over + ' px' : 'passt mit ' + p.a.spare + ' px Luft') + '), mit „Nur einmal“ ' +
+    (p.d.over > 0 ? 'rollt er um ' + p.d.over + ' px' : 'passt er mit ' + p.d.spare + ' px Luft') + ' (heute ohne Tag: ' + (p.b.over > 0 ? 'rollt um ' + p.b.over + ' px' : 'passt mit ' + p.b.spare + ' px Luft') + ').'
+}
+// after the fonts: before that an icon is as wide as its name
+document.fonts.ready.then(report)
+</script>
+</body>
+</html>

@@ -100,6 +100,12 @@ show and emit:
   with the clock times stands below the wheels; from 600 px on the sliders'
   labels stand before them, or the bedroom's editor with a song would scroll
   at 1024x600. On the phone it scrolls.
+  Change `kiosk-wake-alarm-once-button`: "Nur einmal" stands with the weekdays
+  (in the editor, not in `KioskWeekdays`: for the vacuum no day is invalid). It
+  is chosen while `draft.days` is empty, without a state of its own; a second
+  tap brings back `rememberedDays` (`toggleOnce()` in `wakeAlarm.ts`). The note
+  that it rings once stands in the line of the label "Tage", whose height is
+  fixed: on a line of its own the bedroom's editor with a song would scroll.
 - **alarmText.js** — "in 7 Std 12 Min", "Mo bis Fr", theme names and icons.
 
 Rules without Vue are in `src/utils/wakeAlarm.ts` (unit-tested), the shared

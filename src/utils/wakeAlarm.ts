@@ -357,6 +357,15 @@ export function daysText (raw: unknown): DaysText {
   return { kind: 'list', days }
 }
 
+/**
+ * The days after a tap on "Nur einmal" (change `kiosk-wake-alarm-once-button`):
+ * chosen days are cleared; without any, the ones chosen last (`remembered`)
+ * come back, or none when there were none.
+ */
+export function toggleOnce (days: string, remembered: string): string {
+  return days === '' ? remembered : ''
+}
+
 // ---- clock times
 
 export function minutesOf (time: string): number {

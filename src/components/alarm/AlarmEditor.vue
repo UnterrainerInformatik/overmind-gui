@@ -68,9 +68,22 @@
         </div>
 
         <div class="alarm-editor-fields">
-          <span id="alarm-editor-days" class="alarm-editor-label">{{ $t('page.kiosk.alarm.fieldDays') }}</span>
-          <KioskWeekdays v-model="draft.days" labelledby="alarm-editor-days" :compact="compact"></KioskWeekdays>
-          <span v-if="draft.days === ''" class="alarm-editor-note">{{ $t('page.kiosk.alarm.onceSentence') }}</span>
+          <!-- the note stands in the label's line, whose height is fixed: nothing below moves when it comes or goes -->
+          <div class="alarm-editor-daylabel">
+            <span id="alarm-editor-days" class="alarm-editor-label">{{ $t('page.kiosk.alarm.fieldDays') }}</span>
+            <span v-if="draft.days === ''" class="alarm-editor-note alarm-editor-once-note">{{ $t('page.kiosk.alarm.onceSentence') }}</span>
+          </div>
+          <!-- one group "Tage" for the days and "Nur einmal": the inner group of KioskWeekdays gets no name, so it is not announced a second time -->
+          <div class="alarm-editor-dayrow" role="group" aria-labelledby="alarm-editor-days">
+            <KioskWeekdays v-model="draft.days" :compact="compact"></KioskWeekdays>
+            <button
+              type="button"
+              class="alarm-theme alarm-once"
+              :class="{ 'alarm-theme--on': draft.days === '' }"
+              :aria-pressed="draft.days === '' ? 'true' : 'false'"
+              @click="draft.days = toggleOnce(draft.days, rememberedDays)"
+            >{{ $t('page.kiosk.alarm.once') }}</button>
+          </div>
 
           <!-- one choice: a theme's sound or a song of the library -->
           <span id="alarm-editor-theme" class="alarm-editor-label">{{ $t('page.kiosk.alarm.fieldSound') }}</span>
@@ -209,7 +222,7 @@ import { themeLabel, themeIcon } from '@/components/alarm/alarmText'
 import { volumeSliderColors } from '@/utils/audioVolumeColors'
 import {
   MIN_LIGHT_LEAD_MINUTES, MAX_LIGHT_LEAD_MINUTES,
-  bodyOf, newAlarm, leadTimes, timesKey, minutesOf, clockOf
+  bodyOf, newAlarm, leadTimes, timesKey, minutesOf, clockOf, toggleOnce
 } from '@/utils/wakeAlarm'
 
 /**
@@ -231,6 +244,13 @@ import {
  * colour lamp a song gets a second row, "Farben", with the themes. The room's
  * kind of light (`room.light`, the server's) decides the rest: a dimmer gets a
  * line that it only gets brighter, a switched light the same and no lead time.
+ *
+ * Change `kiosk-wake-alarm-once-button`: "Nur einmal" stands with the days,
+ * right of them and on the phone below. It is chosen exactly while no day is,
+ * so it has no state of its own. A tap takes the days away; a second tap
+ * brings back the ones chosen last since the editor opened (`rememberedDays`),
+ * so a slip costs one tap. The sentence that the alarm rings once stands in
+ * the line of the label "Tage", which keeps its height: nothing below moves.
  *
  * A tap beside the editor does not close it, so a time that is being set is
  * not lost by a slip (change `kiosk-vacuum-program`); the X and Escape close
@@ -264,6 +284,8 @@ export default {
     song: null,
     // the song search stands in the editor's place
     picking: false,
+    // the last days that were not empty since the editor opened: what a tap on the chosen "Nur einmal" brings back
+    rememberedDays: '',
     minLead: MIN_LIGHT_LEAD_MINUTES,
     maxLead: MAX_LIGHT_LEAD_MINUTES
   }),
@@ -334,13 +356,21 @@ export default {
           // a song whose title the server could not give is still the alarm's song
           this.song = uri ? { uri, name: this.alarm.mediaName || this.$t('page.kiosk.alarm.ownMusic') } : null
           this.music = !!uri
+          // the days of the alarm opened before are forgotten
+          this.rememberedDays = this.draft.days
         }
         this.picking = false
+      }
+    },
+    'draft.days' (days) {
+      if (days) {
+        this.rememberedDays = days
       }
     }
   },
 
   methods: {
+    toggleOnce,
     /** `persistent` also keeps Vuetify from closing on Escape, so the editor does it. */
     key (event) {
       if (event.key === 'Escape') {
@@ -510,6 +540,50 @@ export default {
   }
 }
 
+// the label "Tage" and the note that the alarm rings once in one line of fixed
+// height (20 px with the label's margin), so the note costs no height
+.alarm-editor-daylabel {
+  display: flex;
+  // not baseline: the note's larger letters would move the label by a pixel
+  align-items: center;
+  gap: var(--sp-3);
+  height: 18px;
+  margin-top: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+
+  .alarm-editor-label {
+    margin-top: 0;
+    line-height: 18px;
+  }
+
+  .alarm-editor-note {
+    overflow: hidden;
+    line-height: 18px;
+    text-overflow: ellipsis;
+  }
+}
+
+// "Nur einmal" stands right of the days, further away than the days are apart.
+// A column too narrow for both (a phone in landscape) puts it on the next
+// line, and the days wrap there as they did without it
+.alarm-editor-dayrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+
+  .alarm-editor-days {
+    flex: 0 1 auto;
+  }
+}
+
+// a chip like the themes of "Ton", not the circle of a day
+.alarm-once {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .alarm-editor-row {
   display: grid;
   grid-template-columns: 112px 1fr;
@@ -573,5 +647,17 @@ export default {
     gap: var(--sp-3);
   }
 
+  // the seven days take the phone's width: "Nur einmal" on its own line below, 44 px like them
+  .alarm-editor-dayrow {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--sp-2);
+  }
+
+  .alarm-once {
+    align-self: flex-start;
+    height: 44px;
+  }
 }
 </style>
