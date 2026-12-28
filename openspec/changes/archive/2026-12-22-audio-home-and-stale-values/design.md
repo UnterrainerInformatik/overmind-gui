@@ -97,6 +97,7 @@ The red heat pump card names its reason ("offline seit 21:14", "Brücke gestört
 ## Risks / Trade-offs
 
 - [What kills the connection stays unknown] → D6 works for any cause; one console line per forced reconnect with the time since the last event shows how often it happens.
+  Live check 2026-12-28 (5.4): "Fenster / Klima" stayed open on two of Gerald's computers, with a sleep; both reconnected and showed everything normal. The console lines were not recorded, so what interrupted the connection before stays unknown.
 - [A laptop waking up shows the red page for a moment] → wanted; the reconnect on focus already exists.
 - [Accidental tap on "Alle zusammen" silences a child's solo room] → accepted for the single tap; the button stands apart from the tools.
 - [MA refuses part of the membership change] → the verification names the rooms, the GUI shows them in one message.
