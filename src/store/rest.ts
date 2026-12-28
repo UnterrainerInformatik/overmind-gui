@@ -73,7 +73,7 @@ const store = {
         // a saved event lives in two places and the delete has to reach both.
         // The archive routes were verified 2026-09-23 on a deployed server
         // (see archiveService.ts). A server without the archive configured
-        // answers 404, which the events page swallows for the archive and
+        // answers 503, which the events page swallows for the archive and
         // reports for the delete.
         //   POST   eventArchive  -> { archiveId }
         //   GET    archiveItems  -> { items: [...] }
@@ -88,7 +88,7 @@ const store = {
         // `axiosUtils.postToPath()` and `axiosUtils.deleteFromPath()`.
         archiveItems: '/archive/items',
         // How full the archive ring is (openspec change `recording-ring-buffer`,
-        // design.md D4) - **guessed**, like the node's ring figures:
+        // design.md D4), checked 2026-12-28 on the live server:
         //   GET archiveUsage -> { capacityBytes, usedBytes, oldestStartTime? }
         archiveUsage: '/archive/usage',
         eventArchive: '/cameras/{id}/events/{eventId}/archive',

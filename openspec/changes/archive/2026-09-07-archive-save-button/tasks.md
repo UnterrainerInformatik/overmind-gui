@@ -109,7 +109,7 @@
       `events-clip-stops-on-close` and `events-timeline` and verify they still pass
       unchanged: the join must not have disturbed the merge, the anchoring or the
       clip teardown
-- [ ] 7.4 Re-check the assumed shapes against `java-overmind-server` once it serves
+- [x] 7.4 (server code and live reads compared 2026-12-28, everything matches; save and release were verified live 2026-09-23) Re-check the assumed shapes against `java-overmind-server` once it serves
       the archive routes, and record the verification date in `archiveService.ts`
       the way `frigateService.ts` does; until then note in the change that the
       feature is unverified against a real server

@@ -27,7 +27,7 @@
 - [x] 4.6 Silently ignore `transport-update` events for transportIds not in the local registry (stray-event race guard).
 - [x] 4.7 Remove `parseState` / `parseConfig` calls from `SseClient`; transport payloads carry already-typed scalars.
 - [x] 4.8 Preserve `connected: boolean` read-only property (consumed by `sse-connection-indicator`).
-- [ ] 4.9 Update or add tests for `SseClient` covering the spec scenarios (singleton, lazy connect, register-resolves-after-snapshot, aggregate bypass of cache, reconnect re-registration, stray-event guard).
+- [x] 4.9 Update or add tests for `SseClient` covering the spec scenarios (singleton, lazy connect, register-resolves-after-snapshot, aggregate bypass of cache, reconnect re-registration, stray-event guard). Done 2026-12-28: `tests/unit/sseClient.test.js`
 
 ## 5. Migrate `src/views/Appliances.vue`
 

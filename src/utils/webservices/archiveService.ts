@@ -124,12 +124,11 @@ export const ORIGIN_GRACE_HOURS = 24
  *
  *   GET /archive/items?cameraIds=10,11&after=&before=&kind=&label=&subLabel=&limit=
  *     -> { items: [...] }
- *     `after` / `before` bound the item's start time and are assumed to be
- *     exclusive, as the events route's are (design.md, Open Questions).
+ *     `after` / `before` bound the item's start time and are
+ *     exclusive, as the events route's are.
  *     `label` / `subLabel` are the primer's own filters and are read here as
- *     exact matches; the 2026-09-23 run did not single out whether the
- *     deployed route honours them - unhonoured, they would silently answer an
- *     unfiltered list.
+ *     exact matches; checked 2026-12-28 on the live server, both narrow the
+ *     list and a part of a word matches nothing.
  *
  *   DELETE /archive/items/{archiveId}
  *     -> 204
@@ -213,8 +212,8 @@ export class ArchiveService {
 
   /**
    * How full the archive is - openspec change `recording-ring-buffer`,
-   * design.md D4, a **guessed** contract to be confirmed against
-   * java-overmind-server's sibling change:
+   * design.md D4. Checked 2026-12-28 against java-overmind-server and its live
+   * answer:
    *
    *   GET /archive/usage -> { capacityBytes, usedBytes, oldestStartTime? }
    *
