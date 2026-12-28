@@ -18,4 +18,5 @@ UI work (components, styles) is done by a Fable agent after the mock; the functi
 
 ## 4. Live, with Gerald
 
-- [ ] 4.1 After the deploy: an alarm with "Nur einmal" rings at its time and is then switched off in the list
+- [x] 4.1 After the deploy: an alarm with "Nur einmal" rings at its time and is then switched off in the list
+  (2026-12-28, Gerald: ran in Keller/Hauptraum and Keller/Vorraum, stopped by hand before the wake time, then switched off)
