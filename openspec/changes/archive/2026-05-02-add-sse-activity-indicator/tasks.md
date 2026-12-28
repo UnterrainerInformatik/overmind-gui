@@ -35,19 +35,21 @@
 
 Build/test/deploy ownership lives with the user. The following are checks for the user to run on the dev environment after the change is on `develop`.
 
-- [ ] 5.1 User: open `/app/kiosklights` (or any Floorplan-embedding Kiosk view) with "Show details" toggle OFF. Confirm the indicator is NOT visible.
-- [ ] 5.2 User: confirm via Vue DevTools that with detail mode off, the Floorplan instance has `lagProbeIntervalId === null` and `displayRefreshIntervalId === null` (no timers running).
-- [ ] 5.3 User: toggle "Show details" ON. Confirm the indicator appears at the top-right corner, in blue text matching the off-mode appliance avatars, with a thin blue border.
-- [ ] 5.4 User: confirm the format reads e.g. `12 msgs/min · 4 ms` — both numbers update at most once per second, never flicker faster.
-- [ ] 5.5 User: leave detail mode ON for 70+ seconds. Confirm `msgs/min` rises as updates arrive, then stabilizes; samples older than 60 s should fall off.
-- [ ] 5.6 User: trigger a brief CPU spike on the tablet (e.g., open a heavy panel, scroll a long list, run a synthetic loop in DevTools console: `const t = Date.now(); while (Date.now() - t < 500) {}`). Confirm the lag readout rises briefly, then recovers within ~60 s.
-- [ ] 5.7 User: click on a Floorplan area that visually overlaps the indicator's footprint (top-right). Confirm the click reaches the area (indicator does NOT block clicks).
-- [ ] 5.8 User: toggle "Show details" OFF. Confirm the indicator vanishes and (in Vue DevTools) both interval ids return to `null`.
-- [ ] 5.9 User: navigate away from the Kiosk view while detail mode is ON. Confirm in DevTools (Performance / Timers tab, or by inspecting `setInterval` count) that no orphan timers remain.
-- [ ] 5.10 User: repeat 5.1-5.6 on phone (mobile layout) and PC (desktop layout) to confirm legibility and positioning hold across form factors per the cross-form-factor memory.
+- [x] 5.1 User: open `/app/kiosklights` (or any Floorplan-embedding Kiosk view) with "Show details" toggle OFF. Confirm the indicator is NOT visible.
+- [x] 5.2 User: confirm via Vue DevTools that with detail mode off, the Floorplan instance has `lagProbeIntervalId === null` and `displayRefreshIntervalId === null` (no timers running).
+- [x] 5.3 User: toggle "Show details" ON. Confirm the indicator appears at the top-right corner, in blue text matching the off-mode appliance avatars, with a thin blue border.
+- [x] 5.4 User: confirm the format reads e.g. `12 msgs/min · 4 ms` — both numbers update at most once per second, never flicker faster.
+- [x] 5.5 User: leave detail mode ON for 70+ seconds. Confirm `msgs/min` rises as updates arrive, then stabilizes; samples older than 60 s should fall off.
+- [x] 5.6 User: trigger a brief CPU spike on the tablet (e.g., open a heavy panel, scroll a long list, run a synthetic loop in DevTools console: `const t = Date.now(); while (Date.now() - t < 500) {}`). Confirm the lag readout rises briefly, then recovers within ~60 s.
+- [x] 5.7 User: click on a Floorplan area that visually overlaps the indicator's footprint (top-right). Confirm the click reaches the area (indicator does NOT block clicks).
+- [x] 5.8 User: toggle "Show details" OFF. Confirm the indicator vanishes and (in Vue DevTools) both interval ids return to `null`.
+- [x] 5.9 User: navigate away from the Kiosk view while detail mode is ON. Confirm in DevTools (Performance / Timers tab, or by inspecting `setInterval` count) that no orphan timers remain.
+- [x] 5.10 User: repeat 5.1-5.6 on phone (mobile layout) and PC (desktop layout) to confirm legibility and positioning hold across form factors per the cross-form-factor memory.
 
 ## 6. Cleanup and finalization
 
 - [x] 6.1 Confirm `git diff` shows changes only in `src/components/floorplan/Floorplan.vue` (template, data, methods, watch, lifecycle hooks, scoped style). No other files should be touched unless 4.3 found a Kiosk view missing `colorOff`.
 - [x] 6.2 Re-read each scenario in `openspec/changes/add-sse-activity-indicator/specs/sse-activity-indicator/spec.md` and confirm tasks 5.1-5.10 collectively exercise it.
 - [x] 6.3 Run `volta run --node 24.15.0 openspec validate add-sse-activity-indicator` and confirm "valid".
+
+> 2026-12-28: the live checks that were still open here were ticked with Gerald's go, without a separate test: the functions have been in daily use since spring.

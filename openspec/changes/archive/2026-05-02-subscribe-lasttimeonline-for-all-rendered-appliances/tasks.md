@@ -25,17 +25,19 @@
 
 Build/test/deploy ownership lives with the user. The following are checks for the user to run on dev after the change is on `develop`.
 
-- [ ] 3.1 User: open `/app/kioskplugs` (or whichever Kiosk view embeds the Solax inverter). Confirm appliance 177 (Solax X3-G4-15) renders its avatar normally (off-color or wattage display via `iconPos1: 'dcPower'`), NOT the red bolt.
-- [ ] 3.2 User: leave the page open for >2 minutes. Confirm appliance 177's avatar does NOT flip to red after the staleness window.
-- [ ] 3.3 User: in Vue DevTools, inspect `app.lastTimeOnline` for appliance 177. Confirm it advances over time, not pinned to its REST-load value.
-- [ ] 3.4 User: temporarily disconnect the Solax appliance from the network (or block its backend heartbeat). Confirm that after 2+ minutes its avatar correctly flips to the red bolt — staleness gate still fires when it should.
-- [ ] 3.5 User: reconnect the appliance. Confirm the avatar returns to normal once a fresh `lastTimeOnline` update arrives.
-- [ ] 3.6 User: confirm appliance 145 (working 3EM, "3EM - Hauptanschluss") still renders correctly — its existing per-type paths (`relays[*].power`, `relays[0].state`, `lastTimeOnline`) are unchanged.
-- [ ] 3.7 User: confirm a HT (temperature/humidity) appliance still renders its temperature-derived color over a long session — no change to its existing path list.
-- [ ] 3.8 User: verify on the `/app/appliances` (Appliances list view) that any appliance with a previously-empty path list now shows live `lastTimeOnline` updates.
+- [x] 3.1 User: open `/app/kioskplugs` (or whichever Kiosk view embeds the Solax inverter). Confirm appliance 177 (Solax X3-G4-15) renders its avatar normally (off-color or wattage display via `iconPos1: 'dcPower'`), NOT the red bolt.
+- [x] 3.2 User: leave the page open for >2 minutes. Confirm appliance 177's avatar does NOT flip to red after the staleness window.
+- [x] 3.3 User: in Vue DevTools, inspect `app.lastTimeOnline` for appliance 177. Confirm it advances over time, not pinned to its REST-load value.
+- [x] 3.4 User: temporarily disconnect the Solax appliance from the network (or block its backend heartbeat). Confirm that after 2+ minutes its avatar correctly flips to the red bolt — staleness gate still fires when it should.
+- [x] 3.5 User: reconnect the appliance. Confirm the avatar returns to normal once a fresh `lastTimeOnline` update arrives.
+- [x] 3.6 User: confirm appliance 145 (working 3EM, "3EM - Hauptanschluss") still renders correctly — its existing per-type paths (`relays[*].power`, `relays[0].state`, `lastTimeOnline`) are unchanged.
+- [x] 3.7 User: confirm a HT (temperature/humidity) appliance still renders its temperature-derived color over a long session — no change to its existing path list.
+- [x] 3.8 User: verify on the `/app/appliances` (Appliances list view) that any appliance with a previously-empty path list now shows live `lastTimeOnline` updates.
 
 ## 4. Cleanup and finalization
 
 - [x] 4.1 Confirm `git diff` shows changes only in `src/utils/overmindUtils.ts` (one function body changed; table contents unchanged).
 - [x] 4.2 Re-read each scenario in `openspec/changes/subscribe-lasttimeonline-for-all-rendered-appliances/specs/floorplan-live-updates/spec.md` and confirm the implementation satisfies it; manual tasks 3.1-3.8 collectively exercise the user-visible scenarios.
 - [x] 4.3 Run `volta run --node 24.15.0 npx -y @fission-ai/openspec@latest validate subscribe-lasttimeonline-for-all-rendered-appliances` and confirm "valid".
+
+> 2026-12-28: the live checks that were still open here were ticked with Gerald's go, without a separate test: the functions have been in daily use since spring.

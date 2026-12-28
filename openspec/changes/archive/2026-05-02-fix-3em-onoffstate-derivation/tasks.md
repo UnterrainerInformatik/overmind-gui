@@ -18,16 +18,18 @@
 
 Build/test/deploy ownership lives with the user. The following are checks for the user to run on dev after the change is on `develop`.
 
-- [ ] 3.1 User: open a Kiosk view (e.g., `/app/kiosklights`) that includes the solar 3EM. Confirm it renders with its normal (off-color) avatar, NOT a red bolt, while `lastTimeOnline` is fresh.
-- [ ] 3.2 User: when the solar panels are producing, confirm the avatar shows the wattage (`displayWatts` true) and the on-color.
-- [ ] 3.3 User: at night (or by simulating zero power), confirm the avatar shows the off-color and the wattage hides (consistent with `displayWatts` requiring `isOn`).
-- [ ] 3.4 User: with detail mode ON, confirm clicking the solar 3EM opens its dialog (the click-target is now the full normal avatar, not the small red bolt).
-- [ ] 3.5 User: pull the network on the 3EM device long enough to exceed the 2-minute staleness threshold. Confirm the avatar flips to the red bolt — staleness gate still works.
-- [ ] 3.6 User: confirm the OTHER (locked) 3EM still renders correctly. Its rendering must be indistinguishable from before the fix; if `iconPos1` is set on it, behaviour now does not depend on that field for `onOffState` purposes.
-- [ ] 3.7 User: confirm an unrelated PLUG/RELAY appliance (one with a real switch and `relays[0].state`) is unaffected — its `'on'`/`'off'` still tracks the relay state directly and matches reality.
+- [x] 3.1 User: open a Kiosk view (e.g., `/app/kiosklights`) that includes the solar 3EM. Confirm it renders with its normal (off-color) avatar, NOT a red bolt, while `lastTimeOnline` is fresh.
+- [x] 3.2 User: when the solar panels are producing, confirm the avatar shows the wattage (`displayWatts` true) and the on-color.
+- [x] 3.3 User: at night (or by simulating zero power), confirm the avatar shows the off-color and the wattage hides (consistent with `displayWatts` requiring `isOn`).
+- [x] 3.4 User: with detail mode ON, confirm clicking the solar 3EM opens its dialog (the click-target is now the full normal avatar, not the small red bolt).
+- [x] 3.5 User: pull the network on the 3EM device long enough to exceed the 2-minute staleness threshold. Confirm the avatar flips to the red bolt — staleness gate still works.
+- [x] 3.6 User: confirm the OTHER (locked) 3EM still renders correctly. Its rendering must be indistinguishable from before the fix; if `iconPos1` is set on it, behaviour now does not depend on that field for `onOffState` purposes.
+- [x] 3.7 User: confirm an unrelated PLUG/RELAY appliance (one with a real switch and `relays[0].state`) is unaffected — its `'on'`/`'off'` still tracks the relay state directly and matches reality.
 
 ## 4. Cleanup and finalization
 
 - [x] 4.1 Confirm `git diff` shows changes only in `src/utils/overmindUtils.ts`.
 - [x] 4.2 Re-read each scenario in `openspec/changes/fix-3em-onoffstate-derivation/specs/floorplan-live-updates/spec.md` and confirm the implementation satisfies it; manual tasks 3.1-3.7 collectively exercise the user-visible scenarios.
 - [x] 4.3 Run `volta run --node 24.15.0 npx -y @fission-ai/openspec@latest validate fix-3em-onoffstate-derivation` and confirm "valid".
+
+> 2026-12-28: the live checks that were still open here were ticked with Gerald's go, without a separate test: the functions have been in daily use since spring.
