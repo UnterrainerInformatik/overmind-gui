@@ -75,6 +75,7 @@
       :themes="store.themes"
       :compact="narrow"
       :busy="busy"
+      :running="listRunning"
       @save="save"
       @remove="remove"
       @preview="preview"
@@ -103,7 +104,7 @@ import KioskDialogHead from '@/components/kiosk/KioskDialogHead.vue'
 import { leftText } from '@/components/alarm/alarmText'
 import { singleton as wakeAlarmService } from '@/utils/webservices/wakeAlarmService'
 import { acquire, release, reload, loadThemes } from '@/utils/wakeAlarmState'
-import { alarmsOf, dueAlarmsOf, defaultRoomId, bodyOf, refusalKey } from '@/utils/wakeAlarm'
+import { alarmsOf, dueAlarmsOf, defaultRoomId, bodyOf, refusalKey, runKindOf, PREVIEW_RECHECK_MS } from '@/utils/wakeAlarm'
 
 /**
  * The kiosk page "Wecker" (openspec change `kiosk-wake-alarm`): the house with
@@ -117,6 +118,11 @@ import { alarmsOf, dueAlarmsOf, defaultRoomId, bodyOf, refusalKey } from '@/util
  * is a `PUT` of the whole alarm, so volume and lead time are never reset; the
  * state is read again after each write, because the answer has no next ring.
  * A refused write shows the reason and the list falls back to what is stored.
+ *
+ * A preview leaves the editor and the list open, with every value as it is
+ * (change `kiosk-wake-preview-stays-open`). The editor's preview button is not
+ * offered while the server lists a preview or an alarm in the room, so its end
+ * comes from the state, never from a timer of the page.
  */
 export default {
   name: 'kioskWakeAlarm',
@@ -162,6 +168,10 @@ export default {
     listAlarms () {
       return this.listRoom ? alarmsOf(this.state, this.listRoom.audioRoomId) : []
     },
+    /** What runs in the list's room: 'preview', 'alarm' or null. */
+    listRunning () {
+      return this.listRoom ? runKindOf(this.state, this.listRoom.audioRoomId) : null
+    },
     /** "nächster in 7 Std 12 Min" beside the popup's title; nothing while away. */
     listNext () {
       if (!this.listRoom || this.state.suspended) {
@@ -179,6 +189,15 @@ export default {
       if (!room) {
         this.listOpen = false
         this.editorOpen = false
+      }
+    },
+    // The end of a preview comes as an SSE event. If that one is lost the
+    // button would stay grey: ask once when a preview is listed for too long.
+    listRunning: {
+      immediate: true,
+      handler (kind) {
+        clearTimeout(this.recheckTimer)
+        this.recheckTimer = kind === 'preview' ? setTimeout(reload, PREVIEW_RECHECK_MS) : null
       }
     }
   },
@@ -263,16 +282,17 @@ export default {
       const left = stored ? leftText(this, stored.nextRingAt, Date.now()) : ''
       return left ? this.$t('page.kiosk.alarm.rings', { left }) : this.$t('page.kiosk.alarm.saved')
     },
+    /**
+     * The editor and the list stay open. `busy` holds the button until the
+     * state is read, which then lists the preview and keeps it greyed out.
+     */
     async preview ({ theme, mediaUri, volume }) {
-      if (!this.listRoom || this.busy) {
+      if (!this.listRoom || this.busy || this.listRunning) {
         return
       }
       this.busy = true
       try {
         await wakeAlarmService.preview(this.listRoom.audioRoomId, theme, volume, mediaUri)
-        // the room on the map turns into "Stopp"
-        this.editorOpen = false
-        this.listOpen = false
       } catch (err) {
         this.refused(err)
       }
@@ -305,6 +325,7 @@ export default {
   },
 
   beforeDestroy () {
+    clearTimeout(this.recheckTimer)
     release()
     if (this.noteElement && this.noteElement.parentNode) {
       this.noteElement.parentNode.removeChild(this.noteElement)

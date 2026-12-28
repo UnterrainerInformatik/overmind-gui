@@ -182,9 +182,9 @@
       </div>
 
       <div v-if="!picking" class="alarm-editor-foot">
-        <button type="button" class="alarm-button alarm-editor-preview" :disabled="busy || songMissing" @click="$emit('preview', { theme: draft.theme, mediaUri: mediaUri, volume: draft.volume })">
+        <button type="button" class="alarm-button alarm-editor-preview" :disabled="busy || songMissing || !!running" @click="$emit('preview', { theme: draft.theme, mediaUri: mediaUri, volume: draft.volume })">
           <v-icon>play_arrow</v-icon>
-          <span>{{ compact ? $t('page.kiosk.alarm.preview') : $t('page.kiosk.alarm.previewRoom', { room: room.name }) }}</span>
+          <span>{{ previewText }}</span>
         </button>
         <!-- on the phone the row has no room for it -->
         <button v-if="compact && alarm" type="button" class="alarm-button alarm-editor-delete" :disabled="busy" @click="$emit('remove', alarm)">
@@ -218,7 +218,9 @@ import {
  * under their German names, the volume and the lead time of the light as
  * sliders, and below the wheels the clock times that follow. Nothing but the
  * song search needs a keyboard. "Vorschau" names the room, so nobody is woken
- * by mistake. Saving switches the alarm on: who sets a time wants to be woken.
+ * by mistake; it leaves the editor open and is greyed out while a preview
+ * ("Vorschau läuft") or an alarm runs in the room (`running`, the server's
+ * state; change `kiosk-wake-preview-stays-open`). Saving switches the alarm on: who sets a time wants to be woken.
  *
  * Change `kiosk-wake-alarm-rooms-and-own-music`: the row "Ton" offers "Eigene
  * Musik" beside the themes. Choosing it opens the song search in the editor's
@@ -249,7 +251,9 @@ export default {
     themes: { type: Array, default: () => [] },
     /** the phone's form: full screen, delete in the foot */
     compact: { type: Boolean, default: false },
-    busy: { type: Boolean, default: false }
+    busy: { type: Boolean, default: false },
+    /** what the server lists as running in the room: 'preview', 'alarm' or null */
+    running: { type: String, default: null }
   },
 
   data: () => ({
@@ -294,6 +298,13 @@ export default {
     },
     lead () {
       return leadTimes(this.draft.time, this.draft.lightLeadMinutes)
+    },
+    /** "Vorschau läuft" says why the button is grey; during an alarm it keeps its text. */
+    previewText () {
+      if (this.running === 'preview') {
+        return this.$t('page.kiosk.alarm.previewRunning')
+      }
+      return this.compact ? this.$t('page.kiosk.alarm.preview') : this.$t('page.kiosk.alarm.previewRoom', { room: this.room.name })
     },
     /** the song the alarm is saved and previewed with; null for a theme's sound */
     mediaUri () {

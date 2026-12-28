@@ -101,6 +101,18 @@ test('wakeAlarm: an alarm or a preview that runs turns the room into the stop bu
   assert.strictEqual(w.runningOf(preview, BED).preview, true)
 })
 
+test('wakeAlarm: what runs in a room is a preview, an alarm or nothing', () => {
+  const ringing = state([alarm(1, '05:50')], { running: [{ audioRoomId: BED, alarmId: 1, phase: 'light' }] })
+  assert.strictEqual(w.runKindOf(ringing, BED), 'alarm')
+  const preview = state([], { running: [{ audioRoomId: BED, alarmId: null, preview: true, phase: 'sound' }] })
+  assert.strictEqual(w.runKindOf(preview, BED), 'preview')
+  // another room's run does not count, and neither does no state
+  assert.strictEqual(w.runKindOf(preview, 12), null)
+  assert.strictEqual(w.runKindOf(state([alarm(1, '05:50')]), BED), null)
+  assert.strictEqual(w.runKindOf(null, BED), null)
+  assert.strictEqual(w.PREVIEW_RECHECK_MS, 120000)
+})
+
 test('wakeAlarm: the phone shows the room with the next ring, else the first', () => {
   const rooms = [{ audioRoomId: 5, name: 'Gast' }, { audioRoomId: BED, name: 'Schlafzimmer' }]
   assert.strictEqual(w.defaultRoomId(state([alarm(1, '05:50', { nextRingAt: '2026-12-28T04:50:00Z' })], { rooms })), BED)

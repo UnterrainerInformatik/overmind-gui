@@ -391,4 +391,13 @@
   .alarm-editor-foot .alarm-button {
     padding: 0 var(--sp-3);
   }
+
+  // "Vorschau läuft" beside "Löschen" and "Speichern" is wider than a phone:
+  // it takes two lines, so the foot keeps its three buttons in one row
+  .alarm-editor-foot .alarm-editor-preview {
+    min-width: 0;
+    line-height: 1.15;
+    text-align: left;
+    white-space: normal;
+  }
 }

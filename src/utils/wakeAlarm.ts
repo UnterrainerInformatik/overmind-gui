@@ -242,6 +242,20 @@ export function runningOf (state: WakeState | null, roomId: number): WakeRunning
   return (state && state.running.find(r => r.audioRoomId === roomId)) || null
 }
 
+/**
+ * What runs in a room: a `preview`, an `alarm`, or null for nothing. The
+ * editor's preview button follows it (change `kiosk-wake-preview-stays-open`):
+ * the server refuses a preview while an alarm runs there, and a second
+ * preview would start the first one anew.
+ */
+export function runKindOf (state: WakeState | null, roomId: number): 'preview' | 'alarm' | null {
+  const run = runningOf(state, roomId)
+  return run ? (run.preview ? 'preview' : 'alarm') : null
+}
+
+/** A preview listed longer than this is asked after once: the event of its end may have been lost. */
+export const PREVIEW_RECHECK_MS = 2 * 60 * 1000
+
 export type RoomMarkKind = 'running' | 'next' | 'off' | 'none'
 
 export interface RoomMark {

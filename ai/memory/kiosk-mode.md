@@ -173,7 +173,13 @@ the alarm's end.
 - Phone (below 600 px): only the floors with alarm rooms and, below, the list
   of the room with the next ring, without a tap; delete is in the editor.
 - A running alarm or preview turns the room's mark into "Stopp" as soon as the
-  server lists it in `running`. While the house is away (`suspended`) the page
+  server lists it in `running`. A preview leaves the editor and the list
+  open with their unsaved values (change `kiosk-wake-preview-stays-open`); the
+  editor's preview button is greyed out while the server lists a preview
+  ("Vorschau läuft") or an alarm in that room, also one started from another
+  panel. Its end comes from the state, never from a timer of the page; only a
+  preview listed for more than two minutes is asked after once
+  (`PREVIEW_RECHECK_MS`), in case the event of its end was lost. While the house is away (`suspended`) the page
   says "Alle weg: Wecker pausiert" and shows no time left.
 - Saving in the editor switches the alarm on and answers with "Läutet in …",
   taken from the state read after the write.

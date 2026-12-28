@@ -76,7 +76,9 @@ show and emit:
   steps, plus/minus = single steps; "−" above, "+" below, a held one goes on
   counting), weekday buttons (`components/kiosk/KioskWeekdays.vue`, `v-model`
   on the `MON,TUE,…` text, shared with the vacuum's editor), themes, volume and
-  lead-time sliders, preview. A tap beside the editor does not close it
+  lead-time sliders, preview (prop `running`: 'preview', 'alarm' or null from
+  `runKindOf()`; the button is disabled while it is set and reads "Vorschau
+  läuft" for a preview, on the phone in two lines). A tap beside the editor does not close it
   (`persistent`); the X and Escape do. The wheel's chosen digits are the only text in
   48 px (`--fs-48`; `scripts/check-tokens.js` allows it in that file only).
   Change `kiosk-wake-alarm-rooms-and-own-music`: the row "Ton" has the themes

@@ -367,6 +367,7 @@
 				"onceSentence": "Kein Tag gewählt: läutet einmal",
 				"preview": "Vorschau",
 				"previewRoom": "Vorschau im {room}",
+				"previewRunning": "Vorschau läuft",
 				"save": "Speichern",
 				"refused": {
 					"limit": "Dieser Raum hat schon fünf Wecker.",
