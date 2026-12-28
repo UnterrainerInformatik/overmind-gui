@@ -13,6 +13,8 @@ const SAME_IN_BOTH = [
   'page.appliances.DIMMER', // Dimmer
   'page.appliances.PLAN_MANIPULATOR', // Plan-Manipulator
   'page.kiosk.intrusion.other', // {name} ({time})
+  'page.kiosk.alarmPin.placeholder', // PIN
+  'page.kiosk.alarmPin.ok', // OK
   'page.kiosk.climate.modes.auto', // Auto
   'page.kiosk.energy.pv', // PV
   'page.kiosk.climate.fans.auto', // Auto

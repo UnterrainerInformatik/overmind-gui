@@ -208,7 +208,7 @@ A neutral dark palette with two saturated state fills and a strict severity scal
 **Body Font:** Roboto, sans-serif, for everything. Neutral and highly legible at small sizes; the product's voice lives in plain German labels, not in typefaces. Status values (watts, temperatures, dates) use the same face; bold marks the key word of a tile label ("Rollos **Erdgeschoß** runter").
 
 ### Hierarchy
-- **Time entry** (500, 48 px): the chosen hour and minute of a time entry (wake alarm editor), nothing else.
+- **Time entry** (500, 48 px): the chosen hour and minute of a time entry (wake alarm editor) and the digits on the keys of the alarm's number pad, nothing else.
 - **Display** (400, 28 px): large symbols and the biggest values of a tile.
 - **Headline** (400, 24 px): tool-bar icons, prominent values.
 - **Title** (400, 20 px, line 20 px): tile labels on the start page.
@@ -216,7 +216,7 @@ A neutral dark palette with two saturated state fills and a strict severity scal
 - **Body small** (400, 14 px, line 16 px): link tile labels, tool-bar labels, chips, plan text on the house view.
 - **Label** (400, 12 px, line 16 px): captions, section heads in caps ("HÄUFIG"), second lines. Nothing smaller anywhere.
 
-**The Arm's Length Rule.** Anything read on the wall tablet in passing is at least 14 px; `npm run lint` rejects sizes off the scale, and 48 px outside a time entry.
+**The Arm's Length Rule.** Anything read on the wall tablet in passing is at least 14 px; `npm run lint` rejects sizes off the scale, and 48 px outside a time entry and the number pad.
 
 ## Layout
 

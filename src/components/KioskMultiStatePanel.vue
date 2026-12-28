@@ -5,7 +5,13 @@
     role="group"
     :aria-label="plainLabel"
   >
-    <div class="multi-state-inline-label" v-html="config.label"></div>
+    <div class="multi-state-inline-label">
+      <span class="multi-state-inline-label-text" v-html="config.label"></span>
+      <span v-if="note" class="multi-state-inline-note">
+        <v-icon v-if="note.icon">{{ note.icon }}</v-icon>
+        {{ note.text }}
+      </span>
+    </div>
     <div class="multi-state-inline-states">
       <button
         v-for="state in config.states"
@@ -112,7 +118,11 @@ export default {
     inline: { type: Boolean, default: false },
     // inline display: the state that pulses red while it is the active one
     // (openspec change `kiosk-entry-delay-pulse`)
-    pulseStateId: { type: String, default: null }
+    pulseStateId: { type: String, default: null },
+    // inline display: `{ icon, text }` at the right of the head line, e.g.
+    // "im Urlaub" while no state is marked (change
+    // `kiosk-intrusion-alarm-vacation-and-pin`, D8)
+    note: { type: Object, default: null }
   },
 
   components: {
@@ -122,7 +132,10 @@ export default {
   },
 
   data: () => ({
+    // null: not known yet, or none (see `resolveActiveState`)
     activeStateId: null,
+    // every state that is on; only filled for a config with `actionsFor`
+    activeStateIds: [],
     dialogOpen: false,
     // inline display: a transition is running, further taps are ignored ...
     busy: false,
@@ -141,7 +154,14 @@ export default {
       }
       const byId = this.config.states.find(s => s.id === this.activeStateId)
       if (byId) return byId
+      if (this.ownDefault) return null
       return this.config.states.find(s => s.id === this.config.defaultStateId) || null
+    },
+    // The default state says itself whether it holds, so "none" is possible
+    // (change `kiosk-intrusion-alarm-vacation-and-pin`, D2).
+    ownDefault () {
+      const state = this.config.states.find(s => s.id === this.config.defaultStateId)
+      return !!state && typeof state.isActive === 'function'
     },
     plainLabel () {
       return String((this.config && this.config.label) || '').replace(/<[^>]*>/g, '')
@@ -151,24 +171,38 @@ export default {
     }
   },
 
+  // Optional parts of a config beside those in types/multiStateButton.ts
+  // (change `kiosk-intrusion-alarm-vacation-and-pin`, D2):
+  //   state.isActive()       in place of `planIdForCheckIfOn`; asked before the plans
+  //   config.actionsFor(id, activeIds)  every action of a tap on `id`, in place
+  //                          of the states' `offAction` and `onAction`
+  //   config.intercept()     true: the tap is dealt with, nothing is sent
   methods: {
     async resolveActiveState () {
       if (!this.config || !Array.isArray(this.config.states)) {
         return this.config ? this.config.defaultStateId : null
       }
-      for (const state of this.config.states) {
-        if (state.id === this.config.defaultStateId) continue
-        if (state.planIdForCheckIfOn == null) continue
+      const others = this.config.states.filter(s => s.id !== this.config.defaultStateId)
+      const active = others.filter(s => s.isActive && s.isActive()).map(s => s.id)
+      const all = !!this.config.actionsFor
+      for (const state of others) {
+        if (active.length > 0 && !all) break
+        if (state.isActive || state.planIdForCheckIfOn == null) continue
         try {
           const enabled = await plansService.isPlanEnabled(state.planIdForCheckIfOn)
           if (enabled) {
-            return state.id
+            active.push(state.id)
           }
         } catch (e) {
           console.error('KioskMultiStatePanel: plan check failed', state.planIdForCheckIfOn, e)
         }
       }
-      return this.config.defaultStateId
+      this.activeStateIds = active
+      if (active.length > 0) {
+        return active[0]
+      }
+      const home = this.config.states.find(s => s.id === this.config.defaultStateId)
+      return this.ownDefault && !home.isActive() ? null : this.config.defaultStateId
     },
 
     async calculateEnabled () {
@@ -211,6 +245,7 @@ export default {
 
     async tapState (state) {
       if (this.busy) return
+      if (this.config.intercept && this.config.intercept()) return
       if (this.pendingStateId != null && Date.now() < this.pendingUntil) return
       if (this.activeState && state.id === this.activeState.id) return
       this.busy = true
@@ -232,6 +267,17 @@ export default {
     async selectState (newState) {
       if (!newState) return
       if (newState.id === this.activeStateId) {
+        this.dialogOpen = false
+        return
+      }
+      if (this.config.actionsFor) {
+        for (const action of this.config.actionsFor(newState.id, this.activeStateIds)) {
+          try {
+            await dispatchMultiStateAction(action)
+          } catch (e) {
+            console.error('KioskMultiStatePanel: action failed', e)
+          }
+        }
         this.dialogOpen = false
         return
       }
@@ -350,13 +396,33 @@ export default {
 
 .multi-state-inline-label {
   flex: 0 0 auto;
+  display: flex;
+  gap: var(--sp-2);
   height: 18px;
   font-size: var(--fs-14);
   line-height: 18px;
   color: var(--c-text-medium);
   white-space: nowrap;
+}
+
+.multi-state-inline-label-text {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.multi-state-inline-note {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--c-text-high);
+
+  .v-icon {
+    font-size: var(--fs-16);
+    color: inherit;
+  }
 }
 
 .multi-state-inline-states {

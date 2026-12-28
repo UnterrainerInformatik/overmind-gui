@@ -1,7 +1,9 @@
 // Type scale (design D4): seven sizes, nothing below 12 px.
 // 14 px for everything read at arm's length on the wall tablet.
 // 48 px only for the chosen digits of a time entry (openspec change
-// `kiosk-wake-alarm`); scripts/check-tokens.js names the files that may use it.
+// `kiosk-wake-alarm`) and the number pad of the intrusion alarm (change
+// `kiosk-intrusion-alarm-vacation-and-pin`, D8); scripts/check-tokens.js names
+// the files that may use it.
 :root {
   --fs-12: 12px;
   --fs-14: 14px;

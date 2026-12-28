@@ -137,6 +137,14 @@ Bearer token via `Authorization: Bearer <token>` if `store.getters['keycloak/tok
 returns a truthy value; otherwise no header. See known-issues.md — this getter
 is currently always undefined.
 
+## Statuses that are an answer
+
+`post(..., { answerStatuses: [403, 409, 423] })` resolves with
+`{ status, data }` for these and every 2xx, without a log entry or a stall;
+everything else rejects as usual. The request body is taken off such an error,
+because an axios error carries it: used for the PIN routes of
+`intrusionAlarmService.ts`. A `null` data provider sends no body.
+
 ## dataProvider pattern for PUT/POST
 
 `put(id, () => bodyObject)` and `post(() => bodyObject)` take a zero-arg function,

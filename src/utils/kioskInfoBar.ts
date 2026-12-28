@@ -51,6 +51,8 @@ export const PRIORITY_NORMAL = 0
 export const PRIORITY_HIGH = 50
 /** The intrusion alarm: before every other red message except the water alarm. */
 export const PRIORITY_INTRUSION = 75
+/** The result of an unlock PIN: told also while the intrusion alarm is shown. */
+export const PRIORITY_PIN = 85
 /** The water alarm: as an error with this priority, no other message may hide it. */
 export const PRIORITY_ALARM = 100
 

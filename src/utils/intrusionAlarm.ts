@@ -37,7 +37,29 @@ export interface IntrusionAlarmState {
    * clock has passed this time.
    */
   entryDelayUntil: number | null;
+  /** The mode "Weg" is on (openspec change `kiosk-intrusion-alarm-vacation-and-pin`, D1). */
+  away: boolean;
+  /** The mode "Urlaub" is on; both may be. */
+  vacation: boolean;
+  /**
+   * Since when the house is empty, whichever mode started it, milliseconds
+   * since the epoch; `null` while somebody is at home. It does not move when
+   * the second mode is switched.
+   */
+  awaySince: number | null;
+  /** Armed and a PIN is set: disarming needs the PIN. */
+  pinRequired: boolean;
+  /** Three wrong PINs: only the unlock PIN helps. */
+  pinLocked: boolean;
+  pinAttemptsLeft: number;
+  /** A PIN given during a vacation paused it. */
+  vacationPaused: boolean;
+  /** Milliseconds since the epoch. */
+  vacationPausedSince: number | null;
 }
+
+/** Wrong PINs until the lock, for a server that sends no number. */
+export const PIN_ATTEMPTS = 3
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -82,8 +104,28 @@ export function normalizeAlarmState (raw: any): IntrusionAlarmState | null {
     armDelayMs: typeof raw.armDelaySeconds === 'number' && isFinite(raw.armDelaySeconds) && raw.armDelaySeconds > 0
       ? raw.armDelaySeconds * 1000
       : null,
-    entryDelayUntil: parseServerTime(raw.entryDelayUntil)
+    entryDelayUntil: parseServerTime(raw.entryDelayUntil),
+    away: raw.away === true,
+    vacation: raw.vacation === true,
+    awaySince: parseServerTime(raw.awaySince),
+    pinRequired: raw.pinRequired === true,
+    pinLocked: raw.pinLocked === true,
+    pinAttemptsLeft: typeof raw.pinAttemptsLeft === 'number' && isFinite(raw.pinAttemptsLeft) && raw.pinAttemptsLeft >= 0
+      ? raw.pinAttemptsLeft
+      : PIN_ATTEMPTS,
+    vacationPaused: raw.vacationPaused === true,
+    vacationPausedSince: parseServerTime(raw.vacationPausedSince)
   }
+}
+
+/** The time of day in the device's zone, with the short weekday when it was not today. */
+export function sinceText (since: number, now: number, locale: string): string {
+  const date = new Date(since)
+  const time = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+  if (date.toDateString() === new Date(now).toDateString()) {
+    return time
+  }
+  return `${date.toLocaleDateString(locale, { weekday: 'short' }).replace(/\.$/, '')} ${time}`
 }
 
 /** Whether the server's entry delay runs; whatever the device's clock says. */

@@ -1,6 +1,6 @@
 <script lang="js">
 import { LiveApplianceList } from '@/utils/liveApplianceList'
-import { acquireAwayState, awayState } from '@/utils/awayState'
+import { acquire as acquireIntrusionAlarm, release as releaseIntrusionAlarm, intrusionAlarmStore } from '@/utils/intrusionAlarmState'
 import { setMessage, clearMessage, PRIORITY_HIGH } from '@/utils/kioskInfoBar'
 import { contactKey, hasUnconfirmed, openContacts, stillConfirmed } from '@/utils/windowAlerts'
 
@@ -29,9 +29,9 @@ function save (key, value) {
 /**
  * The open-window message of all kiosk pages (openspec change
  * `kiosk-away-window-check`), mounted once in App.vue and renderless like
- * `KioskFloodAlarm.vue`: red while the house is set to away and a window is
- * open or tilted. Away comes from `awayState`, so the switch at the entrance
- * counts as well. What was confirmed is kept in localStorage, because the page
+ * `KioskFloodAlarm.vue`: red while the house is empty ("Weg" or "Urlaub") and
+ * a window is open or tilted. Both come from the server's alarm state, so the
+ * switch at the entrance counts as well. What was confirmed is kept in localStorage, because the page
  * reloads itself when it loses the server for too long.
  */
 export default {
@@ -40,18 +40,19 @@ export default {
   data: () => ({
     contacts: [],
     contactsLoaded: false,
-    // Which switch to away the confirmed keys belong to (the plan's editedOn).
+    // Which switch to away the confirmed keys belong to (the server's awaySince).
     awaySince: null,
     confirmed: []
   }),
 
   computed: {
     away () {
-      return awayState.away
+      return this.awayKey !== null
     },
-    // Changes when away starts and when it is switched again.
+    // Changes when the house becomes empty anew, not when the second mode is switched.
     awayKey () {
-      return awayState.away ? String(awayState.since) : null
+      const state = intrusionAlarmStore.state
+      return state !== null && state.awaySince !== null ? String(state.awaySince) : null
     },
     open () {
       return this.away ? openContacts(this.contacts) : []
@@ -138,12 +139,12 @@ export default {
 
   mounted () {
     this.live.start()
-    this.releaseAway = acquireAwayState()
+    acquireIntrusionAlarm()
   },
 
   beforeDestroy () {
     this.live.stop()
-    this.releaseAway()
+    releaseIntrusionAlarm()
     clearMessage(AWAY_MESSAGE_ID)
   },
 

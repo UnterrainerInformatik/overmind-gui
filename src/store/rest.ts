@@ -169,6 +169,10 @@ const store = {
         // See intrusionAlarmService.ts for the shapes.
         intrusionAlarm: '/intrusionalarm',
         intrusionAlarmConfirm: '/intrusionalarm/confirm',
+        intrusionAlarmDisarm: '/intrusionalarm/disarm',
+        intrusionAlarmUnlock: '/intrusionalarm/unlock',
+        intrusionAlarmVacationResume: '/intrusionalarm/vacation/resume',
+        intrusionAlarmVacationEnd: '/intrusionalarm/vacation/end',
         sseAppliances: '/sse/appliances',
         sseTransportsRegister: '/sse/transports/register',
         sseTransportsDeregister: '/sse/transports/deregister'

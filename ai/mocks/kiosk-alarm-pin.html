@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overmind Kiosk – Alarmanlage: PIN, Urlaub und Pause</title>
+<link rel="stylesheet" href="../../node_modules/typeface-roboto/index.css">
+<link rel="stylesheet" href="../../node_modules/material-design-icons-iconfont/dist/material-design-icons.css">
+<style>
+  /* Mock only. Values are the tokens of DESIGN.md (src/styles/tokens). */
+  :root {
+    --bg: #121212; --s1: #1e1e1e; --s2: #2a2a2a; --s3: #3a3a3a; --div: rgba(255,255,255,.12); --border: #8a8a8a;
+    --hi: rgba(255,255,255,.87); --med: #bdbdbd; --dis: #8a8a8a;
+    --on: #707000; --on-edge: #c8b400; --off: #18306f; --off-edge: #5c7ce0; --sel: #1976d2; --hl: #4fc3f7; --focus: #90caf9;
+    --accent: #4db6ac; --accent-fill: #004d40; --accent-dark: #02120f;
+    --ok: #2e7d32; --warn: #ffb300; --err: #d50000; --err-dark: #7f0000; --err-text: #ff8a80; --ok-text: #66bb6a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #050505; color: var(--hi); font: 16px/1.4 Roboto, "Segoe UI", Arial, sans-serif; }
+  h1 { font-size: 28px; font-weight: 500; margin: 0 0 4px; }
+  h2 { font-size: 24px; font-weight: 500; margin: 48px 0 4px; padding-top: 16px; border-top: 1px solid var(--div); max-width: 1024px; }
+  h3 { font-size: 16px; font-weight: 500; margin: 24px 0 8px; color: var(--med); }
+  h3 b { color: var(--hi); }
+  p { margin: 0 0 12px; max-width: 76ch; color: var(--med); } p b, li b { color: var(--hi); font-weight: 500; }
+  a { color: var(--hl); }
+  code { font-size: 14px; color: var(--hi); }
+  .toc { font-size: 14px; }
+  .mi { font-family: 'Material Icons'; font-style: normal; font-weight: 400; font-size: 24px; line-height: 1; display: inline-block; vertical-align: middle; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  ul { margin: 0 0 12px; padding-left: 20px; color: var(--med); max-width: 76ch; } li { margin: 4px 0; }
+  table.dec { border-collapse: collapse; max-width: 1024px; width: 100%; font-size: 14px; margin: 12px 0; }
+  .dec th, .dec td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--div); color: var(--med); }
+  .dec th { color: var(--dis); font-weight: 400; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .dec td:first-child { color: var(--hi); font-weight: 500; white-space: nowrap; } .dec td b { color: var(--hi); font-weight: 500; }
+  .rec { color: var(--ok-text); font-weight: 500; }
+  .pair { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .tag { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--hl); margin: 20px 0 4px; }
+  .cap { font-size: 14px; color: var(--med); margin: 6px 0 16px; max-width: 76ch; }
+  .scroll { max-width: 100%; overflow-x: auto; padding: 1px; }
+  .pair > div { max-width: 100%; overflow-x: auto; padding: 1px; }
+  @media (max-width: 700px) {
+    body { padding: 16px; }
+    .dec, .dec tbody, .dec tr, .dec td { display: block; } .dec tr:first-child { display: none; }
+    .dec td { border: 0; padding: 2px 0; } .dec td:first-child { padding-top: 12px; white-space: normal; } .dec tr { border-bottom: 1px solid var(--div); padding-bottom: 10px; }
+  }
+
+  /* ---------- frame */
+  .screen { width: 1024px; height: 600px; position: relative; background: var(--bg); overflow: hidden; outline: 1px solid #444; flex: none; }
+  .screen.phone { width: 390px; height: 844px; }
+  .screen.pc { width: 1920px; height: 1080px; zoom: .5; }
+  .info { position: absolute; inset: 0 0 auto 0; height: 32px; background: var(--s2); display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 16px; font-weight: 500; white-space: nowrap; z-index: 5; }
+  .info .clock { color: var(--med); font-variant-numeric: tabular-nums; }
+  .info .mi { font-size: 20px; }
+  .info.msg { justify-content: center; }
+  .info.msg b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .info.warn { background: var(--warn); color: rgba(0,0,0,.87); }
+  .info.ok { background: var(--ok); color: #fff; }
+  .info.err { background: var(--err); color: #fff; }
+  .info.infos { background: #37474f; color: #fff; }
+  .info .more { margin-left: auto; padding: 3px 8px; border-radius: 8px; background: rgba(0,0,0,.25); font-size: 14px; }
+  .info .more + .conf { margin-left: 0; }
+  .info .conf { margin-left: auto; align-self: stretch; display: flex; align-items: center; gap: 6px; margin-right: -12px; padding: 0 16px; background: rgba(0,0,0,.3); }
+  .info.msg .grow { margin-left: auto; } .info.msg .txt { margin-right: auto; }
+  .phone .info .conf span { display: none; }
+  .strip { position: relative; width: 1024px; height: 32px; outline: 1px solid #444; margin-bottom: 8px; } .strip .info { position: absolute; }
+  .abar { position: absolute; inset: auto 0 0 0; height: 60px; background: var(--s1); border-top: 2px solid #2c3aa8; display: flex; align-items: center; gap: 20px; padding: 0 16px; color: var(--med); font-size: 14px; }
+  .abar .sp { flex: 1; } .abar b { color: var(--hi); font-weight: 400; display: block; } .abar .mi { color: var(--hi); }
+  .dimmed { position: absolute; inset: 32px 0 0 0; background: rgba(0,0,0,.6); }
+  .frame { position: absolute; inset: 0; border: 4px solid var(--err); pointer-events: none; z-index: 9; }
+  .frame.entry { border-width: 12px; }
+  @keyframes framepulse { from { border-color: var(--err); } to { border-color: var(--err-dark); } }
+  @keyframes barpulse { from { background-color: var(--err); } to { background-color: var(--err-dark); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .frame.entry { animation: framepulse .8s ease-in-out infinite alternate; }
+    .info.err.pulse, .st.pulse { animation: barpulse .8s ease-in-out infinite alternate; }
+    .spin { animation: spin 1.2s linear infinite; }
+  }
+
+  /* ---------- overview */
+  .ov { position: absolute; inset: 32px 0 60px 0; padding: 24px 12px 0; }
+  .status { display: flex; height: 150px; }
+  .status > div { margin: 4px; border: 1px solid var(--s3); border-radius: 8px; background: var(--s1); display: grid; place-items: center; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dis); }
+  .ovh { margin: 4px 4px 0; height: 18px; font-size: 12px; font-weight: 500; line-height: 18px; letter-spacing: .08em; text-transform: uppercase; color: var(--med); }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .grid > * { margin: 4px; min-width: 0; height: 78px; }
+  .s4 { grid-column: span 4; } .s2 { grid-column: span 2; }
+  /* switch tile (KioskPanel compact) */
+  .tl { position: relative; border: 1px solid var(--off-edge); border-radius: 8px; background: var(--off); color: #fff; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 8px; font-size: 16px; line-height: 17px; overflow: hidden; }
+  .tl .av { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; display: grid; place-items: center; flex: none; } .tl .av .mi { font-size: 20px; }
+  .tl small { display: block; font-size: 14px; line-height: 17px; }
+  .tl.on { background: var(--on); border-color: var(--on); } .tl.on .av { border: 0; background: #585800; }
+  .tl.vac { background: var(--accent-dark); border-color: var(--accent-fill); } .tl.vac .av { border: 0; background: var(--accent-fill); }
+  .tl.paused { background: var(--accent-dark); border-color: var(--warn); } .tl.paused .av { border-color: var(--warn); color: var(--warn); }
+  .tl.paused small { color: var(--med); font-variant-numeric: tabular-nums; }
+  .tl .hintic { position: absolute; top: 6px; right: 6px; font-size: 16px; color: #fff; }
+  /* multi-state inline */
+  .msi { display: flex; flex-direction: column; padding: 3px 6px 6px; border: 1px solid var(--s3); border-radius: 8px; background: var(--s1); overflow: hidden; }
+  .msi .lab { flex: none; height: 18px; font-size: 14px; line-height: 18px; color: var(--med); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 4px; } .msi .lab b { color: var(--med); }
+  .msi .lab .note { margin-left: auto; color: var(--hi); display: flex; align-items: center; gap: 4px; } .msi .lab .mi { font-size: 16px; }
+  .msi .sts { flex: 1; display: flex; gap: 4px; min-height: 0; }
+  .st { flex: 1 1 0; min-width: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0 4px; border: 1px solid var(--off-edge); border-radius: 8px; background: var(--off); color: #fff; font-size: 14px; line-height: 16px; overflow: hidden; }
+  .st .mi { font-size: 20px; } .st span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st.act { background: var(--on); border: 2px solid var(--on-edge); font-weight: 700; }
+  .st.act.red { background: var(--err-dark); border-color: var(--err); }
+  .st.act.pulse { background: var(--err); border-color: var(--err-text); }
+  /* variant A: both actions in the tile */
+  .msi.pa { border-color: var(--warn); background: var(--accent-dark); padding: 3px 5px 5px; }
+  .msi.pa .lab { color: var(--hi); font-variant-numeric: tabular-nums; } .msi.pa .lab .mi { color: var(--warn); }
+  .msi.pa .st { min-width: 0; padding: 0 1px; background: var(--s2); border-color: var(--border); }
+  .msi.pa .st.go { background: var(--accent-fill); border-color: var(--accent); }
+  /* nav row */
+  .nav { display: flex; } .nav > * { margin: 4px; height: 78px; border: 1px solid var(--border); border-radius: 8px; background: var(--s1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 14px; line-height: 16px; flex: 1 1 0; min-width: 0; }
+  .nav .mi { font-size: 28px; color: var(--hl); } .nav .gear { flex: 0 0 56px; } .nav .gear .mi { color: var(--hi); }
+  .nav .gear.open { background: var(--s2); outline: 2px solid var(--focus); outline-offset: 1px; }
+  /* phone overview */
+  .phone .ov { padding: 0; } .phone .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .phone .status { display: grid; grid-template-columns: 1fr 1fr; height: auto; } .phone .status > div { height: 96px; } .phone .status > .w { grid-column: span 2; }
+  .phone .nav { flex-wrap: wrap; } .phone .nav > * { flex: 1 1 72px; min-width: 72px; }
+  .pc .ov { padding: 24px 12px 0; }
+  .phone .abar { gap: 12px; white-space: nowrap; } .phone .abar .mi:nth-of-type(n+5) { display: none; }
+
+  /* ---------- settings menu */
+  .menu { position: absolute; right: 16px; bottom: 174px; width: 248px; background: var(--s1); border-radius: 4px; padding: 8px 0; box-shadow: 0 3px 5px -1px rgba(0,0,0,.2), 0 6px 10px 0 rgba(0,0,0,.14), 0 1px 18px 0 rgba(0,0,0,.12); z-index: 6; }
+  .menu > div { height: 48px; display: flex; align-items: center; gap: 32px; padding: 0 16px; font-size: 16px; }
+  .menu > div.new { background: var(--s2); font-weight: 500; } .menu > div.new .mi { color: var(--warn); }
+  .menu > div + div { border-top: 0; } .menu > div.new { border-bottom: 1px solid var(--div); }
+
+  /* ---------- popups */
+  .pop { position: absolute; background: var(--s1); border-radius: 12px; box-shadow: 0 7px 8px -4px rgba(0,0,0,.2), 0 12px 17px 2px rgba(0,0,0,.14), 0 5px 22px 4px rgba(0,0,0,.12); display: flex; flex-direction: column; overflow: hidden; }
+  .phead { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 24px; border-bottom: 1px solid var(--div); flex: none; }
+  .phead b { font-size: 20px; font-weight: 500; } .phead .sp { flex: 1; }
+  .x { width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+
+  /* number pad: 960 x 536 on tablet and PC, full screen below the info bar on the phone */
+  .pop.padpop { left: 32px; right: 32px; top: 48px; bottom: 16px; }
+  .pc .pop.padpop { left: 480px; right: 480px; top: 288px; bottom: 256px; }
+  .phone .pop.padpop { inset: 32px 0 0 0; border-radius: 0; }
+  .phone .phead { padding-left: 16px; }
+  .pad { flex: 1; display: grid; grid-template-columns: 336px 1fr; min-height: 0; }
+  .side { padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 16px; border-right: 1px solid var(--div); min-width: 0; }
+  .ctx { display: flex; align-items: center; gap: 12px; } .ctx .mi { font-size: 28px; flex: none; }
+  .ctx b { display: block; font-size: 20px; line-height: 24px; font-weight: 500; } .ctx span { display: block; font-size: 14px; line-height: 18px; color: var(--med); }
+  .field { height: 72px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px 10px; padding: 0 28px; }
+  .field i { width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+  .field.bad { border-color: var(--err-text); } .field.blk i { background: var(--dis); }
+  .field .ph { font-size: 16px; color: var(--dis); }
+  .pnote { min-height: 64px; display: flex; align-items: flex-start; gap: 12px; font-size: 16px; line-height: 20px; color: var(--med); }
+  .pnote .mi { font-size: 28px; flex: none; } .pnote b { display: block; color: var(--hi); font-weight: 500; font-size: 20px; line-height: 28px; }
+  .pnote.bad, .pnote.bad b { color: var(--err-text); } .pnote.bad span { color: var(--hi); }
+  .pnote.srv .mi, .pnote.srv b { color: var(--warn); } .pnote.srv span { color: var(--hi); }
+  .keys { padding: 16px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 8px; min-height: 0; }
+  .key { border: 1px solid var(--border); border-radius: 8px; background: var(--s2); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 48px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+  .key.s28 { font-size: 28px; }
+  .key.fn { font-size: 14px; font-weight: 400; color: var(--hi); background: var(--s1); } .key.fn .mi { font-size: 28px; }
+  .key.ok { font-size: 28px; background: var(--sel); border-color: var(--sel); }
+  .key.off, .blocked .key { background: var(--s1); border-color: var(--div); color: var(--dis); }
+  .blocked .key.ok { border-color: var(--border); color: var(--hi); font-size: 14px; font-weight: 400; } .blocked .key.ok .mi { font-size: 28px; }
+  .lockv { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }
+  .lockv .big { width: 96px; height: 96px; border-radius: 50%; border: 2px solid var(--err-text); display: grid; place-items: center; color: var(--err-text); } .lockv .big .mi { font-size: 48px; }
+  .lockv b { font-size: 28px; font-weight: 500; } .lockv p { margin: 0; max-width: 60ch; color: var(--hi); } .lockv p.how { color: var(--med); font-size: 14px; }
+  .phone .pad { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .phone .side { border-right: 0; padding: 16px; } .phone .keys { grid-template-rows: repeat(4, 96px); }
+
+  /* small dialog of the paused tile (variant B) */
+  .pop.dlg { width: 400px; left: 312px; top: 166px; }
+  .phone .pop.dlg { width: 358px; left: 16px; top: 288px; }
+  .pc .pop.dlg { left: 760px; top: 406px; }
+  .dbody { padding: 12px 16px 16px; display: flex; flex-direction: column; } .dbody p { font-size: 14px; line-height: 20px; margin: 0 0 12px; color: var(--med); }
+  .dact { height: 72px; border-radius: 8px; border: 1px solid var(--border); display: flex; align-items: center; gap: 16px; padding: 0 16px; }
+  .dact .mi { font-size: 28px; flex: none; } .dact b { display: block; font-size: 16px; line-height: 20px; font-weight: 500; } .dact span { display: block; font-size: 14px; line-height: 18px; color: var(--med); }
+  .dact.go { background: var(--accent-fill); border-color: var(--accent); color: #fff; } .dact.go span { color: #fff; }
+  .dact + .dact { margin-top: 16px; }
+  .dfail { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 12px; padding: 0 12px; border: 1px solid var(--warn); border-radius: 8px; font-size: 14px; line-height: 18px; color: var(--hi); } .dfail .mi { color: var(--warn); flex: none; }
+  .dlgcrop { padding: 24px; } .dlgcrop .pop.dlg { position: static; }
+
+  .crop { display: inline-block; background: var(--bg); outline: 1px solid #444; padding: 8px; } .crop .grid > * { margin: 4px; }
+  .keydemo { display: flex; gap: 8px; } .keydemo .key { width: 192px; height: 106px; }
+</style>
+</head>
+<body>
+
+<h1>Alarmanlage: PIN, Urlaub und „Urlaub pausiert“</h1>
+<p>Stand 2026-12-28. Entwurf zum OpenSpec-Change <code>kiosk-intrusion-alarm-vacation-and-pin</code>, vor dem Bauen. Grundlage sind die beiden Briefe des Servers (<code>draft-intrusion-alarm-vacation-for-frontend.md</code>, <code>draft-intrusion-alarm-pin-for-frontend.md</code>). Bauteile und Farben sind die bestehenden; neu sind nur das Ziffernfeld und die Kachel „Urlaub pausiert“. Uhrzeiten und Meldungen in den Bildern sind erfunden, die Statuszeile der Startseite ist nur angedeutet.</p>
+<p class="toc"><a href="#offen">Offene Entscheidungen</a> · <a href="#pin">1 PIN eingeben</a> · <a href="#unlock">2 Entsperren</a> · <a href="#urlaub">3 Urlaub und Pause</a> · <a href="#count">4 Countdown</a> · <a href="#klein">Handy und PC</a> · <a href="#texte">Alle Texte</a></p>
+
+<h2 id="offen">Offene Entscheidungen</h2>
+<p><b>Entschieden am 2026-12-28:</b> 1 Pause-Kachel: <b>A</b>, beide Knöpfe in der Kachel, ohne Dialog; eine kürzere Kopfzeile lässt Platz für den Wochentag, ein Fehler steht in der Infozeile. 2 Gesperrt: <b>nein</b>. Die Bilder von B unten sind überholt.</p>
+<table class="dec">
+  <tr><th>Nr.</th><th>Frage</th><th>Empfehlung</th></tr>
+  <tr><td>1 Pause-Kachel</td><td>„Fortsetzen“ und „Urlaub beenden“ direkt in der Kachel (A) oder ein Tippen auf die Kachel öffnet einen kleinen Dialog (B)?</td><td><span class="rec">B, der Dialog.</span> Die Kachel ist am Tablet 159 px breit: in A bleiben zwei Knöpfe zu je 71 × 50 px, „Fortsetzen“ füllt seinen Knopf bis auf 1 px, „Urlaub beenden“ muss zu „Beenden“ werden, und für „seit Mo 14:20“ fehlt der Platz. In B stehen die ganzen Wörter und was danach passiert. Kostet ein Tippen mehr, aber nur beim Wiederkommen und Wiedergehen im Urlaub, nicht im Alltag. Beide Bilder unter <a href="#urlaub">3</a>.</td></tr>
+  <tr><td>2 Gesperrt</td><td>Soll das gesperrte Ziffernfeld sagen, wo entsperrt wird („Zahnrad, dann Entsperren“)?</td><td><span class="rec">Nein.</span> Dafür spricht: bequem, während der Ton läuft. Dagegen: es sagt einem Fremden, der dreimal falsch getippt hat, wo es weitergeht. Wer die zweite PIN kennt, kennt auch den Weg. Bild unter <a href="#pin">1</a>.</td></tr>
+</table>
+
+<h3><b>So vorgesehen</b> (steht so im Change)</h3>
+<ul>
+  <li><b>Ziffern in 48 px</b> auf den Tasten, mit einer Ausnahme in <code>check-tokens</code> für das Ziffernfeld. Vergleich mit 28 px unter <a href="#pin">1</a>.</li>
+  <li><b>Alle Zustände von „Alle“ öffnen das Ziffernfeld</b> („daheim“, „schlafen“, „Weg“), ebenso „Urlaub“, solange eine PIN verlangt ist. Geschaltet wird dabei nichts.</li>
+  <li><b>Die Eingabe wird geleert</b> nach einer Prüfung, die nicht geklappt hat, und nach 30 s ohne Taste. Das Popup bleibt offen.</li>
+  <li><b>„im Urlaub“</b> steht mit dem Koffer rechts in der Kopfzeile von „Alle“, weil dort im Urlaub nichts markiert ist.</li>
+</ul>
+
+<h2 id="pin">1 · Ziffernfeld „PIN eingeben“</h2>
+<p>Das Popup der anderen Seitenfunktionen: 960 × 536 px, unter der Infozeile, mit Kopf und X. Links steht, warum es da ist und was gerade gilt; rechts die Tasten, jede <b>192 × 106 px</b> mit 8 px Abstand. Die PIN erscheint nur als Punkte (acht je Zeile, höchstens zwei Zeilen für 16 Ziffern) und geht erst mit <b>OK</b> an den Server. Am PC tippt auch die Tastatur: Ziffern, Rücktaste, Eingabe für OK, Esc schließt.</p>
+<p>Es geht von selbst auf, wenn das Wandtablet aufwacht, während das Haus scharf ist, und während der Eintrittszeit. Sonst öffnen es „daheim“, „schlafen“ und „Weg“ in der Kachel „Alle“ und die Kachel „Urlaub“, solange eine PIN verlangt ist; geschaltet wird dabei nichts. Wer es mit X schließt, kommt über dieselben Kacheln wieder hinein.</p>
+
+<span class="tag">Eintrittszeit: der 12-px-Rahmen pulsiert, das Feld ist leer</span>
+<div class="scroll"><div data-s="pin-entry"></div></div>
+<p class="cap">Keine Restzeit und kein Ton, wie entschieden. Der Rahmen liegt über allem und bleibt rundum sichtbar: das Popup hält 32 px Abstand zur Seite und 16 px nach unten. OK ist blass, solange nichts getippt ist.</p>
+
+<span class="tag">Ziffern getippt</span>
+<div class="scroll"><div data-s="pin-typed"></div></div>
+<p class="cap">Mit der ersten Ziffer wird OK blau. „Löschen“ nimmt die letzte Ziffer weg. Scharf ohne Eintrittszeit: der Rahmen ist 4 px und steht still.</p>
+
+<span class="tag">Wird geprüft</span>
+<div class="scroll"><div data-s="pin-busy"></div></div>
+<p class="cap">Jedes Senden zählt, darum sind alle Tasten gesperrt, bis die Antwort da ist. Erkennbar an den blassen Tasten, dem drehenden Symbol auf OK und dem Text links. Das X bleibt.</p>
+
+<span class="tag">Falsche PIN, noch 2 Versuche</span>
+<div class="scroll"><div data-s="pin-wrong2"></div></div>
+<span class="tag">Falsche PIN, noch 1 Versuch</span>
+<div class="scroll"><div data-s="pin-wrong1"></div></div>
+<p class="cap">Die Eingabe ist geleert, die Tasten gehen sofort wieder. Die Zahl kommt aus <code>pinAttemptsLeft</code>. Vor dem letzten Versuch steht dabei, was danach kommt.</p>
+
+<span class="tag">Gesperrt</span>
+<div class="scroll"><div data-s="pin-locked"></div></div>
+<p class="cap">Nach der dritten falschen PIN (403 mit <code>pinLocked</code>) und bei jedem 423: keine Tasten, nur das X. Der Alarm steht wie immer in der Infozeile. Wo entsperrt wird, steht hier nicht (Entscheidung 2): wer dreimal falsch getippt hat, liest mit.</p>
+
+<span class="tag">Server konnte nicht prüfen</span>
+<div class="scroll"><div data-s="pin-server"></div></div>
+<p class="cap">400, 500 oder keine Antwort: gelb statt rot. Die Eingabe ist geleert und OK blass; die Tasten gehen sofort wieder. Der Text sagt nicht, ob der Versuch gezählt wurde, denn nach einer ausgebliebenen Antwort kann der Server ihn gezählt haben.</p>
+
+<h3>Zum Vergleich: <b>Ziffern in 48 px oder 28 px</b></h3>
+<div class="keydemo"><div class="key">5</div><div class="key s28">5</div></div>
+<p class="cap">Links 48 px (so vorgesehen), rechts 28 px, beide auf der echten Taste von 192 × 106 px.</p>
+
+<h2 id="unlock">2 · „Entsperren“ mit der zweiten PIN</h2>
+<p>Der Eintrag steht nur im Menü, solange gesperrt ist, und dann ganz oben. Das Feld ist dasselbe, mit eigenem Titel. Es schließt nach <b>jedem</b> Versuch; das Ergebnis sagt die Infozeile.</p>
+
+<span class="tag">Menü der Einstellungen, solange gesperrt</span>
+<div class="scroll"><div data-s="un-menu"></div></div>
+<p class="cap">„Entsperren“ ist die erste Zeile, vom Rest durch eine Linie getrennt. Ohne Sperre fehlt sie und das Menü ist wie heute.</p>
+
+<span class="tag">Eingabe</span>
+<div class="scroll"><div data-s="un-pad"></div></div>
+<p class="cap">Dieselben Tasten und Zustände „leer“, „getippt“ und „wird geprüft“. Falsch, richtig oder nicht geprüft gibt es hier nicht im Popup: es schließt.</p>
+
+<span class="tag">Danach: die Infozeile sagt das Ergebnis, 8 Sekunden lang</span>
+<div class="scroll"><div data-s="un-wrong"></div></div>
+<p class="cap">Falsche zweite PIN (403, wird nicht gezählt): rote Meldung vor dem Alarm, der mit „+1“ dahinter wartet und nach 8 s wieder vorne steht. Der Eintrag „Entsperren“ bleibt im Menü.</p>
+<div class="scroll">
+  <div class="strip"><div class="info msg ok"><i class="mi grow">lock_open</i><span class="txt">Entsperrt – Alarmanlage ist aus</span></div></div>
+  <div class="strip"><div class="info msg warn"><i class="mi grow">cloud_off</i><span class="txt">Entsperren nicht geprüft – Server antwortet nicht</span></div></div>
+  <div class="strip"><div class="info msg infos"><i class="mi grow">lock_open</i><span class="txt">War nicht mehr gesperrt</span></div></div>
+</div>
+<p class="cap">Von oben: richtig (200, die Sperre ist weg, das Haus unscharf, Rahmen und Alarm verschwinden), Server nicht erreichbar, und 409 (ein anderes Gerät war schneller).</p>
+
+<h2 id="urlaub">3 · „Häufig“ im Urlaub und „Urlaub pausiert“</h2>
+<span class="tag">Urlaub, Haus scharf</span>
+<div class="scroll"><div data-s="vac-on"></div></div>
+<p class="cap">Die Kachel „Urlaub“ ist aktiv wie heute. In „Alle“ ist nichts markiert: das Haus ist leer, aber nicht auf „Weg“. Rechts in der Kopfzeile steht dafür „im Urlaub“. Sind beide Arten an, ist zusätzlich „Weg“ rot markiert.</p>
+
+<span class="tag">Empfohlen · B: „Urlaub pausiert“, ein Tippen öffnet den Dialog</span>
+<div class="scroll"><div data-s="vac-paused-b"></div></div>
+<p class="cap">Die Kachel sitzt am Platz von „Urlaub“, 2 Spalten, 78 px hoch; alles andere bleibt, wo es ist. Sie unterscheidet sich durch Text, Pausezeichen und gelben Rand, nicht nur durch Farbe. Das Listen-Symbol oben rechts ist das der Kacheln, die eine Auswahl öffnen. Jemand ist im Haus, also ist „daheim“ markiert und der Rahmen weg. Liegt der Beginn nicht heute, steht „seit Mo 14:20“.</p>
+<div class="scroll"><div data-s="vac-dialog"></div></div>
+<p class="cap">Der Dialog: 400 px breit, zwei Knöpfe zu je 368 × 72 px untereinander, 16 px Abstand. „Fortsetzen“ ist gefüllt, weil es der übliche Weg ist (das Haus wieder verlassen); „Urlaub beenden“ steht zuletzt. Beide brauchen keine PIN. Danach schließt der Dialog; nach „Fortsetzen“ läuft der Countdown aus <a href="#count">4</a>.</p>
+<span class="tag">Hat nicht geklappt</span>
+<div class="crop dlgcrop"><div data-s="vac-dialog-fail"></div></div>
+<p class="cap">500 oder keine Antwort auf „Fortsetzen“ oder „Urlaub beenden“: der Dialog bleibt offen, eine gelbe Zeile sagt es, beide Knöpfe gehen weiter. Bei 409 (nicht mehr pausiert) schließt er ohne Meldung.</p>
+
+<span class="tag">Zum Vergleich · A: beide Knöpfe in der Kachel</span>
+<div class="scroll"><div data-s="vac-paused-a"></div></div>
+<p class="cap">Ein Tippen weniger. Dafür zwei Knöpfe zu je 71 × 50 px nebeneinander, „Urlaub beenden“ heißt nur „Beenden“, „Fortsetzen“ passt in 14 px gerade noch, und ein Wochentag in der Kopfzeile wird abgeschnitten. Wer danebentippt, hat den Urlaub beendet und das Haus bleibt bis zur Rückkehr unscharf.</p>
+
+<h2 id="count">4 · Countdown in der Infozeile</h2>
+<p>Wie heute: gelbe Zeile, dunkle Schrift, Uhr-Symbol, ohne Pulsieren, bis der Server scharf schaltet. Neu ist nur der Text für den Urlaub. Sind beide Arten an, gilt „Urlaub“. In dieser Zeit braucht das Zurückschalten keine PIN und der Rahmen fehlt noch.</p>
+<div class="scroll"><div data-s="count-vac"></div></div>
+<p class="cap">„Urlaub“ gerade eingeschaltet oder nach „Fortsetzen“.</p>
+<div class="scroll"><div class="strip"><div class="info msg warn"><i class="mi grow">timer</i><span class="txt">Alle WEG – scharf in <b>4:32</b></span></div></div></div>
+<p class="cap">„Weg“: der Text von heute, unverändert.</p>
+
+<h2 id="klein">Handy und PC</h2>
+<h3>Handy, 390 × 844 px</h3>
+<div class="pair">
+  <div><span class="tag">PIN eingeben</span><div data-s="ph-pin"></div></div>
+  <div><span class="tag">Falsche PIN</span><div data-s="ph-wrong"></div></div>
+</div>
+<p class="cap">Das Popup füllt den Schirm unter der Infozeile. Die Tasten sitzen unten beim Daumen, jede 114 × 96 px.</p>
+<div class="pair">
+  <div><span class="tag">Urlaub pausiert</span><div data-s="ph-paused"></div></div>
+  <div><span class="tag">Dialog</span><div data-s="ph-dialog"></div></div>
+</div>
+<p class="cap">Die Kachel ist 187 × 78 px, die halbe Breite wie „Urlaub“. Der Dialog bleibt klein (358 px breit), die Knöpfe sind 326 × 72 px.</p>
+
+<h3>PC, 1920 × 1080 px (hier in halber Größe)</h3>
+<div class="scroll"><div data-s="pc-pin"></div></div>
+<p class="cap">Dasselbe Popup wie am Tablet, 960 × 536 px in der Mitte, Tasten 192 × 106 px. Es wächst nicht mit dem Schirm.</p>
+<div class="scroll"><div data-s="pc-paused"></div></div>
+<p class="cap">Die Kachel ist 308 × 78 px; der Dialog ist der des Tablets, 400 px breit.</p>
+
+<h2 id="texte">Alle Texte</h2>
+<table class="dec">
+  <tr><th>Wo</th><th>Text</th></tr>
+  <tr><td>Ziffernfeld</td><td>Titel <b>PIN eingeben</b> · <b>Haus ist scharf</b> mit „Urlaub“ oder „Alle weg“ · leeres Feld „PIN“ · <b>PIN eintippen, dann OK</b> · Tasten <b>Löschen</b>, <b>OK</b> · <b>Wird geprüft …</b> · <b>Falsche PIN</b> „Noch 2 Versuche“ / „Noch 1 Versuch, dann Alarm“ · <b>Nicht geprüft</b> „Server antwortet nicht. Bitte PIN noch einmal eingeben.“ · <b>Gesperrt</b> „Dreimal falsche PIN. Der Alarm ist ausgelöst.“ · X „Schließen“</td></tr>
+  <tr><td>Entsperren</td><td>Menüeintrag und Titel <b>Entsperren</b> · <b>Gesperrt</b> „Zweite PIN eingeben“ · „Schließt nach jedem Versuch“ · Infozeile: „Entsperrt – Alarmanlage ist aus“, „Falsche PIN – weiter gesperrt“, „Entsperren nicht geprüft – Server antwortet nicht“, „War nicht mehr gesperrt“</td></tr>
+  <tr><td>Startseite</td><td>„im Urlaub“ (Kopfzeile von „Alle“) · Kachel <b>Urlaub pausiert</b> „seit 14:20“ / „seit Mo 14:20“ · Dialog <b>Urlaub pausiert</b>: „Seit 14:20 ist jemand im Haus. Rollos, Licht und Saugroboter stehen still.“ · <b>Fortsetzen</b> „Scharf in 5 Minuten“ · <b>Urlaub beenden</b> „Alle da, das Haus bleibt unscharf“ · Fehler „Hat nicht geklappt. Server antwortet nicht.“</td></tr>
+  <tr><td>Infozeile</td><td>„Urlaub – scharf in 4:32“ (neu) · „Alle WEG – scharf in 4:32“ (wie heute)</td></tr>
+</table>
+
+<script>
+(function () {
+  var I = function (n, c) { return '<i class="mi' + (c ? ' ' + c : '') + '">' + n + '</i>'; };
+  var CLOCK = '<div class="info"><span class="clock">Mo 28.12. 19:42</span></div>';
+  var ALARM = '<div class="info msg err pulse">' + I('security', 'grow') + '<span class="txt">Einbruch? Bewegung Vorraum (19:43)</span><span class="conf">' + I('check') + '<span>Bestätigen</span></span></div>';
+  var ABAR = '<div class="abar">' + I('speaker_group') + '<span><b>Alle Jahre wieder</b>Hauptgruppe</span><span class="sp"></span>' + I('skip_previous') + I('play_arrow') + I('skip_next') + '<span class="sp"></span>' + I('volume_up') + I('radio') + I('menu_book') + '</div>';
+
+  function st(icon, label, cls) { return '<div class="st' + (cls ? ' ' + cls : '') + '">' + I(icon) + '<span>' + label + '</span></div>'; }
+  function tile(cls, icon, html, extra) { return '<div class="tl s2 ' + cls + '"><span class="av">' + I(icon) + '</span><span>' + html + '</span>' + (extra || '') + '</div>'; }
+
+  // all: 'home' | 'away' | 'awaypulse' | null; vac: 'off' | 'on' | 'pausedA' | 'pausedB'
+  function overview(o) {
+    var all = '<div class="msi s4"><div class="lab">Alle' + (o.note ? '<span class="note">' + I('luggage') + 'im Urlaub</span>' : '') + '</div><div class="sts">' +
+      st('home', 'daheim', o.all === 'home' ? 'act' : '') + st('bedtime', 'schlafen') +
+      st('directions_walk', 'Weg', o.all === 'away' ? 'act red' : '') + '</div></div>';
+    var vac = {
+      off: tile('', 'luggage', 'Urlaub'),
+      on: tile('vac', 'luggage', 'Urlaub'),
+      pausedB: tile('paused', 'pause', 'Urlaub<br><b>pausiert</b><small>seit 14:20</small>', I('format_list_bulleted', 'hintic')),
+      pausedA: '<div class="msi pa s2"><div class="lab">' + I('luggage') + 'pausiert seit 14:20</div><div class="sts">' + st('play_arrow', 'Fortsetzen', 'go') + st('close', 'Beenden') + '</div></div>'
+    }[o.vac];
+    var grid = '<div class="grid">' + all +
+      tile('', 'roller_shades', 'Rollos<br><b>Erdgeschoß</b><br>runter') + tile('', 'tv', 'TV') +
+      '<div class="msi s4"><div class="lab">Rollos&nbsp;<b>1.Stock</b></div><div class="sts">' + st('motion_photos_auto', 'Auto', 'act') + st('keyboard_double_arrow_up', 'Rauf') + st('keyboard_double_arrow_down', 'Runter') + '</div></div>' +
+      '<div class="msi s4"><div class="lab">Rollos&nbsp;<b>Elternschlafzimmer</b></div><div class="sts">' + st('motion_photos_auto', 'Auto', 'act') + st('cloud', 'Nickerchen') + st('keyboard_double_arrow_up', 'Rauf') + '</div></div>' +
+      vac + tile('', 'delete', 'Biomüll auf') + tile('', 'door_sliding', 'Terrassentüre<br>auf') + tile('', 'wb_sunny', '<b>Sunblocker</b>') + '</div>';
+    var status = '<div class="status"><div class="w" style="flex:0 0 230px">Wetter</div><div style="flex:0 0 140px">Müll</div><div class="w" style="flex:1">Energie</div><div style="flex:0 0 92px">Wasser</div></div>';
+    var navs = [['map', 'Überblick'], ['lightbulb', 'Licht'], ['power', 'Steckdosen'], ['sensor_window', 'Fenster / Klima'], ['sensors', 'Melder'], ['cleaning_services', 'Saugroboter'], ['alarm', 'Wecker']];
+    var nav = '<div class="ovh">Haus und Garten</div><div class="nav">' + navs.map(function (n) { return '<div>' + I(n[0]) + n[1] + '</div>'; }).join('') + '<div class="gear' + (o.menu ? ' open' : '') + '">' + I('settings') + '</div></div>';
+    var freq = '<div class="ovh">Häufig</div>' + grid;
+    return '<div class="ov">' + (o.phone ? freq + status : status + freq) + nav + '</div>' + ABAR;
+  }
+
+  function dots(n, cls) { var s = ''; for (var i = 0; i < n; i++) s += '<i></i>'; return '<div class="field' + (cls ? ' ' + cls : '') + '">' + (n ? s : '<span class="ph">PIN</span>') + '</div>'; }
+  function keys(mode) {
+    var k = '';
+    [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (d) { k += '<div class="key">' + d + '</div>'; });
+    k += '<div class="key fn' + (mode === 'empty' ? ' off' : '') + '">' + I('backspace') + 'Löschen</div><div class="key">0</div>';
+    k += mode === 'busy' ? '<div class="key ok">' + I('sync', 'spin') + 'Wird geprüft</div>' : '<div class="key ok' + (mode === 'empty' ? ' off' : '') + '">OK</div>';
+    return '<div class="keys' + (mode === 'busy' ? ' blocked' : '') + '">' + k + '</div>';
+  }
+  var HINT = '<div class="pnote">' + I('dialpad') + '<span>PIN eintippen, dann OK</span></div>';
+  var PADS = {
+    empty: { n: 0, note: HINT, keys: 'empty' },
+    typed: { n: 4, note: HINT, keys: 'typed' },
+    busy: { n: 4, fcls: 'blk', note: '<div class="pnote">' + I('sync', 'spin') + '<span><b>Wird geprüft …</b></span></div>', keys: 'busy' },
+    wrong2: { n: 0, fcls: 'bad', note: '<div class="pnote bad">' + I('error') + '<span><b>Falsche PIN</b>Noch 2 Versuche</span></div>', keys: 'empty' },
+    wrong1: { n: 0, fcls: 'bad', note: '<div class="pnote bad">' + I('error') + '<span><b>Falsche PIN</b>Noch 1 Versuch, dann Alarm</span></div>', keys: 'empty' },
+    server: { n: 0, note: '<div class="pnote srv">' + I('cloud_off') + '<span><b>Nicht geprüft</b>Server antwortet nicht. Bitte PIN noch einmal eingeben.</span></div>', keys: 'empty' }
+  };
+  function pad(state, o) {
+    o = o || {};
+    var head = '<div class="phead"><b>' + (o.unlock ? 'Entsperren' : 'PIN eingeben') + '</b><span class="sp"></span><span class="x">' + I('close') + '</span></div>';
+    if (state === 'locked') {
+      return '<div class="pop padpop">' + head + '<div class="lockv"><span class="big">' + I('lock') + '</span><b>Gesperrt</b><p>Dreimal falsche PIN. Der Alarm ist ausgelöst.</p></div></div>';
+    }
+    var p = PADS[state];
+    var ctx = o.unlock
+      ? '<div class="ctx">' + I('lock') + '<span><b>Gesperrt</b><span>Zweite PIN eingeben</span></span></div>'
+      : '<div class="ctx">' + I('shield') + '<span><b>Haus ist scharf</b><span>' + (o.mode || 'Urlaub') + '</span></span></div>';
+    var note = o.unlock && state !== 'busy' ? '<div class="pnote">' + I('dialpad') + '<span>PIN eintippen, dann OK.<br>Schließt nach jedem Versuch.</span></div>' : p.note;
+    return '<div class="pop padpop">' + head + '<div class="pad"><div class="side">' + ctx + dots(p.n, p.fcls) + note + '</div>' + keys(p.keys) + '</div></div>';
+  }
+  function dialog(fail) {
+    return '<div class="pop dlg"><div class="phead"><b>Urlaub pausiert</b><span class="sp"></span><span class="x">' + I('close') + '</span></div><div class="dbody">' +
+      '<p>Seit 14:20 ist jemand im Haus. Rollos, Licht und Saugroboter stehen still.</p>' +
+      (fail ? '<div class="dfail">' + I('cloud_off') + '<span>Hat nicht geklappt. Server antwortet nicht.</span></div>' : '') +
+      '<div class="dact go">' + I('play_arrow') + '<span><b>Fortsetzen</b><span>Scharf in 5 Minuten</span></span></div>' +
+      '<div class="dact">' + I('close') + '<span><b>Urlaub beenden</b><span>Alle da, das Haus bleibt unscharf</span></span></div></div></div>';
+  }
+  function screen(cls, parts) { return '<div class="screen' + (cls ? ' ' + cls : '') + '">' + parts.join('') + '</div>'; }
+  var DIM = '<div class="dimmed"></div>', ARMED = '<div class="frame"></div>', ENTRY = '<div class="frame entry"></div>';
+  var VAC = { all: null, note: true, vac: 'on' }, AWAY = { all: 'away', vac: 'off' };
+  var MENU = '<div class="menu"><div class="new">' + I('lock_open') + 'Entsperren</div><div>' + I('face') + 'Personen</div><div>' + I('speaker') + 'Audio</div><div>' + I('videocam') + 'Kameras</div><div>' + I('sync_alt') + 'Migrationen</div><div>' + I('info') + 'System</div><div>' + I('exit_to_app') + 'Klassische Ansicht</div></div>';
+  var WRONG = '<div class="info msg err">' + I('lock', 'grow') + '<span class="txt">Falsche PIN – weiter gesperrt</span><span class="more">+1</span></div>';
+
+  var S = {
+    'pin-entry': screen('', [CLOCK, overview(VAC), DIM, pad('empty'), ENTRY]),
+    'pin-typed': screen('', [CLOCK, overview(AWAY), DIM, pad('typed', { mode: 'Alle weg' }), ARMED]),
+    'pin-busy': screen('', [CLOCK, overview(AWAY), DIM, pad('busy', { mode: 'Alle weg' }), ARMED]),
+    'pin-wrong2': screen('', [CLOCK, overview(VAC), DIM, pad('wrong2'), ENTRY]),
+    'pin-wrong1': screen('', [CLOCK, overview(VAC), DIM, pad('wrong1'), ENTRY]),
+    'pin-locked': screen('', [ALARM, overview(VAC), DIM, pad('locked'), ARMED]),
+    'pin-server': screen('', [CLOCK, overview(VAC), DIM, pad('server'), ARMED]),
+    'un-menu': screen('', [ALARM, overview({ all: null, note: true, vac: 'on', menu: true }), MENU, ARMED]),
+    'un-pad': screen('', [ALARM, overview(VAC), DIM, pad('typed', { unlock: true }), ARMED]),
+    'un-wrong': screen('', [WRONG, overview(VAC), ARMED]),
+    'vac-on': screen('', [CLOCK, overview(VAC), ARMED]),
+    'vac-paused-b': screen('', [CLOCK, overview({ all: 'home', vac: 'pausedB' })]),
+    'vac-dialog': screen('', [CLOCK, overview({ all: 'home', vac: 'pausedB' }), DIM, dialog()]),
+    'vac-dialog-fail': dialog(true),
+    'vac-paused-a': screen('', [CLOCK, overview({ all: 'home', vac: 'pausedA' })]),
+    'count-vac': screen('', ['<div class="info msg warn">' + I('timer', 'grow') + '<span class="txt">Urlaub – scharf in <b>4:32</b></span></div>', overview(VAC)]),
+    'ph-pin': screen('phone', [CLOCK, pad('typed'), ENTRY]),
+    'ph-wrong': screen('phone', [CLOCK, pad('wrong1'), ENTRY]),
+    'ph-paused': screen('phone', [CLOCK, overview({ all: 'home', vac: 'pausedB', phone: true })]),
+    'ph-dialog': screen('phone', [CLOCK, overview({ all: 'home', vac: 'pausedB', phone: true }), DIM, dialog()]),
+    'pc-pin': screen('pc', [CLOCK, overview(VAC), DIM, pad('typed'), ARMED]),
+    'pc-paused': screen('pc', [CLOCK, overview({ all: 'home', vac: 'pausedB' }), DIM, dialog()])
+  };
+  document.querySelectorAll('[data-s]').forEach(function (el) { el.outerHTML = S[el.getAttribute('data-s')] || ''; });
+})();
+</script>
+</body>
+</html>

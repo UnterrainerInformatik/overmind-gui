@@ -19,6 +19,21 @@
       </button>
     </template>
     <v-list>
+      <!-- only while three wrong PINs lock the alarm (change `kiosk-intrusion-alarm-vacation-and-pin`, D6) -->
+      <template v-if="locked">
+        <v-list-item
+          class="kiosk-settings-menu-item kiosk-settings-menu-item--unlock"
+          @click="unlock"
+        >
+          <v-list-item-icon>
+            <v-icon>lock_open</v-icon>
+          </v-list-item-icon>
+          <v-list-item-content>
+            <v-list-item-title>{{ $t('page.kiosk.frame.menuUnlock') }}</v-list-item-title>
+          </v-list-item-content>
+        </v-list-item>
+        <v-divider></v-divider>
+      </template>
       <v-list-item
         v-for="entry in entries"
         :key="entry.key"
@@ -40,6 +55,8 @@
 <script lang="js">
 import { token } from '@/utils/tokens'
 import { openPopup } from '@/utils/kioskPopup'
+import { openPad } from '@/utils/alarmPin'
+import { intrusionAlarmStore } from '@/utils/intrusionAlarmState'
 
 /**
  * The kiosk's settings button and its menu (openspec changes
@@ -71,7 +88,18 @@ export default {
     ]
   }),
 
+  computed: {
+    // The state is kept up to date by KioskAlarmPin, mounted in every kiosk page.
+    locked () {
+      return intrusionAlarmStore.state !== null && intrusionAlarmStore.state.pinLocked
+    }
+  },
+
   methods: {
+    unlock () {
+      this.open = false
+      openPad('unlock')
+    },
     go (entry) {
       this.open = false
       if (entry.popup) {
@@ -130,5 +158,18 @@ export default {
 
 .kiosk-settings-menu .v-list-item.kiosk-settings-menu-item {
   min-height: 48px;
+}
+
+// "Entsperren": the one entry that is not always there.
+.kiosk-settings-menu .v-list-item.kiosk-settings-menu-item--unlock {
+  background-color: var(--c-surface-2);
+
+  .v-list-item__title {
+    font-weight: 500;
+  }
+
+  .v-icon {
+    color: var(--c-warning-text);
+  }
 }
 </style>

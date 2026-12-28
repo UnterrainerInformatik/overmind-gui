@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import { SseClient } from '@/utils/sseClient'
 import { singleton as intrusionAlarmService } from '@/utils/webservices/intrusionAlarmService'
+import { StatusAnswer } from '@/utils/axiosUtils'
 import { IntrusionAlarmState, acceptState, normalizeAlarmState } from '@/utils/intrusionAlarm'
 
 /**
@@ -77,6 +78,42 @@ export async function confirm (): Promise<boolean> {
   }
   const now = intrusionAlarmStore.state
   return now !== null && now.active
+}
+
+/**
+ * Takes the state of an answer like an event and hands on the status; `null`
+ * when nothing was decided (400, 500, no answer). Then the state is read again
+ * without waiting for it: the server may have acted all the same.
+ */
+async function answered (call: Promise<StatusAnswer>): Promise<number | null> {
+  try {
+    const { status, data } = await call
+    accept(data)
+    return status
+  } catch (err) {
+    reload()
+    return null
+  }
+}
+
+/** One attempt with the PIN; never repeated (openspec change `kiosk-intrusion-alarm-vacation-and-pin`, D5). */
+export function disarm (pin: string): Promise<number | null> {
+  return answered(intrusionAlarmService.disarm(pin))
+}
+
+/** One attempt with the unlock PIN (D6). */
+export function unlock (pin: string): Promise<number | null> {
+  return answered(intrusionAlarmService.unlock(pin))
+}
+
+/** Switches the paused vacation on again. False when it failed; another device being faster is no failure (D7). */
+export async function resumeVacation (): Promise<boolean> {
+  return await answered(intrusionAlarmService.resumeVacation()) !== null
+}
+
+/** Ends the pause. False when it failed. */
+export async function endVacation (): Promise<boolean> {
+  return await answered(intrusionAlarmService.endVacation()) !== null
 }
 
 /** Start sharing the state. Pair every call with one `release()`. */

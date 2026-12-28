@@ -106,3 +106,32 @@ test('acceptState never goes back in revision', () => {
   assert.strictEqual(a.acceptState(s(3), null, false), false, 'no state')
   assert.strictEqual(a.acceptState(null, null, true), false, 'no state at all')
 })
+
+test('modes, PIN and pause are taken over', () => {
+  const s = a.normalizeAlarmState(raw(1, [], {
+    away: true, vacation: true, pinRequired: true, pinLocked: true, pinAttemptsLeft: 0, vacationPaused: true, vacationPausedSince: '2026-12-18T14:05:00'
+  }))
+  assert.strictEqual(s.away, true)
+  assert.strictEqual(s.vacation, true)
+  assert.strictEqual(s.awaySince, Date.UTC(2026, 11, 18, 13, 0, 0))
+  assert.strictEqual(s.pinRequired, true)
+  assert.strictEqual(s.pinLocked, true)
+  assert.strictEqual(s.pinAttemptsLeft, 0)
+  assert.strictEqual(s.vacationPaused, true)
+  assert.strictEqual(s.vacationPausedSince, Date.UTC(2026, 11, 18, 14, 5, 0))
+})
+
+test('a state without the new fields: nobody away, no PIN, no pause', () => {
+  const s = a.normalizeAlarmState({ armed: false, revision: 1, entries: [] })
+  assert.deepStrictEqual(
+    [s.away, s.vacation, s.awaySince, s.pinRequired, s.pinLocked, s.pinAttemptsLeft, s.vacationPaused, s.vacationPausedSince],
+    [false, false, null, false, false, 3, false, null])
+  const odd = a.normalizeAlarmState(raw(1, [], { away: 1, pinRequired: 'true', pinAttemptsLeft: '2', awaySince: 5 }))
+  assert.deepStrictEqual([odd.away, odd.pinRequired, odd.pinAttemptsLeft, odd.awaySince], [false, false, 3, null])
+})
+
+test('the time since when names the weekday only when it was not today', () => {
+  const since = new Date(2026, 11, 28, 14, 5).getTime()
+  assert.strictEqual(a.sinceText(since, new Date(2026, 11, 28, 23, 0).getTime(), 'en-GB'), '14:05')
+  assert.strictEqual(a.sinceText(since, new Date(2026, 11, 29, 0, 1).getTime(), 'en-GB'), 'Mon 14:05')
+})

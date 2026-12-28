@@ -151,8 +151,9 @@
 }
 
 // Entry delay of the intrusion alarm (openspec change `kiosk-entry-delay-pulse`):
-// the frame around the screen and the active "Weg" button, in the info bar's
-// rhythm. With `prefers-reduced-motion: reduce` both keep the solid red.
+// the frame around the screen and the active "Weg" button, during a vacation
+// the tile "Urlaub" (KioskSwitchPanel's `pulse`), in the info bar's rhythm.
+// With `prefers-reduced-motion: reduce` they keep the solid red.
 @keyframes kiosk-entry-delay-frame {
   from { border-color: var(--c-error); }
   to { border-color: var(--c-error-dark); }
@@ -168,7 +169,8 @@
     animation: kiosk-entry-delay-frame 0.8s ease-in-out infinite alternate;
   }
 
-  .multi-state-inline-state--pulse {
+  .multi-state-inline-state--pulse,
+  .kiosk-switch-panel--pulse .kiosk-panel-fill {
     animation: kiosk-entry-delay-button 0.8s ease-in-out infinite alternate;
   }
 }

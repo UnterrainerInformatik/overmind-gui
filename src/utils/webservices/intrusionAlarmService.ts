@@ -1,4 +1,7 @@
-import { singleton as axiosUtils } from '@/utils/axiosUtils'
+import { StatusAnswer, singleton as axiosUtils } from '@/utils/axiosUtils'
+
+/** Refusals that carry the state in their body. */
+const ANSWERS = [403, 409, 423]
 
 /*
  * The intrusion alarm the server keeps (java-overmind-server, archived change
@@ -15,6 +18,12 @@ import { singleton as axiosUtils } from '@/utils/axiosUtils'
  *   POST intrusionAlarmConfirm { revision? } -> 200 the new state, or 409 with
  *        the current state when the revision is stale (an entry was added
  *        since). axiosUtils drops the 409 body, so the caller reads again.
+ *   POST intrusionAlarmDisarm, intrusionAlarmUnlock { pin } -> the state with
+ *        200 (disarmed), 403 (wrong), 423 (locked), 409 (unlock: not locked).
+ *        `pin` is text; every request is an attempt, so none is repeated.
+ *   POST intrusionAlarmVacationResume, intrusionAlarmVacationEnd, no body ->
+ *        the state with 200, or 409 when the vacation is not paused.
+ *        (java-overmind-server change `intrusion-alarm-pin`)
  *   SSE  `intrusion-alarm`     the same JSON on every change, to every
  *        connection, without registration; not sent on connect.
  *
@@ -40,6 +49,22 @@ export class IntrusionAlarmService {
   /** `revision` is that of the state that was on screen. Rejects with `status` 409 when it is stale. */
   public async confirm (revision: number): Promise<unknown> {
     return axiosUtils.post(this.server, 'intrusionAlarmConfirm', () => ({ revision }))
+  }
+
+  public async disarm (pin: string): Promise<StatusAnswer> {
+    return axiosUtils.post(this.server, 'intrusionAlarmDisarm', () => ({ pin }), { answerStatuses: ANSWERS })
+  }
+
+  public async unlock (pin: string): Promise<StatusAnswer> {
+    return axiosUtils.post(this.server, 'intrusionAlarmUnlock', () => ({ pin }), { answerStatuses: ANSWERS })
+  }
+
+  public async resumeVacation (): Promise<StatusAnswer> {
+    return axiosUtils.post(this.server, 'intrusionAlarmVacationResume', null, { answerStatuses: ANSWERS })
+  }
+
+  public async endVacation (): Promise<StatusAnswer> {
+    return axiosUtils.post(this.server, 'intrusionAlarmVacationEnd', null, { answerStatuses: ANSWERS })
   }
 }
 

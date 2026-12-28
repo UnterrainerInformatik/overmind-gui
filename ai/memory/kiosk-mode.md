@@ -106,27 +106,25 @@ alarm, never `PRIORITY_ALARM`.
 Producers today, all renderless, mounted next to the bar, with a
 `LiveApplianceList` (`src/utils/liveApplianceList.ts`: REST every minute,
 one request per type, + one SSE transport; values may be boolean, number
-or text) as data source. "Alle WEG" (plan 65 enabled) comes from
-`src/utils/awayState.ts`: one 2 s poll for all users (reference-counted),
-`since` = the plan's `editedOn` (UTC), so the switch at the entrance
-counts and every device sees the same switch time.
+or text) as data source.
+
+**House empty, armed, since when** come only from the server's intrusion
+alarm state (`src/utils/intrusionAlarmState.ts`, SSE event + 10 s poll), for
+"Weg" (`away`) and "Urlaub" (`vacation`) alike, never from plans 65 or 102.
+Empty is `awaySince !== null`; it does not move when the second mode is
+switched, so countdown and window confirmations are keyed by it. The red frame
+follows `armed`: when the device's own countdown is up, it waits for the server.
 
 - `KioskFloodAlarm.vue`: the `flood` message (error, pulsing, names of
   all wet sensors, route "Melder", `PRIORITY_ALARM`, not confirmable).
 - `KioskWindowAlerts.vue` (rules in `src/utils/windowAlerts.ts`): red and
-  pulsing while away and a contact other than the entrance door (id 34)
+  pulsing while the house is empty and a contact other than the entrance door (id 34)
   is open or tilted, `PRIORITY_HIGH`. Confirmations in `localStorage`.
-- `KioskIntrusionAlarm.vue` (rules in `src/utils/intrusionAlarm.ts`):
-  armed from 5 min after `since` while away. Raised by a *change* only:
-  motion (`false → true`) on a `MOTION_SENSOR` tagged `Keller` or
-  `Stiege …`, a `usageType` LIGHT tagged `Keller` switching to `"ON"`,
-  a watched contact going closed → open/tilted or tilted → open. Ground
-  and upper floor rooms stay out (robot vacuum). Selection by **tags**,
-  so a swapped device that takes over the tags keeps counting. Entries
-  (one per appliance, first time) in `localStorage` `kioskIntrusion`,
-  shown as error, pulsing, `PRIORITY_INTRUSION` (75: after the water
-  alarm, before the open-window message), route "Melder"; they stay
-  after away ends and after a reload until confirmed on that device.
+- `KioskIntrusionAlarm.vue` (rules in `src/utils/intrusionAlarm.ts`): the
+  entries of the server's alarm state as error, pulsing,
+  `PRIORITY_INTRUSION` (75: after the water alarm, before the open-window
+  message), route "Melder", until confirmed on any device. What arms and
+  triggers is the server's (java-overmind-server `ai/primer/endpoints.md`).
   While entries exist a Web Audio beep repeats every 2 s; a suspended
   `AudioContext` is resumed on the first `pointerdown`/`keydown`.
 
@@ -145,10 +143,28 @@ without the interface nothing happens.
 **Entry delay** (`entryDelayUntil` in the server's intrusion alarm state):
 while the server sends a valid time, `KioskArmingCountdown.vue` draws the red
 frame 12 px wide and pulsing on every kiosk page and holds the display
-(`hold('entry-delay')`), and "Weg" on the overview pulses red
-(`pulseStateId` of `KioskMultiStatePanel`, inline display only). On purpose
+(`hold('entry-delay')`), and "Weg" on the overview, or the tile "Urlaub", pulses red. The top edge
+of the frame stays 4 px, so it does not cover the info bar. On purpose
 no message, tone or remaining time. Only the field decides
 (`entryDelayRuns()`), never the device clock. Keyframes in `_kiosk.scss`.
+
+**PIN pad** (`KioskAlarmPin.vue`, once in `App.vue`; rules in
+`src/utils/alarmPin.ts`; change `kiosk-intrusion-alarm-vacation-and-pin`):
+only while the server says `pinRequired` (armed and a PIN is set in its
+database). Opens by itself on a wall panel (page start, armed, every
+`onScreensaverStart`, so it is there when the panel is woken) and on every
+device when an entry delay starts. The tiles "Alle" and "Urlaub" then open it
+and send nothing (`askForPin()`). One "OK" is one request, never repeated:
+each counts. Three wrong PINs lock (`pinLocked`); "Entsperren" in the settings
+menu takes the second PIN, closes after every attempt and tells the result in
+the info bar (`PRIORITY_PIN`, severity error, or the red alarm would hide it).
+The locked pad names no way out on purpose. The digits live only in the
+component. A PIN given during a vacation pauses it: `KioskVacationPaused.vue`
+stands in place of the tile "Urlaub".
+
+The tile "Alle" sends toggling events: `allStateActions()`
+(`src/utils/allState.ts`) makes the list once from what is on now, before the
+first event goes out.
 
 The vibration warning is gone (BLE contacts report no vibration); the
 dialogs still show the raw value.

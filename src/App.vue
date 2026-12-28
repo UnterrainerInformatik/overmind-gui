@@ -95,6 +95,8 @@
       <KioskAudioBar v-if="showAudioBar"></KioskAudioBar>
       <!-- side functions as popups over the page (`?popup=`) -->
       <KioskPopupHost v-if="kioskMode"></KioskPopupHost>
+      <!-- the number pad of the intrusion alarm, above any popup; not in the address -->
+      <KioskAlarmPin v-if="kioskMode"></KioskAlarmPin>
     </v-app>
     <input type="hidden" id="hiddenCopyField" />
   </div>
@@ -106,6 +108,7 @@ import NavDrawer from '@/components/NavDrawer.vue'
 import AppBarMenu from '@/components/AppBarMenu.vue'
 import Snackbar from '@/components/Snackbar.vue'
 import KioskAudioBar from '@/components/audio/KioskAudioBar.vue'
+import KioskAlarmPin from '@/components/KioskAlarmPin.vue'
 import KioskArmingCountdown from '@/components/KioskArmingCountdown.vue'
 import KioskFloodAlarm from '@/components/KioskFloodAlarm.vue'
 import KioskInfoBar from '@/components/KioskInfoBar.vue'
@@ -128,6 +131,7 @@ export default {
     AppBarMenu,
     Snackbar,
     KioskAudioBar,
+    KioskAlarmPin,
     KioskArmingCountdown,
     KioskFloodAlarm,
     KioskInfoBar,

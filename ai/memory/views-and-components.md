@@ -42,6 +42,15 @@ views/
 - **WindowContactPanel** — window contact open/closed/tilted
 - **BatteryIndicator**, **LastTimeOnlineDisplay** — status indicators
 
+### Intrusion alarm at the kiosk
+
+- **KioskAlarmPin** — the number pad, once in `App.vue`; **KioskVacationPaused**
+  — the overview's tile with "Fortsetzen" and "Beenden" while a PIN paused the vacation;
+  **KioskArmingCountdown** — countdown and red frame. See `kiosk-mode.md`.
+- **KioskMultiStatePanel** configs may bring `state.isActive()`,
+  `actionsFor(id, activeIds)` and `intercept()`; **KioskSwitchPanel** items
+  `intercept()` (true: nothing is sent).
+
 ### Kiosk panels (big-screen, wall-mounted)
 
 All prefixed `Kiosk*.vue`:

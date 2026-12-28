@@ -15,6 +15,21 @@ export const HEALTH_TIMEOUT_MS = 5000
 export interface CallOptions {
   /** Time limit of this call in ms; DEFAULT_TIMEOUT_MS when left out. */
   timeoutMs?: number;
+  /**
+   * Error statuses that are an answer of this route, not a failure. The call
+   * then resolves with `{ status, data }`, also for a 2xx, and logs nothing.
+   * Its request body is taken off every error, because an axios error carries
+   * the whole request (openspec change `kiosk-intrusion-alarm-vacation-and-pin`,
+   * D5). POST only.
+   */
+  answerStatuses?: number[];
+}
+
+/** What a call with `answerStatuses` resolves with. */
+export interface StatusAnswer {
+  status: number;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  data: any;
 }
 
 export class AxiosUtils {
@@ -64,6 +79,10 @@ export class AxiosUtils {
     }, extra || {})
     if (options != null && options.timeoutMs != null) {
       config.timeout = options.timeoutMs
+    }
+    if (options != null && options.answerStatuses != null) {
+      const answers = options.answerStatuses
+      config.validateStatus = status => (status >= 200 && status < 300) || answers.includes(status)
     }
     return config
   }
@@ -167,7 +186,16 @@ export class AxiosUtils {
         if (response === undefined || response == null) {
           throw new Error('Response was null or undefined.')
         }
+        if (options != null && options.answerStatuses != null) {
+          return { status: response.status, data: response.data }
+        }
         return response.data
+      })
+      .catch(err => {
+        if (options != null && options.answerStatuses != null && err != null && err.config != null) {
+          delete err.config.data
+        }
+        throw err
       })
   }
 
@@ -296,7 +324,7 @@ export class AxiosUtils {
    * @param endpointPath path to the correct endpoint-definition starting from rest/config/endpoint/
    * @param dataProvider path to a vuex-getter or function that will be called in order to get the body for the call
    */
-  public async post (server: string, endpointPath: string, dataProvider: () => object, options?: CallOptions): Promise<any> {
+  public async post (server: string, endpointPath: string, dataProvider: (() => object) | null, options?: CallOptions): Promise<any> {
     return this.internalRestCall(this.internalPost(server, `${objectUtils.getDeepProperty(endpointPath, store.getters['rest/config'].endpoint)}`, dataProvider, options))
   }
 

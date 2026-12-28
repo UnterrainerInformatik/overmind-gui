@@ -8,9 +8,8 @@
 </template>
 
 <script lang="js">
-import { acquireAwayState, awayState } from '@/utils/awayState'
 import { acquire as acquireIntrusionAlarm, release as releaseIntrusionAlarm, intrusionAlarmStore } from '@/utils/intrusionAlarmState'
-import { armDelayOf, armingRemaining, formatCountdown } from '@/utils/arming'
+import { armingRemaining, countdownKey, formatCountdown } from '@/utils/arming'
 import { entryDelayRuns } from '@/utils/intrusionAlarm'
 import { hold, release } from '@/utils/kioskDisplay'
 import { setMessage, clearMessage, PRIORITY_HIGH } from '@/utils/kioskInfoBar'
@@ -21,13 +20,12 @@ const DISPLAY_ID = 'entry-delay'
 
 /**
  * The arming countdown of all kiosk pages, mounted once in App.vue. After
- * "Alle WEG" the info bar shows a yellow "armed in m:ss" for as long as the
- * server waits before it arms the intrusion alarm (its `armDelaySeconds`, 5
- * minutes until a state has arrived); afterwards the bar is back to normal and
- * a red frame around the screen shows that the house is armed.
- * The start is the away plan's `editedOn` (`awayState.since`), so every device
- * counts the same, also after a reload, and the switch at the entrance counts
- * as well as the kiosk tile.
+ * "Weg" or "Urlaub" the info bar shows a yellow "armed in m:ss" for as long as
+ * the server waits before it arms the intrusion alarm (its `armDelaySeconds`);
+ * afterwards the bar is back to normal. The red frame around the screen shows
+ * what the server says: that the house is armed.
+ * The start is the server's `awaySince`, so every device counts the same, also
+ * after a reload, and the switch at the entrance counts as well as the tile.
  *
  * While the server's entry delay runs, the frame pulses and is wider, and the
  * wall panel's display is held lit (openspec change `kiosk-entry-delay-pulse`).
@@ -41,29 +39,24 @@ export default {
   }),
 
   computed: {
-    // Changes when away starts and when it is switched again.
-    awayKey () {
-      return awayState.away ? String(awayState.since) : null
-    },
-    // The server's delay; a newer state may change it while counting.
-    delayMs () {
-      return armDelayOf(intrusionAlarmStore.state)
+    alarmState () {
+      return intrusionAlarmStore.state
     },
     remaining () {
-      return armingRemaining(awayState.away, awayState.since, this.now, this.delayMs)
+      return armingRemaining(intrusionAlarmStore.state, this.now)
     },
     counting () {
       return this.remaining !== null && this.remaining > 0
     },
     armed () {
-      return this.remaining === 0
+      return intrusionAlarmStore.state !== null && intrusionAlarmStore.state.armed
     },
     // Also before this device has finished its own countdown: the server decides.
     entryDelay () {
       return entryDelayRuns(intrusionAlarmStore.state)
     },
     countdownText () {
-      return this.counting ? this.$t('page.kiosk.arming.countdown', { time: formatCountdown(this.remaining) }) : ''
+      return this.counting ? this.$t(countdownKey(intrusionAlarmStore.state), { time: formatCountdown(this.remaining) }) : ''
     }
   },
 
@@ -94,21 +87,16 @@ export default {
         }
       }
     },
-    // The clock only runs from a switch to away until armed.
-    awayKey: {
+    // The clock only runs while the server waits. `remaining` is computed with
+    // the time of the last tick, so every new state starts the clock afresh.
+    alarmState: {
       immediate: true,
-      handler (key) {
-        if (key !== null) {
+      handler (state) {
+        if (state !== null && state.awaySince !== null && !state.armed) {
           this.startTick()
         } else {
           this.stopTick()
         }
-      }
-    },
-    // A longer delay can end "armed" again, so the clock must run once more.
-    delayMs () {
-      if (this.awayKey !== null) {
-        this.startTick()
       }
     }
   },
@@ -121,7 +109,7 @@ export default {
       }
       this.tick = setInterval(() => {
         this.now = Date.now()
-        if (this.armed) {
+        if (!this.counting) {
           this.stopTick()
         }
       }, TICK_MS)
@@ -132,19 +120,18 @@ export default {
     }
   },
 
-  created () {
+  // Before `created`: the immediate watcher already uses it.
+  beforeCreate () {
     this.tick = null
   },
 
   mounted () {
-    this.releaseAway = acquireAwayState()
     // Ref-counted: shares the SSE listener and poll with KioskIntrusionAlarm.
     acquireIntrusionAlarm()
   },
 
   beforeDestroy () {
     this.stopTick()
-    this.releaseAway()
     releaseIntrusionAlarm()
     clearMessage(MESSAGE_ID)
     release(DISPLAY_ID)
@@ -166,7 +153,9 @@ export default {
 }
 
 // Wide enough to be seen from the door; the pulse is in styles/_kiosk.scss.
+// The top edge stays thin: the info bar's text starts 8 px from the top
+// (change `kiosk-intrusion-alarm-vacation-and-pin`, D9).
 .kiosk-armed-frame--entry-delay {
-  border-width: 12px;
+  border-width: 4px 12px 12px;
 }
 </style>

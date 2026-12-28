@@ -25,11 +25,17 @@ export const REPEAT_MS = 5000
 const SCREENSAVER_EVENT = 'kiosk-screensaver-start'
 
 const holders = new Set<string>()
+const startListeners = new Set<() => void>()
 let timer: ReturnType<typeof setInterval> | null = null
 let bound = false
 
 function getFully (): FullyInterface | undefined {
   return (window as unknown as { fully?: FullyInterface }).fully
+}
+
+/** Whether the page runs on a wall panel. */
+export function isWallPanel (): boolean {
+  return !!getFully()
 }
 
 function call (name: 'turnScreenOn' | 'stopScreensaver'): void {
@@ -62,11 +68,24 @@ function bindScreensaverStart (): void {
         if (holders.size > 0) {
           wake()
         }
+        startListeners.forEach(listener => listener())
       })
       fully.bind('onScreensaverStart', `window.dispatchEvent(new Event('${SCREENSAVER_EVENT}'))`)
     }
   } catch (e) {
     // No event then; the interval still repeats the calls.
+  }
+}
+
+/**
+ * Calls `listener` whenever the screensaver of a wall panel starts; never in
+ * another browser. Returns the function that ends it.
+ */
+export function onScreensaverStart (listener: () => void): () => void {
+  startListeners.add(listener)
+  bindScreensaverStart()
+  return () => {
+    startListeners.delete(listener)
   }
 }
 

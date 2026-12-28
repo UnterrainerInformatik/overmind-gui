@@ -3,14 +3,15 @@
     :isEnabled="calculateEnabled"
     pa="1"
     :compact="compact"
-    @click="triggerEvent(item.applianceId, item.sensorPath, item.eventPath)"
-    :borderColorRaw="active && item.colorActive ? item.colorActive : null"
-    :bgColorRaw="active && item.colorActiveBg ? item.colorActiveBg : null"
+    :class="{ 'kiosk-switch-panel--pulse': pulse }"
+    @click="onTap"
+    :borderColorRaw="pulse ? 'var(--c-error-text)' : active && item.colorActive ? item.colorActive : null"
+    :bgColorRaw="pulse ? 'var(--c-error)' : active && item.colorActiveBg ? item.colorActiveBg : null"
   >
     <template v-slot:title="state">
       <KioskStateAvatar
         :on="!!state.enabled"
-        :color="item.colorActive || null"
+        :color="pulse ? 'var(--c-error-dark)' : item.colorActive || null"
         :size="compact ? 32 : 38"
       >
         <!-- the thing it switches; the power symbol where none is given (change `refine-kiosk-audio-and-chrome`, D10) -->
@@ -38,7 +39,10 @@ export default {
   props: {
     item: {},
     // the overview's low tile (openspec change `kiosk-overview-room-for-audio-bar`)
-    compact: { type: Boolean, default: false }
+    compact: { type: Boolean, default: false },
+    // red like the pulsing "Weg" button; the animation is in styles/_kiosk.scss
+    // (change `kiosk-intrusion-alarm-vacation-and-pin`, D2)
+    pulse: { type: Boolean, default: false }
   },
 
   components: {
@@ -69,6 +73,15 @@ export default {
         this.active = false
       }
       return this.active
+    },
+
+    // `item.intercept()`: true when the tap is dealt with and nothing is sent
+    // (change `kiosk-intrusion-alarm-vacation-and-pin`, D2)
+    onTap () {
+      if (this.item.intercept && this.item.intercept()) {
+        return
+      }
+      return this.triggerEvent(this.item.applianceId, this.item.sensorPath, this.item.eventPath)
     },
 
     async triggerEvent (id, sensorPath, eventPath) {

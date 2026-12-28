@@ -4,7 +4,9 @@
 //   colour   hex, rgb(a)() and hsl(a)() literals
 //   font     font sizes off the scale (12, 14, 16, 20, 24, 28 px or var(--fs-*));
 //            48 px (var(--fs-48)) only in the files of FS_48_FILES: the chosen
-//            digits of a time entry (openspec change `kiosk-wake-alarm`)
+//            digits of a time entry (openspec change `kiosk-wake-alarm`) and the
+//            number pad of the intrusion alarm (change
+//            `kiosk-intrusion-alarm-vacation-and-pin`, D8)
 //   layer    z-index numbers of 10 and above
 //   theme    `theme.dark` branches
 // and compares them with scripts/check-tokens.baseline.json. It fails when a
@@ -38,8 +40,8 @@ const ALLOW = [
 
 const FS_OK = new Set(['12px', '14px', '16px', '20px', '24px', '28px', 'inherit', 'initial', 'unset', '0'])
 const FS_TOKENS = new Set(['12', '14', '16', '20', '24', '28'])
-// The step of 48 px is for the chosen digits of a time entry only.
-const FS_48_FILES = ['src/components/alarm/AlarmTimeWheel.vue']
+// The step of 48 px is for the chosen digits of a time entry and the number pad only.
+const FS_48_FILES = ['src/components/alarm/AlarmTimeWheel.vue', 'src/components/KioskAlarmPin.vue']
 
 const RULES = {
   colour: line => {

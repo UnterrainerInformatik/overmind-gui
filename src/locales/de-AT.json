@@ -74,7 +74,50 @@
 				"waiting": "weitere Meldungen"
 			},
 			"arming": {
-				"countdown": "Alle WEG – scharf in {time}"
+				"countdown": "Alle WEG – scharf in {time}",
+				"countdownVacation": "Urlaub – scharf in {time}"
+			},
+			"alarmPin": {
+				"title": "PIN eingeben",
+				"titleUnlock": "Entsperren",
+				"armed": "Haus ist scharf",
+				"modeVacation": "Urlaub",
+				"modeAway": "Alle weg",
+				"placeholder": "PIN",
+				"hint": "PIN eintippen, dann OK",
+				"hintUnlock": "Schließt nach jedem Versuch.",
+				"delete": "Löschen",
+				"ok": "OK",
+				"checking": "Wird geprüft …",
+				"checkingKey": "Wird geprüft",
+				"wrong": "Falsche PIN",
+				"attempts": "Noch {n} Versuche",
+				"attemptsLast": "Noch 1 Versuch, dann Alarm",
+				"failed": "Nicht geprüft",
+				"failedText": "Server antwortet nicht. Bitte PIN noch einmal eingeben.",
+				"locked": "Gesperrt",
+				"lockedText": "Dreimal falsche PIN. Der Alarm ist ausgelöst.",
+				"unlockText": "Zweite PIN eingeben",
+				"digitsNone": "Keine Ziffer eingegeben",
+				"digitsOne": "1 Ziffer eingegeben",
+				"digits": "{n} Ziffern eingegeben",
+				"unlockOk": "Entsperrt – Alarmanlage ist aus",
+				"unlockWrong": "Falsche PIN – weiter gesperrt",
+				"unlockFailed": "Entsperren nicht geprüft – Server antwortet nicht",
+				"unlockNotLocked": "War nicht mehr gesperrt"
+			},
+			"vacationPaused": {
+				"head": "Pause seit {time}",
+				"headNoTime": "Pause",
+				"name": "Urlaub pausiert seit {time}",
+				"nameNoTime": "Urlaub pausiert",
+				"resume": "Fortsetzen",
+				"end": "Beenden",
+				"endName": "Urlaub beenden",
+				"failed": "Urlaub: hat nicht geklappt. Server antwortet nicht."
+			},
+			"allNote": {
+				"vacation": "im Urlaub"
 			},
 			"windows": {
 				"open": "{name} ist offen",
@@ -952,7 +995,8 @@
 				"menuClassic": "Klassische Ansicht",
 				"menuPersonen": "Personen",
 				"menuAudio": "Audio",
-				"menuSystem": "System"
+				"menuSystem": "System",
+				"menuUnlock": "Entsperren"
 			},
 			"energy": {
 				"grid": "Netz",

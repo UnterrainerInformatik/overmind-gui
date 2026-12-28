@@ -15,6 +15,18 @@ the Keycloak bearer token, and routes errors to `loggingUtils`. Public methods:
 `getResponse`, `getById`, `getList`, `del`, `put`, `post`, and the shared
 `appendErrorCatcher`. See `webservices-layer.md`.
 
+## alarmPin.ts, allState.ts, arming.ts, intrusionAlarm.ts
+
+Pure rules of the kiosk's intrusion alarm, tested in node: the PIN pad's open
+state and results, the events of the tile "Alle", the countdown, and the
+server state's fields. The shared state itself is `intrusionAlarmState.ts`.
+See `kiosk-mode.md`.
+
+## kioskDisplay.ts
+
+The only user of `window.fully`: `hold`/`release`, `isWallPanel()`,
+`onScreensaverStart(listener)` (returns the function that ends it).
+
 ## overmindUtils.ts
 
 Domain helpers — the biggest utils file.

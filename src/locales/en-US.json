@@ -74,7 +74,50 @@
 				"waiting": "more messages"
 			},
 			"arming": {
-				"countdown": "All away – armed in {time}"
+				"countdown": "All away – armed in {time}",
+				"countdownVacation": "Vacation – armed in {time}"
+			},
+			"alarmPin": {
+				"title": "Enter PIN",
+				"titleUnlock": "Unlock",
+				"armed": "House is armed",
+				"modeVacation": "Vacation",
+				"modeAway": "All away",
+				"placeholder": "PIN",
+				"hint": "Type the PIN, then OK",
+				"hintUnlock": "Closes after every attempt.",
+				"delete": "Delete",
+				"ok": "OK",
+				"checking": "Checking …",
+				"checkingKey": "Checking",
+				"wrong": "Wrong PIN",
+				"attempts": "{n} attempts left",
+				"attemptsLast": "1 attempt left, then the alarm",
+				"failed": "Not checked",
+				"failedText": "The server does not answer. Please enter the PIN again.",
+				"locked": "Locked",
+				"lockedText": "Three wrong PINs. The alarm has been raised.",
+				"unlockText": "Enter the second PIN",
+				"digitsNone": "No digit entered",
+				"digitsOne": "1 digit entered",
+				"digits": "{n} digits entered",
+				"unlockOk": "Unlocked – the alarm is off",
+				"unlockWrong": "Wrong PIN – still locked",
+				"unlockFailed": "Unlock not checked – the server does not answer",
+				"unlockNotLocked": "Was no longer locked"
+			},
+			"vacationPaused": {
+				"head": "Paused {time}",
+				"headNoTime": "Paused",
+				"name": "Vacation paused since {time}",
+				"nameNoTime": "Vacation paused",
+				"resume": "Resume",
+				"end": "End",
+				"endName": "End vacation",
+				"failed": "Vacation: that did not work. The server does not answer."
+			},
+			"allNote": {
+				"vacation": "on vacation"
 			},
 			"windows": {
 				"open": "{name} is open",
@@ -952,7 +995,8 @@
 				"menuClassic": "Classic view",
 				"menuPersonen": "People",
 				"menuAudio": "Audio",
-				"menuSystem": "System"
+				"menuSystem": "System",
+				"menuUnlock": "Unlock"
 			},
 			"energy": {
 				"grid": "Grid",

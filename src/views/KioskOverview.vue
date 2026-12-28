@@ -19,12 +19,14 @@
         <section v-else-if="part === 'frequent'" :key="part" class="kiosk-overview-section">
           <h2 class="kiosk-overview-heading">{{ $t('page.kiosk.section.frequent') }}</h2>
           <div class="kiosk-overview-grid">
-            <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="allStateMulti" :pulseStateId="entryDelay ? 'away' : null"></KioskMultiStatePanel>
+            <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="allStateMulti" :pulseStateId="entryDelay ? 'away' : null" :note="allNote"></KioskMultiStatePanel>
             <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="shuttersGroundFloor"></KioskSwitchPanel>
             <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="tv"></KioskSwitchPanel>
             <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="shuttersFirstFloorMulti"></KioskMultiStatePanel>
             <KioskMultiStatePanel inline class="kiosk-overview-span-4" :config="shuttersParentsBedroomMulti"></KioskMultiStatePanel>
-            <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="vacation"></KioskSwitchPanel>
+            <!-- a PIN given during a vacation paused it: same place and size (D7) -->
+            <KioskVacationPaused v-if="vacationPaused" class="kiosk-overview-span-2"></KioskVacationPaused>
+            <KioskSwitchPanel v-else compact class="kiosk-overview-span-2" :item="vacation" :pulse="entryDelay && vacationOn"></KioskSwitchPanel>
             <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="bioTrash"></KioskSwitchPanel>
             <KioskSwitchPanel compact class="kiosk-overview-span-2" :item="patioOpened"></KioskSwitchPanel>
             <KioskPlanPanel compact class="kiosk-overview-span-2 kiosk-overview-sunblocker" :item="sunblocker"></KioskPlanPanel>
@@ -55,6 +57,7 @@
 import KioskLinkPanel from '@/components/KioskLinkPanel.vue'
 import KioskSettingsMenu from '@/components/KioskSettingsMenu.vue'
 import KioskSwitchPanel from '@/components/KioskSwitchPanel.vue'
+import KioskVacationPaused from '@/components/KioskVacationPaused.vue'
 import KioskMultiStatePanel from '@/components/KioskMultiStatePanel.vue'
 import KioskPlanPanel from '@/components/KioskPlanPanel.vue'
 import KioskWasteDisposalPanel from '@/components/KioskWasteDisposalPanel.vue'
@@ -64,6 +67,8 @@ import KioskWatermeterPanel from '@/components/KioskWatermeterPanel.vue'
 import { singleton as plansService } from '@/utils/webservices/plansService'
 import { debugState } from '@/utils/debugMode'
 import { acquire as acquireHouseState, release as releaseHouseState, COUNTED_TOOLS } from '@/utils/houseState'
+import { askForPin } from '@/utils/alarmPin'
+import { allStateActions, VACATION_EVENT } from '@/utils/allState'
 import { entryDelayRuns } from '@/utils/intrusionAlarm'
 import { acquire as acquireIntrusionAlarm, release as releaseIntrusionAlarm, intrusionAlarmStore } from '@/utils/intrusionAlarmState'
 import { PLAN_TOOLS } from '@/utils/planTools'
@@ -101,6 +106,7 @@ export default {
     KioskWatermeterPanel,
     KioskWasteDisposalPanel,
     KioskSwitchPanel,
+    KioskVacationPaused,
     KioskMultiStatePanel,
     KioskPlanPanel
   },
@@ -419,31 +425,32 @@ export default {
       label: 'Alle',
       icon: 'group',
       defaultStateId: 'home',
+      // "Weg" and "Urlaub" come from the server's alarm state (change
+      // `kiosk-intrusion-alarm-vacation-and-pin`, D2)
+      intercept: () => askForPin(intrusionAlarmStore.state),
+      actionsFor: (id, activeIds) => allStateActions(id, activeIds.includes('asleep'), intrusionAlarmStore.state),
       states: [
         {
           id: 'home',
           label: 'daheim',
-          icon: 'home'
+          icon: 'home',
+          isActive: () => intrusionAlarmStore.state !== null && intrusionAlarmStore.state.awaySince === null
         },
         {
           id: 'asleep',
           label: 'schlafen',
           icon: 'bedtime',
-          planIdForCheckIfOn: 70,
-          onAction: { kind: 'event-trigger', applianceId: 72, sensorPath: 'switch1', eventPath: 'off.click' },
-          offAction: { kind: 'event-trigger', applianceId: 72, sensorPath: 'switch1', eventPath: 'off.click' }
+          planIdForCheckIfOn: 70
         },
         {
           id: 'away',
           label: 'Weg',
           icon: 'directions_walk',
-          planIdForCheckIfOn: 65,
+          isActive: () => intrusionAlarmStore.state !== null && intrusionAlarmStore.state.away,
           // armed house: red is the alarm colour (readable-display)
           colorSelectedIcon: 'var(--c-error)',
           colorSelected: 'var(--c-error-dark)',
-          colorDialog: 'var(--c-error-dark)',
-          onAction: { kind: 'event-trigger', applianceId: 22, sensorPath: 'switch1', eventPath: 'off.click' },
-          offAction: { kind: 'event-trigger', applianceId: 22, sensorPath: 'switch1', eventPath: 'off.click' }
+          colorDialog: 'var(--c-error-dark)'
         }
       ]
     },
@@ -520,6 +527,19 @@ export default {
     // the server's entry delay runs: "Weg" pulses (change `kiosk-entry-delay-pulse`)
     entryDelay () {
       return entryDelayRuns(intrusionAlarmStore.state)
+    },
+    vacationOn () {
+      return intrusionAlarmStore.state !== null && intrusionAlarmStore.state.vacation
+    },
+    vacationPaused () {
+      return intrusionAlarmStore.state !== null && intrusionAlarmStore.state.vacationPaused
+    },
+    // only "Urlaub" is on: "Alle" marks nothing and says why (D8)
+    allNote () {
+      const state = intrusionAlarmStore.state
+      return state !== null && state.vacation && !state.away
+        ? { icon: 'luggage', text: this.$t('page.kiosk.allNote.vacation') }
+        : null
     },
     parts () {
       return this.narrow ? ['frequent', 'status'] : ['status', 'frequent']
@@ -630,16 +650,13 @@ export default {
         }
       }
       this.vacation = {
-        applianceId: 183,
-        sensorPath: 'switch2',
-        eventPath: 'on.click',
+        ...VACATION_EVENT,
         description: 'Urlaub',
         icon: 'luggage',
         colorActive: 'var(--c-accent-fill)',
         colorActiveBg: 'var(--c-accent-dark)',
-        isEnabled: () => {
-          return plansService.isPlanEnabled(102)
-        }
+        isEnabled: () => intrusionAlarmStore.state !== null && intrusionAlarmStore.state.vacation,
+        intercept: () => askForPin(intrusionAlarmStore.state)
       }
     }
   },
