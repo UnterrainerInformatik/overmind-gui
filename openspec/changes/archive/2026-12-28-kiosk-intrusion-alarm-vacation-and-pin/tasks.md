@@ -34,6 +34,6 @@ UI work (components, styles) is done by a Fable agent after the mock; state, ser
 
 ## 6. Live, with Gerald (each step with his go)
 
-- [ ] 6.1 After the deploy, no PIN set: "Weg" and back on a panel as before; "Urlaub" shows the countdown and "daheim" ends it. Note: "Urlaub" stops the music and can switch the kitchen light off
-- [ ] 6.2 All wall panels run the new version; then the PINs are set in the database (java-overmind-server `intrusion-alarm-pin`, 7.2): "Weg", armed after 300 s, a woken panel shows the pad, a wrong PIN, then the right one
-- [ ] 6.3 Together with `intrusion-alarm-pin` 7.3: three wrong PINs lock, "Entsperren" disarms; "Urlaub", the PIN pauses it, "Fortsetzen", the PIN again and "Urlaub beenden"
+- [x] 6.1 After the deploy, no PIN set: "Weg" and back on a panel as before; "Urlaub" shows the countdown and "daheim" ends it. Note: "Urlaub" stops the music and can switch the kitchen light off — confirmed by Gerald, 2026-12-28
+- [x] 6.2 All wall panels run the new version; then the PINs are set in the database (java-overmind-server `intrusion-alarm-pin`, 7.2): "Weg", armed after 300 s, a woken panel shows the pad, a wrong PIN, then the right one — confirmed by Gerald, 2026-12-28
+- [x] 6.3 Together with `intrusion-alarm-pin` 7.3: three wrong PINs lock, "Entsperren" disarms; "Urlaub", the PIN pauses it, "Fortsetzen", the PIN again and "Urlaub beenden" — confirmed by Gerald, 2026-12-28

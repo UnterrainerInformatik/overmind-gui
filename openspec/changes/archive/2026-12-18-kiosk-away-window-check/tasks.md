@@ -2,8 +2,8 @@
 
 - [x] 1.1 Backend (part of the same backend proposal as 1.4): fix the string comparison in `ShellyDoorWindow2Appliance.java:104`, with a test
 - [x] 1.4 Backend (proposal `unify-window-contact-state` in `java-overmind-server`, deployed before this change): BLE contacts deliver `closures[0].open/tilt`; `guiwindowcontacts` entry 3 points to 195
-- [ ] 1.2 With the user, at every window: open, tilt and close it, and confirm that `closures[0]` arrives correctly over SSE and REST each time; on every window with a reinforced magnet also check that tilted and slightly open are not reported as closed
-- [ ] 1.3 In the same session: record `vibrations[0].vibration` over SSE with `minInterval: 0` while knocking on, opening and closing the window and moving a shutter; note how long the value stays true; tell the user what ordinary use triggers; if it is a nuisance, lower the sensitivity on the contacts with the user
+- [x] 1.2 With the user, at every window: open, tilt and close it, and confirm that `closures[0]` arrives correctly over SSE and REST each time; on every window with a reinforced magnet also check that tilted and slightly open are not reported as closed — confirmed by Gerald, 2026-12-28
+- [x] 1.3 In the same session: record `vibrations[0].vibration` over SSE with `minInterval: 0` while knocking on, opening and closing the window and moving a shutter; note how long the value stays true; tell the user what ordinary use triggers; if it is a nuisance, lower the sensitivity on the contacts with the user — confirmed by Gerald, 2026-12-28
 
 ## 2. Message list
 
