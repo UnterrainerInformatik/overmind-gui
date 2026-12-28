@@ -23,4 +23,4 @@
 
 ## 4. Live check (with Gerald)
 
-- [ ] 4.1 At the next restart of the server: a wall panel and the desktop show the filled plan again without a tap
+- [x] 4.1 At the next restart of the server: a wall panel and the desktop show the filled plan again without a tap
