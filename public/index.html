@@ -61,6 +61,30 @@
     <meta name="theme-color" content="#121212" />
 
     <title>Overmind</title>
+
+    <!-- Script guard: when a page file of this entry page cannot be loaded (the
+         server went away in between), nothing of the app runs and the page
+         stays white. Then reload as soon as the entry page is there again. -->
+    <script>
+      (function () {
+        var waiting = false
+        function retry () {
+          setTimeout(function () {
+            fetch(location.href, { cache: 'no-store' }).then(function (r) {
+              if (r.ok) { location.reload() } else { retry() }
+            }).catch(retry)
+          }, 5000)
+        }
+        window.addEventListener('error', function (e) {
+          var t = e.target
+          var file = t && ((t.tagName === 'SCRIPT' && t.src) || (t.tagName === 'LINK' && t.rel === 'stylesheet' && t.href))
+          if (file && !window.overmindStarted && !waiting) {
+            waiting = true
+            retry()
+          }
+        }, true)
+      })()
+    </script>
   </head>
 
   <body>

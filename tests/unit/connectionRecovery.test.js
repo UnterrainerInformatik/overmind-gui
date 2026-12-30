@@ -3,7 +3,7 @@ const { ConnectionRecovery, AUTO_RELOAD_KEY, RETURN_RELOAD_KEY } = require('../.
 
 function setup (opts = {}) {
   const timers = []
-  const log = { restarts: 0, healthChecks: 0, reloads: [], notices: [] }
+  const log = { restarts: 0, healthChecks: 0, pageChecks: 0, reloads: [], notices: [] }
   const store = {}
   let clock = opts.now != null ? opts.now : 1000000000
   if (opts.lastReload != null) {
@@ -18,6 +18,7 @@ function setup (opts = {}) {
       }
       return opts.healthy !== false
     },
+    checkPage: async () => { log.pageChecks++; return opts.pageLoads !== false },
     reload: (url) => { log.reloads.push(url) },
     now: () => clock,
     setTimer: (fn, ms) => { timers.push({ fn, at: clock + ms }) },
@@ -101,18 +102,18 @@ test('a stall after the recovery finished runs it again', async () => {
   assert.strictEqual(log.restarts, 2)
 })
 
-test('chunk error skips step 1 and reloads at the target', () => {
+test('chunk error skips step 1 and reloads at the target', async () => {
   const { recovery, log } = setup()
-  recovery.reportChunkError('/app/kiosklights')
+  await recovery.reportChunkError('/app/kiosklights')
   assert.strictEqual(log.restarts, 0)
   assert.strictEqual(log.healthChecks, 0)
   assert.deepStrictEqual(log.reloads, ['/app/kiosklights'])
 })
 
-test('chunk error within 5 min after a reload: hint', () => {
+test('chunk error within 5 min after a reload: hint', async () => {
   const now = 10000000
   const { recovery, log } = setup({ now, lastReload: now - 60 * 1000 })
-  recovery.reportChunkError('/app/kiosklights')
+  await recovery.reportChunkError('/app/kiosklights')
   assert.deepStrictEqual(log.reloads, [])
   assert.deepStrictEqual(log.notices, ['hint'])
 })
@@ -133,7 +134,7 @@ test('success hides the hint, once', async () => {
 test('unconfigured recovery does nothing', async () => {
   const recovery = new ConnectionRecovery()
   await recovery.reportStall()
-  recovery.reportChunkError('/x')
+  await recovery.reportChunkError('/x')
   recovery.reportSuccess()
 })
 
@@ -240,6 +241,68 @@ test('storage blocked: still reloads on the return', async () => {
     storage: { getItem: () => { throw new Error('blocked') }, setItem: () => { throw new Error('blocked') } }
   }))
   opts.healthy = true
+  await advance(5000)
+  assert.strictEqual(log.reloads.length, 1)
+})
+
+test('page server away: no reload into the error page, but the hint and a reload once it is back', async () => {
+  const { recovery, log, opts, advance, store } = setup({ healthy: false, pageLoads: false })
+  await recovery.reportStall()
+  assert.deepStrictEqual(log.reloads, [])
+  assert.deepStrictEqual(log.notices, ['hint'])
+  assert.strictEqual(store[AUTO_RELOAD_KEY], undefined)
+  await advance(60 * 60 * 1000)
+  assert.deepStrictEqual(log.reloads, [])
+  // the overmind server first, the GUI after it
+  opts.healthy = true
+  await advance(20000)
+  assert.deepStrictEqual(log.reloads, [])
+  opts.pageLoads = true
+  await advance(5000)
+  assert.deepStrictEqual(log.reloads, [undefined])
+})
+
+test('page server away, then a call succeeds: a page with its content does not reload', async () => {
+  const { recovery, log, opts, advance } = setup({ healthy: false, pageLoads: false })
+  await recovery.reportStall()
+  opts.healthy = true
+  opts.pageLoads = true
+  recovery.reportSuccess()
+  await advance(60000)
+  assert.deepStrictEqual(log.reloads, [])
+  assert.deepStrictEqual(log.notices, ['hint', 'hintCleared'])
+})
+
+test('started without the server: the return reload waits for the page too', async () => {
+  const { recovery, log, opts, advance } = setup({ withoutServer: true, healthy: false, pageLoads: false })
+  await recovery.reportStall()
+  opts.healthy = true
+  await advance(30000)
+  assert.deepStrictEqual(log.reloads, [])
+  opts.pageLoads = true
+  await advance(5000)
+  assert.strictEqual(log.reloads.length, 1)
+})
+
+test('page file missing while the page server is away: reloads at the target later', async () => {
+  const { recovery, log, opts, advance } = setup({ healthy: false, pageLoads: false })
+  await recovery.reportChunkError('/app/kiosklights')
+  recovery.reportSuccess()
+  await advance(10000)
+  assert.deepStrictEqual(log.reloads, [])
+  opts.pageLoads = true
+  await advance(5000)
+  assert.deepStrictEqual(log.reloads, ['/app/kiosklights'])
+})
+
+test('reload button: at once, or when the page server is back', async () => {
+  const up = setup()
+  await up.recovery.reloadByHand()
+  assert.strictEqual(up.log.reloads.length, 1)
+  const { recovery, log, opts, advance } = setup({ healthy: false, pageLoads: false })
+  await recovery.reloadByHand()
+  assert.deepStrictEqual(log.reloads, [])
+  opts.pageLoads = true
   await advance(5000)
   assert.strictEqual(log.reloads.length, 1)
 })

@@ -15,6 +15,11 @@
  * loads its data a second time. It therefore reloads once more when the server
  * is back (openspec change `reload-after-server-return`).
  *
+ * No automatic reload while the page's own server is away: the browser would
+ * show its error page, on which nothing of ours runs any more, and a wall panel
+ * stays white. The page stays, shows the hint and reloads once its entry page
+ * can be loaded again.
+ *
  * Everything the ladder touches is injected, so this module knows nothing of
  * Vue, axios or the browser and can be unit tested in plain node.
  */
@@ -31,6 +36,8 @@ export interface RecoveryDeps {
   restartClient: () => void | Promise<void>;
   /** True when the server answers `/health` (within its own time limit) through the fresh client. */
   checkHealth: () => Promise<boolean>;
+  /** True when the server of the GUI delivers the entry page, so a reload would work. */
+  checkPage: () => Promise<boolean>;
   /** Reloads the page, at `url` when given. */
   reload: (url?: string) => void;
   now: () => number;
@@ -58,6 +65,8 @@ export class ConnectionRecovery {
   private startedWithoutServer = false
   /** `/health` is asked until the server is back */
   private watching = false
+  /** a reload of step 2 that waits until the entry page can be loaded */
+  private pending: { url?: string; pageFile: boolean } | null = null
 
   constructor (deps?: RecoveryDeps) {
     if (deps) {
@@ -94,15 +103,18 @@ export class ConnectionRecovery {
       } catch (e) {
         healthy = false
       }
+      if (healthy) {
+        this.dropPendingStall()
+      }
       if (healthy && this.startedWithoutServer && (this.watching || this.sinceReturnReload() >= RELOAD_GUARD_MS)) {
         // Not watching: the first check already succeeded. Then only once in 5
         // minutes, or a single call that always fails would reload for ever.
-        this.reloadOnReturn()
+        await this.reloadOnReturn()
       } else if (healthy) {
         this.clearHint()
         deps.notify('renewed')
       } else {
-        this.escalate()
+        await this.escalate(false)
         if (this.startedWithoutServer) {
           this.watchForReturn(HEALTH_POLL_MS)
         }
@@ -117,17 +129,33 @@ export class ConnectionRecovery {
    * update the old files are gone. A fresh REST client cannot fetch new page
    * code, so step 1 is skipped.
    */
-  public reportChunkError (targetUrl?: string): void {
+  public async reportChunkError (targetUrl?: string): Promise<void> {
     if (this.deps == null || this.reloading) {
       return
     }
-    this.escalate(targetUrl)
+    await this.escalate(true, targetUrl)
+  }
+
+  /** The button of the hint: reloads now, or as soon as the entry page can be loaded. */
+  public async reloadByHand (): Promise<void> {
+    if (this.deps == null || this.reloading) {
+      return
+    }
+    await this.reloadStep(true, this.pending != null ? this.pending.url : undefined)
   }
 
   /** A REST call succeeded: the server is reachable, so a shown hint goes away. */
   public reportSuccess (): void {
     this.succeeded = true
+    this.dropPendingStall()
     this.clearHint()
+  }
+
+  /** The server answers again, so a page with its content needs no reload. A missing page file still does. */
+  private dropPendingStall (): void {
+    if (this.pending != null && !this.pending.pageFile) {
+      this.pending = null
+    }
   }
 
   /** Asks `/health` after `delay` and then every 5 s; one watch at a time. */
@@ -138,23 +166,32 @@ export class ConnectionRecovery {
     }
     this.watching = true
     deps.setTimer(async () => {
-      let healthy = false
-      try {
-        healthy = await deps.checkHealth()
-      } catch (e) {
-        healthy = false
+      if (this.reloading || (this.pending == null && !this.startedWithoutServer)) {
+        this.watching = false
+        return
+      }
+      // a missing page file only needs the GUI's server, not the overmind server
+      let ready = this.pending != null && this.pending.pageFile
+      if (!ready) {
+        try {
+          ready = await deps.checkHealth()
+        } catch (e) {
+          ready = false
+        }
       }
       this.watching = false
-      if (healthy) {
-        this.reloadOnReturn()
-      } else {
+      if (ready && this.pending != null && (this.pending.pageFile || !this.startedWithoutServer)) {
+        await this.reloadStep(this.pending.pageFile, this.pending.url)
+      } else if (ready && this.startedWithoutServer) {
+        await this.reloadOnReturn()
+      } else if (!ready) {
         this.watchForReturn(HEALTH_POLL_MS)
       }
     }, delay)
   }
 
   /** Reloads, or watches on until the distance to the last such reload is kept. */
-  private reloadOnReturn (): void {
+  private async reloadOnReturn (): Promise<void> {
     const deps = this.deps
     if (deps == null || this.reloading) {
       return
@@ -162,6 +199,14 @@ export class ConnectionRecovery {
     const missing = RETURN_RELOAD_DISTANCE_MS - this.sinceReturnReload()
     if (missing > 0) {
       this.watchForReturn(missing)
+      return
+    }
+    if (!await this.pageLoads()) {
+      this.showHint()
+      this.watchForReturn(HEALTH_POLL_MS)
+      return
+    }
+    if (this.reloading) {
       return
     }
     this.remember(RETURN_RELOAD_KEY)
@@ -182,7 +227,22 @@ export class ConnectionRecovery {
     }
   }
 
-  private escalate (url?: string): void {
+  private showHint (): void {
+    if (!this.hintShown && this.deps != null) {
+      this.hintShown = true
+      this.deps.notify('hint')
+    }
+  }
+
+  private async pageLoads (): Promise<boolean> {
+    try {
+      return this.deps != null && await this.deps.checkPage()
+    } catch (e) {
+      return false
+    }
+  }
+
+  private async escalate (pageFile: boolean, url?: string): Promise<void> {
     const deps = this.deps
     if (deps == null) {
       return
@@ -190,15 +250,29 @@ export class ConnectionRecovery {
     const now = deps.now()
     const last = this.stored(AUTO_RELOAD_KEY)
     if (last != null && now - last >= 0 && now - last < RELOAD_GUARD_MS) {
-      if (!this.hintShown) {
-        this.hintShown = true
-        deps.notify('hint')
+      this.showHint()
+      return
+    }
+    await this.reloadStep(pageFile, url)
+  }
+
+  /** Reloads, or keeps the page with the hint and watches until its entry page loads. */
+  private async reloadStep (pageFile: boolean, url?: string): Promise<void> {
+    const loads = await this.pageLoads()
+    if (this.deps == null || this.reloading) {
+      return
+    }
+    if (!loads) {
+      if (pageFile || this.pending == null) {
+        this.pending = { url, pageFile }
       }
+      this.showHint()
+      this.watchForReturn(HEALTH_POLL_MS)
       return
     }
     this.remember(AUTO_RELOAD_KEY)
     this.reloading = true
-    deps.reload(url)
+    this.deps.reload(url)
   }
 
   private remember (key: string): void {

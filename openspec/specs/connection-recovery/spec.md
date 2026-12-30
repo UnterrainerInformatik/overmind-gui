@@ -60,7 +60,7 @@ If the server answers, the page SHALL, unless it reloads as in "Reload when the 
 
 ### Requirement: Step 2 – reload the page
 
-If the server does not answer after step 1, the page SHALL reload itself.
+If the server does not answer after step 1, the page SHALL reload itself (see "No reload while the page itself cannot be loaded").
 
 If a page file cannot be loaded, the page SHALL skip step 1 and reload itself right away, at the address of the page the user wanted to open.
 
@@ -73,6 +73,26 @@ If a page file cannot be loaded, the page SHALL skip step 1 and reload itself ri
 - **GIVEN** a new GUI version was deployed while the tablet showed the overview
 - **WHEN** the user taps the button for the lights page and its page file cannot be loaded
 - **THEN** the page SHALL reload at the address of the lights page
+
+### Requirement: No reload while the page itself cannot be loaded
+
+Before every automatic reload the page SHALL check that the server of the GUI delivers the entry page (time limit 5 s).
+If it does not, the page SHALL NOT reload but SHALL stay as it is and show the hint. It SHALL check again every 5 s and
+SHALL do the reload when the entry page can be loaded and, unless a page file was missing, `/health` answers. On a page
+that had its content, a REST call that succeeds before that SHALL cancel the reload.
+
+If a script or style sheet named in the entry page cannot be loaded, so that the app does not start, the entry page SHALL
+reload itself as soon as it can be loaded again, checked every 5 s.
+
+#### Scenario: Whole server restarts
+- **GIVEN** the overview is open on a wall panel
+- **WHEN** the machine with the overmind server and the GUI restarts
+- **THEN** the page SHALL stay on screen with the hint instead of the browser's error page
+- **AND** it SHALL work again without a tap when both answer
+
+#### Scenario: Server goes away while the page loads
+- **WHEN** the entry page was loaded but its scripts get no answer or an error
+- **THEN** the page SHALL reload when the entry page can be loaded again
 
 ### Requirement: Step 3 – hint instead of a reload loop
 
@@ -93,7 +113,7 @@ The hint SHALL stay until a REST call succeeds again; then it SHALL disappear by
 
 #### Scenario: Reload by button
 - **WHEN** the user taps "reload" in the hint
-- **THEN** the page SHALL reload
+- **THEN** the page SHALL reload, or, while the entry page cannot be loaded, as soon as it can be loaded again
 
 #### Scenario: Next stall much later
 - **GIVEN** the last automatic reload was 20 minutes ago

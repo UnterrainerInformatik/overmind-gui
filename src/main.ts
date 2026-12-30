@@ -20,6 +20,9 @@ import { singleton as recovery, RecoveryNotice } from '@/utils/connectionRecover
 import { singleton as axiosUtils } from '@/utils/axiosUtils'
 import { SseClient } from '@/utils/sseClient'
 
+// Tells the script guard in public/index.html that the page files have arrived.
+(window as unknown as { overmindStarted?: boolean }).overmindStarted = true
+
 Vue.config.productionTip = false
 Vue.config.ignoredElements = [/^go2rtc-/]
 
@@ -42,6 +45,20 @@ function sessionStorageOrNull (): Storage | null {
   }
 }
 
+/** True when the GUI's server delivers the entry page (a proxy without it answers 404 or 502). */
+async function checkPage (): Promise<boolean> {
+  const abort = new AbortController()
+  const timer = window.setTimeout(() => abort.abort(), 5000)
+  try {
+    const response = await fetch(process.env.BASE_URL + 'index.html', { cache: 'no-store', signal: abort.signal })
+    return response.ok && (await response.text()).includes('id="app"')
+  } catch (e) {
+    return false
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
+
 // The recovery ladder of a stuck page (openspec change `recover-unresponsive-page`).
 recovery.configure({
   restartClient: () => {
@@ -49,6 +66,7 @@ recovery.configure({
     SseClient.getInstance().reconnectNow()
   },
   checkHealth: () => axiosUtils.checkHealth(),
+  checkPage,
   reload: (url?: string) => {
     if (url) {
       window.location.assign(url)

@@ -33,6 +33,7 @@
 
 <script lang="js">
 import { mapGetters } from 'vuex'
+import { singleton as recovery } from '@/utils/connectionRecovery'
 
 /**
  * What the connection recovery puts on screen (openspec change
@@ -62,7 +63,7 @@ export default {
 
   methods: {
     reload () {
-      window.location.reload()
+      recovery.reloadByHand()
     }
   }
 }
